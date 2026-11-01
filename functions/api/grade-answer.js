@@ -23,7 +23,7 @@ async function supabaseFetch(env, path, options = {}) {
 }
 
 async function verifyStudent(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) throw new Error("Please sign in again.");
   const response = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
     headers: {
@@ -61,7 +61,7 @@ function parseAIJSON(result) {
 
   for (const candidate of candidates) {
     const cleaned = candidate
-      .replace(/<think>[\\s\\S]*?<\\/think>/gi, "")
+      .replace(/<think>[\s\S]*?<\/think>/gi, "")
       .replace(/```(?:json)?/gi, "")
       .trim();
     const start = cleaned.indexOf("{");
