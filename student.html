@@ -3718,7 +3718,7 @@
           <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
           <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
-          <button class="avatar-preview-button" type="button" data-preview-character="'+escapeHTML(c.slug)+'">Preview in 3D</button>
+          <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}">Preview in 3D</button>
           ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
