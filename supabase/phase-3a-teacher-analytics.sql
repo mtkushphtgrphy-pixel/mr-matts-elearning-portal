@@ -78,9 +78,9 @@ begin
       'active_last_30_days', count(*) filter (where last_activity >= now() - interval '30 days'),
       'quiz_completions', coalesce(sum(quiz_count),0),
       'exam_completions', coalesce(sum(exam_count),0),
-      'average_quiz_score', coalesce(round(avg(nullif(quiz_average,0)),1),0),
-      'average_exam_score', coalesce(round(avg(nullif(exam_average,0)),1),0),
-      'average_topic_mastery', coalesce(round(avg(nullif(mastery_average,0)),1),0),
+      'average_quiz_score', coalesce(round(avg(quiz_average) filter (where quiz_count > 0),1),0),
+      'average_exam_score', coalesce(round(avg(exam_average) filter (where exam_count > 0),1),0),
+      'average_topic_mastery', coalesce(round(avg(mastery_average) filter (where topic_count > 0),1),0),
       'mastered_topics', coalesce(sum(mastered_count),0)
     ),
     'students', coalesce(jsonb_agg(
