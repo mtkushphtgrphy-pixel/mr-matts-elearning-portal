@@ -119,21 +119,8 @@ set name='The Enchanter',
     is_active=true
 where slug='enchanter';
 
--- Ensure every character has the new Elite outfit and correct tier names.
-insert into public.avatar_skins
-  (slug,character_slug,name,tier,description,unlock_achievement_slug,display_order,is_active)
-select c.slug||'_elite',c.slug,'Elite Outfit','elite',
-       'The highest character outfit tier, earned through 500 revision questions.',
-       'avatar_elite_500',4,true
-from public.avatar_characters c
-where c.slug in ('explorer','scientist','guardian','enchanter')
-on conflict (slug) do update set
-  name=excluded.name,
-  tier='elite',
-  description=excluded.description,
-  unlock_achievement_slug=excluded.unlock_achievement_slug,
-  display_order=4,
-  is_active=true;
+-- Existing Diamond skin rows were converted to Elite above; their original slugs
+-- are retained to preserve foreign-key references from equipped student avatars.
 
 -- Align each tier outfit with its matching lifetime-question milestone.
 update public.avatar_skins s
