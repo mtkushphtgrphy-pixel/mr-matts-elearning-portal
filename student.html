@@ -1785,7 +1785,14 @@
     .achievement-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
     .avatar-card.locked{opacity:.82}
+    .avatar-tier-guide{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+    .avatar-tier-guide span{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--muted)}
+    .avatar-tier-guide b{color:var(--text);margin-right:5px}
     .avatar-art{height:154px;border-radius:14px;background:linear-gradient(145deg,#e9f0fa,#f8f5ee);display:grid;place-items:center;margin-bottom:13px;overflow:hidden}
+    .avatar-art.bronze{background:linear-gradient(145deg,#f5e4d6,#ead0ba)}
+    .avatar-art.silver{background:linear-gradient(145deg,#f0f2f6,#dbe1eb)}
+    .avatar-art.gold{background:linear-gradient(145deg,#fbf3d8,#f0dfa3)}
+    .avatar-art.elite{background:linear-gradient(145deg,#eee7ff,#d8caf8)}
     .avatar-art svg{width:150px;height:150px;filter:drop-shadow(0 10px 9px rgba(27,43,66,.18))}
     .avatar-card-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
     .avatar-tier{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#e9edf3;color:#566174;margin-top:7px}
@@ -3655,9 +3662,9 @@
         const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
         const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
-          <div class="avatar-art">${characterArt(c.slug)}</div>
+          <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
-          <p>${owned?ownedSkins.length+' of 5 outfits unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
+          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
           ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
