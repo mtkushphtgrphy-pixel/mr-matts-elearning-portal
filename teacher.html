@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teacher Dashboard | Mr. Matt's eLearning Portal</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,6 +30,7 @@ body {
 }
 button,input,select,textarea {font:inherit}
 button {cursor:pointer}
+
 .layout {
   max-width:1600px;
   min-height:100vh;
@@ -56,8 +58,8 @@ button {cursor:pointer}
   font-weight:800;font-size:20px;
 }
 .nav {
-  display:flex;flex-direction:column;gap:12px;
-  width:100%;align-items:center;
+  display:flex;flex-direction:column;
+  gap:12px;width:100%;align-items:center;
 }
 .nav button {
   width:48px;height:48px;
@@ -69,6 +71,7 @@ button {cursor:pointer}
   background:var(--mint);color:#477d69;
 }
 .sidebar-bottom {margin-top:auto}
+
 main {
   background:white;
   border-radius:26px;
@@ -101,30 +104,24 @@ h1 {font-size:27px;letter-spacing:-1px;margin:0}
   font-size:12px;font-weight:700;
 }
 .btn:hover {background:#344f72}
-.btn.secondary {
-  background:#f1f3f5;color:#536174;
-}
+.btn.secondary {background:#f1f3f5;color:#536174}
 .btn.secondary:hover {background:#e8edf0}
 .btn.danger {background:#fff0ef;color:#b34d45}
 .btn:disabled {opacity:.55;cursor:wait}
+
 .stats {
   display:grid;grid-template-columns:repeat(4,1fr);
   gap:15px;margin-bottom:28px;
 }
-.stat {
-  padding:20px;border-radius:19px;
-  min-height:116px;
-}
+.stat {padding:20px;border-radius:19px;min-height:116px}
 .stat:nth-child(1){background:var(--mint)}
 .stat:nth-child(2){background:var(--lavender)}
 .stat:nth-child(3){background:var(--pink)}
 .stat:nth-child(4){background:#f8f2e8}
 .stat-label {font-size:11px;color:#788493;font-weight:700}
 .stat-number {font-size:29px;font-weight:800;margin-top:12px}
-.section {
-  margin-top:30px;
-  scroll-margin-top:20px;
-}
+
+.section {margin-top:30px;scroll-margin-top:20px}
 .section-heading {
   display:flex;align-items:center;
   justify-content:space-between;
@@ -132,13 +129,14 @@ h1 {font-size:27px;letter-spacing:-1px;margin:0}
 }
 h2 {font-size:17px;margin:0;letter-spacing:-.3px}
 .section-note {font-size:11px;color:var(--muted);margin-top:5px}
+
 .upload-panel {
-  background:#f8faf9;border:1px solid var(--line);
+  background:#f8faf9;
+  border:1px solid var(--line);
   border-radius:20px;padding:24px;
 }
 .form-grid {
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:16px;
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
 }
 .field {display:flex;flex-direction:column;gap:8px}
 .field.full {grid-column:1/-1}
@@ -154,17 +152,18 @@ input:focus,select:focus,textarea:focus {
   box-shadow:0 0 0 3px rgba(145,185,173,.13);
 }
 textarea {min-height:78px;resize:vertical}
+
 .file-drop {
   border:1.5px dashed #cbd7d1;
   background:white;border-radius:14px;
-  padding:22px;text-align:center;
-  cursor:pointer;
+  padding:22px;text-align:center;cursor:pointer;
 }
 .file-drop:hover {border-color:#79a995;background:#fbfdfc}
 .file-drop strong {display:block;font-size:12px;margin-bottom:6px}
 .file-drop span {font-size:10px;color:var(--muted)}
 .file-drop input {display:none}
 .file-name {font-size:11px;color:#477d69;margin-top:9px}
+
 .form-actions {
   display:flex;justify-content:flex-end;
   align-items:center;gap:10px;margin-top:18px;
@@ -175,11 +174,11 @@ textarea {min-height:78px;resize:vertical}
 }
 .toolbar input {max-width:320px}
 .toolbar select {max-width:170px}
+
 .resource-list {display:flex;flex-direction:column;gap:10px}
 .resource {
-  display:flex;align-items:center;
-  gap:15px;padding:16px;
-  border:1px solid var(--line);
+  display:flex;align-items:center;gap:15px;
+  padding:16px;border:1px solid var(--line);
   border-radius:16px;
 }
 .file-icon {
@@ -198,8 +197,8 @@ textarea {min-height:78px;resize:vertical}
   margin-top:6px;line-height:1.5;
 }
 .resource-actions {
-  display:flex;align-items:center;
-  gap:7px;flex-wrap:wrap;justify-content:flex-end;
+  display:flex;align-items:center;gap:7px;
+  flex-wrap:wrap;justify-content:flex-end;
 }
 .pill {
   display:inline-block;padding:5px 9px;
@@ -243,7 +242,9 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
   .toolbar input {max-width:none;flex:1;min-width:150px}
   .resource {align-items:flex-start;flex-wrap:wrap}
   .resource-info {min-width:calc(100% - 65px)}
-  .resource-actions {width:100%;justify-content:flex-start;padding-left:58px}
+  .resource-actions {
+    width:100%;justify-content:flex-start;padding-left:58px;
+  }
 }
 </style>
 </head>
@@ -259,7 +260,7 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
       <button title="Resource library" onclick="scrollToSection('library')">▤</button>
     </nav>
     <div class="sidebar-bottom">
-      <button class="nav button" title="Sign out" id="sidebarSignOut">↗</button>
+      <button class="nav" title="Sign out" id="sidebarSignOut">↗</button>
     </div>
   </aside>
 
@@ -268,7 +269,7 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
       <div>
         <div class="eyebrow">Teacher workspace</div>
         <h1>Welcome back, Matt.</h1>
-        <div class="subtitle">Manage your classroom resources and learning materials.</div>
+        <div class="subtitle">Manage your Grade 9 and Grade 11 learning materials.</div>
       </div>
       <div class="top-actions">
         <button class="btn secondary" id="signOut">Sign out</button>
@@ -309,24 +310,22 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
 
             <div class="field">
               <label for="title">Resource title *</label>
-              <input id="title" required maxlength="150" placeholder="e.g. Cell Division – Lesson 4">
+              <input id="title" required maxlength="150"
+                placeholder="e.g. Cell Division – Lesson 4">
             </div>
 
             <div class="field">
               <label for="subject">Subject *</label>
-              <input id="subject" required maxlength="80" placeholder="e.g. Biology">
+              <input id="subject" required maxlength="80"
+                placeholder="e.g. Biology">
             </div>
 
             <div class="field">
               <label for="grade">Grade *</label>
               <select id="grade" required>
                 <option value="">Select grade</option>
-                <option value="7">Grade 7</option>
-                <option value="8">Grade 8</option>
                 <option value="9">Grade 9</option>
-                <option value="10">Grade 10</option>
                 <option value="11">Grade 11</option>
-                <option value="12">Grade 12</option>
               </select>
             </div>
 
@@ -343,14 +342,15 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
 
             <div class="field full">
               <label for="description">Description</label>
-              <textarea id="description" maxlength="1000" placeholder="Briefly describe this resource..."></textarea>
+              <textarea id="description" maxlength="1000"
+                placeholder="Briefly describe this resource..."></textarea>
             </div>
 
             <div class="field full">
               <label>Choose your file *</label>
               <label class="file-drop" for="file">
                 <strong>＋ Click to select a file</strong>
-                <span>PowerPoint, HTML, PDF, Word, images and more</span>
+                <span>PowerPoint, HTML, PDF, Word, Excel, images and text files</span>
                 <input id="file" type="file" required
                   accept=".pptx,.ppt,.html,.htm,.pdf,.docx,.doc,.xlsx,.xls,.txt,.png,.jpg,.jpeg,.webp">
                 <div class="file-name" id="fileName">No file selected</div>
@@ -373,7 +373,7 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
       <div class="section-heading">
         <div>
           <h2>Your resource library</h2>
-          <div class="section-note">Manage, publish and organise your uploaded materials.</div>
+          <div class="section-note">Manage and publish your Grade 9 and Grade 11 materials.</div>
         </div>
         <button class="btn secondary" id="refreshButton">↻ Refresh</button>
       </div>
@@ -382,12 +382,8 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
         <input type="search" id="search" placeholder="Search resources...">
         <select id="gradeFilter">
           <option value="">All grades</option>
-          <option value="7">Grade 7</option>
-          <option value="8">Grade 8</option>
           <option value="9">Grade 9</option>
-          <option value="10">Grade 10</option>
           <option value="11">Grade 11</option>
-          <option value="12">Grade 12</option>
         </select>
         <select id="statusFilter">
           <option value="">All statuses</option>
@@ -409,9 +405,9 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
 import { supabase } from "./supabase.js";
 
 const BUCKET = "learning-resources";
+const ALLOWED_GRADES = [9, 11];
 
 const $ = id => document.getElementById(id);
-
 let currentUser = null;
 let resources = [];
 
@@ -431,8 +427,14 @@ function clearNotice(id) {
   $(id).className = "notice";
 }
 
-function safeText(value) {
-  return String(value ?? "");
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
 function getExtension(filename) {
@@ -456,15 +458,7 @@ function formatDate(value) {
   });
 }
 
-function escapeHTML(value) {
-  return safeText(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#039;"
-  })[char]);
-}
-
-// Verify the authenticated user and teacher role.
-// Database RLS remains the actual security boundary.
+// Check the Supabase session and teacher role.
 async function checkTeacher() {
   const { data: { session }, error } = await supabase.auth.getSession();
 
@@ -490,6 +484,7 @@ async function checkTeacher() {
 
   const name = profile.display_name || "Matt";
   document.querySelector("h1").textContent = `Welcome back, ${name}.`;
+
   return true;
 }
 
@@ -510,6 +505,10 @@ async function loadResources() {
   }
 
   resources = data || [];
+
+  // Display only Grade 9 and Grade 11 resources.
+  resources = resources.filter(r => ALLOWED_GRADES.includes(Number(r.grade)));
+
   updateStats();
   renderResources();
 }
@@ -521,7 +520,7 @@ function updateStats() {
   $("draftCount").textContent =
     resources.filter(r => !r.published).length;
   $("subjectCount").textContent =
-    new Set(resources.map(r => r.subject.toLowerCase())).size;
+    new Set(resources.map(r => String(r.subject).toLowerCase())).size;
 }
 
 function renderResources() {
@@ -530,9 +529,9 @@ function renderResources() {
   const status = $("statusFilter").value;
 
   const filtered = resources.filter(r => {
-    const matchesQuery =
-      [r.title, r.subject, r.description, r.file_name]
-        .some(v => safeText(v).toLowerCase().includes(query));
+    const matchesQuery = [
+      r.title, r.subject, r.description, r.file_name
+    ].some(v => String(v ?? "").toLowerCase().includes(query));
 
     const matchesGrade = !grade || String(r.grade) === grade;
     const matchesStatus = !status || String(r.published) === status;
@@ -547,7 +546,7 @@ function renderResources() {
   }
 
   $("resourceList").innerHTML = filtered.map(r => `
-    <article class="resource" data-id="${escapeHTML(r.id)}">
+    <article class="resource">
       <div class="file-icon">${getFileIcon(r.file_name)}</div>
 
       <div class="resource-info">
@@ -565,18 +564,27 @@ function renderResources() {
       </span>
 
       <div class="resource-actions">
-        <button class="btn secondary" data-action="download" data-id="${escapeHTML(r.id)}">Download</button>
-        <button class="btn secondary" data-action="publish" data-id="${escapeHTML(r.id)}">
+        <button class="btn secondary"
+          data-action="download" data-id="${escapeHTML(r.id)}">
+          Download
+        </button>
+        <button class="btn secondary"
+          data-action="publish" data-id="${escapeHTML(r.id)}">
           ${r.published ? "Unpublish" : "Publish"}
         </button>
-        <button class="btn danger" data-action="delete" data-id="${escapeHTML(r.id)}">Delete</button>
+        <button class="btn danger"
+          data-action="delete" data-id="${escapeHTML(r.id)}">
+          Delete
+        </button>
       </div>
     </article>
   `).join("");
 }
 
+// Show selected filename.
 $("file").addEventListener("change", () => {
   const file = $("file").files[0];
+
   $("fileName").textContent = file
     ? `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`
     : "No file selected";
@@ -589,11 +597,13 @@ $("uploadForm").addEventListener("reset", () => {
   }, 0);
 });
 
+// Upload a resource to private Supabase Storage.
 $("uploadForm").addEventListener("submit", async event => {
   event.preventDefault();
   clearNotice("uploadNotice");
 
   const file = $("file").files[0];
+
   if (!file) {
     showNotice("uploadNotice", "Please select a file.", "error");
     return;
@@ -606,11 +616,10 @@ $("uploadForm").addEventListener("submit", async event => {
     return;
   }
 
-  // Basic client-side validation. Storage policies and bucket limits
-  // must also be configured in Supabase.
   const maxSize = 50 * 1024 * 1024;
+
   if (file.size > maxSize) {
-    showNotice("uploadNotice", "File is larger than the portal's 50 MB upload limit.", "error");
+    showNotice("uploadNotice", "File exceeds the 50 MB upload limit.", "error");
     return;
   }
 
@@ -620,8 +629,12 @@ $("uploadForm").addEventListener("submit", async event => {
   const resourceType = $("resourceType").value;
   const description = $("description").value.trim();
 
-  if (!title || !subject || !grade) {
-    showNotice("uploadNotice", "Please complete all required fields.", "error");
+  if (!title || !subject || !ALLOWED_GRADES.includes(grade)) {
+    showNotice(
+      "uploadNotice",
+      "Please enter a title, subject and select Grade 9 or Grade 11.",
+      "error"
+    );
     return;
   }
 
@@ -666,7 +679,6 @@ $("uploadForm").addEventListener("submit", async event => {
       });
 
     if (databaseError) {
-      // Avoid leaving an orphaned file if the database insert fails.
       await supabase.storage.from(BUCKET).remove([uploadedPath]);
       uploadedPath = null;
       throw databaseError;
@@ -674,7 +686,7 @@ $("uploadForm").addEventListener("submit", async event => {
 
     showNotice(
       "uploadNotice",
-      "Resource uploaded successfully! It has been saved as a draft. Publish it when you're ready for students to access it.",
+      "Upload successful! Your resource has been saved as a draft.",
       "success"
     );
 
@@ -693,6 +705,7 @@ $("uploadForm").addEventListener("submit", async event => {
   }
 });
 
+// Resource management actions.
 $("resourceList").addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
@@ -717,14 +730,13 @@ $("resourceList").addEventListener("click", async event => {
     }
 
     if (action === "publish") {
-      const nextStatus = !resource.published;
-
       const { error } = await supabase
         .from("resources")
-        .update({ published:nextStatus })
+        .update({ published:!resource.published })
         .eq("id", id);
 
       if (error) throw error;
+
       await loadResources();
     }
 
@@ -748,7 +760,7 @@ $("resourceList").addEventListener("click", async event => {
 
       if (databaseError) {
         throw new Error(
-          "The file was removed, but the database record could not be deleted: " +
+          "The file was removed, but its database record could not be deleted: " +
           databaseError.message
         );
       }
@@ -763,17 +775,21 @@ $("resourceList").addEventListener("click", async event => {
   }
 });
 
+// Search and filters.
 $("search").addEventListener("input", renderResources);
 $("gradeFilter").addEventListener("change", renderResources);
 $("statusFilter").addEventListener("change", renderResources);
 $("refreshButton").addEventListener("click", loadResources);
 
+// Sign out.
 async function signOut() {
   const { error } = await supabase.auth.signOut();
+
   if (error) {
     alert("Sign out failed: " + error.message);
     return;
   }
+
   location.replace("./login.html");
 }
 
@@ -784,7 +800,9 @@ window.scrollToSection = id => {
   document.getElementById(id)?.scrollIntoView({behavior:"smooth"});
 };
 
+// Initialise.
 const authorised = await checkTeacher();
+
 if (authorised) {
   await loadResources();
 }
