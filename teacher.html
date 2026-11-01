@@ -130,7 +130,7 @@ h1 {font-size:27px;letter-spacing:-1px;margin:0}
 h2 {font-size:17px;margin:0;letter-spacing:-.3px}
 .section-note {font-size:11px;color:var(--muted);margin-top:5px}
 
-.upload-panel {
+.upload-panel,.student-panel {
   background:#f8faf9;
   border:1px solid var(--line);
   border-radius:20px;padding:24px;
@@ -221,6 +221,50 @@ textarea {min-height:78px;resize:vertical}
 .loading {color:var(--muted);font-size:12px;padding:20px 0}
 footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
 
+.student-intro {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-bottom:20px;
+}
+.student-grade-note {
+  background:#e8f4ef;
+  color:#477d69;
+  border-radius:11px;
+  padding:12px 14px;
+  font-size:11px;
+  line-height:1.5;
+  margin-top:16px;
+}
+.student-form-actions {
+  display:flex;
+  justify-content:flex-end;
+  margin-top:18px;
+}
+.student-result {
+  margin-top:18px;
+  padding:16px;
+  border-radius:13px;
+  display:none;
+  font-size:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.student-result.success {
+  display:block;
+  background:#edf8f2;
+  color:#36795b;
+}
+.student-result.error {
+  display:block;
+  background:#fff0ef;
+  color:#a84640;
+}
+.student-result strong {
+  display:block;
+  margin-bottom:5px;
+}
+
 @media(max-width:950px) {
   .stats {grid-template-columns:repeat(2,1fr)}
 }
@@ -254,11 +298,14 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
 
   <aside class="sidebar">
     <div class="logo">M.</div>
+
     <nav class="nav">
       <button class="active" title="Overview" onclick="scrollToSection('overview')">⌂</button>
+      <button title="Manage students" onclick="scrollToSection('students')">♙</button>
       <button title="Upload resources" onclick="scrollToSection('upload')">＋</button>
       <button title="Resource library" onclick="scrollToSection('library')">▤</button>
     </nav>
+
     <div class="sidebar-bottom">
       <button class="nav" title="Sign out" id="sidebarSignOut">↗</button>
     </div>
@@ -296,6 +343,77 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
       </div>
     </section>
 
+    <!-- STUDENT MANAGEMENT -->
+    <section class="section" id="students">
+      <div class="section-heading">
+        <div>
+          <h2>Manage students</h2>
+          <div class="section-note">Create student accounts and assign their grade.</div>
+        </div>
+      </div>
+
+      <div class="student-panel">
+        <div class="student-intro">
+          Create individual student login accounts for your learning portal.
+          Each student will receive access to resources belonging to their assigned grade.
+        </div>
+
+        <form id="studentForm">
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="studentName">Student's full name *</label>
+              <input id="studentName" type="text" required maxlength="80"
+                placeholder="e.g. John Smith">
+            </div>
+
+            <div class="field">
+              <label for="studentUsername">Username *</label>
+              <input id="studentUsername" type="text" required maxlength="40"
+                placeholder="e.g. johnsmith">
+            </div>
+
+            <div class="field">
+              <label for="studentEmail">Email address *</label>
+              <input id="studentEmail" type="email" required
+                placeholder="student@example.com">
+            </div>
+
+            <div class="field">
+              <label for="studentPassword">Temporary password *</label>
+              <input id="studentPassword" type="password" required
+                minlength="8" maxlength="128"
+                placeholder="At least 8 characters">
+            </div>
+
+            <div class="field">
+              <label for="studentGrade">Assign grade *</label>
+              <select id="studentGrade" required>
+                <option value="">Select grade</option>
+                <option value="9">Grade 9</option>
+                <option value="11">Grade 11</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="student-grade-note">
+            <strong>Grade access:</strong> Students can be assigned to Grade 9 or Grade 11.
+            Their resource access must also be enforced by Supabase database policies.
+          </div>
+
+          <div id="studentNotice" class="student-result" role="status"></div>
+
+          <div class="student-form-actions">
+            <button type="submit" class="btn" id="createStudentButton">
+              Create student account
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RESOURCE UPLOAD -->
     <section class="section" id="upload">
       <div class="section-heading">
         <div>
@@ -369,6 +487,7 @@ footer {text-align:center;color:#a0a9b4;font-size:10px;margin-top:40px}
       </div>
     </section>
 
+    <!-- RESOURCE LIBRARY -->
     <section class="section" id="library">
       <div class="section-heading">
         <div>
@@ -488,6 +607,7 @@ async function checkTeacher() {
   return true;
 }
 
+// Load resources.
 async function loadResources() {
   $("resourceList").innerHTML =
     '<div class="loading">Loading your resource library...</div>';
@@ -504,10 +624,9 @@ async function loadResources() {
     return;
   }
 
-  resources = data || [];
-
-  // Display only Grade 9 and Grade 11 resources.
-  resources = resources.filter(r => ALLOWED_GRADES.includes(Number(r.grade)));
+  resources = (data || []).filter(r =>
+    ALLOWED_GRADES.includes(Number(r.grade))
+  );
 
   updateStats();
   renderResources();
@@ -581,7 +700,7 @@ function renderResources() {
   `).join("");
 }
 
-// Show selected filename.
+// Display selected filename.
 $("file").addEventListener("change", () => {
   const file = $("file").files[0];
 
@@ -597,7 +716,7 @@ $("uploadForm").addEventListener("reset", () => {
   }, 0);
 });
 
-// Upload a resource to private Supabase Storage.
+// Upload resource.
 $("uploadForm").addEventListener("submit", async event => {
   event.preventDefault();
   clearNotice("uploadNotice");
@@ -705,6 +824,109 @@ $("uploadForm").addEventListener("submit", async event => {
   }
 });
 
+// Create student account using the secure Cloudflare function.
+$("studentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const notice = $("studentNotice");
+  const button = $("createStudentButton");
+
+  notice.className = "student-result";
+  notice.textContent = "";
+
+  const display_name = $("studentName").value.trim();
+  const username = $("studentUsername").value.trim();
+  const email = $("studentEmail").value.trim().toLowerCase();
+  const password = $("studentPassword").value;
+  const grade = Number($("studentGrade").value);
+
+  if (!display_name || !username || !email || !password) {
+    notice.className = "student-result error";
+    notice.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  if (password.length < 8) {
+    notice.className = "student-result error";
+    notice.textContent = "Password must contain at least 8 characters.";
+    return;
+  }
+
+  if (![9, 11].includes(grade)) {
+    notice.className = "student-result error";
+    notice.textContent = "Please select Grade 9 or Grade 11.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    const response = await fetch("/api/create-student", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({
+        display_name,
+        username,
+        email,
+        password,
+        grade
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Unable to create the student account."
+      );
+    }
+
+    notice.className = "student-result success";
+    notice.replaceChildren();
+
+    const heading = document.createElement("strong");
+    heading.textContent = "✓ Student account created successfully!";
+    notice.appendChild(heading);
+
+    const details = [
+      `Name: ${result.student.display_name}`,
+      `Username: ${result.student.username}`,
+      `Email: ${email}`,
+      `Assigned grade: Grade ${result.student.grade}`,
+      "Give the student their login details securely."
+    ];
+
+    details.forEach(detail => {
+      const line = document.createElement("div");
+      line.textContent = detail;
+      notice.appendChild(line);
+    });
+
+    $("studentForm").reset();
+
+  } catch (error) {
+    notice.className = "student-result error";
+    notice.textContent = "Account creation failed: " +
+      (error.message || "Unexpected error.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create student account";
+  }
+});
+
 // Resource management actions.
 $("resourceList").addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
@@ -800,7 +1022,7 @@ window.scrollToSection = id => {
   document.getElementById(id)?.scrollIntoView({behavior:"smooth"});
 };
 
-// Initialise.
+// Initialise dashboard.
 const authorised = await checkTeacher();
 
 if (authorised) {
