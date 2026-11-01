@@ -96,7 +96,7 @@ set search_path = public
 as $$
 begin
   perform public.refresh_student_rewards(coalesce(new.student_id, old.student_id));
-  return coalesce(new, old);
+  return new;
 end;
 $$;
 
