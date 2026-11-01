@@ -1769,7 +1769,7 @@
         font-size: 15px;
       }
     }
-    /* ACHIEVEMENTS & AVATARS */
+    /* ACHIEVEMENTS & 3D-STYLE AVATAR COLLECTION */
     .achievement-list,.avatar-collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
     .achievement-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:10px;margin:14px 0}
     .achievement-tools input,.achievement-tools select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
@@ -1777,17 +1777,22 @@
     .achievement-card,.avatar-card{border:1px solid var(--line);background:var(--surface-soft);border-radius:16px;padding:15px;min-width:0}
     .achievement-card.unlocked{background:var(--success-light);border-color:transparent}
     .achievement-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-    .achievement-symbol,.character-symbol{width:40px;height:40px;border-radius:13px;background:var(--primary-light);display:grid;place-items:center;font-size:21px;flex:0 0 auto}
+    .achievement-symbol{width:40px;height:40px;border-radius:13px;background:var(--primary-light);display:grid;place-items:center;font-size:21px;flex:0 0 auto}
     .achievement-card h3,.avatar-card h3{font-size:13px;margin:0 0 3px}
     .achievement-card p,.avatar-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
     .achievement-progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0 6px}
     .achievement-progress span{display:block;height:100%;background:var(--success);border-radius:20px}
     .achievement-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
-    .avatar-card.locked{opacity:.72}
+    .avatar-card.locked{opacity:.82}
+    .avatar-art{height:154px;border-radius:14px;background:linear-gradient(145deg,#e9f0fa,#f8f5ee);display:grid;place-items:center;margin-bottom:13px;overflow:hidden}
+    .avatar-art svg{width:150px;height:150px;filter:drop-shadow(0 10px 9px rgba(27,43,66,.18))}
     .avatar-card-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+    .avatar-tier{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#e9edf3;color:#566174;margin-top:7px}
+    .avatar-tier.bronze{background:#f1dfd0;color:#8c542c}.avatar-tier.silver{background:#e7ebf1;color:#5f6d80}.avatar-tier.gold{background:#f8edc9;color:#89691b}.avatar-tier.elite{background:#e6ddfa;color:#6242a4}
     .avatar-card select{width:100%;margin:10px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
     .avatar-card .btn{width:100%}
+    #avatar svg{width:100%;height:100%;display:block}
     @media(max-width:600px){.achievement-list,.avatar-collection{grid-template-columns:1fr}}
   </style>
 </head>
@@ -2206,9 +2211,12 @@
           <p>Every practice question and completed exam helps you make progress. Earn badges and unlock character outfits as you learn.</p>
         </div>
         <div class="panel" style="margin-bottom:17px">
-          <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
+          <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2><p class="progress-note">Four original 3D-style adventurers. Unlock new characters and outfit tiers as you learn.</p></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
+          <div class="avatar-tier-guide">
+            <span><b>BRONZE</b> 25 questions</span><span><b>SILVER</b> 100 questions</span><span><b>GOLD</b> 250 questions</span><span><b>ELITE</b> 500 questions</span>
+          </div>
           <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
-          <p class="progress-note">Characters and outfits are unlocked through your learning achievements. Locked items cannot be selected.</p>
+          <p class="progress-note">Outfit tiers are earned through total revision questions across Biology and Chemistry. Each unlocked tier is available for every character you own.</p>
         </div>
         <div class="panel">
           <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore more than 500 milestones across revision, mastery, exams and consistency.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
@@ -3566,7 +3574,18 @@
     let unlockedSkinSlugs = new Set();
     let selectedAvatar = null;
 
-    const characterSymbols = { explorer:'🧭', scientist:'🔬', guardian:'🛡️', enchanter:'✨' };
+    const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
+
+    // Original, self-contained 3D-inspired SVG character artwork. No external image host is required.
+    function characterArt(slug){
+      const art={
+        explorer:`<svg viewBox="0 0 160 160" role="img" aria-label="The Explorer, 18th-century sea captain"><defs><linearGradient id="excoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#345c85"/><stop offset="1" stop-color="#172e4c"/></linearGradient><linearGradient id="exgold"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#b77b2e"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#243b55" opacity=".16"/><path d="M36 145 Q40 104 62 99 L98 99 Q121 108 125 145Z" fill="url(#excoat)" stroke="#172e4c" stroke-width="3"/><path d="M63 100 L80 122 97 100 91 145 69 145Z" fill="#f0e5cc"/><path d="M73 116 L80 125 87 116 84 145 76 145Z" fill="#a33e37"/><rect x="69" y="84" width="22" height="22" rx="8" fill="#bd805b"/><ellipse cx="80" cy="66" rx="30" ry="35" fill="#d99b70"/><path d="M51 62 Q52 25 80 27 Q111 27 110 64 Q99 49 81 49 Q65 49 51 62" fill="#4c3429"/><path d="M42 48 Q80 18 119 48 L109 54 Q80 44 51 56Z" fill="#253d5a" stroke="#152940" stroke-width="3"/><path d="M51 47 Q80 8 109 47Z" fill="#344f70" stroke="#152940" stroke-width="3"/><path d="M60 76 Q80 89 100 76" fill="none" stroke="#68402f" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="66" r="3" fill="#263342"/><circle cx="91" cy="66" r="3" fill="#263342"/><path d="M54 91 Q80 106 106 91" fill="none" stroke="#f2c76f" stroke-width="4"/><path d="M120 86 L135 118" stroke="#8c5a2d" stroke-width="5" stroke-linecap="round"/><circle cx="137" cy="122" r="10" fill="url(#exgold)" stroke="#8c5a2d" stroke-width="3"/><path d="M130 122h14 M137 115v14" stroke="#8c5a2d" stroke-width="2"/></svg>`,
+        scientist:`<svg viewBox="0 0 160 160" role="img" aria-label="The Scientist, eccentric mad scientist"><defs><linearGradient id="sccoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d2d2"/></linearGradient><linearGradient id="scglass"><stop stop-color="#a5f0db" stop-opacity=".9"/><stop offset="1" stop-color="#3b9e9b" stop-opacity=".5"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#244b4b" opacity=".16"/><path d="M34 145 Q39 104 62 99 L98 99 Q121 105 126 145Z" fill="url(#sccoat)" stroke="#9aafb0" stroke-width="3"/><path d="M63 101 L80 125 97 101" fill="none" stroke="#6c8587" stroke-width="4"/><path d="M74 115 L86 115 90 145 70 145Z" fill="#3e9a86"/><rect x="69" y="84" width="22" height="22" rx="8" fill="#c88c69"/><ellipse cx="80" cy="66" rx="29" ry="34" fill="#e2ae87"/><path d="M52 53 Q38 33 56 25 Q61 4 78 24 Q91 1 102 24 Q125 21 109 51 Q95 42 80 45 Q65 43 52 53" fill="#f0f0d8" stroke="#8c9b9b" stroke-width="3"/><path d="M53 65 Q68 57 78 66 M82 66 Q96 57 107 65" stroke="#6b493c" stroke-width="3" fill="none"/><circle cx="67" cy="68" r="8" fill="url(#scglass)" stroke="#3f7375" stroke-width="3"/><circle cx="94" cy="68" r="8" fill="url(#scglass)" stroke="#3f7375" stroke-width="3"/><path d="M75 68h11" stroke="#3f7375" stroke-width="3"/><path d="M70 85 Q80 78 91 85" stroke="#784b3c" stroke-width="3" fill="none"/><path d="M45 110 L25 128 M115 110 L135 128" stroke="#c88c69" stroke-width="9" stroke-linecap="round"/><path d="M128 116 Q142 105 145 119 Q149 132 135 137Z" fill="#8bd7b6" stroke="#3e8b7c" stroke-width="3"/><circle cx="136" cy="121" r="4" fill="#e6fff2"/></svg>`,
+        guardian:`<svg viewBox="0 0 160 160" role="img" aria-label="The Guardian, armoured knight with sword"><defs><linearGradient id="knight" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9f0f6"/><stop offset=".5" stop-color="#8194a8"/><stop offset="1" stop-color="#3f5268"/></linearGradient><linearGradient id="shield"><stop stop-color="#c94f49"/><stop offset="1" stop-color="#762b34"/></linearGradient></defs><ellipse cx="80" cy="146" rx="44" ry="8" fill="#26374c" opacity=".17"/><path d="M38 145 Q42 103 62 99 L98 99 Q119 105 123 145Z" fill="url(#knight)" stroke="#3e5065" stroke-width="3"/><path d="M80 103 L80 144 M58 119 L102 119" stroke="#dce6ef" stroke-width="3"/><rect x="68" y="84" width="24" height="23" rx="7" fill="#aab9c9"/><path d="M51 69 Q48 27 80 24 Q112 27 109 69 L99 87 61 87Z" fill="url(#knight)" stroke="#3c4f65" stroke-width="4"/><path d="M55 59 Q80 45 105 59 L103 72 Q80 65 57 72Z" fill="#34465c"/><path d="M67 66h26" stroke="#dce7f2" stroke-width="4"/><path d="M72 82h16" stroke="#28394d" stroke-width="4"/><path d="M116 79 L143 30" stroke="#d9e3ec" stroke-width="7" stroke-linecap="round"/><path d="M135 28 L149 13" stroke="#d9e3ec" stroke-width="5" stroke-linecap="round"/><path d="M109 85 L132 91 130 126 Q120 138 109 126Z" fill="url(#shield)" stroke="#612c36" stroke-width="3"/><path d="M119 94v31 M111 109h16" stroke="#f2d18a" stroke-width="4"/><path d="M62 106 L48 122" stroke="#9baabd" stroke-width="10" stroke-linecap="round"/></svg>`,
+        enchanter:`<svg viewBox="0 0 160 160" role="img" aria-label="The Enchanter, wizard with wand"><defs><linearGradient id="wizrobe" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6955a5"/><stop offset="1" stop-color="#302653"/></linearGradient><linearGradient id="wizhat"><stop stop-color="#8c79c9"/><stop offset="1" stop-color="#40336e"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#302653" opacity=".17"/><path d="M33 145 Q42 104 62 98 L98 98 Q120 106 127 145Z" fill="url(#wizrobe)" stroke="#302653" stroke-width="3"/><path d="M80 105 L80 144" stroke="#e7d38c" stroke-width="3"/><path d="M70 118h20" stroke="#e7d38c" stroke-width="3"/><rect x="69" y="83" width="22" height="24" rx="8" fill="#d8a47f"/><ellipse cx="80" cy="66" rx="29" ry="34" fill="#e7b58f"/><path d="M52 67 Q54 36 80 35 Q107 37 109 67 Q98 50 80 52 Q63 51 52 67" fill="#4a302e"/><path d="M48 48 L80 4 113 48 Q81 38 48 48Z" fill="url(#wizhat)" stroke="#302653" stroke-width="3"/><path d="M48 48 Q80 40 113 48 L111 57 Q80 50 50 57Z" fill="#c3a7ed"/><path d="M68 67h3 M91 67h3" stroke="#392c35" stroke-width="4" stroke-linecap="round"/><path d="M71 83 Q80 88 89 83" stroke="#75473b" stroke-width="3" fill="none"/><path d="M120 112 L139 65" stroke="#80552f" stroke-width="5" stroke-linecap="round"/><path d="M138 61 L143 50 148 61 159 65 148 70 143 82 138 70 127 65Z" fill="#f6df88" stroke="#b38b38" stroke-width="2"/><circle cx="142" cy="65" r="4" fill="#fff8d4"/></svg>`
+      };
+      return art[slug]||art.explorer;
+    }
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
     async function loadAchievements() {
@@ -3601,7 +3620,7 @@
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
-      if(selectedAvatar?.selected_character_slug){$('#avatar').textContent=characterSymbols[selectedAvatar.selected_character_slug]||'⭐';}
+      if(selectedAvatar?.selected_character_slug){$('#avatar').innerHTML=characterArt(selectedAvatar.selected_character_slug);}
       const unlockedCount=studentAchievementRows.filter(x=>x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
       $('#avatar-unlock-count').textContent=unlockedCharacterSlugs.size+' / '+avatarCharacters.length+' characters';
@@ -3630,11 +3649,16 @@
         const skins=avatarSkins.filter(x=>x.character_slug===c.slug);
         const ownedSkins=skins.filter(x=>unlockedSkinSlugs.has(x.slug));
         const selectedSkin=active?selectedAvatar.selected_skin_slug:(ownedSkins[0]?.slug||'');
+        const selectedSkinRow=skins.find(x=>x.slug===selectedSkin);
+        const selectedTier=selectedSkinRow?.tier||'base';
         const selectId='avatar-skin-'+c.slug;
+        const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
+        const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
-          <div class="avatar-card-head"><div class="character-symbol">${characterSymbols[c.slug]||'⭐'}</div><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p></div></div>
-          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
-          ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
+          <div class="avatar-art">${characterArt(c.slug)}</div>
+          <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
+          <p>${owned?ownedSkins.length+' of 5 outfits unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
+          ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
     }
