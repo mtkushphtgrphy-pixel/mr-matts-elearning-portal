@@ -1003,13 +1003,20 @@
         <div class="stat-card"><h3>—</h3><p>Average topic mastery</p></div>
       </div>
 
-      <div class="panel" style="margin-top:20px">
+      <div class="panel" id="analyticsListPanel" style="margin-top:20px">
         <div class="section-heading" style="margin-top:0">
-          <div><h2>Student performance</h2><p>Individual progress across the learning portal</p></div>
+          <div><h2>Student performance</h2><p>Select a student to open their individual learning profile</p></div>
         </div>
         <div id="analyticsStudentList"><div class="empty-state">Loading performance data...</div></div>
       </div>
-      <p class="hint" style="margin-top:12px">Averages are calculated from recorded completed activities. Students with no recorded attempts are not included in score averages. Topic mastery is based on practice questions recorded by the revision system.</p>
+      <div class="panel" id="analyticsStudentDetail" style="display:none;margin-top:20px">
+        <div class="section-heading" style="margin-top:0;align-items:center">
+          <div><h2 id="detailStudentName">Student profile</h2><p id="detailStudentSubtitle">Individual learning profile</p></div>
+          <button class="btn btn-secondary" id="backToAnalyticsBtn"><i class="fa-solid fa-arrow-left"></i> Back to class</button>
+        </div>
+        <div id="studentDetailContent"><div class="empty-state">Select a student to view their profile.</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Averages are calculated from recorded completed activities. Students with no recorded attempts are not included in score averages. Topic mastery is based on practice questions recorded by the revision system. Scores are learning indicators, not official grades.</p>
     </section>
 
     <!-- UPLOAD -->
@@ -1767,6 +1774,8 @@
 
   async function loadTeacherAnalytics() {
     const target = $("analyticsStudentList");
+    $("analyticsStudentDetail").style.display = "none";
+    $("analyticsListPanel").style.display = "block";
     if (target) target.innerHTML = '<div class="empty-state">Loading performance data...</div>';
     const gradeValue = $("analyticsGradeFilter")?.value || "";
     const { data, error } = await supabase.rpc("get_teacher_class_analytics", {
@@ -1823,7 +1832,7 @@
               const mastery = Number(student.average_topic_mastery || 0);
               const last = student.last_activity ? formatDate(student.last_activity) : "No activity";
               return `<tr style="border-bottom:1px solid var(--border)">
-                <td style="padding:14px 8px"><strong>${escapeHTML(student.display_name || "Unnamed student")}</strong><br><small class="muted">@${escapeHTML(student.username || "no username")} · ${gradeLabel(student.grade)}</small></td>
+                <td style="padding:14px 8px"><button type="button" class="student-profile-link" data-student-id="${escapeHTML(student.id)}">${escapeHTML(student.display_name || "Unnamed student")}</button><br><small class="muted">@${escapeHTML(student.username || "no username")} · ${gradeLabel(student.grade)}</small></td>
                 <td style="padding:14px 8px">${number(student.quiz_completions)}</td>
                 <td style="padding:14px 8px">${student.quiz_completions ? quiz.toFixed(1)+"%" : "—"}</td>
                 <td style="padding:14px 8px">${number(student.exam_completions)}</td>
@@ -1838,6 +1847,89 @@
       <p class="hint" style="margin-top:12px">Showing ${filtered.length} of ${studentsForGrade.length} students · ${number(summary.active_last_30_days)} active in the last 30 days</p>`;
   }
 
+  function renderPercentBar(value) {
+    const pct = Math.max(0, Math.min(100, Number(value) || 0));
+    return '<div style="height:8px;background:var(--surface-2);border-radius:20px;overflow:hidden;margin-top:7px"><div style="height:100%;width:' + pct + '%;background:' + (pct >= 80 ? 'var(--success)' : pct < 60 ? 'var(--danger)' : 'var(--primary)') + ';border-radius:20px"></div></div>';
+  }
+
+  async function openTeacherStudentProfile(studentId) {
+    const listPanel = $("analyticsListPanel");
+    const detailPanel = $("analyticsStudentDetail");
+    const content = $("studentDetailContent");
+    if (!studentId || !listPanel || !detailPanel || !content) return;
+    listPanel.style.display = "none";
+    detailPanel.style.display = "block";
+    $("detailStudentName").textContent = "Loading student profile...";
+    $("detailStudentSubtitle").textContent = "Retrieving learning history and topic performance";
+    content.innerHTML = '<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading detailed student records...</div>';
+    const { data, error } = await supabase.rpc("get_teacher_student_detail", { p_student_id: studentId });
+    if (error) {
+      console.error("Student profile error:", error);
+      content.innerHTML = '<div class="empty-state">Unable to load this profile. Run the Phase 3B database migration and try again. ' + escapeHTML(error.message) + '</div>';
+      return;
+    }
+    renderTeacherStudentProfile(data);
+  }
+
+  function renderTeacherStudentProfile(data) {
+    const student = data?.student || {};
+    const summary = data?.summary || {};
+    const topics = data?.topics || [];
+    const quizzes = data?.quiz_history || [];
+    const exams = data?.exam_history || [];
+    const examFeedback = data?.exam_feedback || [];
+    const mistakes = data?.mistakes || [];
+    const fmt = value => value === null || value === undefined ? "—" : Number(value).toFixed(1) + "%";
+    const date = value => value ? formatDate(value) : "—";
+    $("detailStudentName").textContent = student.display_name || "Student profile";
+    $("detailStudentSubtitle").textContent = gradeLabel(student.grade) + " · @" + (student.username || "no username") + " · Joined " + date(student.created_at);
+    const cards = [
+      ["Practice quizzes", Number(summary.quiz_completions || 0), summary.quiz_average == null ? "No scored attempts" : "Average " + fmt(summary.quiz_average), "mint"],
+      ["Exam simulations", Number(summary.exam_completions || 0), summary.exam_average == null ? "No graded exams" : "Average " + fmt(summary.exam_average), "pink"],
+      ["Mastered topics", Number(summary.mastered_topics || 0) + " / " + Number(summary.topics_tracked || 0), Number(summary.topics_needing_support || 0) + " need support", "lavender"],
+      ["Open mistakes", Number(summary.open_mistakes || 0), "Unresolved revision items", "yellow"]
+    ];
+    const topicMarkup = topics.length ? topics.map(topic => {
+      const mastery = Number(topic.mastery_percent || 0);
+      const status = mastery >= 80 ? "Mastered" : mastery >= 60 ? "Developing" : "Needs support";
+      return '<div style="padding:13px;border:1px solid var(--border);border-radius:13px;margin:9px 0">' +
+        '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><strong>' + escapeHTML(topic.topic) + '</strong><div class="muted" style="font-size:11px;margin-top:4px">' + escapeHTML(topic.subject || "") + ' · ' + Number(topic.questions_correct || 0) + '/' + Number(topic.questions_attempted || 0) + ' correct</div></div>' +
+        '<div style="text-align:right;white-space:nowrap"><strong>' + fmt(mastery) + '</strong><div class="muted" style="font-size:10px">' + status + '</div></div></div>' +
+        renderPercentBar(mastery) + '<div class="muted" style="font-size:10px;margin-top:6px">Last practised: ' + date(topic.last_practised_at) + '</div></div>';
+    }).join("") : '<div class="empty-state">No topic mastery data has been recorded yet. Students build this by completing revision practice.</div>';
+    const quizMarkup = quizzes.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:10px">Quiz</th><th style="text-align:left;padding:10px">Subject</th><th style="text-align:left;padding:10px">Score</th><th style="text-align:left;padding:10px">Questions</th><th style="text-align:left;padding:10px">Completed</th></tr></thead><tbody>' +
+      quizzes.slice(0, 25).map(item => '<tr style="border-top:1px solid var(--border)"><td style="padding:10px">' + escapeHTML(item.quiz_title || "Quiz") + '</td><td style="padding:10px">' + escapeHTML(item.subject || "—") + '</td><td style="padding:10px"><strong>' + fmt(item.percentage) + '</strong><div class="muted" style="font-size:10px">' + escapeHTML(item.score ?? "—") + ' / ' + escapeHTML(item.max_score ?? "—") + '</div></td><td style="padding:10px">' + escapeHTML(item.correct_count ?? "—") + ' / ' + escapeHTML(item.total_questions ?? "—") + '</td><td style="padding:10px">' + date(item.completed_at) + '</td></tr>').join("") +
+      '</tbody></table></div>' : '<div class="empty-state">No completed quizzes recorded yet.</div>';
+    const examMarkup = exams.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:10px">Paper</th><th style="text-align:left;padding:10px">Type</th><th style="text-align:left;padding:10px">Result</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:left;padding:10px">Date</th></tr></thead><tbody>' +
+      exams.slice(0, 25).map(item => '<tr style="border-top:1px solid var(--border)"><td style="padding:10px">' + escapeHTML(item.title || "Practice examination") + '</td><td style="padding:10px">' + escapeHTML(item.exam_style || "—") + ' ' + escapeHTML(item.subject || "") + '</td><td style="padding:10px"><strong>' + (item.percentage == null ? "Not graded" : fmt(item.percentage)) + '</strong><div class="muted" style="font-size:10px">' + escapeHTML(item.score ?? "—") + ' / ' + escapeHTML(item.max_score ?? "—") + '</div></td><td style="padding:10px">' + escapeHTML(item.status || "—") + '</td><td style="padding:10px">' + date(item.graded_at || item.submitted_at || item.started_at) + '</td></tr>').join("") +
+      '</tbody></table></div>' : '<div class="empty-state">No exam simulations recorded yet.</div>';
+    const feedbackMarkup = examFeedback.length ? examFeedback.slice(0, 40).map(item => {
+      const awarded = Number(item.marks_awarded || 0);
+      const max = Number(item.marks || 0);
+      return '<div style="padding:13px;border:1px solid var(--border);border-radius:12px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:12px"><strong>' + escapeHTML(item.exam_title || "Exam question") + ' · Q' + escapeHTML(item.position) + '</strong><strong>' + awarded.toFixed(1) + ' / ' + max.toFixed(1) + ' marks</strong></div>' +
+        '<p style="line-height:1.6;font-size:12px">' + escapeHTML(item.prompt || "") + '</p>' +
+        '<div class="muted" style="font-size:10px">Student response</div><p style="white-space:pre-wrap;font-size:12px">' + escapeHTML(item.student_answer || "No response") + '</p>' +
+        (item.feedback ? '<div style="background:var(--surface-2);padding:11px;border-radius:10px;font-size:12px;line-height:1.6">' + escapeHTML(item.feedback) + '</div>' : '') +
+        (item.correct_answer ? '<p class="muted" style="font-size:11px;margin-bottom:0">Model answer: ' + escapeHTML(item.correct_answer) + '</p>' : '') + '</div>';
+    }).join("") : '<div class="empty-state">Detailed examiner feedback will appear here after a paper has been graded.</div>';
+    const mistakeMarkup = mistakes.length ? mistakes.map(item => '<div style="padding:13px;border:1px solid var(--border);border-radius:12px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>' + escapeHTML(item.topic || "Revision question") + '</strong><span class="muted" style="font-size:10px">' + (item.understood_at ? "Understood" : "Needs review") + ' · ' + Number(item.occurrence_count || 1) + ' attempt(s)</span></div><p style="font-size:12px;line-height:1.6">' + escapeHTML(item.question_prompt || "") + '</p><div style="font-size:11px;color:var(--danger)">Student answer: ' + escapeHTML(item.student_answer || "—") + '</div><div style="font-size:11px;margin-top:6px">Correct answer: ' + escapeHTML(item.correct_answer || "—") + '</div>' + (item.explanation ? '<p class="muted" style="font-size:11px;line-height:1.6">' + escapeHTML(item.explanation) + '</p>' : '') + '<div class="muted" style="font-size:10px">Last missed: ' + date(item.last_missed_at) + '</div></div>').join("") : '<div class="empty-state">No saved mistakes. Great work!</div>';
+    $("studentDetailContent").innerHTML =
+      '<div class="stats-grid" style="margin-bottom:20px">' + cards.map(([label,value,note,tone]) => '<div class="stat-card"><div class="stat-top"><div class="stat-icon ' + tone + '"><i class="fa-solid fa-chart-simple"></i></div></div><h3>' + escapeHTML(value) + '</h3><p>' + escapeHTML(label) + '</p><small class="muted">' + escapeHTML(note) + '</small></div>').join("") + '</div>' +
+      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Topic mastery and areas for support</h3><p class="panel-subtitle">Mastery is based on recorded practice answers. 80% or above is considered mastered.</p>' + topicMarkup + '</div>' +
+      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Quiz history</h3><p class="panel-subtitle">Most recent 25 completed quizzes.</p>' + quizMarkup + '</div>' +
+      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Exam simulation history</h3><p class="panel-subtitle">Includes submitted and graded examination attempts.</p>' + examMarkup + '</div>' +
+      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Examiner feedback by question</h3><p class="panel-subtitle">Marks and feedback from the available marking records.</p>' + feedbackMarkup + '</div>' +
+      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Mistake notebook</h3><p class="panel-subtitle">The latest 30 recorded mistakes and explanations.</p>' + mistakeMarkup + '</div>';
+  }
+
+  $("analyticsStudentList").addEventListener("click", event => {
+    const button = event.target.closest("[data-student-id]");
+    if (button) openTeacherStudentProfile(button.dataset.studentId);
+  });
+  $("backToAnalyticsBtn").addEventListener("click", () => {
+    $("analyticsStudentDetail").style.display = "none";
+    $("analyticsListPanel").style.display = "block";
+  });
   $("refreshAnalyticsBtn").addEventListener("click", loadTeacherAnalytics);
   $("analyticsGradeFilter").addEventListener("change", loadTeacherAnalytics);
   $("analyticsSearch").addEventListener("input", renderTeacherAnalytics);
