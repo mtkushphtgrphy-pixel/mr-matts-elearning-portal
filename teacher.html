@@ -1329,6 +1329,38 @@
           <label>Quiz Description</label>
           <input class="field" id="quizDescription" placeholder="Instructions or overview for students">
         </div>
+        <div class="form-group full" style="border:1px solid var(--border-color,#e5e7eb);border-radius:12px;padding:14px">
+          <strong>Question source &amp; attribution</strong>
+          <p class="hint">Use original exam-style questions informed by public syllabuses, specimen materials or openly licensed resources. Do not paste restricted Cambridge/IB past-paper content unless you have written permission or an applicable school licence.</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="quizSourceType">Source type</label>
+              <select class="select" id="quizSourceType">
+                <option value="teacher_created">Teacher-created</option>
+                <option value="original_exam_style">Original exam-style (informed by public sources)</option>
+                <option value="open_licensed">Openly licensed / public domain</option>
+                <option value="authorised_past_paper">Authorised past-paper material</option>
+                <option value="official_reference_only">Official paper used as reference only</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="quizSourceTitle">Source / reference title</label>
+              <input class="field" id="quizSourceTitle" placeholder="e.g. Cambridge IGCSE Biology syllabus">
+            </div>
+            <div class="form-group full">
+              <label for="quizSourceUrl">Source URL</label>
+              <input class="field" id="quizSourceUrl" type="url" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label for="quizSourceLicence">Licence / permission basis</label>
+              <input class="field" id="quizSourceLicence" placeholder="e.g. CC BY 4.0, public domain, school licence">
+            </div>
+            <div class="form-group">
+              <label for="quizSourceAttribution">Attribution / permission notes</label>
+              <input class="field" id="quizSourceAttribution" placeholder="Required credit or permission details">
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="section-heading">
@@ -2478,6 +2510,14 @@
       $("quizSubject").value = String(quiz.subject || "").toLowerCase();
       $("quizTopic").value = quiz.topic || "";
       $("quizDescription").value = quiz.description || "";
+      const { data: sourceMeta } = await supabase.from("quiz_source_metadata").select("*").eq("quiz_id", quiz.id).maybeSingle();
+      if (sourceMeta) {
+        $("quizSourceType").value = sourceMeta.source_type || "teacher_created";
+        $("quizSourceTitle").value = sourceMeta.source_title || "";
+        $("quizSourceUrl").value = sourceMeta.source_url || "";
+        $("quizSourceLicence").value = sourceMeta.licence_basis || "";
+        $("quizSourceAttribution").value = sourceMeta.attribution_notes || "";
+      }
     }
 
     showModal("quizModal");
@@ -2700,6 +2740,18 @@
     const subject = $("quizSubject").value;
     const topic = $("quizTopic").value.trim();
     const description = $("quizDescription").value.trim();
+    const sourceType = $("quizSourceType").value || "teacher_created";
+    const sourceTitle = $("quizSourceTitle").value.trim();
+    const sourceUrl = $("quizSourceUrl").value.trim();
+    const sourceLicence = $("quizSourceLicence").value.trim();
+    const sourceAttribution = $("quizSourceAttribution").value.trim();
+
+    if (sourceUrl && !/^https:\/\//i.test(sourceUrl)) {
+      throw new Error("Please use a secure https:// URL for the source reference.");
+    }
+    if (["open_licensed", "authorised_past_paper"].includes(sourceType) && !sourceLicence) {
+      throw new Error("Please record the licence or permission basis for reusable past-paper/open material.");
+    }
 
     if (!title || !["biology", "chemistry"].includes(subject) || !ALLOWED_GRADES.includes(grade)) {
       throw new Error("Please complete the quiz title, supported subject and grade.");
@@ -2822,6 +2874,18 @@
         });
 
       if (keyInsertError) throw keyInsertError;
+
+      const { error: sourceMetaError } = await supabase
+        .from("quiz_source_metadata")
+        .upsert({
+          quiz_id: quizId,
+          source_type: sourceType,
+          source_title: sourceTitle || null,
+          source_url: sourceUrl || null,
+          licence_basis: sourceLicence || null,
+          attribution_notes: sourceAttribution || null
+        }, { onConflict: "quiz_id" });
+      if (sourceMetaError) throw sourceMetaError;
       return quizId;
     } catch (error) {
       if (createdContentId) {
