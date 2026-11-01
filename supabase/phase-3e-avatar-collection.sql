@@ -7,17 +7,11 @@ begin;
 
 -- Replace the old Diamond label with the new Elite tier while retaining
 -- existing skin slugs so equipped/unlocked student records remain valid.
+-- First migrate legacy values while the old constraints are absent.
 alter table public.achievement_definitions
   drop constraint if exists achievement_definitions_reward_skin_tier_check;
-alter table public.achievement_definitions
-  add constraint achievement_definitions_reward_skin_tier_check
-  check (reward_skin_tier is null or reward_skin_tier in ('bronze','silver','gold','elite','special'));
-
 alter table public.avatar_skins
   drop constraint if exists avatar_skins_tier_check;
-alter table public.avatar_skins
-  add constraint avatar_skins_tier_check
-  check (tier in ('base','bronze','silver','gold','elite','special'));
 
 update public.achievement_definitions
 set reward_skin_tier = 'elite'
@@ -30,6 +24,15 @@ set tier = 'elite',
     display_order = 4,
     is_active = true
 where tier = 'diamond';
+
+-- Apply the new allowed tier values only after all Diamond values are converted.
+alter table public.achievement_definitions
+  add constraint achievement_definitions_reward_skin_tier_check
+  check (reward_skin_tier is null or reward_skin_tier in ('bronze','silver','gold','elite','special'));
+
+alter table public.avatar_skins
+  add constraint avatar_skins_tier_check
+  check (tier in ('base','bronze','silver','gold','elite','special'));
 
 -- Retire the old low-threshold outfit rewards. Historical unlocked outfits
 -- remain in each student's collection, but new rewards use the new ladder.
