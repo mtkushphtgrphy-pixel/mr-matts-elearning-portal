@@ -1534,6 +1534,21 @@
     .quiz-complete { text-align:center; padding:30px 15px; }
     .quiz-complete h2 { font-family:"Plus Jakarta Sans",sans-serif; }
     .quiz-complete-score { font-size:34px; font-weight:800; color:var(--primary); margin:12px; }
+    .exam-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin:20px 0; }
+    .exam-settings-grid .full { grid-column:1/-1; }
+    .exam-setup-footer,.exam-runner-head,.exam-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .exam-runner-head { margin-bottom:18px; }
+    .exam-timer { font-weight:800; font-variant-numeric:tabular-nums; padding:9px 13px; border-radius:10px; background:var(--surface-soft); }
+    .exam-timer.expired { color:#b54735; background:#fff0e9; }
+    .exam-question { border:1px solid var(--line); border-radius:15px; padding:20px; margin:16px 0; }
+    .exam-question h3 { font-size:15px; line-height:1.65; margin:12px 0 20px; }
+    .exam-question-meta { color:var(--muted); font-size:10px; display:flex; gap:10px; flex-wrap:wrap; }
+    .exam-choice { width:100%; text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--text); padding:12px 14px; border-radius:11px; margin:6px 0; cursor:pointer; }
+    .exam-choice.selected { border-color:var(--primary); background:var(--primary-soft); }
+    .exam-result-row { border-bottom:1px solid var(--line); padding:14px 0; }
+    .exam-result-row p { font-size:11px; line-height:1.6; margin:7px 0; }
+    .exam-score { font-size:34px; font-weight:800; color:var(--primary); }
+    @media(max-width:640px) { .exam-settings-grid { grid-template-columns:1fr; } .exam-settings-grid .full { grid-column:auto; } }
     .mastery-list,.mistakes-list { display:flex; flex-direction:column; gap:11px; }
     .mastery-item { padding:13px; border:1px solid var(--line); border-radius:13px; background:var(--surface-soft); }
     .mastery-item-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:9px; }
@@ -1742,6 +1757,7 @@
         <button class="nav-button active" data-page="dashboard" data-tooltip="Dashboard" aria-label="Dashboard">⌂</button>
         <button class="nav-button" data-page="subjects" data-tooltip="Subject" aria-label="Subject">▦</button>
         <button class="nav-button" data-page="quizzes" data-tooltip="Quizzes" aria-label="Quizzes">▤</button>
+        <button class="nav-button" data-page="exams" data-tooltip="Exam simulations" aria-label="Exam simulations">▧</button>
         <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress">◔</button>
         <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision">✎</button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
@@ -2003,6 +2019,22 @@
         </div>
 
         <div id="quiz-list" class="resource-grid"></div>
+      </section>
+
+      <!-- EXAM SIMULATIONS -->
+      <section id="page-exams" class="page-view">
+        <div class="page-heading"><p class="eyebrow">EXAM PRACTICE</p><h1>Exam simulations</h1><p id="exam-intro">Prepare under exam-style conditions, then review your performance.</p></div>
+        <div id="exam-setup" class="panel exam-setup">
+          <div class="section-heading"><div><p class="eyebrow">BUILD YOUR PRACTICE PAPER</p><h2 id="exam-style-title">Your exam format</h2></div><span class="activity-label" id="exam-subject-label"></span></div>
+          <p class="progress-note">Questions are selected from your teacher's published question bank. Your paper is fixed when you begin. These are practice simulations, not official examination papers.</p>
+          <div class="exam-settings-grid">
+            <div class="form-group"><label for="exam-question-count">Number of questions</label><select id="exam-question-count" class="field"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option></select></div>
+            <div class="form-group"><label for="exam-duration">Time limit</label><select id="exam-duration" class="field"><option value="null">Untimed</option><option value="1800">30 minutes</option><option value="2700">45 minutes</option><option value="3600" selected>60 minutes</option><option value="5400">90 minutes</option><option value="7200">120 minutes</option></select></div>
+            <div class="form-group full"><label for="exam-topics">Topics (optional)</label><input id="exam-topics" class="field" placeholder="Leave blank for all topics, or separate topics with commas"></div>
+          </div>
+          <div class="exam-setup-footer"><span id="exam-bank-note" class="muted">Questions are drawn from published quizzes for your grade and subject.</span><button id="exam-start-button" class="btn btn-primary">Build my practice paper →</button></div>
+        </div>
+        <div id="exam-resume-panel" class="panel hidden"></div><div id="exam-runner" class="panel hidden"></div><div id="exam-result" class="panel hidden"></div>
       </section>
 
       <!-- PROGRESS -->
@@ -2821,7 +2853,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "progress", "revision", "announcements", "library"];
+      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "announcements", "library"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -2838,6 +2870,7 @@
         dashboard: "Dashboard",
         subjects: "My subject",
         quizzes: "Quizzes",
+        exams: "Exam simulations",
         progress: "My progress",
         revision: "My revision",
         announcements: "Announcements",
@@ -3190,6 +3223,10 @@
     let studentMistakes = [];
     let topicMastery = [];
     let revisionTablesReady = true;
+    let activeExam = null;
+    let examQuestionIndex = 0;
+    let examAnswers = {};
+    let examTimerInterval = null;
     let activeQuiz = null;
     let activeQuizQuestions = [];
     let activeQuizAttemptId = null;
@@ -3294,6 +3331,116 @@
         <div class="progress-tile"><small>Quiz attempts</small><strong>${completed.length}</strong><span>Completed attempts</span></div>
         <div class="progress-tile"><small>Question accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${answered.length} questions answered</span></div>
         <div class="progress-tile"><small>Questions mastered</small><strong>${mastered}</strong><span>Answered correctly at least once</span></div>`;
+    }
+
+    function initialiseExamPage() {
+      const grade=Number(profile.grade), subject=grade===9?'Biology':'Chemistry', style=grade===9?'IGCSE':'IB';
+      $('#exam-style-title').textContent=`${style}-style ${subject}`;
+      $('#exam-subject-label').textContent=`GRADE ${grade} · ${subject.toUpperCase()}`;
+      $('#exam-intro').textContent=`Practise ${subject} using a ${style}-style format, then review your results.`;
+      $('#exam-bank-note').textContent=`Only published ${subject} questions for Grade ${grade} are included.`;
+      loadResumableExam();
+    }
+
+    async function loadResumableExam() {
+      const panel=$('#exam-resume-panel'); panel.classList.add('hidden');
+      const {data,error}=await supabase.from('exam_attempts').select('id,title,question_count,duration_seconds,started_at,exam_style,subject')
+        .eq('student_id',currentUser.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1);
+      if(error){console.warn('Could not check unfinished exam:',error.message);return;}
+      if(!data?.length)return;
+      const item=data[0];
+      panel.innerHTML=`<div class="section-heading"><div><p class="eyebrow">UNFINISHED PAPER</p><h2>Continue your exam?</h2></div></div><p>${escapeHTML(item.title)} · ${Number(item.question_count)} questions</p><button class="btn btn-primary" id="exam-resume-button">Resume exam →</button>`;
+      panel.classList.remove('hidden'); $('#exam-resume-button').addEventListener('click',()=>resumeExam(item.id));
+    }
+
+    async function resumeExam(attemptId) {
+      try{
+        const {data:a,error:ae}=await supabase.from('exam_attempts').select('id,title,question_count,duration_seconds,started_at,exam_style,subject,status').eq('id',attemptId).single();
+        if(ae)throw ae;
+        const {data:qs,error:qe}=await supabase.from('exam_attempt_questions').select('id,position,marks,question_snapshot').eq('exam_attempt_id',attemptId).order('position');
+        if(qe)throw qe;
+        const ids=(qs||[]).map(q=>q.id);let answerMap={};
+        if(ids.length){const {data:rs,error:re}=await supabase.from('exam_attempt_responses').select('exam_attempt_question_id,student_answer').in('exam_attempt_question_id',ids);if(re)throw re;(rs||[]).forEach(x=>answerMap[x.exam_attempt_question_id]=x.student_answer||'');}
+        activeExam={...a,attempt_id:a.id,questions:(qs||[]).map(q=>({id:q.id,position:q.position,marks:q.marks,...q.question_snapshot}))};
+        examAnswers=answerMap;examQuestionIndex=0;$('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-runner').classList.remove('hidden');renderExamQuestion();startExamClock();
+      }catch(e){showToast(e.message||'Unable to resume this exam.');}
+    }
+
+    async function startExamSimulation() {
+      const button=$('#exam-start-button');button.disabled=true;button.textContent='Building your paper…';
+      try{
+        const topics=$('#exam-topics').value.split(',').map(x=>x.trim()).filter(Boolean);
+        const {data,error}=await supabase.rpc('start_exam_simulation',{
+          p_question_count:Number($('#exam-question-count').value),
+          p_duration_seconds:$('#exam-duration').value==='null'?null:Number($('#exam-duration').value),
+          p_topics:topics
+        });
+        if(error)throw error;
+        if(!data?.attempt_id||!Array.isArray(data.questions)||!data.questions.length)throw new Error('The exam paper could not be created.');
+        activeExam={...data,attempt_id:data.attempt_id,questions:data.questions};examAnswers={};examQuestionIndex=0;
+        $('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-result').classList.add('hidden');$('#exam-runner').classList.remove('hidden');
+        renderExamQuestion();startExamClock();
+      }catch(e){console.error('Exam start error:',e);showToast(e.message||'Could not build your exam paper.');}
+      finally{button.disabled=false;button.textContent='Build my practice paper →';}
+    }
+
+    function examRemainingSeconds(){
+      if(!activeExam?.duration_seconds)return null;
+      return Math.max(0,Math.ceil((new Date(activeExam.started_at).getTime()+Number(activeExam.duration_seconds)*1000-Date.now())/1000));
+    }
+    function formatExamTime(n){if(n===null)return 'UNTIMED';n=Math.max(0,n);return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+    function updateExamClock(){const el=$('#exam-timer');if(!el)return;const n=examRemainingSeconds();el.textContent=formatExamTime(n);el.classList.toggle('expired',n===0);}
+    function startExamClock(){
+      if(examTimerInterval)clearInterval(examTimerInterval);updateExamClock();
+      if(activeExam?.duration_seconds)examTimerInterval=setInterval(()=>{updateExamClock();if(examRemainingSeconds()===0)submitExamSimulation(true);},1000);
+    }
+
+    function renderExamQuestion(){
+      const q=activeExam?.questions?.[examQuestionIndex];if(!q)return;
+      const options=safeOptions(q.options),saved=examAnswers[q.id]??'';
+      let control='';
+      if(q.question_type==='mcq'||q.question_type==='true_false'){
+        const choices=q.question_type==='true_false'&&!options.length?[{value:'True',label:'True'},{value:'False',label:'False'}]:options;
+        control=choices.map(o=>`<button type="button" class="exam-choice ${String(saved)===String(o.value)?'selected':''}" data-exam-choice="${escapeHTML(o.value)}">${escapeHTML(o.label)}</button>`).join('');
+      }else control=`<textarea id="exam-short-answer" class="field" rows="4" placeholder="Write your answer here…">${escapeHTML(saved)}</textarea>`;
+      const progress=Math.round((examQuestionIndex+1)/activeExam.questions.length*100);
+      $('#exam-runner').innerHTML=`<div class="exam-runner-head"><div><p class="eyebrow">${escapeHTML(activeExam.exam_style)} · ${escapeHTML(activeExam.subject)}</p><strong>Question ${examQuestionIndex+1} of ${activeExam.questions.length}</strong></div><div class="exam-timer" id="exam-timer">${formatExamTime(examRemainingSeconds())}</div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <article class="exam-question"><div class="exam-question-meta"><span>${escapeHTML(q.topic||'General topic')}</span><span>${Number(q.marks||1)} mark(s)</span></div><h3>${escapeHTML(q.prompt||'Question')}</h3>${control}</article>
+        <div class="exam-navigation"><button class="btn btn-secondary" id="exam-previous" ${examQuestionIndex===0?'disabled':''}>← Previous</button><span class="muted">${Object.values(examAnswers).filter(x=>String(x).trim()).length} answered</span>${examQuestionIndex===activeExam.questions.length-1?'<button class="btn btn-primary" id="exam-submit">Submit exam</button>':'<button class="btn btn-primary" id="exam-next">Save & next →</button>'}</div>`;
+      updateExamClock();
+    }
+
+    async function saveCurrentExamAnswer(){
+      const q=activeExam.questions[examQuestionIndex],field=$('#exam-short-answer');
+      const answer=field?field.value:(examAnswers[q.id]??'');examAnswers[q.id]=answer;
+      const {error}=await supabase.rpc('save_exam_response',{p_exam_attempt_id:activeExam.attempt_id,p_exam_question_id:q.id,p_answer:answer});
+      if(error)throw error;
+    }
+    async function moveExamQuestion(delta){
+      try{await saveCurrentExamAnswer();examQuestionIndex=Math.max(0,Math.min(activeExam.questions.length-1,examQuestionIndex+delta));renderExamQuestion();}
+      catch(e){showToast(e.message||'Your answer could not be saved.');}
+    }
+    async function submitExamSimulation(auto=false){
+      if(!activeExam||activeExam.submitting)return;activeExam.submitting=true;
+      try{
+        if(examTimerInterval){clearInterval(examTimerInterval);examTimerInterval=null;}
+        const q=activeExam.questions[examQuestionIndex],field=$('#exam-short-answer');
+        if(q&&field)examAnswers[q.id]=field.value;
+        if(q&&examRemainingSeconds()!==0){
+          const {error:saveError}=await supabase.rpc('save_exam_response',{p_exam_attempt_id:activeExam.attempt_id,p_exam_question_id:q.id,p_answer:examAnswers[q.id]??''});
+          if(saveError)throw saveError;
+        }
+        const {data,error}=await supabase.rpc('submit_exam_simulation',{p_exam_attempt_id:activeExam.attempt_id});
+        if(error)throw error;renderExamResult(data,auto);
+      }catch(e){console.error('Exam submission error:',e);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
+    }
+    function renderExamResult(result,auto=false){
+      if(examTimerInterval){clearInterval(examTimerInterval);examTimerInterval=null;}
+      $('#exam-runner').classList.add('hidden');const target=$('#exam-result'),pct=Number(result.percentage)||0;
+      target.innerHTML=`<div class="page-heading"><p class="eyebrow">SIMULATION COMPLETE</p><h2>${auto?'Time is up — your paper was submitted':'Your results are ready'}</h2><div class="exam-score">${Number(result.score||0)} / ${Number(result.max_score||0)}</div><p>${pct.toFixed(1)}% · ${Number(result.correct_count||0)} of ${Number(result.question_count||activeExam.questions.length)} questions fully correct</p><p class="progress-note">This is an automatically marked practice score. Written answers are checked against teacher-accepted answers; it is not an official IGCSE or IB grade.</p><button class="btn btn-primary" id="exam-new-paper">Build another paper</button></div>
+      <div class="exam-review-list">${(result.results||[]).map(x=>`<article class="exam-result-row"><div class="exam-question-meta"><strong>Question ${x.position}</strong><span>${x.correct?'✓ Correct':'Review this answer'} · ${Number(x.marks_awarded||0)}/${Number(x.marks||0)} marks</span></div><p><strong>${escapeHTML(x.prompt||'Question')}</strong></p><p>Your answer: ${escapeHTML(x.student_answer||'Not answered')}</p><p>Expected answer: ${escapeHTML(x.correct_answer||'Not available')}</p><p>${escapeHTML(x.feedback||'')}</p></article>`).join('')}</div>`;
+      target.classList.remove('hidden');activeExam=null;loadResumableExam();
     }
 
     async function loadRevisionData() {
@@ -3735,6 +3882,7 @@
         await loadResources();
         await Promise.all([loadPublishedQuizzes(), loadAnnouncements(), loadRemoteActivity(), loadQuizProgress()]);
         await loadRevisionData();
+        initialiseExamPage();
         renderQuoteAndReminder();
         renderAll();
         $('#loading-screen').classList.add('hidden');
@@ -3777,6 +3925,20 @@
     $("#library-sort").addEventListener("change", renderLibrary);
     $("#quiz-search").addEventListener("input", renderQuizzes);
     $("#mistake-filter").addEventListener("change", renderMistakes);
+    $('#exam-start-button').addEventListener('click',startExamSimulation);
+    $('#exam-runner').addEventListener('click',event=>{
+      const choice=event.target.closest('[data-exam-choice]');
+      if(choice){const q=activeExam?.questions?.[examQuestionIndex];if(q){examAnswers[q.id]=choice.dataset.examChoice;renderExamQuestion();}return;}
+      if(event.target.closest('#exam-previous'))moveExamQuestion(-1);
+      if(event.target.closest('#exam-next'))moveExamQuestion(1);
+      if(event.target.closest('#exam-submit'))submitExamSimulation(false);
+    });
+    $('#exam-runner').addEventListener('input',event=>{
+      if(event.target.id==='exam-short-answer'&&activeExam){examAnswers[activeExam.questions[examQuestionIndex].id]=event.target.value;}
+    });
+    $('#exam-result').addEventListener('click',event=>{
+      if(event.target.closest('#exam-new-paper')){$('#exam-result').classList.add('hidden');$('#exam-setup').classList.remove('hidden');$('#exam-resume-panel').classList.add('hidden');}
+    });
     $("#revision-refresh").addEventListener("click", loadRevisionData);
     $("#mistakes-list").addEventListener("click", event => {
       const button = event.target.closest("[data-mark-understood]");
