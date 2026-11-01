@@ -3489,7 +3489,7 @@
           finalResult=aiResult;
         }catch(markError){
           console.error('AI exam marking error:',markError);
-          markingWarning='AI marking of written responses could not be completed. The displayed result may be provisional; please retry submission or ask your teacher to review it.';
+          markingWarning='AI marking of written responses could not be completed. The displayed result is provisional; please ask your teacher to review it before treating it as final.';
         }
         renderExamResult(finalResult,auto,markingWarning);
       }catch(e){console.error('Exam submission error:',e);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
