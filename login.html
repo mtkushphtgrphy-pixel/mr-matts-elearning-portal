@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -194,12 +193,14 @@
 
     <form id="loginForm">
       <div class="field">
-        <label for="email">Email address</label>
+        <label for="username">Username or teacher email</label>
         <input
-          id="email"
-          type="email"
-          placeholder="Enter your email"
+          id="username"
+          type="text"
+          placeholder="Enter your username"
           autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
           required
         />
       </div>
@@ -232,8 +233,11 @@
   <script type="module">
     import { supabase } from "./supabase.js";
 
+    const STUDENT_EMAIL_DOMAIN =
+      "@students.mrmatts-portal.invalid";
+
     const form = document.getElementById("loginForm");
-    const emailInput = document.getElementById("email");
+    const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
     const submitButton = document.getElementById("submitButton");
     const message = document.getElementById("message");
@@ -250,7 +254,7 @@
       togglePassword.textContent = showing ? "Show" : "Hide";
     });
 
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
       submitButton.disabled = true;
@@ -259,39 +263,88 @@
       message.textContent = "";
 
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: emailInput.value.trim(),
-          password: passwordInput.value
-        });
+        const enteredUsername = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!enteredUsername) {
+          throw new Error("Please enter your username.");
+        }
+
+        // Existing teacher email login remains supported.
+        // Student usernames are converted into internal email addresses.
+        let loginEmail;
+
+        if (enteredUsername.includes("@")) {
+          loginEmail = enteredUsername.toLowerCase();
+        } else {
+          const normalizedUsername = enteredUsername.toLowerCase();
+
+          if (!/^[a-z0-9._-]{3,40}$/.test(normalizedUsername)) {
+            throw new Error(
+              "Username must be 3–40 characters and use only letters, numbers, dots, underscores or hyphens."
+            );
+          }
+
+          loginEmail = normalizedUsername + STUDENT_EMAIL_DOMAIN;
+        }
+
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email: loginEmail,
+            password
+          });
 
         if (error) throw error;
 
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("display_name, role")
-          .eq("id", data.user.id)
-          .maybeSingle();
+        const { data: profile, error: profileError } =
+          await supabase
+            .from("profiles")
+            .select("display_name, role, grade")
+            .eq("id", data.user.id)
+            .maybeSingle();
 
         if (profileError) {
-          showMessage(
-            "Your account is authenticated, but we couldn't retrieve your profile role. " +
-            "We'll check the profile permissions in the next step.",
-            "error"
-          );
-        } else if (!profile) {
-          showMessage(
-            "You signed in, but no matching portal profile was found. Please contact your teacher.",
-            "error"
-          );
-        } else {
-          const displayName = profile.display_name || "there";
-          const role = profile.role || "user";
-
-          showMessage(
-            `Welcome, ${displayName}! You're signed in as ${role}. Your account is connected successfully.`,
-            "success"
+          throw new Error(
+            "Your login succeeded, but your portal profile could not be loaded. Please contact your teacher."
           );
         }
+
+        if (!profile) {
+          throw new Error(
+            "No portal profile was found for this account. Please contact your teacher."
+          );
+        }
+
+        if (profile.role === "teacher") {
+          showMessage(
+            `Welcome, ${profile.display_name || "Teacher"}! Opening your teacher dashboard...`,
+            "success"
+          );
+
+          window.location.replace("./teacher.html");
+          return;
+        }
+
+        if (profile.role === "student") {
+          if (![9, 11].includes(Number(profile.grade))) {
+            throw new Error(
+              "Your account does not have a valid grade assigned. Please contact your teacher."
+            );
+          }
+
+          showMessage(
+            `Welcome, ${profile.display_name || "Student"}! Opening your Grade ${profile.grade} dashboard...`,
+            "success"
+          );
+
+          window.location.replace("./student.html");
+          return;
+        }
+
+        throw new Error(
+          "This account does not have an authorised portal role."
+        );
+
       } catch (error) {
         showMessage(
           error.message || "Unable to sign in. Please try again.",
@@ -304,4 +357,4 @@
     });
   </script>
 </body>
-</html>
+</html>\ a
