@@ -4120,22 +4120,39 @@
       if (event.target.closest('#quiz-close-complete')) closePreview();
     });
 
-    // Replace the original initialiser with the database-connected version.
+    // Keep startup responsive: independent Supabase reads run together, and a
+    // stalled request cannot leave the student behind an endless loading screen.
+    function withStartupTimeout(promise, label, timeoutMs = 12000) {
+      let timer;
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(label + ' did not respond within ' + (timeoutMs / 1000) + ' seconds.')), timeoutMs);
+        })
+      ]).finally(() => clearTimeout(timer));
+    }
+
+    // Database-connected student portal initialiser.
     async function initialisePortal() {
       try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } = await withStartupTimeout(
+          supabase.auth.getSession(), 'Your sign-in session', 12000
+        );
         if (sessionError) throw sessionError;
         const session = sessionData.session;
         if (!session) { window.location.href = 'index.html'; return; }
         currentUser = session.user;
-        const { data: profileData, error: profileError } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+        const { data: profileData, error: profileError } = await withStartupTimeout(
+          supabase.from('profiles').select('*').eq('id', currentUser.id).single(),
+          'Your student profile', 12000
+        );
         if (profileError) throw profileError;
         profile = profileData;
         if (profile.role === 'teacher') { window.location.href = 'teacher.html'; return; }
         if (profile.role !== 'student') { await supabase.auth.signOut(); window.location.href = 'index.html'; return; }
         if (![9,11].includes(Number(profile.grade))) throw new Error('Your student profile does not have a valid grade assigned. Please contact Mr. Matt.');
         const displayName = (profile.display_name || profile.username || 'Student').trim();
-        const nameParts = displayName.split(/\s+/).filter(Boolean);
+        const nameParts = displayName.split(/\\s+/).filter(Boolean);
         const preferredName = nameParts[nameParts.length - 1] || 'Student';
         $('#student-name').textContent = displayName;
         $('#welcome-name').textContent = preferredName;
@@ -4143,16 +4160,43 @@
         $('#student-grade').textContent = `Grade ${profile.grade}`;
         applyTheme(profile.grade);
         loadActivity();
-        await loadResources();
-        await Promise.all([loadPublishedQuizzes(), loadAnnouncements(), loadRemoteActivity(), loadQuizProgress()]);
-        await loadRevisionData();
-        await loadAchievements();
+
+        // Independent reads run concurrently rather than serially.
+        const startupIssues = [];
+        const startupTasks = [
+          ['learning resources', loadResources()],
+          ['published quizzes', loadPublishedQuizzes()],
+          ['announcements', loadAnnouncements()],
+          ['learning activity', loadRemoteActivity()],
+          ['quiz progress', loadQuizProgress()],
+          ['revision records', loadRevisionData()],
+          ['achievements', loadAchievements()]
+        ];
+        await Promise.all(startupTasks.map(async ([label, task]) => {
+          try {
+            await withStartupTimeout(task, label);
+          } catch (error) {
+            console.warn('Dashboard startup: ' + label + ' could not be loaded:', error);
+            startupIssues.push(label);
+            if (label === 'revision records') {
+              revisionTablesReady = false;
+              studentMistakes = [];
+              topicMastery = [];
+              renderRevisionData();
+            }
+          }
+        }));
+
         initialiseExamPage();
         renderQuoteAndReminder();
+        renderRevisionData();
         renderAll();
         $('#loading-screen').classList.add('hidden');
         $('#portal').classList.remove('hidden');
         startActiveTimer();
+        if (startupIssues.length) {
+          showToast('Your dashboard is ready. Some learning data could not load; refresh to try again.');
+        }
       } catch (error) {
         console.error('Portal initialisation error:', error);
         $('#loading-screen').innerHTML = `<div class="loading-card"><div class="loading-mark">MM</div><strong>Unable to load your learning space</strong><p>${escapeHTML(error.message || 'Something went wrong. Please try again.')}</p><button class="btn btn-primary" id="retry-portal">Try again</button></div>`;
