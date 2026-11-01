@@ -18,81 +18,75 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  function errorResponse(message, status, details = {}) {
-    return json({
-      error: message,
-      details
-    }, status);
-  }
-
   try {
     // 1. CONFIGURATION
 
-    const SUPABASE_URL = env.SUPABASE_URL?.replace(/\/+$/, "");
-    const ANON_KEY = env.SUPABASE_ANON_KEY;
-    const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+    const URL = env.SUPABASE_URL?.replace(/\/+$/, "");
+    const ANON = env.SUPABASE_ANON_KEY;
+    const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
 
-    if (!SUPABASE_URL || !ANON_KEY || !SERVICE_KEY) {
-      return errorResponse("Missing Supabase configuration.", 500);
+    if (!URL || !ANON || !SERVICE) {
+      return json({
+        error: "Missing Supabase environment variables."
+      }, 500);
     }
 
     const adminHeaders = {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`
+      apikey: SERVICE,
+      Authorization: `Bearer ${SERVICE}`
     };
 
-    // 2. AUTHENTICATION
+    // 2. VERIFY TEACHER SESSION
 
     const authorization = request.headers.get("Authorization");
 
     if (!authorization?.startsWith("Bearer ")) {
-      return errorResponse("Please sign in again.", 401);
+      return json({
+        error: "Please sign in again."
+      }, 401);
     }
 
-    const accessToken = authorization.slice(7);
+    const token = authorization.slice(7);
 
-    const authResponse = await fetch(
-      `${SUPABASE_URL}/auth/v1/user`,
-      {
-        headers: {
-          apikey: ANON_KEY,
-          Authorization: `Bearer ${accessToken}`
-        }
+    const authResponse = await fetch(`${URL}/auth/v1/user`, {
+      headers: {
+        apikey: ANON,
+        Authorization: `Bearer ${token}`
       }
-    );
+    });
 
     if (!authResponse.ok) {
-      return errorResponse(
-        "Teacher authentication failed.",
-        authResponse.status,
-        await readResponse(authResponse)
-      );
+      return json({
+        error: "Teacher authentication failed.",
+        details: await readResponse(authResponse)
+      }, authResponse.status);
     }
 
     const teacher = await readResponse(authResponse);
 
     if (!teacher?.id) {
-      return errorResponse("Could not identify teacher.", 401);
+      return json({
+        error: "Could not identify teacher."
+      }, 401);
     }
 
     // 3. VERIFY TEACHER ROLE
 
     const teacherResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(teacher.id)}&select=role`,
+      `${URL}/rest/v1/profiles?id=eq.${encodeURIComponent(teacher.id)}&select=role`,
       {
         headers: {
-          apikey: ANON_KEY,
-          Authorization: `Bearer ${accessToken}`
+          apikey: ANON,
+          Authorization: `Bearer ${token}`
         }
       }
     );
 
     if (!teacherResponse.ok) {
-      return errorResponse(
-        "Could not verify teacher permissions.",
-        teacherResponse.status,
-        await readResponse(teacherResponse)
-      );
+      return json({
+        error: "Could not verify teacher permissions.",
+        details: await readResponse(teacherResponse)
+      }, teacherResponse.status);
     }
 
     const teacherProfiles = await readResponse(teacherResponse);
@@ -102,76 +96,102 @@ export async function onRequestPost({ request, env }) {
       teacherProfiles.length === 0 ||
       teacherProfiles[0].role !== "teacher"
     ) {
-      return errorResponse("Only teachers can create accounts.", 403);
+      return json({
+        error: "Only teachers can create student accounts."
+      }, 403);
     }
 
-    // 4. READ STUDENT DETAILS
+    // 4. READ REQUEST
 
     let body;
 
     try {
       body = await request.json();
     } catch {
-      return errorResponse("Invalid request data.", 400);
+      return json({
+        error: "Invalid request data."
+      }, 400);
     }
 
-    const username = String(body.username || "").trim().toLowerCase();
+    const username = String(body.username || "")
+      .trim()
+      .toLowerCase();
+
     const password = String(body.password || "");
     const displayName = String(body.display_name || "").trim();
     const grade = Number(body.grade);
 
-    // 5. VALIDATE
+    // 5. VALIDATION
 
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
-      return errorResponse("Invalid username format.", 400);
+      return json({
+        error: "Username must be 3–40 characters and contain only lowercase letters, numbers, dots, underscores or hyphens."
+      }, 400);
     }
 
     if (username === "mrmatt") {
-      return errorResponse("This username is reserved.", 400);
+      return json({
+        error: "This username is reserved."
+      }, 400);
     }
 
     if (password.length < 8 || password.length > 128) {
-      return errorResponse("Password must be 8–128 characters.", 400);
+      return json({
+        error: "Password must be between 8 and 128 characters."
+      }, 400);
     }
 
     if (!displayName || displayName.length > 80) {
-      return errorResponse("Invalid student name.", 400);
+      return json({
+        error: "Student name is required (maximum 80 characters)."
+      }, 400);
     }
 
     if (![9, 11].includes(grade)) {
-      return errorResponse("Only Grade 9 and Grade 11 are supported.", 400);
+      return json({
+        error: "Only Grade 9 and Grade 11 are supported."
+      }, 400);
     }
 
     const email = `${username}@students.mrmatts-portal.invalid`;
 
-    // 6. CHECK EXISTING USERNAME
+    // 6. CHECK USERNAME
 
     const duplicateResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?username=eq.${encodeURIComponent(username)}&select=id`,
-      { headers: adminHeaders }
+      `${URL}/rest/v1/profiles?username=eq.${encodeURIComponent(username)}&select=id`,
+      {
+        headers: adminHeaders
+      }
     );
 
     if (!duplicateResponse.ok) {
-      return errorResponse(
-        "Could not check username availability.",
-        duplicateResponse.status,
-        await readResponse(duplicateResponse)
-      );
+      const diagnostic = await readResponse(duplicateResponse);
+
+      return json({
+        error: `USERNAME CHECK FAILED: HTTP ${duplicateResponse.status} — ${JSON.stringify(diagnostic)}`,
+        details: diagnostic
+      }, 500);
     }
 
     const duplicates = await readResponse(duplicateResponse);
 
+    if (!Array.isArray(duplicates)) {
+      return json({
+        error: "Unexpected username lookup response.",
+        details: duplicates
+      }, 500);
+    }
+
     if (duplicates.length > 0) {
-      return errorResponse(
-        "Username already exists. Choose another.",
-        409
-      );
+      return json({
+        error: "Username already exists. Choose another."
+      }, 409);
     }
 
     // 7. CREATE AUTH USER
 
     const createResponse = await fetch(
-      `${SUPABASE_URL}/auth/v1/admin/users`,
+      `${URL}/auth/v1/admin/users`,
       {
         method: "POST",
         headers: {
@@ -194,31 +214,29 @@ export async function onRequestPost({ request, env }) {
     const createdUser = await readResponse(createResponse);
 
     if (!createResponse.ok) {
-      return errorResponse(
-        "Could not create authentication account.",
-        createResponse.status,
-        createdUser
-      );
+      return json({
+        error: `AUTH ACCOUNT CREATION FAILED: HTTP ${createResponse.status} — ${JSON.stringify(createdUser)}`,
+        details: createdUser
+      }, createResponse.status);
     }
 
     if (!createdUser?.id) {
-      return errorResponse(
-        "Invalid authentication response.",
-        500,
-        createdUser
-      );
+      return json({
+        error: "Supabase did not return a valid user ID.",
+        details: createdUser
+      }, 500);
     }
 
     // 8. INSERT PROFILE
 
     const profileInsert = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles`,
+      `${URL}/rest/v1/profiles`,
       {
         method: "POST",
         headers: {
           ...adminHeaders,
           "Content-Type": "application/json",
-          Prefer: "return=representation"
+          Prefer: "return=minimal"
         },
         body: JSON.stringify({
           id: createdUser.id,
@@ -233,9 +251,9 @@ export async function onRequestPost({ request, env }) {
     if (!profileInsert.ok) {
       const diagnostic = await readResponse(profileInsert);
 
-      // Delete the Auth account if profile insertion fails.
+      // Roll back the Auth user to avoid orphaned accounts.
       const rollbackResponse = await fetch(
-        `${SUPABASE_URL}/auth/v1/admin/users/${createdUser.id}`,
+        `${URL}/auth/v1/admin/users/${createdUser.id}`,
         {
           method: "DELETE",
           headers: adminHeaders
@@ -246,14 +264,18 @@ export async function onRequestPost({ request, env }) {
         ? "Authentication account deleted successfully."
         : await readResponse(rollbackResponse);
 
-      return errorResponse(
-        `Student profile insertion failed (HTTP ${profileInsert.status}).`,
-        500,
-        {
-          database_error: diagnostic,
-          rollback
-        }
-      );
+      const databaseMessage = [
+        diagnostic.code,
+        diagnostic.message,
+        diagnostic.details,
+        diagnostic.hint
+      ].filter(Boolean).join(" | ");
+
+      return json({
+        error: `STUDENT PROFILE INSERTION FAILED: HTTP ${profileInsert.status} — ${databaseMessage || JSON.stringify(diagnostic)}`,
+        details: diagnostic,
+        rollback
+      }, 500);
     }
 
     // 9. SUCCESS
@@ -270,10 +292,8 @@ export async function onRequestPost({ request, env }) {
     }, 201);
 
   } catch (error) {
-    return errorResponse(
-      "Unexpected server error.",
-      500,
-      { message: error?.message || String(error) }
-    );
+    return json({
+      error: `UNEXPECTED SERVER ERROR: ${error?.message || String(error)}`
+    }, 500);
   }
 }
