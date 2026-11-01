@@ -440,8 +440,9 @@ alter table public.student_unlocked_skins enable row level security;
 alter table public.student_avatar_profiles enable row level security;
 
 -- Grants
-grant select on public.question_explanations to authenticated;
-grant select, update (understood_at, updated_at) on public.student_mistakes to authenticated;
+grant select, insert, update, delete on public.question_explanations to authenticated;
+grant select on public.student_mistakes to authenticated;
+grant update (understood_at, updated_at) on public.student_mistakes to authenticated;
 grant select on public.student_topic_mastery to authenticated;
 grant select on public.exam_attempts to authenticated;
 grant select on public.exam_attempt_questions to authenticated;
