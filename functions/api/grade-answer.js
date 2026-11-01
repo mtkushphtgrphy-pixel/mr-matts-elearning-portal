@@ -23,7 +23,7 @@ async function supabaseFetch(env, path, options = {}) {
 }
 
 async function verifyStudent(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
   if (!token) throw new Error("Please sign in again.");
   const response = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
     headers: {
@@ -42,12 +42,41 @@ async function verifyStudent(request, env) {
   return { user, profile: profiles[0] };
 }
 
-function parseAIJSON(value) {
-  const cleaned = String(value || "").replace(/```json/gi, "").replace(/```/g, "").trim();
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start < 0 || end < start) throw new Error("AI grader returned an unreadable result.");
-  return JSON.parse(cleaned.slice(start, end + 1));
+// Workers AI model responses can be returned in different shapes depending on
+// the model/runtime version. Normalize those shapes before parsing the verdict.
+function parseAIJSON(result) {
+  if (result && typeof result === "object" && typeof result.correct === "boolean") {
+    return result;
+  }
+
+  const candidates = [
+    typeof result === "string" ? result : null,
+    result?.response,
+    result?.output_text,
+    result?.generated_text,
+    result?.result?.response,
+    result?.choices?.[0]?.message?.content,
+    result?.result?.choices?.[0]?.message?.content
+  ].filter(value => typeof value === "string" && value.trim());
+
+  for (const candidate of candidates) {
+    const cleaned = candidate
+      .replace(/<think>[\\s\\S]*?<\\/think>/gi, "")
+      .replace(/```(?:json)?/gi, "")
+      .trim();
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start < 0 || end < start) continue;
+
+    try {
+      const parsed = JSON.parse(cleaned.slice(start, end + 1));
+      if (parsed && typeof parsed.correct === "boolean") return parsed;
+    } catch {
+      // Try another supported response field before failing.
+    }
+  }
+
+  throw new Error("AI grader could not interpret the model's response. Please try again.");
 }
 
 export async function onRequestPost({ request, env }) {
@@ -116,20 +145,20 @@ ${studentAnswer}
 
 For this practice question, mark correct only if the response demonstrates the essential
 knowledge required for full credit. If the question has multiple required points, all
-essential points must be present. Be fair to concise answers. Return JSON only:
+essential points must be present. Be fair to concise answers.
+Return exactly one JSON object, with no markdown or text outside it:
 {"correct":true,"feedback":"One or two sentences explaining the judgement."}
 `;
 
     const ai = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: "You are a fair, rigorous educational marker. Return valid JSON only." },
+        { role: "system", content: "You are a fair, rigorous educational marker. Output exactly one valid JSON object with boolean correct and string feedback. No markdown, no preamble." },
         { role: "user", content: prompt }
       ],
       temperature: 0,
       max_tokens: 350
     });
-    const grade = parseAIJSON(ai.response);
-    if (typeof grade.correct !== "boolean") throw new Error("AI grader did not return a valid correctness result.");
+    const grade = parseAIJSON(ai);
     const feedback = String(grade.feedback || (grade.correct ? "Your answer demonstrates the required understanding." : "Review the key idea and try again.")).slice(0, 1000);
 
     const saved = await supabaseFetch(env, "/rest/v1/rpc/record_ai_practice_result", {
