@@ -172,8 +172,9 @@
       position: sticky;
       top: 22px;
       height: calc(100vh - 44px);
-      min-height: 560px;
+      min-height: 0;
       z-index: 20;
+      overflow: hidden;
     }
 
     .brand-mark {
@@ -197,6 +198,23 @@
       align-items: center;
       gap: 13px;
       width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+      padding: 2px 0 10px;
+    }
+
+    .side-nav::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .side-nav::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: 10px;
     }
 
     .nav-button {
@@ -1605,7 +1623,8 @@
         padding: 7px 9px;
         border-radius: 20px;
         flex-direction: row;
-        justify-content: center;
+        justify-content: flex-start;
+        overflow: hidden;
         box-shadow: 0 8px 30px rgba(25, 40, 60, .15);
       }
 
@@ -1615,12 +1634,26 @@
       }
 
       .side-nav {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        width: 100%;
         flex-direction: row;
-        justify-content: space-around;
-        gap: 3px;
+        justify-content: flex-start;
+        gap: 7px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .side-nav::-webkit-scrollbar {
+        display: none;
       }
 
       .nav-button {
+        flex: 0 0 43px;
         width: 43px;
         height: 43px;
         border-radius: 14px;
