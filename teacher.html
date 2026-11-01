@@ -2510,14 +2510,6 @@
       $("quizSubject").value = String(quiz.subject || "").toLowerCase();
       $("quizTopic").value = quiz.topic || "";
       $("quizDescription").value = quiz.description || "";
-      const { data: sourceMeta } = await supabase.from("quiz_source_metadata").select("*").eq("quiz_id", quiz.id).maybeSingle();
-      if (sourceMeta) {
-        $("quizSourceType").value = sourceMeta.source_type || "teacher_created";
-        $("quizSourceTitle").value = sourceMeta.source_title || "";
-        $("quizSourceUrl").value = sourceMeta.source_url || "";
-        $("quizSourceLicence").value = sourceMeta.licence_basis || "";
-        $("quizSourceAttribution").value = sourceMeta.attribution_notes || "";
-      }
     }
 
     showModal("quizModal");
@@ -2543,6 +2535,17 @@
       const answerKeys = answerKeyRow?.answer_key || {};
 
       openQuizEditor(quiz);
+
+      const { data: sourceMeta, error: sourceMetaError } = await supabase
+        .from("quiz_source_metadata").select("*").eq("quiz_id", quiz.id).maybeSingle();
+      if (sourceMetaError) throw sourceMetaError;
+      if (sourceMeta) {
+        $("quizSourceType").value = sourceMeta.source_type || "teacher_created";
+        $("quizSourceTitle").value = sourceMeta.source_title || "";
+        $("quizSourceUrl").value = sourceMeta.source_url || "";
+        $("quizSourceLicence").value = sourceMeta.licence_basis || "";
+        $("quizSourceAttribution").value = sourceMeta.attribution_notes || "";
+      }
 
       (questions || []).forEach(question => {
         addQuestionEditor({
