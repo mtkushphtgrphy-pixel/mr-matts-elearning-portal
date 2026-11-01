@@ -302,6 +302,18 @@
     .btn-danger { background: #fff0f1; color: var(--danger); }
     .btn-success { background: #e6f7ef; color: #27966e; }
     .btn-small { padding: 7px 10px; font-size: 11px; }
+    .student-profile-link {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--primary-dark);
+      font-weight: 800;
+      text-align: left;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 3px;
+    }
+    .student-profile-link:hover { text-decoration-color: currentColor; }
     .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
     .stats-grid {
@@ -1012,7 +1024,7 @@
       <div class="panel" id="analyticsStudentDetail" style="display:none;margin-top:20px">
         <div class="section-heading" style="margin-top:0;align-items:center">
           <div><h2 id="detailStudentName">Student profile</h2><p id="detailStudentSubtitle">Individual learning profile</p></div>
-          <button class="btn btn-secondary" id="backToAnalyticsBtn"><i class="fa-solid fa-arrow-left"></i> Back to class</button>
+          <button class="btn btn-light" id="backToAnalyticsBtn"><i class="fa-solid fa-arrow-left"></i> Back to class</button>
         </div>
         <div id="studentDetailContent"><div class="empty-state">Select a student to view their profile.</div></div>
       </div>
