@@ -1800,8 +1800,19 @@
     .avatar-card select{width:100%;margin:10px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
     .avatar-card .btn{width:100%}
     #avatar svg{width:100%;height:100%;display:block}
+    .avatar-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 18px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
+    .avatar-showcase-stage{position:relative;min-height:300px;height:min(48vw,440px);max-height:440px;border-radius:13px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#f9fbff 0,#e8edf5 62%,#dfe6f0 100%)}
+    .avatar-showcase-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+    .avatar-showcase-status{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;font-size:11px;color:#526176;pointer-events:none}
+    .avatar-showcase-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .avatar-showcase-toolbar strong{font-size:13px}.avatar-showcase-toolbar span{font-size:11px;color:var(--muted)}
+    .avatar-preview-button{margin-top:8px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700;cursor:pointer}
+    @media(max-width:600px){.avatar-showcase-stage{height:330px;min-height:280px}.avatar-showcase{padding:8px}}
     @media(max-width:600px){.achievement-list,.avatar-collection{grid-template-columns:1fr}}
   </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
 </head>
 
 <body>
@@ -2221,6 +2232,10 @@
           <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2><p class="progress-note">Four original 3D-style adventurers. Unlock new characters and outfit tiers as you learn.</p></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
           <div class="avatar-tier-guide">
             <span><b>BRONZE</b> 25 questions</span><span><b>SILVER</b> 100 questions</span><span><b>GOLD</b> 250 questions</span><span><b>ELITE</b> 500 questions</span>
+          </div>
+          <div class="avatar-showcase" id="avatar-3d-showcase">
+            <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">3D character preview</strong><span>Interactive · Drag to rotate · Scroll to zoom</span></div>
+            <div class="avatar-showcase-stage" data-avatar-canvas><div class="avatar-showcase-status" data-avatar-status>3D preview loads when you open this collection.</div></div>
           </div>
           <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
           <p class="progress-note">Outfit tiers are earned through total revision questions across Biology and Chemistry. Each unlocked tier is available for every character you own.</p>
@@ -2976,6 +2991,7 @@
 
       $("#breadcrumb-course").textContent = labels[page];
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "achievements") showEquippedAvatarPreview();
     }
 
     async function createSignedUrl(resource, download = false) {
@@ -3580,6 +3596,9 @@
     let unlockedCharacterSlugs = new Set();
     let unlockedSkinSlugs = new Set();
     let selectedAvatar = null;
+    let avatar3DViewer = null;
+    let avatar3DModulePromise = null;
+    let avatar3DLastRequest = null;
 
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
@@ -3594,6 +3613,40 @@
       return art[slug]||art.explorer;
     }
 
+
+    async function ensureAvatar3DViewer() {
+      if (avatar3DViewer) return avatar3DViewer;
+      if (!avatar3DModulePromise) {
+        avatar3DModulePromise = import("./assets/js/avatar-3d.js").then(module => {
+          avatar3DViewer = new module.Avatar3DViewer($("#avatar-3d-showcase"));
+          return avatar3DViewer;
+        });
+      }
+      return avatar3DModulePromise;
+    }
+
+    async function showAvatarPreview(characterSlug, tier = "base") {
+      if (!characterSlug) return;
+      avatar3DLastRequest = { characterSlug, tier };
+      const name = avatarCharacters.find(c => c.slug === characterSlug)?.name || "Character preview";
+      $("#avatar-3d-name").textContent = name + " · " + (tier === "base" ? "Starter" : tier.charAt(0).toUpperCase() + tier.slice(1));
+      try {
+        const viewer = await ensureAvatar3DViewer();
+        const request = avatar3DLastRequest;
+        if (request) await viewer.showCharacter(request.characterSlug, request.tier);
+      } catch (error) {
+        console.warn("3D avatar preview is unavailable:", error);
+        const status = $("[data-avatar-status]");
+        if (status) status.textContent = "3D preview is unavailable. You can still equip outfits below.";
+      }
+    }
+
+    function showEquippedAvatarPreview() {
+      const equippedSlug = selectedAvatar?.selected_character_slug || avatarCharacters.find(c => c.is_default)?.slug || avatarCharacters[0]?.slug;
+      const equippedSkin = selectedAvatar?.selected_skin_slug;
+      const skin = avatarSkins.find(x => x.slug === equippedSkin);
+      showAvatarPreview(equippedSlug, skin?.tier || "base");
+    }
 
     async function loadAchievements() {
       const uid = currentUser.id;
@@ -3665,6 +3718,7 @@
           <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
           <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
+          <button class="avatar-preview-button" type="button" data-preview-character="'+escapeHTML(c.slug)+'">Preview in 3D</button>
           ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
@@ -3677,6 +3731,8 @@
       if(error){showToast(error.message||'Could not update your avatar.');return;}
       showToast('Your character has been updated!');
       await loadAchievements();
+      const selectedSkin = avatarSkins.find(x => x.slug === skinSlug);
+      await showAvatarPreview(characterSlug, selectedSkin?.tier || "base");
     }
 
     async function loadRevisionData() {
@@ -4252,8 +4308,22 @@
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#avatar-collection').addEventListener('click',event=>{
+      const preview = event.target.closest('[data-preview-character]');
       const button=event.target.closest('[data-equip-character]');
+      if(preview){
+        const slug=preview.dataset.previewCharacter;
+        const selected=$('#avatar-skin-'+slug)?.value;
+        const skin=avatarSkins.find(x=>x.slug===selected);
+        showAvatarPreview(slug,skin?.tier||'base');
+      }
       if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect);
+    });
+    $('#avatar-collection').addEventListener('change',event=>{
+      if(event.target.matches('select[id^="avatar-skin-"]')){
+        const slug=event.target.id.replace('avatar-skin-','');
+        const skin=avatarSkins.find(x=>x.slug===event.target.value);
+        showAvatarPreview(slug,skin?.tier||'base');
+      }
     });
     $("#mistakes-list").addEventListener("click", event => {
       const button = event.target.closest("[data-mark-understood]");
