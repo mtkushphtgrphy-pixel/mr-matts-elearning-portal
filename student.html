@@ -3249,7 +3249,7 @@
     async function loadRemoteActivity() {
       const { data, error } = await supabase.from('student_activity')
         .select('id,activity_type,description,resource_id,quiz_id,created_at')
-        .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(100);
+        .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
       if (error) throw error;
       const remote = data || [];
       const remoteDays = remote.map(row => localDateKey(new Date(row.created_at)));
@@ -3515,9 +3515,17 @@
         return;
       }
       if (event.target.closest('#quiz-submit-answer')) submitActiveAnswer();
-      if (event.target.closest('#quiz-toggle-notes')) {
+      const notesToggle = event.target.closest('#quiz-toggle-notes');
+      if (notesToggle) {
         activeNotesVisible = !activeNotesVisible;
-        renderActiveQuestion();
+        const workspace = $('.quiz-workspace');
+        const notesPane = $('#quiz-lesson-notes-pane');
+        workspace?.classList.toggle('notes-visible', activeNotesVisible);
+        if (notesPane) notesPane.hidden = !activeNotesVisible;
+        notesToggle.textContent = activeNotesVisible ? 'Hide lesson notes −' : 'Show lesson notes +';
+        notesToggle.setAttribute('aria-expanded', activeNotesVisible ? 'true' : 'false');
+        if (activeNotesVisible && selectedQuizPresentationId) loadDatabaseQuizPresentation(selectedQuizPresentationId);
+        return;
       }
       if (event.target.closest('#quiz-show-hint')) revealQuizHint();
       if (event.target.closest('#quiz-next-question')) advanceQuiz();
