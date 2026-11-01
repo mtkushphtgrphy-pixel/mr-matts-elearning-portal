@@ -1511,8 +1511,13 @@
     .quiz-progress-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
     .quiz-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 13px; }
     .quiz-card-tags span { border-radius:20px; padding:5px 8px; background:var(--surface-soft); color:var(--muted); font-size:9px; font-weight:700; }
-    .quiz-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,.38fr); gap:13px; height:100%; min-height:0; padding:14px; background:var(--page); overflow:auto; }
+    .quiz-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; height:100%; min-height:0; padding:14px; background:var(--page); overflow:auto; }
+    .quiz-workspace.notes-visible { grid-template-columns:minmax(0,1fr) minmax(300px,.72fr); }
     .quiz-main-pane,.quiz-notes-pane { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:18px; min-width:0; }
+    .quiz-notes-pane { display:flex; flex-direction:column; min-height:360px; }
+    .quiz-notes-pane iframe { width:100%; flex:1; min-height:320px; border:0; background:white; border-radius:10px; }
+    .quiz-notes-pane[hidden] { display:none !important; }
+    .quiz-personal-notes { width:100%; min-height:90px; margin-top:14px; }
     .quiz-runner-top { display:flex; justify-content:space-between; gap:10px; align-items:center; color:var(--muted); font-size:10px; margin-bottom:12px; }
     .quiz-question { font-family:"Plus Jakarta Sans",sans-serif; font-size:18px; line-height:1.5; margin:12px 0; }
     .quiz-question-meta { color:var(--muted); font-size:10px; }
@@ -1529,7 +1534,7 @@
     .quiz-complete { text-align:center; padding:30px 15px; }
     .quiz-complete h2 { font-family:"Plus Jakarta Sans",sans-serif; }
     .quiz-complete-score { font-size:34px; font-weight:800; color:var(--primary); margin:12px; }
-    @media(max-width:850px) { .quiz-workspace { grid-template-columns:1fr; } .quiz-notes-input { min-height:130px; } }
+    @media(max-width:850px) { .quiz-workspace.notes-visible { grid-template-columns:1fr; } .quiz-notes-pane { min-height:300px; } .quiz-notes-pane iframe { min-height:260px; } .quiz-notes-input { min-height:130px; } }
     @media(max-width:600px) { .quiz-progress-summary { grid-template-columns:1fr; } }
 
     /* RESPONSIVE */
@@ -2372,26 +2377,10 @@
       }).join("");
     }
 
-    function startActiveTimer() {
-      clearInterval(activeTimer);
-      activeStartTime = Date.now();
-
-      activeTimer = setInterval(() => {
-        if (document.visibilityState !== "visible") return;
-
-        if (Date.now() - activeStartTime >= ACTIVE_TIME_REQUIRED) {
-          addActivityDay();
-          clearInterval(activeTimer);
-          activeTimer = null;
-          showToast("Your learning streak is on fire! 🔥");
-        }
-      }, 5000);
-    }
-
-    function stopActiveTimer() {
-      clearInterval(activeTimer);
-      activeTimer = null;
-    }
+    // Streaks are earned by completing a learning action (opening a lesson presentation
+    // or finishing a quiz), not by leaving the portal open for a set amount of time.
+    function startActiveTimer() { activeStartTime = null; }
+    function stopActiveTimer() { activeStartTime = null; }
 
     function getFileExtension(resource) {
       const filename = String(resource.file_name || resource.title || "").split(/[?#]/)[0];
@@ -2658,24 +2647,28 @@
         const category = getResourceCategory(resource);
         const icon = category === "quiz" ? "✓" : category === "pptx" ? "▤" : "▧";
         const label = category === "quiz" ? "QUIZ" : category === "pptx" ? "PRESENTATION" : "RESOURCE";
+        const isDatabaseQuiz = resource.__databaseQuiz === true;
         const opened = category === "pptx" && activityData.openedPresentations.includes(String(resource.id));
+        const attempts = isDatabaseQuiz ? quizAttempts.filter(a => a.quiz_id === resource.id && a.completed).length : 0;
 
         return `
           <article class="resource-card">
             <div class="resource-card-top">
               <div class="file-icon ${category === "quiz" ? "quiz" : ""}">${icon}</div>
-              <span class="activity-label">${label}</span>
+              <span class="activity-label">${isDatabaseQuiz ? "PUBLISHED QUIZ" : label}</span>
             </div>
             <h3>${escapeHTML(resource.title)}</h3>
-            <p>${escapeHTML(resource.description || "Open this learning material to review the lesson.")}</p>
+            <p>${escapeHTML(resource.description || (isDatabaseQuiz ? "Practise your understanding and strengthen your knowledge." : "Open this learning material to review the lesson."))}</p>
             <div class="resource-meta">
               ${escapeHTML(resource.subject || "Class material")}
               ${resource.created_at ? " · " + new Date(resource.created_at).toLocaleDateString() : ""}
+              ${isDatabaseQuiz ? " · " + attempts + " completed " + (attempts === 1 ? "attempt" : "attempts") : ""}
               ${opened ? " · ✓ Opened" : ""}
             </div>
             <div class="resource-actions">
-              <button class="btn btn-primary" data-preview-id="${escapeHTML(resource.id)}">Open material ↗</button>
-              <button class="btn btn-secondary" data-download-id="${escapeHTML(resource.id)}">Download ↓</button>
+              ${isDatabaseQuiz
+                ? `<button class="btn btn-primary" data-db-quiz-id="${escapeHTML(resource.id)}">Start practising ↗</button>`
+                : `<button class="btn btn-primary" data-preview-id="${escapeHTML(resource.id)}">Open material ↗</button><button class="btn btn-secondary" data-download-id="${escapeHTML(resource.id)}">Download ↓</button>`}
             </div>
           </article>
         `;
@@ -2697,16 +2690,26 @@
       const filter = $("#library-filter").value;
       const sort = $("#library-sort").value;
 
-      let items = resources.filter(resource => {
+      const libraryItems = [
+        ...resources,
+        ...publishedQuizzes.map(quiz => ({
+          id: quiz.id,
+          title: quiz.title,
+          description: quiz.description,
+          subject: quiz.subject,
+          resource_type: "quiz",
+          created_at: quiz.created_at,
+          grade: quiz.grade,
+          __databaseQuiz: true
+        }))
+      ];
+
+      let items = libraryItems.filter(resource => {
         const category = getResourceCategory(resource);
-        const matchesCategory = filter === "all" ||
-          filter === category ||
+        const matchesCategory = filter === "all" || filter === category ||
           (filter === "other" && category === "other");
-
         const matchesSearch = `${resource.title} ${resource.description || ""} ${resource.subject || ""}`
-          .toLowerCase()
-          .includes(search);
-
+          .toLowerCase().includes(search);
         return matchesCategory && matchesSearch;
       });
 
@@ -2909,13 +2912,15 @@
 
       const category = getResourceCategory(resource);
 
-      if (category === "pptx" && !activityData.openedPresentations.includes(String(resource.id))) {
-        activityData.openedPresentations.push(String(resource.id));
-        addHistory("presentation", resource.title);
+      if (category === "pptx") {
+        const firstOpen = !activityData.openedPresentations.includes(String(resource.id));
+        if (firstOpen) {
+          activityData.openedPresentations.push(String(resource.id));
+          addHistory("presentation", resource.title);
+          renderProgress();
+        }
         saveActivity();
-        addActivityDay();
-        logRemoteActivity('presentation_opened', `Opened presentation: ${resource.title}`, resource.id, null);
-        renderProgress();
+        await logRemoteActivity('presentation_opened', `Opened presentation: ${resource.title}`, resource.id, null);
       }
 
       $("#quiz-completion-control").classList.toggle("hidden", category !== "quiz");
@@ -2991,8 +2996,8 @@
         addHistory("quiz", resource.title);
       }
 
-      addActivityDay();
       saveActivity();
+      logRemoteActivity('quiz_completed', `Completed quiz: ${resource.title}`, null, null);
       renderAll();
 
       $("#mark-quiz-complete").textContent = "Completed ✓";
@@ -3142,6 +3147,8 @@
     let selectedQuizOption = null;
     let quizAnswerLocked = false;
     let currentHintLevel = 0;
+    let activeNotesVisible = false;
+    let selectedQuizPresentationId = "";
 
     function safeOptions(value) {
       if (Array.isArray(value)) return value.map((item, index) => {
@@ -3311,6 +3318,43 @@
 
     function quizNotesKey(quizId) { return `mrmatts-quiz-notes-${currentUser.id}-${quizId}`; }
 
+    function getQuizPresentations(quiz) {
+      const all = getPresentations();
+      const subject = String(quiz.subject || "").trim().toLowerCase();
+      const matching = subject ? all.filter(item => String(item.subject || "").trim().toLowerCase() === subject) : [];
+      return matching.length ? matching : all;
+    }
+
+    async function loadDatabaseQuizPresentation(presentationId) {
+      const frame = $("#db-quiz-presentation-frame");
+      const placeholder = $("#db-quiz-presentation-placeholder");
+      if (!frame || !placeholder) return;
+      frame.src = "about:blank";
+      frame.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      if (!presentationId) {
+        placeholder.textContent = "Choose a lesson presentation to view beside your quiz.";
+        return;
+      }
+      const presentation = findResource(presentationId);
+      if (!presentation) return;
+      placeholder.textContent = "Loading your lesson presentation…";
+      try {
+        const url = await createSignedUrl(presentation, false);
+        const extension = getFileExtension(presentation);
+        const viewerUrl = ["ppt", "pptx"].includes(extension)
+          ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
+          : url;
+        frame.src = viewerUrl;
+        frame.title = presentation.title;
+        frame.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+      } catch (error) {
+        console.error("Quiz presentation error:", error);
+        placeholder.textContent = "This presentation could not be loaded. Try downloading it from the Resource Library.";
+      }
+    }
+
     async function openDatabaseQuiz(quizId) {
       const quiz = publishedQuizzes.find(q => q.id === quizId);
       if (!quiz) return;
@@ -3321,6 +3365,8 @@
       selectedQuizOption = null;
       quizAnswerLocked = false;
       currentHintLevel = 0;
+      activeNotesVisible = false;
+      selectedQuizPresentationId = "";
       $('#preview-title').textContent = quiz.title;
       $('#preview-description').textContent = `${quiz.subject || 'Practice'}${quiz.topic ? ' · ' + quiz.topic : ''} · Untimed practice · Unlimited retries`;
       $('#quiz-completion-control').classList.add('hidden');
@@ -3357,7 +3403,9 @@
       const progress = Math.round((activeQuestionIndex / activeQuizQuestions.length) * 100);
       const hintText = hint ? `<div class="quiz-hint"><strong>Hint</strong><br>${escapeHTML(hint)}</div>` : '';
       const feedbackHtml = feedback ? `<div class="quiz-feedback ${feedback.correct ? 'correct' : 'incorrect'}">${feedback.correct ? '✓ Correct! ' + escapeHTML(feedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(feedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
-      $('#preview-content').innerHTML = `<div class="quiz-workspace">
+      const presentations = getQuizPresentations(activeQuiz);
+      const presentationOptions = presentations.map(item => `<option value="${escapeHTML(item.id)}" ${String(item.id) === String(selectedQuizPresentationId) ? 'selected' : ''}>${escapeHTML(item.title)}</option>`).join('');
+      $('#preview-content').innerHTML = `<div class="quiz-workspace ${activeNotesVisible ? 'notes-visible' : ''}">
         <section class="quiz-main-pane">
           <div class="quiz-runner-top"><span>QUESTION ${activeQuestionIndex + 1} OF ${activeQuizQuestions.length}</span><span>${Number(q.marks || 1)} ${Number(q.marks || 1) === 1 ? 'mark' : 'marks'} · No timer</span></div>
           <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
@@ -3368,14 +3416,31 @@
           <div class="quiz-runner-actions">
             ${feedback && feedback.correct ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
             <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
+            <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide lesson notes' : 'Show lesson notes'} ${activeNotesVisible ? '−' : '+'}</button>
           </div>
           <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">You can retry as many times as you need. Incorrect attempts will not reveal the answer. The explanation appears after you answer correctly.</p>
+          <label class="eyebrow" for="quiz-notes" style="display:block;margin-top:18px">MY PERSONAL NOTES</label>
+          <textarea id="quiz-notes" class="quiz-notes-input quiz-personal-notes" placeholder="Write your own reminders here…"></textarea>
         </section>
-        <aside class="quiz-notes-pane"><p class="eyebrow">YOUR STUDY NOTES</p><h3 style="margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif">Notes for this quiz</h3><p class="muted" style="font-size:10px;line-height:1.5">Write down ideas, formulas or reminders while you work. Your notes are saved on this device.</p><textarea id="quiz-notes" class="quiz-notes-input" placeholder="Write your notes here…"></textarea></aside>
+        <aside class="quiz-notes-pane" id="quiz-lesson-notes-pane" ${activeNotesVisible ? '' : 'hidden'}>
+          <p class="eyebrow">LESSON PRESENTATION</p>
+          <h3 style="margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif">Review your class notes</h3>
+          <label class="muted" for="db-quiz-presentation-select" style="font-size:10px">Choose a presentation</label>
+          <select id="db-quiz-presentation-select" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--text)" ${presentations.length ? '' : 'disabled'}>
+            <option value="">Choose presentation…</option>${presentationOptions}
+          </select>
+          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a lesson presentation to view beside your quiz.' : 'No published PowerPoint notes are available for this subject yet.'}</div>
+          <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
+        </aside>
       </div>`;
       const notes = $('#quiz-notes');
       notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
       notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
+      $('#db-quiz-presentation-select')?.addEventListener('change', event => {
+        selectedQuizPresentationId = event.target.value;
+        loadDatabaseQuizPresentation(selectedQuizPresentationId);
+      });
+      if (activeNotesVisible && selectedQuizPresentationId) loadDatabaseQuizPresentation(selectedQuizPresentationId);
     }
 
     async function submitActiveAnswer() {
@@ -3450,6 +3515,10 @@
         return;
       }
       if (event.target.closest('#quiz-submit-answer')) submitActiveAnswer();
+      if (event.target.closest('#quiz-toggle-notes')) {
+        activeNotesVisible = !activeNotesVisible;
+        renderActiveQuestion();
+      }
       if (event.target.closest('#quiz-show-hint')) revealQuizHint();
       if (event.target.closest('#quiz-next-question')) advanceQuiz();
       if (event.target.closest('#quiz-close-complete')) closePreview();
