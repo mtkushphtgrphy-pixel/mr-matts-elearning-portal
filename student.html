@@ -3871,13 +3871,21 @@
       const button = $('#quiz-submit-answer');
       if (button) { button.disabled = true; button.textContent = 'Checking…'; }
       try {
-        const { data, error } = await supabase.rpc('submit_quiz_answer', {
-          p_attempt_id: activeQuizAttemptId,
-          p_question_id: q.id,
-          p_answer: answer,
-          p_hint_level: currentHintLevel
-        });
-        if (error) throw error;
+        let data = null;
+        // Short answers go directly to the trusted server-side AI grader.
+        // Do not call submit_quiz_answer first: that legacy RPC performs a
+        // table access which can fail under the student's table grants and
+        // would prevent semantic grading from running.
+        if (q.question_type !== 'short_answer') {
+          const result = await supabase.rpc('submit_quiz_answer', {
+            p_attempt_id: activeQuizAttemptId,
+            p_question_id: q.id,
+            p_answer: answer,
+            p_hint_level: currentHintLevel
+          });
+          if (result.error) throw result.error;
+          data = result.data;
+        }
 
         let recordedResult = null;
 
