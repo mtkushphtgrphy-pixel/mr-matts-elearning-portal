@@ -5,131 +5,532 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f7f8f5">
+<meta name="description" content="Mr. Matt's eLearning Portal teacher dashboard.">
 <title>Teacher Dashboard | Mr. Matt's eLearning Portal</title>
-<script type="module" src="./supabase.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy:#182b49;--navy-light:#263e60;--mint:#e9f4ef;
-  --cream:#f7f8f5;--white:#fff;--text:#26364a;
-  --muted:#8995a4;--border:#e9edf0;--green:#36866b;
-  --green-light:#e8f5ee;--blue-light:#edf3fb;
-  --orange-light:#fff2e7;--red:#c65b5b;
-  --shadow:0 8px 30px rgba(29,48,72,.045);--radius:18px;
+  --navy:#182b49;
+  --navy-light:#263e60;
+  --mint:#e9f4ef;
+  --cream:#f7f8f5;
+  --white:#fff;
+  --text:#26364a;
+  --muted:#8995a4;
+  --border:#e9edf0;
+  --green:#36866b;
+  --green-light:#e8f5ee;
+  --blue-light:#edf3fb;
+  --orange-light:#fff2e7;
+  --red:#c65b5b;
+  --shadow:0 8px 30px rgba(29,48,72,.045);
+  --radius:18px;
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif}
+
+body{
+  min-height:100vh;
+  background:var(--cream);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif
+}
+
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+
 .app{display:flex;min-height:100vh}
-.sidebar{width:250px;min-width:250px;background:var(--navy);color:white;padding:30px 20px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:20}
+
+.sidebar{
+  width:250px;
+  min-width:250px;
+  background:var(--navy);
+  color:white;
+  padding:30px 20px;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:20
+}
+
 .brand{padding:5px 10px 35px}
-.brand-mark{width:43px;height:43px;border-radius:14px;background:#d9eee3;color:var(--navy);display:grid;place-items:center;font-family:Manrope,sans-serif;font-size:21px;font-weight:800;margin-bottom:13px}
-.brand h1{font-family:Manrope,sans-serif;font-size:17px;line-height:1.3;font-weight:800}
-.brand p{margin-top:5px;color:#aab9cb;font-size:11px;letter-spacing:.4px}
-.nav-label{padding:0 12px;margin:13px 0 10px;color:#91a2b7;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
-.nav-link{width:100%;border:0;background:transparent;color:#c3cfdd;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;text-align:left;margin-bottom:5px;transition:.2s}
-.nav-link:hover,.nav-link.active{background:rgba(255,255,255,.11);color:white}
+
+.brand-mark{
+  width:43px;
+  height:43px;
+  border-radius:14px;
+  background:#d9eee3;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-family:Manrope,sans-serif;
+  font-size:21px;
+  font-weight:800;
+  margin-bottom:13px
+}
+
+.brand h1{
+  font-family:Manrope,sans-serif;
+  font-size:17px;
+  line-height:1.3;
+  font-weight:800
+}
+
+.brand p{
+  margin-top:5px;
+  color:#aab9cb;
+  font-size:11px;
+  letter-spacing:.4px
+}
+
+.nav-label{
+  padding:0 12px;
+  margin:13px 0 10px;
+  color:#91a2b7;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.4px;
+  text-transform:uppercase
+}
+
+.nav-link{
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#c3cfdd;
+  padding:12px 13px;
+  border-radius:11px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+  font-weight:600;
+  text-align:left;
+  margin-bottom:5px;
+  transition:.2s
+}
+
+.nav-link:hover,.nav-link.active{
+  background:rgba(255,255,255,.11);
+  color:white
+}
+
 .nav-icon{width:19px;text-align:center;font-size:16px}
+
 .sidebar-bottom{margin-top:auto}
-.sidebar-profile{display:flex;align-items:center;gap:11px;padding:17px 9px 5px;border-top:1px solid rgba(255,255,255,.13)}
-.avatar{width:36px;height:36px;border-radius:50%;background:#d9eee3;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+
+.sidebar-profile{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:17px 9px 5px;
+  border-top:1px solid rgba(255,255,255,.13)
+}
+
+.avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#d9eee3;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:13px
+}
+
 .sidebar-profile strong{display:block;font-size:12px}
 .sidebar-profile small{color:#aab9cb;font-size:10px}
-.main{width:calc(100% - 250px);margin-left:250px;padding:32px 42px 60px;max-width:1700px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:32px}
+
+.main{
+  width:calc(100% - 250px);
+  margin-left:250px;
+  padding:32px 42px 60px;
+  max-width:1700px
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:32px
+}
+
 .breadcrumb{color:var(--muted);font-size:12px;margin-bottom:7px}
-.topbar h2{font-family:Manrope,sans-serif;font-size:25px;font-weight:800;color:var(--navy)}
+
+.topbar h2{
+  font-family:Manrope,sans-serif;
+  font-size:25px;
+  font-weight:800;
+  color:var(--navy)
+}
+
 .topbar-right{display:flex;align-items:center;gap:12px}
-.date-label{color:var(--muted);font-size:12px;background:white;border:1px solid var(--border);padding:10px 14px;border-radius:12px}
-.welcome{background:linear-gradient(115deg,#e5f1e9,#edf4f1);border-radius:22px;padding:28px 31px;margin-bottom:25px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden}
-.welcome h3{color:var(--navy);font-family:Manrope,sans-serif;font-size:22px;font-weight:800;margin-bottom:7px}
-.welcome p{color:#64776f;font-size:13px;line-height:1.6}
-.welcome-mark{width:75px;height:75px;min-width:75px;border-radius:23px;background:rgba(255,255,255,.65);display:grid;place-items:center;font-size:35px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:30px}
-.stat-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
-.stat-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;font-size:18px}
-.stat-icon.green{background:var(--green-light)}.stat-icon.blue{background:var(--blue-light)}.stat-icon.orange{background:var(--orange-light)}.stat-icon.purple{background:#f2edfb}
-.stat-card h4{font-size:27px;color:var(--navy);font-family:Manrope,sans-serif;font-weight:800}
+
+.date-label{
+  color:var(--muted);
+  font-size:12px;
+  background:white;
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:12px
+}
+
+.welcome{
+  background:linear-gradient(115deg,#e5f1e9,#edf4f1);
+  border-radius:22px;
+  padding:28px 31px;
+  margin-bottom:25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  overflow:hidden
+}
+
+.welcome h3{
+  color:var(--navy);
+  font-family:Manrope,sans-serif;
+  font-size:22px;
+  font-weight:800;
+  margin-bottom:7px
+}
+
+.welcome p{
+  color:#64776f;
+  font-size:13px;
+  line-height:1.6
+}
+
+.welcome-mark{
+  width:75px;
+  height:75px;
+  min-width:75px;
+  border-radius:23px;
+  background:rgba(255,255,255,.65);
+  display:grid;
+  place-items:center;
+  font-size:35px
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:30px
+}
+
+.stat-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow)
+}
+
+.stat-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px
+}
+
+.stat-icon{
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  font-size:18px
+}
+
+.stat-icon.green{background:var(--green-light)}
+.stat-icon.blue{background:var(--blue-light)}
+.stat-icon.orange{background:var(--orange-light)}
+.stat-icon.purple{background:#f2edfb}
+
+.stat-card h4{
+  font-size:27px;
+  color:var(--navy);
+  font-family:Manrope,sans-serif;
+  font-weight:800
+}
+
 .stat-card p{margin-top:4px;font-size:11px;color:var(--muted)}
+
 .section{display:none;animation:fadeIn .2s ease}
 .section.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-.section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px}
-.section-heading h3{font-family:Manrope,sans-serif;font-size:17px;font-weight:800;color:var(--navy)}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:19px
+}
+
+.section-heading h3{
+  font-family:Manrope,sans-serif;
+  font-size:17px;
+  font-weight:800;
+  color:var(--navy)
+}
+
 .section-heading p{color:var(--muted);font-size:11px;margin-top:5px}
-.panel{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:22px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+
+.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow);
+  margin-bottom:22px
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px
+}
+
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .field.full{grid-column:1/-1}
+
 .field label{color:#45566a;font-size:11px;font-weight:700}
-.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #e2e8ed;border-radius:10px;background:#fbfcfc;color:var(--text);font-size:12px;outline:none;transition:.2s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#7cae98;background:white;box-shadow:0 0 0 3px rgba(92,157,123,.10)}
+
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:12px 13px;
+  border:1px solid #e2e8ed;
+  border-radius:10px;
+  background:#fbfcfc;
+  color:var(--text);
+  font-size:12px;
+  outline:none;
+  transition:.2s
+}
+
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:#7cae98;
+  background:white;
+  box-shadow:0 0 0 3px rgba(92,157,123,.10)
+}
+
 .field textarea{min-height:85px;resize:vertical}
-.field small{color:var(--muted);font-size:10px;line-height:1.5}
-.btn{border:0;border-radius:10px;padding:11px 17px;font-size:11px;font-weight:700;transition:.2s}
+
+.field small{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.5
+}
+
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:11px 17px;
+  font-size:11px;
+  font-weight:700;
+  transition:.2s
+}
+
 .btn:disabled{opacity:.55;cursor:not-allowed}
+
 .btn-primary{background:var(--navy);color:white}
-.btn-primary:hover:not(:disabled){background:var(--navy-light);transform:translateY(-1px)}
+
+.btn-primary:hover:not(:disabled){
+  background:var(--navy-light);
+  transform:translateY(-1px)
+}
+
 .btn-green{background:#e4f2e9;color:#34795e}
 .btn-green:hover:not(:disabled){background:#d5eadc}
+
 .btn-danger{background:#fff0f0;color:#b64f4f}
 .btn-danger:hover:not(:disabled){background:#ffe1e1}
+
 .btn-small{padding:8px 11px;font-size:10px}
-.form-actions{margin-top:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.notice{display:none;padding:12px 14px;border-radius:10px;margin-top:15px;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+
+.form-actions{
+  margin-top:19px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap
+}
+
+.notice{
+  display:none;
+  padding:12px 14px;
+  border-radius:10px;
+  margin-top:15px;
+  font-size:11px;
+  line-height:1.6;
+  overflow-wrap:anywhere
+}
+
 .notice.success{display:block;background:#eaf6ee;color:#327553}
 .notice.error{display:block;background:#fff0f0;color:#a64444}
 .notice div{margin-top:4px}
-.filters{display:grid;grid-template-columns:minmax(180px,1fr) 150px 150px;gap:10px;margin-bottom:17px}
-.filters input,.filters select{padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;font-size:11px;color:var(--text);outline:none;min-width:0}
+
+.filters{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) 150px 150px;
+  gap:10px;
+  margin-bottom:17px
+}
+
+.filters input,.filters select{
+  padding:11px 12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
+  font-size:11px;
+  color:var(--text);
+  outline:none;
+  min-width:0
+}
+
 .resource-list{display:flex;flex-direction:column;gap:10px}
-.resource-item{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px;border:1px solid var(--border);border-radius:13px;background:white}
-.resource-info{display:flex;align-items:center;gap:13px;min-width:0}
-.file-icon{width:42px;height:42px;min-width:42px;border-radius:12px;background:var(--blue-light);display:grid;place-items:center;font-size:18px}
-.resource-info h4{color:var(--navy);font-size:12px;margin-bottom:5px;overflow-wrap:anywhere}
-.resource-info p{color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
-.resource-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex-shrink:0}
-.status{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:700}
+
+.resource-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:white
+}
+
+.resource-info{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-width:0
+}
+
+.file-icon{
+  width:42px;
+  height:42px;
+  min-width:42px;
+  border-radius:12px;
+  background:var(--blue-light);
+  display:grid;
+  place-items:center;
+  font-size:18px
+}
+
+.resource-info h4{
+  color:var(--navy);
+  font-size:12px;
+  margin-bottom:5px;
+  overflow-wrap:anywhere
+}
+
+.resource-info p{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+
+.resource-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  flex-wrap:wrap;
+  flex-shrink:0
+}
+
+.status{
+  display:inline-block;
+  border-radius:30px;
+  padding:5px 9px;
+  font-size:9px;
+  font-weight:700
+}
+
 .status.published{background:#e7f5ed;color:#35805d}
 .status.draft{background:#fff3e8;color:#b77b42}
-.empty-state{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
-.empty-state span{display:block;font-size:30px;margin-bottom:10px}
-.loading{color:var(--muted);text-align:center;padding:25px;font-size:12px}
-.mobile-menu{display:none;border:0;background:white;padding:9px 12px;border-radius:9px;font-size:18px;color:var(--navy)}
-.sidebar-overlay{display:none}
-@media(max-width:1050px){.main{padding:28px 25px 50px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){
-.sidebar{transform:translateX(-100%);transition:transform .25s}
-.sidebar.open{transform:translateX(0)}
-.sidebar-overlay.show{display:block;position:fixed;inset:0;background:rgba(12,25,43,.45);z-index:15}
-.main{width:100%;margin-left:0;padding:20px 15px 45px}
-.mobile-menu{display:block}
-.topbar{align-items:flex-start}
-.topbar h2{font-size:20px}
-.date-label{display:none}
-.welcome{padding:22px}
-.welcome h3{font-size:18px}
-.welcome-mark{width:55px;height:55px;min-width:55px;font-size:26px}
-.stats{gap:10px}
-.stat-card{padding:15px}
-.stat-card h4{font-size:23px}
-.panel{padding:17px}
-.form-grid{grid-template-columns:1fr}
-.field.full{grid-column:auto}
-.filters{grid-template-columns:1fr 1fr}
-.filters input{grid-column:1/-1}
-.resource-item{align-items:flex-start;flex-direction:column}
-.resource-actions{width:100%;justify-content:flex-start}
+
+.empty-state{
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  font-size:12px
 }
-@media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.welcome-mark{display:none}}
+
+.empty-state span{display:block;font-size:30px;margin-bottom:10px}
+
+.loading{color:var(--muted);text-align:center;padding:25px;font-size:12px}
+
+.mobile-menu{
+  display:none;
+  border:0;
+  background:white;
+  padding:9px 12px;
+  border-radius:9px;
+  font-size:18px;
+  color:var(--navy)
+}
+
+.sidebar-overlay{display:none}
+
+@media(max-width:1050px){
+  .main{padding:28px 25px 50px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:720px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:rgba(12,25,43,.45);
+    z-index:15
+  }
+  .main{width:100%;margin-left:0;padding:20px 15px 45px}
+  .mobile-menu{display:block}
+  .topbar{align-items:flex-start}
+  .topbar h2{font-size:20px}
+  .date-label{display:none}
+  .welcome{padding:22px}
+  .welcome h3{font-size:18px}
+  .welcome-mark{width:55px;height:55px;min-width:55px;font-size:26px}
+  .stats{gap:10px}
+  .stat-card{padding:15px}
+  .stat-card h4{font-size:23px}
+  .panel{padding:17px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+  .resource-item{align-items:flex-start;flex-direction:column}
+  .resource-actions{width:100%;justify-content:flex-start}
+}
+
+@media(max-width:380px){
+  .stats{grid-template-columns:1fr 1fr}
+  .welcome-mark{display:none}
+}
 </style>
 </head>
 
 <body>
+
 <div class="app">
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -139,22 +540,44 @@ button{cursor:pointer}
     <h1>Mr. Matt's<br>eLearning Portal</h1>
     <p>TEACHER ADMINISTRATION</p>
   </div>
+
   <div class="nav-label">Workspace</div>
-  <button class="nav-link active" data-section="overview"><span class="nav-icon">▦</span> Overview</button>
-  <button class="nav-link" data-section="students"><span class="nav-icon">♙</span> Manage Students</button>
-  <button class="nav-link" data-section="upload"><span class="nav-icon">↑</span> Upload Resources</button>
-  <button class="nav-link" data-section="library"><span class="nav-icon">▤</span> Resource Library</button>
+
+  <button class="nav-link active" data-section="overview">
+    <span class="nav-icon">▦</span> Overview
+  </button>
+
+  <button class="nav-link" data-section="students">
+    <span class="nav-icon">♙</span> Manage Students
+  </button>
+
+  <button class="nav-link" data-section="upload">
+    <span class="nav-icon">↑</span> Upload Resources
+  </button>
+
+  <button class="nav-link" data-section="library">
+    <span class="nav-icon">▤</span> Resource Library
+  </button>
+
   <div class="sidebar-bottom">
     <div class="nav-label">Account</div>
-    <button class="nav-link" id="signOutButton"><span class="nav-icon">↪</span> Sign Out</button>
+
+    <button class="nav-link" id="signOutButton">
+      <span class="nav-icon">↪</span> Sign Out
+    </button>
+
     <div class="sidebar-profile">
       <div class="avatar">M</div>
-      <div><strong id="teacherName">Mr. Matt</strong><small>Administrator</small></div>
+      <div>
+        <strong id="teacherName">Mr. Matt</strong>
+        <small>Administrator</small>
+      </div>
     </div>
   </div>
 </aside>
 
 <main class="main">
+
 <header class="topbar">
   <div style="display:flex;align-items:center;gap:13px">
     <button class="mobile-menu" id="mobileMenuButton" aria-label="Open menu">☰</button>
@@ -163,10 +586,14 @@ button{cursor:pointer}
       <h2 id="pageTitle">Teacher Dashboard</h2>
     </div>
   </div>
-  <div class="topbar-right"><div class="date-label" id="todayDate"></div></div>
+  <div class="topbar-right">
+    <div class="date-label" id="todayDate"></div>
+  </div>
 </header>
 
+<!-- OVERVIEW -->
 <section class="section active" id="overview">
+
   <div class="welcome">
     <div>
       <h3>Welcome back, <span id="welcomeName">Mr. Matt</span> 👋</h3>
@@ -176,45 +603,132 @@ button{cursor:pointer}
   </div>
 
   <div class="stats">
-    <div class="stat-card"><div class="stat-top"><div class="stat-icon green">▤</div></div><h4 id="totalResources">—</h4><p>Total resources</p></div>
-    <div class="stat-card"><div class="stat-top"><div class="stat-icon blue">✓</div></div><h4 id="publishedResources">—</h4><p>Published resources</p></div>
-    <div class="stat-card"><div class="stat-top"><div class="stat-icon orange">◷</div></div><h4 id="draftResources">—</h4><p>Unpublished drafts</p></div>
-    <div class="stat-card"><div class="stat-top"><div class="stat-icon purple">♙</div></div><h4 id="subjectCount">—</h4><p>Subjects represented</p></div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon green">▤</div></div>
+      <h4 id="totalResources">—</h4>
+      <p>Total resources</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon blue">✓</div></div>
+      <h4 id="publishedResources">—</h4>
+      <p>Published resources</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon orange">◷</div></div>
+      <h4 id="draftResources">—</h4>
+      <p>Unpublished drafts</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon purple">♙</div></div>
+      <h4 id="subjectCount">—</h4>
+      <p>Subjects represented</p>
+    </div>
   </div>
 
-  <div class="section-heading"><div><h3>Quick actions</h3><p>Manage your learning portal.</p></div></div>
+  <div class="section-heading">
+    <div>
+      <h3>Quick actions</h3>
+      <p>Manage your learning portal.</p>
+    </div>
+  </div>
+
   <div class="stats">
-    <div class="stat-card"><div class="stat-icon green">♙</div><h4 style="font-size:16px;margin-top:12px">Students</h4><p>Create Grade 9 and Grade 11 accounts.</p><button class="btn btn-primary" style="margin-top:15px" data-go="students">Manage students →</button></div>
-    <div class="stat-card"><div class="stat-icon blue">↑</div><h4 style="font-size:16px;margin-top:12px">Upload</h4><p>Add presentations, quizzes and study materials.</p><button class="btn btn-primary" style="margin-top:15px" data-go="upload">Upload resource →</button></div>
-    <div class="stat-card"><div class="stat-icon orange">▤</div><h4 style="font-size:16px;margin-top:12px">Library</h4><p>Review, publish and organise your resources.</p><button class="btn btn-primary" style="margin-top:15px" data-go="library">Open library →</button></div>
+    <div class="stat-card">
+      <div class="stat-icon green">♙</div>
+      <h4 style="font-size:16px;margin-top:12px">Students</h4>
+      <p>Create Grade 9 and Grade 11 accounts.</p>
+      <button class="btn btn-primary" style="margin-top:15px" data-go="students">Manage students →</button>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon blue">↑</div>
+      <h4 style="font-size:16px;margin-top:12px">Upload</h4>
+      <p>Add presentations, quizzes and study materials.</p>
+      <button class="btn btn-primary" style="margin-top:15px" data-go="upload">Upload resource →</button>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">▤</div>
+      <h4 style="font-size:16px;margin-top:12px">Library</h4>
+      <p>Review, publish and organise your resources.</p>
+      <button class="btn btn-primary" style="margin-top:15px" data-go="library">Open library →</button>
+    </div>
   </div>
 </section>
 
+<!-- STUDENTS -->
 <section class="section" id="students">
-  <div class="section-heading"><div><h3>Create a student account</h3><p>Student accounts are created and managed by the teacher.</p></div></div>
+
+  <div class="section-heading">
+    <div>
+      <h3>Create a student account</h3>
+      <p>Student accounts are created and managed by the teacher.</p>
+    </div>
+  </div>
+
   <div class="panel">
     <form id="studentForm">
+
       <div class="form-grid">
-        <div class="field full"><label for="studentName">Student's full name *</label><input id="studentName" type="text" required maxlength="100" placeholder="e.g. Sok Dara"></div>
+
+        <div class="field full">
+          <label for="studentName">Student's full name *</label>
+          <input id="studentName" type="text" required maxlength="100" placeholder="e.g. Sok Dara">
+        </div>
+
         <div class="field">
           <label for="studentUsername">Username *</label>
-          <input id="studentUsername" type="text" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9._-]+" autocapitalize="none" spellcheck="false" placeholder="e.g. sokdara09">
+          <input
+            id="studentUsername"
+            type="text"
+            required
+            minlength="3"
+            maxlength="40"
+            pattern="[a-zA-Z0-9._-]+"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="e.g. sokdara09"
+          >
           <small>3–40 characters. Letters, numbers, dots, underscores and hyphens only. Usernames are not case-sensitive.</small>
         </div>
-        <div class="field"><label for="studentGrade">Assigned grade *</label><select id="studentGrade" required><option value="">Select grade</option><option value="9">Grade 9</option><option value="11">Grade 11</option></select></div>
+
+        <div class="field">
+          <label for="studentGrade">Assigned grade *</label>
+          <select id="studentGrade" required>
+            <option value="">Select grade</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+
         <div class="field full">
           <label for="studentPassword">Temporary password *</label>
-          <input id="studentPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Create a temporary password">
+          <input
+            id="studentPassword"
+            type="password"
+            required
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            placeholder="Create a temporary password"
+          >
           <small>Minimum 8 characters. Give the username and password to the student privately.</small>
         </div>
+
       </div>
+
       <div class="form-actions">
         <button class="btn btn-primary" id="createStudentButton" type="submit">Create student account</button>
         <button class="btn btn-green" type="reset">Clear form</button>
       </div>
+
       <div class="notice" id="studentNotice" role="status" aria-live="polite"></div>
     </form>
   </div>
+
   <div class="panel">
     <h3 style="font-size:14px;color:var(--navy);margin-bottom:12px">How student accounts work</h3>
     <p style="font-size:11px;line-height:1.8;color:var(--muted)">
@@ -225,62 +739,145 @@ button{cursor:pointer}
       5. The portal automatically assigns the correct internal login email address. Students only need their username and password.
     </p>
   </div>
+
 </section>
 
+<!-- UPLOAD -->
 <section class="section" id="upload">
-  <div class="section-heading"><div><h3>Upload learning resources</h3><p>Share class presentations, quizzes and supplementary materials.</p></div></div>
+
+  <div class="section-heading">
+    <div>
+      <h3>Upload learning resources</h3>
+      <p>Share class presentations, quizzes and supplementary materials.</p>
+    </div>
+  </div>
+
   <div class="panel">
     <form id="uploadForm">
+
       <div class="form-grid">
-        <div class="field full"><label for="resourceTitle">Resource title *</label><input id="resourceTitle" type="text" required maxlength="150" placeholder="e.g. Grade 11 - Periodicity"></div>
-        <div class="field"><label for="resourceSubject">Subject *</label><input id="resourceSubject" type="text" required maxlength="80" placeholder="e.g. Chemistry"></div>
-        <div class="field"><label for="resourceGrade">Student grade *</label><select id="resourceGrade" required><option value="">Select grade</option><option value="9">Grade 9</option><option value="11">Grade 11</option></select></div>
-        <div class="field"><label for="resourceType">Resource category *</label><select id="resourceType" required><option value="">Select category</option><option value="presentation">Presentation</option><option value="quiz">Quiz</option><option value="worksheet">Worksheet</option><option value="notes">Notes</option><option value="other">Other</option></select></div>
+
+        <div class="field full">
+          <label for="resourceTitle">Resource title *</label>
+          <input id="resourceTitle" type="text" required maxlength="150" placeholder="e.g. Grade 11 - Periodicity">
+        </div>
+
+        <div class="field">
+          <label for="resourceSubject">Subject *</label>
+          <input id="resourceSubject" type="text" required maxlength="80" placeholder="e.g. Chemistry">
+        </div>
+
+        <div class="field">
+          <label for="resourceGrade">Student grade *</label>
+          <select id="resourceGrade" required>
+            <option value="">Select grade</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="resourceType">Resource category *</label>
+          <select id="resourceType" required>
+            <option value="">Select category</option>
+            <option value="presentation">Presentation</option>
+            <option value="quiz">Quiz</option>
+            <option value="worksheet">Worksheet</option>
+            <option value="notes">Notes</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
         <div class="field">
           <label for="resourceFile">Choose file *</label>
-          <input id="resourceFile" type="file" required accept=".pptx,.ppt,.html,.htm,.pdf,.docx,.doc,.xlsx,.xls,.txt,.png,.jpg,.jpeg,.webp">
+          <input
+            id="resourceFile"
+            type="file"
+            required
+            accept=".pptx,.ppt,.html,.htm,.pdf,.docx,.doc,.xlsx,.xls,.txt,.png,.jpg,.jpeg,.webp"
+          >
           <small>Supported: PowerPoint, HTML, PDF, Word, Excel, text and images. Maximum file size: 50 MB.</small>
         </div>
-        <div class="field full"><label for="resourceDescription">Description</label><textarea id="resourceDescription" maxlength="1000" placeholder="Add a short description to help students understand this resource."></textarea></div>
+
+        <div class="field full">
+          <label for="resourceDescription">Description</label>
+          <textarea id="resourceDescription" maxlength="1000" placeholder="Add a short description to help students understand this resource."></textarea>
+        </div>
+
       </div>
+
       <div class="form-actions">
         <button class="btn btn-primary" id="uploadButton" type="submit">Upload resource</button>
         <button class="btn btn-green" type="reset">Clear form</button>
       </div>
+
       <div class="notice" id="uploadNotice" role="status" aria-live="polite"></div>
+
     </form>
   </div>
+
   <div class="panel">
     <h3 style="font-size:14px;color:var(--navy);margin-bottom:9px">Important publishing information</h3>
     <p style="font-size:11px;line-height:1.8;color:var(--muted)">
       Uploaded resources are initially saved as drafts. They will not appear in the student portal until you publish them in the Resource Library. Always select the correct grade before uploading.
+      <br><br>
+      <strong>HTML quizzes:</strong> HTML files are uploaded with the correct webpage MIME type. You can preview them in the Resource Library before publishing.
     </p>
+  </div>
+
+</section>
+
+<!-- RESOURCE LIBRARY -->
+<section class="section" id="library">
+
+  <div class="section-heading">
+    <div>
+      <h3>Resource library</h3>
+      <p>Manage all your uploaded learning materials.</p>
+    </div>
+    <button class="btn btn-green" id="refreshLibraryButton">↻ Refresh</button>
+  </div>
+
+  <div class="panel">
+
+    <div class="filters">
+      <input id="resourceSearch" type="search" placeholder="Search resources...">
+
+      <select id="gradeFilter">
+        <option value="all">All grades</option>
+        <option value="9">Grade 9</option>
+        <option value="11">Grade 11</option>
+      </select>
+
+      <select id="statusFilter">
+        <option value="all">All statuses</option>
+        <option value="published">Published</option>
+        <option value="draft">Drafts</option>
+      </select>
+    </div>
+
+    <div id="resourceList" class="resource-list">
+      <div class="loading">Loading resources...</div>
+    </div>
+
   </div>
 </section>
 
-<section class="section" id="library">
-  <div class="section-heading">
-    <div><h3>Resource library</h3><p>Manage all your uploaded learning materials.</p></div>
-    <button class="btn btn-green" id="refreshLibraryButton">↻ Refresh</button>
-  </div>
-  <div class="panel">
-    <div class="filters">
-      <input id="resourceSearch" type="search" placeholder="Search resources...">
-      <select id="gradeFilter"><option value="all">All grades</option><option value="9">Grade 9</option><option value="11">Grade 11</option></select>
-      <select id="statusFilter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select>
-    </div>
-    <div id="resourceList" class="resource-list"><div class="loading">Loading resources...</div></div>
-  </div>
-</section>
 </main>
 </div>
 
 <script type="module">
+
 import { supabase } from "./supabase.js";
 
+// ======================================================
 // CONFIGURATION
+// ======================================================
+
 const BUCKET = "learning-materials";
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const SIGNED_URL_SECONDS = 300;
+
 const ALLOWED_GRADES = [9, 11];
 
 const ALLOWED_EXTENSIONS = [
@@ -291,14 +888,20 @@ const ALLOWED_EXTENSIONS = [
 const MIME_TYPES = {
   html: "text/html",
   htm: "text/html",
+
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ppt: "application/vnd.ms-powerpoint",
+
   pdf: "application/pdf",
+
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   doc: "application/msword",
+
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   xls: "application/vnd.ms-excel",
+
   txt: "text/plain",
+
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -306,196 +909,327 @@ const MIME_TYPES = {
 };
 
 const $ = id => document.getElementById(id);
+
 let currentTeacher = null;
 let resources = [];
 
+
+// ======================================================
+// GENERAL HELPERS
+// ======================================================
+
 $("todayDate").textContent = new Intl.DateTimeFormat("en", {
-  weekday:"short",day:"numeric",month:"short",year:"numeric"
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric"
 }).format(new Date());
 
-function showNotice(element,message,type="error"){
-  element.className=`notice ${type}`;
-  element.textContent=message;
+
+function showNotice(element, message, type = "error") {
+  element.className = `notice ${type}`;
+  element.textContent = message;
 }
-function clearNotice(element){
-  element.className="notice";
-  element.textContent="";
+
+
+function clearNotice(element) {
+  element.className = "notice";
+  element.textContent = "";
 }
-function cleanText(value){
+
+
+function cleanText(value) {
   return String(value ?? "").trim();
 }
-function getExtension(fileName){
-  const parts=String(fileName).split(".");
-  return parts.length>1?parts.pop().toLowerCase():"";
+
+
+function getExtension(fileName) {
+  const parts = String(fileName).split(".");
+  return parts.length > 1 ? parts.pop().toLowerCase() : "";
 }
 
-// Explicit MIME detection. Do not rely solely on file.type.
-function getMimeType(file){
-  const extension=getExtension(file.name);
-  return MIME_TYPES[extension] || file.type || "application/octet-stream";
+
+function getMimeType(file) {
+  const extension = getExtension(file.name);
+
+  return MIME_TYPES[extension] ||
+    file.type ||
+    "application/octet-stream";
 }
 
-function fileIcon(fileName){
-  const extension=getExtension(fileName);
-  const icons={
-    ppt:"📊",pptx:"📊",html:"🌐",htm:"🌐",pdf:"📕",
-    doc:"📘",docx:"📘",xls:"📗",xlsx:"📗",txt:"📝",
-    png:"🖼️",jpg:"🖼️",jpeg:"🖼️",webp:"🖼️"
+
+function fileIcon(fileName) {
+  const extension = getExtension(fileName);
+
+  const icons = {
+    ppt: "📊",
+    pptx: "📊",
+    html: "🌐",
+    htm: "🌐",
+    pdf: "📕",
+    doc: "📘",
+    docx: "📘",
+    xls: "📗",
+    xlsx: "📗",
+    txt: "📝",
+    png: "🖼️",
+    jpg: "🖼️",
+    jpeg: "🖼️",
+    webp: "🖼️"
   };
-  return icons[extension]||"📄";
+
+  return icons[extension] || "📄";
 }
 
-function formatDate(date){
-  if(!date)return "Unknown date";
-  return new Intl.DateTimeFormat("en",{
-    day:"numeric",month:"short",year:"numeric"
+
+function formatDate(date) {
+  if (!date) return "Unknown date";
+
+  return new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
   }).format(new Date(date));
 }
 
-// AUTHENTICATION
-async function checkTeacher(){
-  const {data:{session},error:sessionError}=await supabase.auth.getSession();
 
-  if(sessionError||!session){
+// ======================================================
+// AUTHENTICATION
+// ======================================================
+
+async function checkTeacher() {
+
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabase.auth.getSession();
+
+  if (sessionError || !session) {
     window.location.replace("./login.html");
     return false;
   }
 
-  const {data:profile,error}=await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("display_name, username, role, grade")
-    .eq("id",session.user.id)
+    .eq("id", session.user.id)
     .maybeSingle();
 
-  if(error||!profile||profile.role!=="teacher"){
+  if (error || !profile || profile.role !== "teacher") {
+
     await supabase.auth.signOut();
+
     window.location.replace("./login.html");
+
     return false;
   }
 
-  currentTeacher={...profile,id:session.user.id};
-  const displayName=profile.display_name||profile.username||"Mr. Matt";
-  $("teacherName").textContent=displayName;
-  $("welcomeName").textContent=displayName;
+  currentTeacher = {
+    ...profile,
+    id: session.user.id
+  };
+
+  const displayName =
+    profile.display_name ||
+    profile.username ||
+    "Mr. Matt";
+
+  $("teacherName").textContent = displayName;
+  $("welcomeName").textContent = displayName;
+
   return true;
 }
 
+
+// ======================================================
 // NAVIGATION
-function navigateTo(sectionName){
-  const section=$(sectionName);
-  if(!section)return;
+// ======================================================
 
-  document.querySelectorAll(".section").forEach(item=>item.classList.remove("active"));
-  section.classList.add("active");
+function navigateTo(sectionName) {
 
-  document.querySelectorAll(".nav-link[data-section]").forEach(item=>{
-    item.classList.toggle("active",item.dataset.section===sectionName);
+  const section = $(sectionName);
+
+  if (!section) return;
+
+  document.querySelectorAll(".section").forEach(item => {
+    item.classList.remove("active");
   });
 
-  const titles={
-    overview:"Teacher Dashboard",
-    students:"Manage Students",
-    upload:"Upload Resources",
-    library:"Resource Library"
+  section.classList.add("active");
+
+  document.querySelectorAll(".nav-link[data-section]").forEach(item => {
+    item.classList.toggle(
+      "active",
+      item.dataset.section === sectionName
+    );
+  });
+
+  const titles = {
+    overview: "Teacher Dashboard",
+    students: "Manage Students",
+    upload: "Upload Resources",
+    library: "Resource Library"
   };
 
-  $("pageTitle").textContent=titles[sectionName]||"Dashboard";
-  $("breadcrumbCurrent").textContent=titles[sectionName]||"Dashboard";
+  $("pageTitle").textContent = titles[sectionName] || "Dashboard";
+  $("breadcrumbCurrent").textContent = titles[sectionName] || "Dashboard";
+
   $("sidebar").classList.remove("open");
   $("sidebarOverlay").classList.remove("show");
 
-  if(sectionName==="library")loadResources();
+  if (sectionName === "library") {
+    loadResources();
+  }
 }
 
-document.querySelectorAll(".nav-link[data-section]").forEach(button=>{
-  button.addEventListener("click",()=>navigateTo(button.dataset.section));
+
+document.querySelectorAll(".nav-link[data-section]").forEach(button => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.section);
+  });
 });
-document.querySelectorAll("[data-go]").forEach(button=>{
-  button.addEventListener("click",()=>navigateTo(button.dataset.go));
+
+
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.go);
+  });
 });
-$("mobileMenuButton").addEventListener("click",()=>{
+
+
+$("mobileMenuButton").addEventListener("click", () => {
   $("sidebar").classList.add("open");
   $("sidebarOverlay").classList.add("show");
 });
-$("sidebarOverlay").addEventListener("click",()=>{
+
+
+$("sidebarOverlay").addEventListener("click", () => {
   $("sidebar").classList.remove("open");
   $("sidebarOverlay").classList.remove("show");
 });
 
+
+// ======================================================
 // SIGN OUT
-$("signOutButton").addEventListener("click",async()=>{
-  if(!confirm("Are you sure you want to sign out?"))return;
-  await supabase.auth.signOut();
+// ======================================================
+
+$("signOutButton").addEventListener("click", async () => {
+
+  if (!confirm("Are you sure you want to sign out?")) return;
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Unable to sign out: " + error.message);
+    return;
+  }
+
   window.location.replace("./login.html");
 });
 
-// CREATE STUDENT
-$("studentForm").addEventListener("submit",async event=>{
+
+// ======================================================
+// CREATE STUDENT ACCOUNT
+// ======================================================
+
+$("studentForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
-  const notice=$("studentNotice");
-  const button=$("createStudentButton");
+  const notice = $("studentNotice");
+  const button = $("createStudentButton");
+
   clearNotice(notice);
 
-  const display_name=cleanText($("studentName").value);
-  const username=cleanText($("studentUsername").value).toLowerCase();
-  const password=$("studentPassword").value;
-  const grade=Number($("studentGrade").value);
+  const display_name = cleanText($("studentName").value);
+  const username = cleanText($("studentUsername").value).toLowerCase();
+  const password = $("studentPassword").value;
+  const grade = Number($("studentGrade").value);
 
-  if(!display_name||!username||!password){
-    showNotice(notice,"Please complete all required fields.");
-    return;
-  }
-  if(display_name.length>100){
-    showNotice(notice,"Student name is too long.");
-    return;
-  }
-  if(!/^[a-z0-9._-]{3,40}$/.test(username)){
-    showNotice(notice,"Username must be 3–40 characters and use only letters, numbers, dots, underscores or hyphens.");
-    return;
-  }
-  if(username==="mrmatt"){
-    showNotice(notice,"That username is reserved. Please choose another.");
-    return;
-  }
-  if(password.length<8||password.length>128){
-    showNotice(notice,"Password must contain between 8 and 128 characters.");
-    return;
-  }
-  if(!ALLOWED_GRADES.includes(grade)){
-    showNotice(notice,"Please select Grade 9 or Grade 11.");
+  if (!display_name || !username || !password) {
+    showNotice(notice, "Please complete all required fields.");
     return;
   }
 
-  button.disabled=true;
-  button.textContent="Creating account...";
+  if (display_name.length > 100) {
+    showNotice(notice, "Student name is too long.");
+    return;
+  }
 
-  try{
-    const {data:{session},error:sessionError}=await supabase.auth.getSession();
-    if(sessionError||!session)throw new Error("Your session has expired. Please sign in again.");
+  if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+    showNotice(
+      notice,
+      "Username must be 3–40 characters and use only letters, numbers, dots, underscores or hyphens."
+    );
+    return;
+  }
 
-    const response=await fetch("/api/create-student",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":`Bearer ${session.access_token}`
+  if (username === "mrmatt") {
+    showNotice(notice, "That username is reserved. Please choose another.");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 128) {
+    showNotice(notice, "Password must contain between 8 and 128 characters.");
+    return;
+  }
+
+  if (!ALLOWED_GRADES.includes(grade)) {
+    showNotice(notice, "Please select Grade 9 or Grade 11.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  try {
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    const response = await fetch("/api/create-student", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
       },
-      body:JSON.stringify({display_name,username,password,grade})
+
+      body: JSON.stringify({
+        display_name,
+        username,
+        password,
+        grade
+      })
     });
 
     let result;
-    try{result=await response.json();}
-    catch{throw new Error("The server returned an invalid response.");}
 
-    if(!response.ok||!result.success){
-      throw new Error(result.error||"Unable to create the student account.");
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response.");
     }
 
-    notice.className="notice success";
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Unable to create the student account."
+      );
+    }
+
+    notice.className = "notice success";
     notice.replaceChildren();
 
-    const heading=document.createElement("strong");
-    heading.textContent="✓ Student account created successfully!";
+    const heading = document.createElement("strong");
+
+    heading.textContent = "✓ Student account created successfully!";
+
     notice.appendChild(heading);
 
     [
@@ -503,334 +1237,685 @@ $("studentForm").addEventListener("submit",async event=>{
       `Username: ${result.student.username}`,
       `Assigned grade: Grade ${result.student.grade}`,
       "Give the student their username and password securely."
-    ].forEach(detail=>{
-      const line=document.createElement("div");
-      line.textContent=detail;
+    ].forEach(detail => {
+
+      const line = document.createElement("div");
+
+      line.textContent = detail;
+
       notice.appendChild(line);
+
     });
 
     $("studentForm").reset();
-  }catch(error){
-    showNotice(notice,"Account creation failed: "+(error.message||"Unexpected error."));
-  }finally{
-    button.disabled=false;
-    button.textContent="Create student account";
+
+  } catch (error) {
+
+    showNotice(
+      notice,
+      "Account creation failed: " +
+      (error.message || "Unexpected error.")
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Create student account";
+
   }
+
 });
 
+
+// ======================================================
 // UPLOAD RESOURCE
-$("uploadForm").addEventListener("submit",async event=>{
+// ======================================================
+
+$("uploadForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
-  const notice=$("uploadNotice");
-  const button=$("uploadButton");
+  const notice = $("uploadNotice");
+  const button = $("uploadButton");
+
   clearNotice(notice);
 
-  const title=cleanText($("resourceTitle").value);
-  const subject=cleanText($("resourceSubject").value);
-  const grade=Number($("resourceGrade").value);
-  const resource_type=$("resourceType").value;
-  const description=cleanText($("resourceDescription").value);
-  const file=$("resourceFile").files[0];
+  const title = cleanText($("resourceTitle").value);
+  const subject = cleanText($("resourceSubject").value);
+  const grade = Number($("resourceGrade").value);
+  const resource_type = $("resourceType").value;
+  const description = cleanText($("resourceDescription").value);
+  const file = $("resourceFile").files[0];
 
-  if(!title||!subject||!file||!resource_type){
-    showNotice(notice,"Please complete all required fields.");
-    return;
-  }
-  if(!ALLOWED_GRADES.includes(grade)){
-    showNotice(notice,"Only Grade 9 and Grade 11 resources are allowed.");
+  if (!title || !subject || !file || !resource_type) {
+    showNotice(notice, "Please complete all required fields.");
     return;
   }
 
-  const extension=getExtension(file.name);
-  if(!ALLOWED_EXTENSIONS.includes(extension)){
-    showNotice(notice,"This file type is not supported.");
-    return;
-  }
-  if(file.size>MAX_FILE_SIZE){
-    showNotice(notice,"The file exceeds the 50 MB upload limit.");
+  if (!ALLOWED_GRADES.includes(grade)) {
+    showNotice(notice, "Only Grade 9 and Grade 11 resources are allowed.");
     return;
   }
 
-  // Determine the correct MIME type before uploading.
-  const mimeType=getMimeType(file);
+  const extension = getExtension(file.name);
 
-  button.disabled=true;
-  button.textContent="Uploading...";
+  if (!ALLOWED_EXTENSIONS.includes(extension)) {
+    showNotice(notice, "This file type is not supported.");
+    return;
+  }
 
-  let uploadedPath=null;
+  if (file.size > MAX_FILE_SIZE) {
+    showNotice(notice, "The file exceeds the 50 MB upload limit.");
+    return;
+  }
 
-  try{
-    const {data:{session},error:sessionError}=await supabase.auth.getSession();
-    if(sessionError||!session){
+  if (file.size === 0) {
+    showNotice(notice, "This file is empty. Please choose another file.");
+    return;
+  }
+
+  // Determine MIME type using the file extension.
+  // This is particularly important for HTML quizzes.
+
+  const mimeType = getMimeType(file);
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  let uploadedPath = null;
+
+  try {
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
       throw new Error("Your session has expired. Please sign in again.");
     }
 
-    const safeFileName=file.name
-      .replace(/[^a-zA-Z0-9._-]/g,"_")
+    const safeFileName = file.name
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
       .slice(-150);
 
-    const uniqueFileName=`${crypto.randomUUID()}-${safeFileName}`;
-    const filePath=`${grade}/${uniqueFileName}`;
+    const uniqueFileName =
+      `${crypto.randomUUID()}-${safeFileName}`;
 
-    const {error:uploadError}=await supabase.storage
-      .from(BUCKET)
-      .upload(filePath,file,{
-        cacheControl:"3600",
-        upsert:false,
-        contentType:mimeType
-      });
+    const filePath = `${grade}/${uniqueFileName}`;
 
-    if(uploadError){
-      throw new Error("Storage upload failed: "+uploadError.message);
+    // Upload with an explicit Content-Type.
+    // HTML files are stored as text/html.
+
+    const { data: uploadData, error: uploadError } =
+      await supabase.storage
+        .from(BUCKET)
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: mimeType
+        });
+
+    if (uploadError) {
+      throw new Error(
+        "Storage upload failed: " + uploadError.message
+      );
     }
 
-    uploadedPath=filePath;
+    if (!uploadData?.path) {
+      throw new Error("Supabase did not return a valid uploaded file path.");
+    }
 
-    const {error:insertError}=await supabase
+    uploadedPath = uploadData.path;
+
+    // Save the resource details in the database.
+
+    const { error: insertError } = await supabase
       .from("resources")
       .insert({
         title,
-        description:description||null,
+        description: description || null,
         grade,
         subject,
         resource_type,
-        file_name:file.name,
-        file_path:filePath,
-        mime_type:mimeType,
-        published:false,
-        created_by:currentTeacher.id
+        file_name: file.name,
+        file_path: uploadedPath,
+        mime_type: mimeType,
+        published: false,
+        created_by: currentTeacher.id
       });
 
-    if(insertError){
-      throw new Error("The file uploaded, but the resource record could not be saved: "+insertError.message);
+    if (insertError) {
+      throw new Error(
+        "The file uploaded, but the resource record could not be saved: " +
+        insertError.message
+      );
     }
 
     showNotice(
       notice,
-      `✓ Resource uploaded successfully as a draft. File type detected: ${mimeType}. Publish it from the Resource Library when ready.`,
+      `✓ Resource uploaded successfully as a draft. Detected file type: ${mimeType}. You can preview HTML files in the Resource Library before publishing.`,
       "success"
     );
 
     $("uploadForm").reset();
+
     await loadResources();
 
-  }catch(error){
-    if(uploadedPath){
-      const {error:cleanupError}=await supabase.storage
+  } catch (error) {
+
+    // Remove the uploaded file if the database insert failed.
+
+    if (uploadedPath) {
+
+      const { error: cleanupError } = await supabase.storage
         .from(BUCKET)
         .remove([uploadedPath]);
 
-      if(cleanupError)console.error("Upload cleanup failed:",cleanupError);
+      if (cleanupError) {
+        console.error("Upload cleanup failed:", cleanupError);
+      }
+
     }
 
-    showNotice(notice,error.message||"An unexpected upload error occurred.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Upload resource";
+    showNotice(
+      notice,
+      error.message || "An unexpected upload error occurred."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Upload resource";
+
   }
+
 });
 
-// LOAD RESOURCES
-async function loadResources(){
-  const list=$("resourceList");
-  list.innerHTML='<div class="loading">Loading resources...</div>';
 
-  const {data,error}=await supabase
+// ======================================================
+// LOAD RESOURCES
+// ======================================================
+
+async function loadResources() {
+
+  const list = $("resourceList");
+
+  list.innerHTML = '<div class="loading">Loading resources...</div>';
+
+  const { data, error } = await supabase
     .from("resources")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at", { ascending: false });
 
-  if(error){
-    list.textContent="Unable to load resources: "+error.message;
+  if (error) {
+
+    list.textContent = "Unable to load resources: " + error.message;
+
+    resources = [];
+
     updateStats([]);
+
     return;
   }
 
-  resources=data||[];
+  resources = data || [];
+
   updateStats(resources);
+
   renderResources();
 }
 
-// STATISTICS
-function updateStats(items){
-  const published=items.filter(item=>item.published===true);
-  const drafts=items.filter(item=>item.published!==true);
 
-  const subjects=new Set(
-    items.map(item=>cleanText(item.subject).toLowerCase()).filter(Boolean)
+// ======================================================
+// STATISTICS
+// ======================================================
+
+function updateStats(items) {
+
+  const published = items.filter(item => item.published === true);
+
+  const drafts = items.filter(item => item.published !== true);
+
+  const subjects = new Set(
+    items
+      .map(item => cleanText(item.subject).toLowerCase())
+      .filter(Boolean)
   );
 
-  $("totalResources").textContent=items.length;
-  $("publishedResources").textContent=published.length;
-  $("draftResources").textContent=drafts.length;
-  $("subjectCount").textContent=subjects.size;
+  $("totalResources").textContent = items.length;
+  $("publishedResources").textContent = published.length;
+  $("draftResources").textContent = drafts.length;
+  $("subjectCount").textContent = subjects.size;
 }
 
+
+// ======================================================
 // RENDER RESOURCE LIBRARY
-function renderResources(){
-  const list=$("resourceList");
-  const search=cleanText($("resourceSearch").value).toLowerCase();
-  const grade=$("gradeFilter").value;
-  const status=$("statusFilter").value;
+// ======================================================
 
-  const filtered=resources.filter(resource=>{
-    const matchesSearch=[
-      resource.title,resource.subject,resource.description,resource.file_name
-    ].some(value=>cleanText(value).toLowerCase().includes(search));
+function renderResources() {
 
-    const matchesGrade=grade==="all"||String(resource.grade)===grade;
-    const matchesStatus=status==="all"||
-      (status==="published"&&resource.published===true)||
-      (status==="draft"&&resource.published!==true);
+  const list = $("resourceList");
 
-    return matchesSearch&&matchesGrade&&matchesStatus;
+  const search = cleanText($("resourceSearch").value).toLowerCase();
+
+  const grade = $("gradeFilter").value;
+
+  const status = $("statusFilter").value;
+
+  const filtered = resources.filter(resource => {
+
+    const matchesSearch = [
+      resource.title,
+      resource.subject,
+      resource.description,
+      resource.file_name
+    ].some(value =>
+      cleanText(value).toLowerCase().includes(search)
+    );
+
+    const matchesGrade =
+      grade === "all" ||
+      String(resource.grade) === grade;
+
+    const matchesStatus =
+      status === "all" ||
+      (status === "published" && resource.published === true) ||
+      (status === "draft" && resource.published !== true);
+
+    return matchesSearch && matchesGrade && matchesStatus;
+
   });
 
-  if(!filtered.length){
-    list.innerHTML='<div class="empty-state"><span>📂</span>No resources match your search.</div>';
+  if (!filtered.length) {
+
+    list.innerHTML = `
+      <div class="empty-state">
+        <span>📂</span>
+        No resources match your search.
+      </div>
+    `;
+
     return;
   }
 
   list.replaceChildren();
 
-  filtered.forEach(resource=>{
-    const item=document.createElement("div");
-    item.className="resource-item";
+  filtered.forEach(resource => {
 
-    const info=document.createElement("div");
-    info.className="resource-info";
+    const item = document.createElement("div");
 
-    const icon=document.createElement("div");
-    icon.className="file-icon";
-    icon.textContent=fileIcon(resource.file_name);
+    item.className = "resource-item";
 
-    const details=document.createElement("div");
-    const heading=document.createElement("h4");
-    heading.textContent=resource.title||"Untitled resource";
+    const info = document.createElement("div");
 
-    const description=document.createElement("p");
-    description.textContent=
-      `Grade ${resource.grade} · ${resource.subject||"No subject"} · `+
-      `${resource.resource_type||"Other"} · ${formatDate(resource.created_at)}`;
+    info.className = "resource-info";
 
-    details.append(heading,description);
-    info.append(icon,details);
+    const icon = document.createElement("div");
 
-    const actions=document.createElement("div");
-    actions.className="resource-actions";
+    icon.className = "file-icon";
 
-    const statusBadge=document.createElement("span");
-    statusBadge.className=`status ${resource.published?"published":"draft"}`;
-    statusBadge.textContent=resource.published?"Published":"Draft";
+    icon.textContent = fileIcon(resource.file_name);
 
-    const downloadButton=document.createElement("button");
-    downloadButton.className="btn btn-small btn-green";
-    downloadButton.textContent="Download";
-    downloadButton.addEventListener("click",()=>downloadResource(resource));
+    const details = document.createElement("div");
 
-    const publishButton=document.createElement("button");
-    publishButton.className="btn btn-small btn-primary";
-    publishButton.textContent=resource.published?"Unpublish":"Publish";
-    publishButton.addEventListener("click",()=>togglePublish(resource));
+    const heading = document.createElement("h4");
 
-    const deleteButton=document.createElement("button");
-    deleteButton.className="btn btn-small btn-danger";
-    deleteButton.textContent="Delete";
-    deleteButton.addEventListener("click",()=>deleteResource(resource));
+    heading.textContent = resource.title || "Untitled resource";
 
-    actions.append(statusBadge,downloadButton,publishButton,deleteButton);
-    item.append(info,actions);
+    const description = document.createElement("p");
+
+    description.textContent =
+      `Grade ${resource.grade} · ` +
+      `${resource.subject || "No subject"} · ` +
+      `${resource.resource_type || "Other"} · ` +
+      `${formatDate(resource.created_at)}`;
+
+    details.append(heading, description);
+
+    info.append(icon, details);
+
+    const actions = document.createElement("div");
+
+    actions.className = "resource-actions";
+
+    const statusBadge = document.createElement("span");
+
+    statusBadge.className =
+      `status ${resource.published ? "published" : "draft"}`;
+
+    statusBadge.textContent =
+      resource.published ? "Published" : "Draft";
+
+
+    // HTML PREVIEW BUTTON
+
+    const extension = getExtension(
+      resource.file_name || resource.title || ""
+    );
+
+    if (["html", "htm"].includes(extension)) {
+
+      const previewButton = document.createElement("button");
+
+      previewButton.className = "btn btn-small btn-primary";
+
+      previewButton.textContent = "🌐 Preview";
+
+      previewButton.addEventListener("click", () => {
+        previewResource(resource);
+      });
+
+      actions.appendChild(previewButton);
+
+    }
+
+
+    // DOWNLOAD BUTTON
+
+    const downloadButton = document.createElement("button");
+
+    downloadButton.className = "btn btn-small btn-green";
+
+    downloadButton.textContent = "Download";
+
+    downloadButton.addEventListener("click", () => {
+      downloadResource(resource);
+    });
+
+
+    // PUBLISH BUTTON
+
+    const publishButton = document.createElement("button");
+
+    publishButton.className = "btn btn-small btn-primary";
+
+    publishButton.textContent =
+      resource.published ? "Unpublish" : "Publish";
+
+    publishButton.addEventListener("click", () => {
+      togglePublish(resource);
+    });
+
+
+    // DELETE BUTTON
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.className = "btn btn-small btn-danger";
+
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      deleteResource(resource);
+    });
+
+
+    actions.append(
+      statusBadge,
+      downloadButton,
+      publishButton,
+      deleteButton
+    );
+
+    item.append(info, actions);
+
     list.appendChild(item);
+
   });
+
 }
 
-// DOWNLOAD RESOURCE
-async function downloadResource(resource){
-  if(!resource.file_path){
+
+// ======================================================
+// PREVIEW HTML RESOURCE
+// ======================================================
+
+async function previewResource(resource) {
+
+  if (!resource.file_path) {
     alert("This resource does not have a stored file path.");
     return;
   }
 
-  const {data,error}=await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(resource.file_path,300,{
-      download:resource.file_name||true
-    });
+  const extension = getExtension(
+    resource.file_name || resource.title || ""
+  );
 
-  if(error){
-    alert("Unable to access this file: "+error.message);
-    return;
-  }
-  if(!data?.signedUrl){
-    alert("The download link could not be generated.");
+  if (!["html", "htm"].includes(extension)) {
+    alert("Preview is currently available for HTML files only.");
     return;
   }
 
-  window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  // Open a blank tab immediately so the browser
+  // does not block the preview as a popup.
+
+  const previewWindow = window.open("about:blank", "_blank");
+
+  if (!previewWindow) {
+    alert("Your browser blocked the preview window. Please allow pop-ups for this site.");
+    return;
+  }
+
+  try {
+
+    previewWindow.document.title = "Loading preview...";
+
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(
+        resource.file_path,
+        SIGNED_URL_SECONDS
+      );
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data?.signedUrl) {
+      throw new Error("Supabase did not return a preview URL.");
+    }
+
+    // IMPORTANT:
+    // No download option is supplied here.
+    // The browser should open the HTML file as a webpage.
+
+    previewWindow.location.replace(data.signedUrl);
+
+  } catch (error) {
+
+    previewWindow.close();
+
+    alert(
+      "Unable to preview this HTML file: " +
+      (error.message || "Unknown error")
+    );
+
+  }
+
 }
 
+
+// ======================================================
+// DOWNLOAD RESOURCE
+// ======================================================
+
+async function downloadResource(resource) {
+
+  if (!resource.file_path) {
+    alert("This resource does not have a stored file path.");
+    return;
+  }
+
+  try {
+
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(
+        resource.file_path,
+        SIGNED_URL_SECONDS,
+        {
+          download: resource.file_name || true
+        }
+      );
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data?.signedUrl) {
+      throw new Error("The download link could not be generated.");
+    }
+
+    const link = document.createElement("a");
+
+    link.href = data.signedUrl;
+
+    link.download = resource.file_name || "download";
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+  } catch (error) {
+
+    alert(
+      "Unable to download this file: " +
+      (error.message || "Unknown error")
+    );
+
+  }
+
+}
+
+
+// ======================================================
 // PUBLISH / UNPUBLISH
-async function togglePublish(resource){
-  const newStatus=!resource.published;
-  const confirmation=newStatus
-    ?`Publish "${resource.title}" for Grade ${resource.grade} students?`
-    :`Unpublish "${resource.title}"?`;
+// ======================================================
 
-  if(!confirm(confirmation))return;
+async function togglePublish(resource) {
 
-  const {error}=await supabase
+  const newStatus = !resource.published;
+
+  const confirmation = newStatus
+    ? `Publish "${resource.title}" for Grade ${resource.grade} students?`
+    : `Unpublish "${resource.title}"?`;
+
+  if (!confirm(confirmation)) return;
+
+  const { error } = await supabase
     .from("resources")
-    .update({published:newStatus})
-    .eq("id",resource.id);
+    .update({ published: newStatus })
+    .eq("id", resource.id);
 
-  if(error){
-    alert("Unable to update resource: "+error.message);
+  if (error) {
+
+    alert("Unable to update resource: " + error.message);
+
     return;
   }
 
   await loadResources();
+
 }
 
-// DELETE RESOURCE
-async function deleteResource(resource){
-  if(!confirm(`Permanently delete "${resource.title}"?\n\nThis action cannot be undone.`))return;
 
-  // Delete the storage object first. If that fails, retain the database row.
-  if(resource.file_path){
-    const {error:storageError}=await supabase.storage
+// ======================================================
+// DELETE RESOURCE
+// ======================================================
+
+async function deleteResource(resource) {
+
+  if (!confirm(
+    `Permanently delete "${resource.title}"?\n\nThis action cannot be undone.`
+  )) {
+    return;
+  }
+
+  // Delete the Storage object first.
+  // If Storage deletion fails, retain the database row.
+
+  if (resource.file_path) {
+
+    const { error: storageError } = await supabase.storage
       .from(BUCKET)
       .remove([resource.file_path]);
 
-    if(storageError){
-      alert("Unable to delete the stored file: "+storageError.message);
+    if (storageError) {
+
+      alert(
+        "Unable to delete the stored file: " +
+        storageError.message
+      );
+
       return;
     }
+
   }
 
-  const {error:deleteError}=await supabase
+  const { error: deleteError } = await supabase
     .from("resources")
     .delete()
-    .eq("id",resource.id);
+    .eq("id", resource.id);
 
-  if(deleteError){
-    alert("The stored file was deleted, but the resource record could not be deleted: "+deleteError.message);
+  if (deleteError) {
+
+    alert(
+      "The stored file was deleted, but the resource record could not be deleted: " +
+      deleteError.message
+    );
+
     return;
   }
 
   await loadResources();
+
 }
 
-// SEARCH AND FILTERS
-$("resourceSearch").addEventListener("input",renderResources);
-$("gradeFilter").addEventListener("change",renderResources);
-$("statusFilter").addEventListener("change",renderResources);
-$("refreshLibraryButton").addEventListener("click",loadResources);
 
+// ======================================================
+// SEARCH AND FILTERS
+// ======================================================
+
+$("resourceSearch").addEventListener("input", renderResources);
+
+$("gradeFilter").addEventListener("change", renderResources);
+
+$("statusFilter").addEventListener("change", renderResources);
+
+$("refreshLibraryButton").addEventListener("click", loadResources);
+
+
+// ======================================================
 // START APPLICATION
-const authorised=await checkTeacher();
-if(authorised)await loadResources();
+// ======================================================
+
+try {
+
+  const authorised = await checkTeacher();
+
+  if (authorised) {
+    await loadResources();
+  }
+
+} catch (error) {
+
+  console.error("Teacher dashboard initialization failed:", error);
+
+  alert(
+    "Unable to initialize the teacher dashboard. Please refresh the page."
+  );
+
+}
 
 </script>
+
 </body>
 </html>
