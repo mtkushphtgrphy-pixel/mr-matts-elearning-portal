@@ -71,6 +71,7 @@ declare
   v_is_correct boolean := false;
   v_old_correct boolean;
   v_event_inserted boolean := false;
+  v_event_upgraded boolean := false;
   v_grade smallint;
   v_subject text;
   v_topic text;
@@ -191,7 +192,7 @@ begin
       set is_correct = true, updated_at = now()
       where attempt_id = p_attempt_id and question_id = p_question_id;
       v_old_correct := false;
-      v_event_inserted := true;
+      v_event_upgraded := true;
     else
       v_event_inserted := false;
     end if;
@@ -221,7 +222,7 @@ begin
         else null
       end,
       updated_at = now();
-  elsif v_is_correct and v_old_correct = false then
+  elsif v_event_upgraded then
     -- Upgrade an earlier incorrect event to correct without changing attempts.
     update public.student_topic_mastery
     set questions_correct = questions_correct + 1,
