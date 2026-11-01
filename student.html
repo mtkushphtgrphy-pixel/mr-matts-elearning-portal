@@ -3522,10 +3522,12 @@
 
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
+      const displayAchievements=achievementDefinitions.filter(a=>a.slug!=='streak_14');
+      if(selectedAvatar?.selected_character_slug){$('#avatar').textContent=characterSymbols[selectedAvatar.selected_character_slug]||'⭐';}
       const unlockedCount=studentAchievementRows.filter(x=>x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' unlocked';
       $('#avatar-unlock-count').textContent=unlockedCharacterSlugs.size+' / '+avatarCharacters.length+' characters';
-      $('#achievement-list').innerHTML=achievementDefinitions.map(a=>{
+      $('#achievement-list').innerHTML=displayAchievements.map(a=>{
         const row=earned.get(a.slug),progress=Math.min(Number(row?.progress||0),Number(a.threshold));
         const pct=Math.round(progress/Number(a.threshold)*100),done=!!row?.unlocked_at;
         return `<article class="achievement-card ${done?'unlocked':''}">
