@@ -1058,6 +1058,19 @@
               </div>
 
               <div class="form-group">
+                <label for="resourceType">Resource Type *</label>
+                <select class="select" id="resourceType" required>
+                  <option value="">Select resource type</option>
+                  <option value="presentation">Presentation</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="worksheet">Worksheet</option>
+                  <option value="notes">Study notes</option>
+                  <option value="other">Other</option>
+                </select>
+                <p class="hint">Choose what students will use this resource for.</p>
+              </div>
+
+              <div class="form-group">
                 <label for="resourceGrade">Target Grade *</label>
                 <select class="select" id="resourceGrade" required>
                   <option value="">Select grade</option>
@@ -2123,10 +2136,11 @@
     const description = $("resourceDescription").value.trim();
     const grade = $("resourceGrade").value;
     const subject = $("resourceSubject").value;
+    const resourceType = $("resourceType").value;
     const file = $("resourceFile").files[0];
 
-    if (!title || !subject || !ALLOWED_GRADES.includes(grade)) {
-      toast("Please complete the title, subject and grade fields.", "error");
+    if (!title || !subject || !resourceType || !ALLOWED_GRADES.includes(grade)) {
+      toast("Please complete the title, resource type, subject and grade fields.", "error");
       return;
     }
 
@@ -2159,7 +2173,7 @@
           description,
           grade: Number(grade),
           subject,
-          resource_type: ext,
+          resource_type: resourceType,
           file_name: file.name,
           file_path: filePath,
           mime_type: mimeType,
@@ -2219,6 +2233,17 @@
     updateStats();
   }
 
+  function resourceTypeLabel(type) {
+    const labels = {
+      presentation: "Presentation",
+      quiz: "Quiz",
+      worksheet: "Worksheet",
+      notes: "Study notes",
+      other: "Other"
+    };
+    return labels[String(type || "").toLowerCase()] || "Other";
+  }
+
   function renderResources() {
     const search = ($("resourceSearch").value || "").toLowerCase();
     const grade = $("resourceGradeFilter").value;
@@ -2226,7 +2251,7 @@
     const status = $("resourceStatusFilter").value;
 
     const filtered = resources.filter(resource => {
-      const text = `${resource.title || ""} ${resource.description || ""} ${resource.file_name || ""}`.toLowerCase();
+      const text = `${resource.title || ""} ${resource.description || ""} ${resource.file_name || ""} ${resource.resource_type || ""}`.toLowerCase();
       const matchesSearch = text.includes(search);
       const matchesGrade = !grade || String(resource.grade) === grade;
       const matchesSubject = !subject || resource.subject === subject;
@@ -2250,7 +2275,8 @@
         <div class="meta-row">
           <span class="tag">${gradeLabel(resource.grade)}</span>
           <span class="tag">${escapeHTML(resource.subject || "General")}</span>
-          <span class="tag">${escapeHTML((resource.resource_type || extensionOf(resource.file_name)).toUpperCase())}</span>
+          <span class="tag">${escapeHTML(resourceTypeLabel(resource.resource_type))}</span>
+          <span class="tag">${escapeHTML(extensionOf(resource.file_name).toUpperCase() || "FILE")}</span>
         </div>
         <p><i class="fa-regular fa-calendar"></i> ${formatDate(resource.created_at)}</p>
         <div class="card-actions">
