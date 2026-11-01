@@ -54,6 +54,74 @@
       --shadow-hover: 0 14px 35px rgba(48, 72, 48, .10);
     }
 
+    /* DARK MODE — preserves each grade's Biology/Chemistry accent palette */
+    body.dark-mode {
+      --page: #111827;
+      --surface: #1b2636;
+      --surface-soft: #243246;
+      --text: #e8eef7;
+      --muted: #a3afc0;
+      --line: #344256;
+      --primary-light: #2d4563;
+      --accent-light: #3a3456;
+      --secondary: #293d53;
+      --success-light: #244238;
+      --warning: #806b3c;
+      --shadow: 0 8px 28px rgba(0,0,0,.20);
+      --shadow-hover: 0 14px 35px rgba(0,0,0,.30);
+    }
+    body.dark-mode.theme-biology { --primary: #8bb99a; --primary-dark: #a8d0b3; --accent: #9aaf7d; }
+    body.dark-mode.theme-chemistry { --primary: #91b9e8; --primary-dark: #b2d0f2; }
+    body.dark-mode .modal,
+    body.dark-mode .loading-card { background: var(--surface); color: var(--text); }
+    body.dark-mode .modal-header,
+    body.dark-mode .modal-footer { border-color: var(--line); }
+    body.dark-mode .modal-body { background: #101827; }
+    body.dark-mode .modal-close { background: #344256; color: #edf3fa; }
+    body.dark-mode input, body.dark-mode select,
+    body.dark-mode textarea { background: var(--surface-soft); color: var(--text); border-color: var(--line); }
+    body.dark-mode .empty-state,
+    body.dark-mode .announcement-empty { background: var(--surface-soft); color: var(--muted); }
+    body.dark-mode .resource-card,
+    body.dark-mode .panel,
+    body.dark-mode .quote-card,
+    body.dark-mode .scripture-card,
+    body.dark-mode .reminder-card,
+    body.dark-mode .streak-card,
+    body.dark-mode .welcome-panel,
+    body.dark-mode .activity-card,
+    body.dark-mode .progress-tile { color: var(--text); }
+    body.dark-mode .theme-toggle { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+
+    .theme-toggle {
+      width: 40px; height: 40px; flex: 0 0 40px; border: 0; border-radius: 50%;
+      background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+      font-size: 17px; display: grid; place-items: center;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    /* Quiz + lesson side-by-side study workspace */
+    .quiz-study-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); height:100%; min-height:0; gap:12px; padding:12px; }
+    .study-pane { min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .study-pane-header { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line); color:var(--text); }
+    .study-pane-header strong { font-size:12px; }
+    .study-pane-header select { max-width:70%; min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-soft); color:var(--text); font-size:11px; }
+    .study-pane iframe { width:100%; flex:1; min-height:0; border:0; background:white; }
+    .study-pane-placeholder { flex:1; display:grid; place-items:center; padding:24px; text-align:center; color:var(--muted); font-size:12px; line-height:1.6; }
+    .modal:has(.quiz-study-layout) { width:min(98vw,1600px); height:min(94vh,1000px); }
+    .modal:has(.office-preview) { width:min(98vw,1600px); height:min(94vh,1000px); }
+    .modal-body:has(.quiz-study-layout) { background:var(--page); }
+    @media (max-width:850px) {
+      .quiz-study-layout { grid-template-columns:1fr; grid-template-rows:minmax(300px,1fr) minmax(260px,.85fr); overflow:auto; }
+      .study-pane { min-height:260px; }
+    }
+    @media (max-width:760px) {
+      .modal-backdrop { padding:6px; }
+      .modal, .modal:has(.quiz-study-layout), .modal:has(.office-preview) { width:100%; height:94dvh; border-radius:15px; }
+      .modal-header { padding:10px 12px; }
+      .quiz-study-layout { padding:7px; gap:7px; }
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -1640,6 +1708,8 @@
             <input id="global-search" type="search" placeholder="Search materials..." aria-label="Search materials">
           </label>
 
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
+
           <div class="streak-pill" title="Your learning streak">
             <span class="fire">🔥</span>
             <strong id="top-streak">0</strong>
@@ -2706,6 +2776,60 @@
       }
     }
 
+    async function loadStudyPresentation(presentationId) {
+      const frame = $("#study-presentation-frame");
+      const placeholder = $("#study-presentation-placeholder");
+      if (!frame || !placeholder) return;
+      frame.src = "about:blank";
+      frame.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      if (!presentationId) {
+        placeholder.textContent = "Choose one of your lesson presentations above to keep it open beside the quiz.";
+        return;
+      }
+      const presentation = findResource(presentationId);
+      if (!presentation) return;
+      placeholder.textContent = "Loading your lesson presentation…";
+      try {
+        const url = await createSignedUrl(presentation, false);
+        const extension = getFileExtension(presentation);
+        let viewerUrl = url;
+        if (["ppt", "pptx", "doc", "docx", "xls", "xlsx"].includes(extension)) {
+          viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+        }
+        frame.src = viewerUrl;
+        frame.title = presentation.title;
+        frame.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+      } catch (error) {
+        console.error("Study presentation error:", error);
+        placeholder.textContent = "This presentation could not be loaded. Try downloading it from the resource library.";
+      }
+    }
+
+    function buildQuizStudyLayout(quizResource, quizUrl) {
+      const presentations = getPresentations();
+      const options = presentations.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.title)}</option>`).join("");
+      const first = presentations[0];
+      return `
+        <div class="quiz-study-layout">
+          <section class="study-pane">
+            <div class="study-pane-header"><strong>QUIZ · ${escapeHTML(quizResource.title)}</strong><span>Answer here</span></div>
+            <iframe title="${escapeHTML(quizResource.title)}" src="${quizUrl}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" referrerpolicy="no-referrer"></iframe>
+          </section>
+          <section class="study-pane">
+            <div class="study-pane-header">
+              <strong>LESSON PRESENTATION</strong>
+              <select id="study-presentation-select" aria-label="Choose a lesson presentation">
+                <option value="">Choose presentation…</option>${options}
+              </select>
+            </div>
+            <div id="study-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? "Choose a lesson presentation above to keep it open beside the quiz." : "No presentations are currently available for your grade."}</div>
+            <iframe id="study-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
+          </section>
+        </div>`;
+    }
+
     async function openResource(id) {
       const resource = findResource(id);
       if (!resource) return;
@@ -2729,14 +2853,19 @@
       }
 
       $("#quiz-completion-control").classList.toggle("hidden", category !== "quiz");
+      $("#mark-quiz-complete").disabled = activityData.completedQuizzes.includes(String(resource.id));
+      $("#mark-quiz-complete").textContent = $("#mark-quiz-complete").disabled ? "Completed ✓" : "I completed this quiz ✓";
+      $("#mark-quiz-complete").style.opacity = $("#mark-quiz-complete").disabled ? ".65" : "1";
 
       try {
         currentSignedUrl = await createSignedUrl(resource, false);
         const extension = getFileExtension(resource);
         let content = "";
 
-        if (extension === "pdf") {
-          content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}#toolbar=1&navpanes=0"></iframe>`;
+        if (category === "quiz" && ["html", "htm"].includes(extension)) {
+          content = buildQuizStudyLayout(resource, currentSignedUrl);
+        } else if (extension === "pdf") {
+          content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}#toolbar=1&navpanes=0" allowfullscreen></iframe>`;
         } else if (["png", "jpg", "jpeg", "webp"].includes(extension)) {
           content = `<img src="${currentSignedUrl}" alt="${escapeHTML(resource.title)}">`;
         } else if (["html", "htm"].includes(extension)) {
@@ -2745,7 +2874,7 @@
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}"></iframe>`;
         } else if (["ppt", "pptx", "doc", "docx", "xls", "xlsx"].includes(extension)) {
           const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
-          content = `<iframe title="${escapeHTML(resource.title)}" src="${officeUrl}" referrerpolicy="no-referrer"></iframe>`;
+          content = `<iframe class="office-preview" title="${escapeHTML(resource.title)}" src="${officeUrl}" referrerpolicy="no-referrer" allowfullscreen></iframe>`;
         } else {
           content = `
             <div class="modal-message">
@@ -2758,6 +2887,10 @@
         }
 
         $("#preview-content").innerHTML = content;
+        const studySelect = $("#study-presentation-select");
+        if (studySelect) {
+          studySelect.addEventListener("change", event => loadStudyPresentation(event.target.value));
+        }
       } catch (error) {
         console.error("Preview error:", error);
         $("#preview-content").innerHTML = `
@@ -2801,6 +2934,25 @@
       $("#mark-quiz-complete").style.opacity = ".65";
 
       showToast("Quiz completion recorded. Your streak is growing! 🔥");
+    }
+
+    function applySavedColorMode() {
+      let mode = "light";
+      try { mode = localStorage.getItem("mrmatts-color-mode") || "light"; } catch (_) {}
+      document.body.classList.toggle("dark-mode", mode === "dark");
+      const button = $("#theme-toggle");
+      if (button) {
+        button.textContent = mode === "dark" ? "☀" : "☾";
+        button.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        button.title = mode === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      }
+    }
+
+    function toggleColorMode() {
+      const dark = !document.body.classList.contains("dark-mode");
+      document.body.classList.toggle("dark-mode", dark);
+      try { localStorage.setItem("mrmatts-color-mode", dark ? "dark" : "light"); } catch (_) {}
+      applySavedColorMode();
     }
 
     function applyTheme(grade) {
@@ -2926,6 +3078,10 @@
       if (previewButton) openResource(previewButton.dataset.previewId);
       if (downloadButton) downloadResource(downloadButton.dataset.downloadId);
     });
+
+    // COLOR MODE
+    applySavedColorMode();
+    $("#theme-toggle").addEventListener("click", toggleColorMode);
 
     // SEARCH
     $("#library-search").addEventListener("input", renderLibrary);
