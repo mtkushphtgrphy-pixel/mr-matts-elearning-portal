@@ -1534,6 +1534,20 @@
     .quiz-complete { text-align:center; padding:30px 15px; }
     .quiz-complete h2 { font-family:"Plus Jakarta Sans",sans-serif; }
     .quiz-complete-score { font-size:34px; font-weight:800; color:var(--primary); margin:12px; }
+    .mastery-list,.mistakes-list { display:flex; flex-direction:column; gap:11px; }
+    .mastery-item { padding:13px; border:1px solid var(--line); border-radius:13px; background:var(--surface-soft); }
+    .mastery-item-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:9px; }
+    .mastery-item-head strong { font-size:11px; }
+    .mastery-item-head span { font-size:10px; font-weight:800; color:var(--primary); }
+    .mastery-meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:9px; margin-top:7px; }
+    .mistake-card { padding:16px; border:1px solid var(--line); border-radius:15px; background:var(--surface-soft); }
+    .mistake-card h3 { margin:7px 0 10px; font:700 13px/1.5 'Plus Jakarta Sans',sans-serif; color:var(--text); }
+    .mistake-answer { padding:10px 12px; border-radius:10px; margin-top:8px; font-size:10px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .mistake-answer.wrong { background:#fff0e9; color:#925536; }
+    .mistake-answer.right { background:var(--success-light); color:var(--text); }
+    .mistake-explanation { margin-top:10px; font-size:11px; line-height:1.65; color:var(--text); white-space:pre-wrap; }
+    .mistake-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+    .mistake-status { font-size:9px; color:var(--muted); font-weight:700; }
     @media(max-width:850px) { .quiz-workspace.notes-visible { grid-template-columns:1fr; } .quiz-notes-pane { min-height:300px; } .quiz-notes-pane iframe { min-height:260px; } .quiz-notes-input { min-height:130px; } }
     @media(max-width:600px) { .quiz-progress-summary { grid-template-columns:1fr; } }
 
@@ -1729,6 +1743,7 @@
         <button class="nav-button" data-page="subjects" data-tooltip="Subject" aria-label="Subject">▦</button>
         <button class="nav-button" data-page="quizzes" data-tooltip="Quizzes" aria-label="Quizzes">▤</button>
         <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress">◔</button>
+        <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision">✎</button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library">▣</button>
       </nav>
@@ -2062,6 +2077,37 @@
             </div>
           </div>
           <div id="activity-history" class="activity-history"></div>
+        </div>
+      </section>
+
+      <!-- MY REVISION -->
+      <section id="page-revision" class="page-view">
+        <div class="page-heading">
+          <p class="eyebrow">PRACTISE · REFLECT · IMPROVE</p>
+          <h1>My revision</h1>
+          <p>Review questions you found difficult and see how your understanding develops by topic.</p>
+        </div>
+        <div class="panel" style="margin-bottom:17px">
+          <div class="section-heading">
+            <div><p class="eyebrow">YOUR TOPIC PROGRESS</p><h2>Topic mastery</h2></div>
+            <button class="text-button" id="revision-refresh">Refresh ↻</button>
+          </div>
+          <div id="topic-mastery-list" class="mastery-list"><div class="empty-state">Loading your topic progress…</div></div>
+          <p class="progress-note">Mastery is calculated from distinct questions you have practised. A topic is considered mastered at 80% or higher.</p>
+        </div>
+        <div class="panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">YOUR PERSONAL NOTEBOOK</p><h2>My mistakes</h2></div>
+            <span id="mistake-count" class="activity-label">0 questions</span>
+          </div>
+          <div class="library-toolbar">
+            <select id="mistake-filter" aria-label="Filter mistakes">
+              <option value="unresolved">Needs review</option>
+              <option value="understood">Understood</option>
+              <option value="all">All questions</option>
+            </select>
+          </div>
+          <div id="mistakes-list" class="mistakes-list"><div class="empty-state">Loading your notebook…</div></div>
         </div>
       </section>
 
@@ -2775,7 +2821,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "progress", "announcements", "library"];
+      const validPages = ["dashboard", "subjects", "quizzes", "progress", "revision", "announcements", "library"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -2793,6 +2839,7 @@
         subjects: "My subject",
         quizzes: "Quizzes",
         progress: "My progress",
+        revision: "My revision",
         announcements: "Announcements",
         library: "Resource library"
       };
@@ -3140,6 +3187,9 @@
     let announcements = [];
     let quizAttempts = [];
     let quizResponses = [];
+    let studentMistakes = [];
+    let topicMastery = [];
+    let revisionTablesReady = true;
     let activeQuiz = null;
     let activeQuizQuestions = [];
     let activeQuizAttemptId = null;
@@ -3244,6 +3294,110 @@
         <div class="progress-tile"><small>Quiz attempts</small><strong>${completed.length}</strong><span>Completed attempts</span></div>
         <div class="progress-tile"><small>Question accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${answered.length} questions answered</span></div>
         <div class="progress-tile"><small>Questions mastered</small><strong>${mastered}</strong><span>Answered correctly at least once</span></div>`;
+    }
+
+    async function loadRevisionData() {
+      revisionTablesReady = true;
+      const [mistakesResult, masteryResult] = await Promise.all([
+        supabase.from('student_mistakes')
+          .select('id,quiz_id,question_id,question_prompt,question_type,question_options,topic,student_answer,correct_answer,explanation,occurrence_count,first_missed_at,last_missed_at,understood_at')
+          .eq('student_id', currentUser.id).order('last_missed_at', { ascending: false }),
+        supabase.from('student_topic_mastery')
+          .select('id,subject,topic,questions_attempted,questions_correct,mastery_percent,last_practised_at,mastered_at')
+          .eq('student_id', currentUser.id).order('subject').order('topic')
+      ]);
+      if (mistakesResult.error || masteryResult.error) {
+        revisionTablesReady = false;
+        const issue = mistakesResult.error || masteryResult.error;
+        console.warn('Revision tables are not available yet:', issue.message);
+        studentMistakes = [];
+        topicMastery = [];
+        renderRevisionData();
+        return;
+      }
+      studentMistakes = mistakesResult.data || [];
+      topicMastery = masteryResult.data || [];
+      renderRevisionData();
+    }
+
+    function renderTopicMastery() {
+      const target = $('#topic-mastery-list');
+      if (!target) return;
+      if (!revisionTablesReady) {
+        target.innerHTML = '<div class="empty-state"><strong>Revision tracking is not set up yet</strong>Ask your teacher to complete the revision database setup.</div>';
+        return;
+      }
+      if (!topicMastery.length) {
+        target.innerHTML = '<div class="empty-state"><strong>Your topic progress will appear here</strong>Complete some published practice questions to start building your mastery record.</div>';
+        return;
+      }
+      target.innerHTML = topicMastery.map(item => {
+        const percent = Math.max(0, Math.min(100, Number(item.mastery_percent) || 0));
+        const mastered = percent >= 80;
+        return `<article class="mastery-item">
+          <div class="mastery-item-head"><strong>${escapeHTML(item.topic || 'General')}</strong><span>${percent.toFixed(0)}% ${mastered ? '✓' : ''}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+          <div class="mastery-meta"><span>${escapeHTML(item.subject || 'Subject')} · ${Number(item.questions_correct || 0)}/${Number(item.questions_attempted || 0)} correct</span><span>${mastered ? 'Mastered' : 'In progress'}</span></div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderMistakes() {
+      const target = $('#mistakes-list');
+      if (!target) return;
+      if (!revisionTablesReady) {
+        target.innerHTML = '<div class="empty-state"><strong>Your notebook is not connected yet</strong>The Phase 1 and Phase 2 database scripts must be run in Supabase before mistakes can be saved.</div>';
+        $('#mistake-count').textContent = 'Unavailable';
+        return;
+      }
+      const filter = $('#mistake-filter')?.value || 'unresolved';
+      const rows = studentMistakes.filter(item => {
+        if (filter === 'unresolved') return !item.understood_at;
+        if (filter === 'understood') return !!item.understood_at;
+        return true;
+      });
+      $('#mistake-count').textContent = `${studentMistakes.length} ${studentMistakes.length === 1 ? 'question' : 'questions'}`;
+      if (!rows.length) {
+        target.innerHTML = `<div class="empty-state"><strong>${filter === 'understood' ? 'No understood questions yet' : 'Nothing to review right now'}</strong>${filter === 'unresolved' ? 'Questions you answer incorrectly during practice will be saved here automatically.' : 'Your notebook entries will appear here.'}</div>`;
+        return;
+      }
+      target.innerHTML = rows.map(item => {
+        const quiz = publishedQuizzes.find(q => String(q.id) === String(item.quiz_id));
+        const date = item.last_missed_at ? new Date(item.last_missed_at).toLocaleDateString() : '';
+        const correctAnswer = item.correct_answer || 'Your teacher has not provided a saved answer for this question.';
+        return `<article class="mistake-card">
+          <div class="mastery-item-head"><span class="activity-label">${escapeHTML(item.topic || 'Practice question')}</span><span class="mistake-status">${item.understood_at ? '✓ UNDERSTOOD' : 'NEEDS REVIEW'}</span></div>
+          <h3>${escapeHTML(item.question_prompt || 'Question')}</h3>
+          <div class="mistake-answer wrong"><strong>Your answer:</strong> ${escapeHTML(item.student_answer || 'No answer recorded')}</div>
+          <div class="mistake-answer right"><strong>Correct answer:</strong> ${escapeHTML(correctAnswer)}</div>
+          ${item.explanation ? `<div class="mistake-explanation"><strong>Why:</strong> ${escapeHTML(item.explanation)}</div>` : '<p class="muted" style="font-size:10px">No explanation has been added yet.</p>'}
+          <div class="mastery-meta"><span>Missed ${Number(item.occurrence_count || 1)} ${Number(item.occurrence_count || 1) === 1 ? 'time' : 'times'}</span><span>${escapeHTML(date)}</span></div>
+          <div class="mistake-actions">
+            ${quiz ? `<button class="btn btn-primary" data-db-quiz-id="${escapeHTML(quiz.id)}">Practise this quiz again</button>` : ''}
+            ${item.understood_at ? '' : `<button class="btn btn-secondary" data-mark-understood="${escapeHTML(item.id)}">Mark as understood ✓</button>`}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderRevisionData() {
+      renderTopicMastery();
+      renderMistakes();
+    }
+
+    async function markMistakeUnderstood(mistakeId) {
+      try {
+        const { data, error } = await supabase.rpc('mark_mistake_understood', { p_mistake_id: mistakeId });
+        if (error) throw error;
+        if (data !== true) throw new Error('This notebook entry could not be updated.');
+        const row = studentMistakes.find(item => String(item.id) === String(mistakeId));
+        if (row) row.understood_at = new Date().toISOString();
+        renderMistakes();
+        showToast('Marked as understood. Keep up the good work!');
+      } catch (error) {
+        console.error('Could not update mistake:', error);
+        showToast(error.message || 'Could not update this notebook entry.');
+      }
     }
 
     async function loadRemoteActivity() {
@@ -3580,6 +3734,7 @@
         loadActivity();
         await loadResources();
         await Promise.all([loadPublishedQuizzes(), loadAnnouncements(), loadRemoteActivity(), loadQuizProgress()]);
+        await loadRevisionData();
         renderQuoteAndReminder();
         renderAll();
         $('#loading-screen').classList.add('hidden');
@@ -3621,6 +3776,12 @@
     $("#library-filter").addEventListener("change", renderLibrary);
     $("#library-sort").addEventListener("change", renderLibrary);
     $("#quiz-search").addEventListener("input", renderQuizzes);
+    $("#mistake-filter").addEventListener("change", renderMistakes);
+    $("#revision-refresh").addEventListener("click", loadRevisionData);
+    $("#mistakes-list").addEventListener("click", event => {
+      const button = event.target.closest("[data-mark-understood]");
+      if (button) markMistakeUnderstood(button.dataset.markUnderstood);
+    });
 
     $("#global-search").addEventListener("input", event => {
       $("#library-search").value = event.target.value;
