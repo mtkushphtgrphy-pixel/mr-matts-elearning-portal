@@ -714,6 +714,87 @@
       margin-top: 8px;
     }
 
+    .ai-builder-panel {
+      border: 1px solid #dfe4fb;
+      background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+      margin-bottom: 18px;
+    }
+    .ai-builder-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .ai-builder-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .ai-builder-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #6578df;
+      background: #eceeff;
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+    .ai-builder-heading h3 { margin: 0 0 4px; font-size: 15px; }
+    .ai-builder-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .ai-builder-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .ai-file-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px dashed #cfd5e6;
+      background: #fff;
+      border-radius: 13px;
+      padding: 13px;
+      min-height: 66px;
+      cursor: pointer;
+    }
+    .ai-file-picker:hover { border-color: var(--primary); background: #fafaff; }
+    .ai-file-picker i { color: var(--primary); font-size: 20px; }
+    .ai-file-picker strong { display: block; font-size: 11px; }
+    .ai-file-picker small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; overflow-wrap: anywhere; }
+    .ai-status {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: #f1f3fa;
+      color: #626b7e;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .ai-status.show { display: block; }
+    .ai-status.error { background: #fff0f1; color: #b94b5a; }
+    .ai-status.success { background: #e6f7ef; color: #278b68; }
+    .ai-review-note {
+      padding: 11px 13px;
+      background: #fff7e3;
+      border: 1px solid #f2e3b8;
+      border-radius: 11px;
+      color: #856a2c;
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+    @media (max-width: 800px) {
+      .ai-builder-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .ai-builder-fields { grid-template-columns: 1fr; }
+      .ai-builder-heading { flex-direction: column; }
+    }
+
     @media (max-width: 1100px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1035,6 +1116,84 @@
         <button class="btn btn-primary" id="createQuizBtn"><i class="fa-solid fa-plus"></i> Create Quiz</button>
       </div>
 
+      <div class="panel ai-builder-panel">
+        <div class="ai-builder-heading">
+          <div class="ai-builder-title">
+            <div class="ai-builder-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div>
+              <h3>Build a Quiz from PDF</h3>
+              <p>Upload lesson notes or a presentation PDF. AI will draft questions for you to review.</p>
+            </div>
+          </div>
+          <span class="tag">AI-assisted</span>
+        </div>
+
+        <form id="aiQuizForm">
+          <div class="ai-builder-fields">
+            <div class="form-group">
+              <label for="aiPdfTitle">Quiz Title *</label>
+              <input class="field" id="aiPdfTitle" required placeholder="e.g. Cell Division Practice">
+            </div>
+            <div class="form-group">
+              <label for="aiPdfSubject">Subject *</label>
+              <select class="select" id="aiPdfSubject" required>
+                <option value="">Select subject</option>
+                <option value="biology">Biology</option>
+                <option value="chemistry">Chemistry</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="aiPdfGrade">Grade *</label>
+              <select class="select" id="aiPdfGrade" required>
+                <option value="">Select grade</option>
+                <option value="9">Grade 9</option>
+                <option value="11">Grade 11</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="aiPdfTopic">Topic (optional)</label>
+              <input class="field" id="aiPdfTopic" placeholder="e.g. Mitosis and meiosis">
+            </div>
+            <div class="form-group">
+              <label for="aiPdfDifficulty">Difficulty</label>
+              <select class="select" id="aiPdfDifficulty">
+                <option value="Mixed">Mixed</option>
+                <option value="Foundation">Foundation</option>
+                <option value="Standard">Standard</option>
+                <option value="Challenge">Challenge</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="aiPdfQuestionCount">Number of Questions</label>
+              <select class="select" id="aiPdfQuestionCount">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+                <option value="20">20 questions</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="aiPdfFile">Source PDF *</label>
+              <label class="ai-file-picker" for="aiPdfFile">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>
+                  <strong>Choose a PDF lesson file</strong>
+                  <small id="aiPdfFileName">PDF only · Maximum 20 MB</small>
+                </span>
+              </label>
+              <input id="aiPdfFile" type="file" accept="application/pdf,.pdf" hidden required>
+              <p class="hint">The PDF is stored privately in your learning-materials bucket as an unpublished resource. Scanned PDFs without selectable text need OCR and are not supported in this first version.</p>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px">
+            <button class="btn btn-primary" type="submit" id="generateAiQuizBtn">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Questions
+            </button>
+          </div>
+          <div class="ai-status" id="aiQuizStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
       <div class="panel">
         <div class="toolbar" style="margin-top:0">
           <input class="field" id="quizSearch" placeholder="Search quizzes...">
@@ -1159,12 +1318,8 @@
           <label>Subject *</label>
           <select class="select" id="quizSubject" required>
             <option value="">Select subject</option>
-            <option>Biology</option>
-            <option>Chemistry</option>
-            <option>Physics</option>
-            <option>Mathematics</option>
-            <option>Science</option>
-            <option>General</option>
+            <option value="biology">Biology</option>
+            <option value="chemistry">Chemistry</option>
           </select>
         </div>
         <div class="form-group">
@@ -1182,6 +1337,9 @@
         <button class="btn btn-light btn-small" type="button" id="addQuestionBtn"><i class="fa-solid fa-plus"></i> Add Question</button>
       </div>
 
+      <div class="ai-review-note hidden" id="aiReviewNote">
+        <strong>AI-generated draft:</strong> Check every question, option, answer and explanation before saving. AI suggestions can contain mistakes.
+      </div>
       <div id="questionEditors"></div>
 
       <div class="modal-footer">
@@ -1277,6 +1435,9 @@
 
 <script type="module">
   import { supabase } from "./supabase.js";
+  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 
   // -------------------------------------------------------
   // CONFIGURATION
@@ -2001,6 +2162,221 @@
   }
 
   // -------------------------------------------------------
+  // AI PDF QUIZ GENERATOR
+  // -------------------------------------------------------
+
+  $("aiPdfFile").addEventListener("change", () => {
+    const file = $("aiPdfFile").files[0];
+    $("aiPdfFileName").textContent = file ? file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB" : "PDF only · Maximum 20 MB";
+  });
+
+  function setAiStatus(message, type = "") {
+    const status = $("aiQuizStatus");
+    status.textContent = message;
+    status.className = "ai-status show" + (type ? " " + type : "");
+  }
+
+  async function extractPdfText(file) {
+    const document = await pdfjsLib.getDocument({
+      data: new Uint8Array(await file.arrayBuffer())
+    }).promise;
+
+    const pageTexts = [];
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const line = content.items
+        .map(item => item.str || "")
+        .filter(Boolean)
+        .join(" ");
+      if (line.trim()) pageTexts.push(line);
+    }
+
+    return {
+      text: pageTexts.join("\n\n"),
+      pages: document.numPages
+    };
+  }
+
+  $("aiQuizForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("generateAiQuizBtn");
+    const file = $("aiPdfFile").files[0];
+    const title = $("aiPdfTitle").value.trim();
+    const subject = $("aiPdfSubject").value;
+    const grade = $("aiPdfGrade").value;
+    const topic = $("aiPdfTopic").value.trim();
+    const difficulty = $("aiPdfDifficulty").value;
+    const questionCount = Number($("aiPdfQuestionCount").value || 10);
+
+    if (!file || !title || !subject || !ALLOWED_GRADES.includes(grade)) {
+      toast("Complete the quiz title, subject, grade and PDF fields.", "error");
+      return;
+    }
+
+    if (file.type !== "application/pdf" && extensionOf(file.name) !== "pdf") {
+      toast("Please select a PDF file.", "error");
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      toast("The PDF must be 20 MB or smaller.", "error");
+      return;
+    }
+
+    setBusy(button, true, "Reading PDF...");
+    $("aiPdfFile").disabled = true;
+
+    let storedPdfPath = null;
+
+    try {
+      setAiStatus("Reading the PDF and extracting selectable text...");
+      const extracted = await extractPdfText(file);
+      const sourceText = extracted.text.trim();
+
+      if (sourceText.length < 300) {
+        throw new Error("This PDF does not contain enough selectable text. It may be scanned or image-only; OCR support is not included yet.");
+      }
+
+      if (sourceText.length > 70000) {
+        throw new Error("This PDF contains " + sourceText.length.toLocaleString() + " characters. Please split it into smaller PDFs (maximum 70,000 extracted characters per generation).");
+      }
+
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const session = sessionData?.session;
+      if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+
+      setAiStatus("Sending " + extracted.pages + " PDF page(s) to the AI question generator...");
+      const response = await fetch("/api/quiz-generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token
+        },
+        body: JSON.stringify({
+          text: sourceText,
+          title,
+          subject,
+          grade,
+          topic,
+          difficulty,
+          questionCount
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "AI question generation failed.");
+      }
+
+      if (!Array.isArray(result.questions) || !result.questions.length) {
+        throw new Error("The AI did not return any usable questions.");
+      }
+
+      setAiStatus("Questions generated. Saving the original PDF privately...");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      storedPdfPath = currentUser.id + "/ai-source-" + Date.now() + "-" + safeName;
+
+      const { error: storageError } = await supabase.storage
+        .from(BUCKET)
+        .upload(storedPdfPath, file, {
+          cacheControl: "3600",
+          contentType: "application/pdf",
+          upsert: false
+        });
+
+      if (storageError) throw storageError;
+
+      const { error: resourceError } = await supabase
+        .from("resources")
+        .insert({
+          title: title + " — AI quiz source",
+          description: "Private source PDF used to generate a quiz draft.",
+          grade: Number(grade),
+          subject: subject,
+          resource_type: "pdf",
+          file_name: file.name,
+          file_path: storedPdfPath,
+          mime_type: "application/pdf",
+          published: false,
+          created_by: currentUser.id
+        });
+
+      if (resourceError) {
+        await supabase.storage.from(BUCKET).remove([storedPdfPath]);
+        storedPdfPath = null;
+        throw resourceError;
+      }
+
+      openQuizEditor();
+      $("quizTitle").value = title;
+      $("quizGrade").value = grade;
+      $("quizSubject").value = subject;
+      $("quizTopic").value = topic;
+      $("quizDescription").value = $("quizDescription").value.trim() || "AI-generated draft. Please review all questions and answers before publishing.";
+      $("aiReviewNote").classList.remove("hidden");
+
+      result.questions.forEach(generated => {
+        const type = ["mcq", "true_false", "short_answer"].includes(generated.type)
+          ? generated.type
+          : "short_answer";
+
+        let options = Array.isArray(generated.options) ? generated.options.slice(0, 4) : [];
+        if (type === "mcq" && options.length !== 4) {
+          options = ["", "", "", ""];
+        }
+
+        let answer = String(generated.answer || "");
+        if (type === "mcq") {
+          const answerLetter = answer.trim().toUpperCase();
+          if (["A", "B", "C", "D"].includes(answerLetter)) answer = answerLetter;
+          else {
+            const answerIndex = options.findIndex(option => option.trim().toLowerCase() === answer.trim().toLowerCase());
+            answer = answerIndex >= 0 ? ["A", "B", "C", "D"][answerIndex] : "";
+          }
+        }
+
+        if (type === "true_false") {
+          answer = /^true$/i.test(answer) ? "True" : /^false$/i.test(answer) ? "False" : "";
+        }
+
+        addQuestionEditor({
+          question_type: type,
+          prompt: generated.question || "",
+          options,
+          marks: generated.marks || 1,
+          topic: topic,
+          hints: generated.hints || "",
+          answerKey: {
+            answer,
+            accepted_answers: Array.isArray(generated.accepted_answers) ? generated.accepted_answers : [],
+            explanation: generated.explanation || ""
+          },
+          aiGenerated: true,
+          aiNeedsReview: Boolean(generated.needs_review) || (type === "mcq" && !answer) || (type === "true_false" && !answer),
+          aiConfidence: Number(generated.confidence || 0)
+        });
+      });
+
+      await loadResources();
+      setAiStatus("Generated " + result.questions.length + " questions from " + extracted.pages + " page(s). Review the questions in the quiz editor, then save as a draft or publish when ready.", "success");
+      toast("AI questions are ready for your review.");
+    } catch (error) {
+      console.error("AI PDF quiz generation error:", error);
+      if (storedPdfPath) {
+        await supabase.storage.from(BUCKET).remove([storedPdfPath]).catch(() => {});
+      }
+      setAiStatus(error.message || "Could not generate questions from this PDF.", "error");
+      toast(error.message || "AI quiz generation failed.", "error");
+    } finally {
+      $("aiPdfFile").disabled = false;
+      setBusy(button, false);
+    }
+  });
+
+  // -------------------------------------------------------
   // QUIZ BUILDER
   // -------------------------------------------------------
 
@@ -2090,6 +2466,7 @@
     $("editingQuizId").value = quiz?.id || "";
     $("quizModalTitle").textContent = quiz ? "Edit Quiz" : "Create Quiz";
     $("questionEditors").innerHTML = "";
+    $("aiReviewNote").classList.add("hidden");
     questionCounter = 0;
 
     if (quiz) {
@@ -2113,26 +2490,21 @@
 
       if (error) throw error;
 
-      const questionIds = (questions || []).map(q => q.id);
-      let answerKeys = [];
+      const { data: answerKeyRow, error: keyError } = await supabase
+        .from("quiz_answer_keys")
+        .select("answer_key")
+        .eq("content_id", quiz.id)
+        .maybeSingle();
 
-      if (questionIds.length) {
-        const { data, error: keyError } = await supabase
-          .from("quiz_answer_keys")
-          .select("*")
-          .in("question_id", questionIds);
-
-        if (keyError) throw keyError;
-        answerKeys = data || [];
-      }
+      if (keyError) throw keyError;
+      const answerKeys = answerKeyRow?.answer_key || {};
 
       openQuizEditor(quiz);
 
       (questions || []).forEach(question => {
-        const answerKey = answerKeys.find(key => String(key.question_id) === String(question.id));
         addQuestionEditor({
           ...question,
-          answerKey
+          answerKey: answerKeys[question.id] || {}
         });
       });
 
@@ -2154,6 +2526,7 @@
     wrapper.innerHTML = `
       <div class="question-editor-header">
         <strong>Question ${id}</strong>
+        ${question.aiGenerated ? '<span class="tag ' + (question.aiNeedsReview ? 'urgent' : 'published') + '">' + (question.aiNeedsReview ? 'AI · Check answer' : 'AI draft') + '</span>' : ''}
         <button class="btn btn-danger btn-small remove-question" type="button"><i class="fa-solid fa-trash"></i> Remove</button>
       </div>
 
@@ -2325,110 +2698,135 @@
     const topic = $("quizTopic").value.trim();
     const description = $("quizDescription").value.trim();
 
-    if (!title || !subject || !ALLOWED_GRADES.includes(grade)) {
-      throw new Error("Please complete the quiz title, subject and grade.");
+    if (!title || !["biology", "chemistry"].includes(subject) || !ALLOWED_GRADES.includes(grade)) {
+      throw new Error("Please complete the quiz title, supported subject and grade.");
     }
 
     const questions = collectQuestions();
     const editingId = $("editingQuizId").value;
+    const isPublished = status === "published";
+
+    const contentPayload = {
+      title,
+      description: description || null,
+      subject,
+      grade: Number(grade),
+      kind: "quiz",
+      published: isPublished,
+      created_by: currentUser.id
+    };
 
     const quizPayload = {
       title,
-      grade: Number(grade),
-      subject,
-      topic: topic || null,
       description: description || null,
+      subject,
+      grade: Number(grade),
+      topic: topic || null,
       status,
-      created_by: currentUser.id,
-      ...(status === "published" ? { published_at: new Date().toISOString() } : {})
+      published: isPublished,
+      published_at: isPublished ? new Date().toISOString() : null,
+      created_by: currentUser.id
     };
 
     let quizId = editingId;
+    let createdContentId = null;
 
-    if (editingId) {
-      const { error } = await supabase
-        .from("quizzes")
-        .update(quizPayload)
-        .eq("id", editingId)
-        .eq("created_by", currentUser.id);
+    try {
+      if (editingId) {
+        const { error: contentUpdateError } = await supabase
+          .from("learning_content")
+          .update(contentPayload)
+          .eq("id", editingId)
+          .eq("created_by", currentUser.id);
 
-      if (error) throw error;
+        if (contentUpdateError) throw contentUpdateError;
 
-      quizId = editingId;
+        const { error: quizUpdateError } = await supabase
+          .from("quizzes")
+          .update(quizPayload)
+          .eq("id", editingId)
+          .eq("created_by", currentUser.id);
 
-      // Remove answer keys before deleting old questions.
-      const { data: oldQuestions, error: oldQuestionError } = await supabase
-        .from("quiz_questions")
-        .select("id")
-        .eq("quiz_id", quizId);
+        if (quizUpdateError) throw quizUpdateError;
 
-      if (oldQuestionError) throw oldQuestionError;
-
-      const oldIds = (oldQuestions || []).map(question => question.id);
-
-      if (oldIds.length) {
         const { error: keyDeleteError } = await supabase
           .from("quiz_answer_keys")
           .delete()
-          .in("question_id", oldIds);
+          .eq("content_id", quizId);
 
         if (keyDeleteError) throw keyDeleteError;
+
+        const { error: questionDeleteError } = await supabase
+          .from("quiz_questions")
+          .delete()
+          .eq("quiz_id", quizId);
+
+        if (questionDeleteError) throw questionDeleteError;
+      } else {
+        const { data: contentRow, error: contentInsertError } = await supabase
+          .from("learning_content")
+          .insert(contentPayload)
+          .select("id")
+          .single();
+
+        if (contentInsertError) throw contentInsertError;
+        quizId = contentRow.id;
+        createdContentId = quizId;
+
+        const { error: quizInsertError } = await supabase
+          .from("quizzes")
+          .insert({ id: quizId, ...quizPayload });
+
+        if (quizInsertError) throw quizInsertError;
       }
 
-      const { error: questionDeleteError } = await supabase
+      const questionRows = questions.map(question => ({
+        quiz_id: quizId,
+        position: question.position,
+        question_type: question.question_type,
+        prompt: question.prompt,
+        topic: question.topic,
+        marks: question.marks,
+        options: question.options,
+        hints: question.hints
+      }));
+
+      const { data: insertedQuestions, error: insertQuestionError } = await supabase
         .from("quiz_questions")
-        .delete()
-        .eq("quiz_id", quizId);
+        .insert(questionRows)
+        .select("id,position");
 
-      if (questionDeleteError) throw questionDeleteError;
+      if (insertQuestionError) throw insertQuestionError;
+      if (!insertedQuestions || insertedQuestions.length !== questions.length) {
+        throw new Error("Not all quiz questions were saved. Please try again.");
+      }
 
-    } else {
-      const { data, error } = await supabase
-        .from("quizzes")
-        .insert(quizPayload)
-        .select("id")
-        .single();
+      const answerKey = {};
+      insertedQuestions.forEach(inserted => {
+        const question = questions.find(item => item.position === inserted.position);
+        answerKey[inserted.id] = {
+          answer: question.answer,
+          accepted_answers: question.accepted_answers,
+          explanation: question.explanation
+        };
+      });
 
-      if (error) throw error;
-      quizId = data.id;
+      const { error: keyInsertError } = await supabase
+        .from("quiz_answer_keys")
+        .insert({
+          content_id: quizId,
+          answer_key: answerKey
+        });
+
+      if (keyInsertError) throw keyInsertError;
+      return quizId;
+    } catch (error) {
+      if (createdContentId) {
+        await supabase.from("quizzes").delete().eq("id", createdContentId);
+        await supabase.from("learning_content").delete().eq("id", createdContentId);
+      }
+      throw error;
     }
-
-    const questionRows = questions.map(question => ({
-      quiz_id: quizId,
-      position: question.position,
-      question_type: question.question_type,
-      prompt: question.prompt,
-      topic: question.topic,
-      marks: question.marks,
-      options: question.options,
-      hints: question.hints
-    }));
-
-    const { data: insertedQuestions, error: insertQuestionError } = await supabase
-      .from("quiz_questions")
-      .insert(questionRows)
-      .select("id,position");
-
-    if (insertQuestionError) throw insertQuestionError;
-
-    const answerKeyRows = insertedQuestions.map(inserted => {
-      const question = questions.find(q => q.position === inserted.position);
-
-      return {
-        question_id: inserted.id,
-        answer: question.answer,
-        accepted_answers: question.accepted_answers,
-        explanation: question.explanation
-      };
-    });
-
-    const { error: keyInsertError } = await supabase
-      .from("quiz_answer_keys")
-      .insert(answerKeyRows);
-
-    if (keyInsertError) throw keyInsertError;
-
-    return quizId;
   }
 
   $("quizForm").addEventListener("submit", async event => {
@@ -2473,9 +2871,11 @@
 
     if (!confirm(`Are you sure you want to ${action} "${quiz.title}"?`)) return;
 
+    const nextPublished = nextStatus === "published";
     const payload = {
       status: nextStatus,
-      published_at: nextStatus === "published" ? new Date().toISOString() : null
+      published: nextPublished,
+      published_at: nextPublished ? new Date().toISOString() : null
     };
 
     const { error } = await supabase
@@ -2486,6 +2886,17 @@
 
     if (error) {
       toast(error.message || "Could not update quiz.", "error");
+      return;
+    }
+
+    const { error: contentError } = await supabase
+      .from("learning_content")
+      .update({ published: nextPublished })
+      .eq("id", quiz.id)
+      .eq("created_by", currentUser.id);
+
+    if (contentError) {
+      toast("Quiz status changed, but its student content visibility did not update: " + contentError.message, "error");
       return;
     }
 
@@ -2504,16 +2915,12 @@
 
       if (questionError) throw questionError;
 
-      const ids = (questions || []).map(question => question.id);
+      const { error: keyError } = await supabase
+        .from("quiz_answer_keys")
+        .delete()
+        .eq("content_id", quiz.id);
 
-      if (ids.length) {
-        const { error: keyError } = await supabase
-          .from("quiz_answer_keys")
-          .delete()
-          .in("question_id", ids);
-
-        if (keyError) throw keyError;
-      }
+      if (keyError) throw keyError;
 
       const { error: deleteQuestionsError } = await supabase
         .from("quiz_questions")
@@ -2529,6 +2936,14 @@
         .eq("created_by", currentUser.id);
 
       if (deleteQuizError) throw deleteQuizError;
+
+      const { error: deleteContentError } = await supabase
+        .from("learning_content")
+        .delete()
+        .eq("id", quiz.id)
+        .eq("created_by", currentUser.id);
+
+      if (deleteContentError) throw deleteContentError;
 
       toast("Quiz and its questions deleted.");
       await loadQuizzes();
