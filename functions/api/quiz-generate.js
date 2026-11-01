@@ -142,7 +142,9 @@ REQUIREMENTS:
 - Flag questions that require teacher verification.
 
 ALLOWED TYPES:
-mcq, true_false, short_answer, fill_blank, numerical
+mcq, true_false, short_answer
+
+The database currently supports only these three question types. Do not generate fill-in-the-blank or numerical question types.
 
 SOURCE MATERIAL:
 ${text}
@@ -197,9 +199,7 @@ Return valid JSON only, in this structure:
     const allowedTypes = [
       "mcq",
       "true_false",
-      "short_answer",
-      "fill_blank",
-      "numerical"
+      "short_answer"
     ];
 
     const questions = parsed.questions
