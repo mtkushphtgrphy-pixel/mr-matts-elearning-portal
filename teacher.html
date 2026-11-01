@@ -2,734 +2,2779 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#edf3fa">
-<title>Teacher Dashboard | Mr. Matt's eLearning Portal</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>Teacher Dashboard | Mr. Matt's eLearning Portal</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<!-- Your actual Supabase configuration file -->
-<script src="supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8f9fc;
+      --text: #202638;
+      --muted: #8991a3;
+      --border: #e9edf4;
+      --primary: #6578df;
+      --primary-dark: #5265c7;
+      --mint: #e1f5ed;
+      --pink: #fde8ef;
+      --yellow: #fff2cf;
+      --lavender: #eceaff;
+      --danger: #e56b78;
+      --success: #3caa83;
+      --shadow: 0 8px 30px rgba(42, 55, 90, .045);
+      --radius: 19px;
+    }
 
-<style>
-:root {
-  --bg:#edf2f8;
-  --surface:#ffffff;
-  --text:#263348;
-  --muted:#8792a5;
-  --border:#e8edf4;
-  --primary:#5267d9;
-  --primary-light:#edf0ff;
-  --mint:#e3f6ee;
-  --pink:#fce9ef;
-  --yellow:#fff4d9;
-  --purple:#eeeaff;
-  --danger:#e35d6a;
-  --shadow:0 8px 30px rgba(35,53,85,.045);
-  --radius:20px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;background:#fff;border-right:1px solid var(--border);
-  padding:27px 17px;position:fixed;inset:0 auto 0 0;
-  display:flex;flex-direction:column;z-index:20
-}
-.brand{display:flex;align-items:center;gap:11px;padding:0 10px 35px}
-.brand-icon{width:40px;height:40px;border-radius:13px;background:#5267d9;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
-.brand h2{font-family:'Plus Jakarta Sans';font-size:15px;margin:0;font-weight:800}
-.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.nav-label{font-size:10px;color:#a1aaba;font-weight:800;letter-spacing:1.3px;padding:12px}
-.nav{display:grid;gap:5px}
-.nav button{border:0;background:transparent;color:#758196;padding:12px 13px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:12px;font-weight:600;width:100%;transition:.2s}
-.nav button:hover{background:#f5f6fb;color:var(--primary)}
-.nav button.active{background:var(--primary-light);color:var(--primary)}
-.nav .ico{width:19px;text-align:center;font-size:16px}
-.sidebar-bottom{margin-top:auto}
-.teacher-mini{background:#f5f7fb;border-radius:15px;padding:13px;display:flex;gap:10px;align-items:center}
-.avatar{width:36px;height:36px;border-radius:50%;background:#e5e9ff;color:#5267d9;display:grid;place-items:center;font-weight:800}
-.teacher-mini strong{display:block;font-size:12px}
-.teacher-mini small{color:var(--muted);font-size:10px}
-.main{margin-left:245px;width:calc(100% - 245px);padding:30px 38px 55px;max-width:1600px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:15px}
-.topbar h1{font-family:'Plus Jakarta Sans';font-size:25px;margin:0;font-weight:800}
-.topbar p{color:var(--muted);margin:6px 0 0}
-.top-actions{display:flex;gap:10px;align-items:center}
-.pill{background:white;border:1px solid var(--border);border-radius:12px;padding:10px 13px;color:#67748a;font-size:12px}
-.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-soft{background:var(--primary-light);color:var(--primary)}
-.btn-white{background:#fff;border:1px solid var(--border);color:#536176}
-.btn-danger{background:#fff0f1;color:#d84d5c}
-.btn-small{padding:7px 10px;font-size:11px;border-radius:8px}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.page{display:none}
-.page.active{display:block}
-.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
-.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
-.card-head h3{margin:0;font-family:'Plus Jakarta Sans';font-size:15px}
-.card-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
-.stat{padding:20px;border-radius:19px;min-height:125px}
-.stat:nth-child(1){background:var(--purple)}
-.stat:nth-child(2){background:var(--mint)}
-.stat:nth-child(3){background:var(--yellow)}
-.stat:nth-child(4){background:var(--pink)}
-.stat .label{color:#68748a;font-size:12px;font-weight:600}
-.stat .number{font-family:'Plus Jakarta Sans';font-size:30px;font-weight:800;margin:10px 0 3px}
-.stat small{color:#8792a5;font-size:11px}
-.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quick{border:1px solid var(--border);border-radius:14px;background:#fff;text-align:left;padding:17px;display:flex;gap:12px;align-items:center}
-.quick:hover{border-color:#c6cdfa;background:#fafaff}
-.quick .qicon{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:var(--primary-light);font-size:17px}
-.quick strong{display:block;font-size:12px}
-.quick small{color:var(--muted);font-size:10px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
-.field.full{grid-column:1/-1}
-.field label{font-size:12px;font-weight:700;color:#536176}
-.field input,.field select,.field textarea{border:1px solid #e5eaf1;background:#fbfcfe;border-radius:10px;padding:12px 13px;color:var(--text);outline:none;width:100%}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#9aa7ef;box-shadow:0 0 0 3px #5267d915}
-.field textarea{min-height:100px;resize:vertical}
-.helper{font-size:11px;color:var(--muted);line-height:1.5}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th{text-align:left;font-size:10px;color:#99a3b2;letter-spacing:.7px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--border)}
-td{padding:14px 12px;border-bottom:1px solid #f0f2f6;font-size:12px}
-td strong{font-size:12px}
-.muted{color:var(--muted)}
-.status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#f1f3f7;color:#758196}
-.status.published{background:#e4f6ed;color:#29966b}
-.status.draft{background:#fff3d9;color:#b78323}
-.question-card{border:1px solid var(--border);border-radius:15px;padding:17px;margin:13px 0;background:#fcfdff}
-.question-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.question-top strong{font-size:12px}
-.question-card .field{margin-bottom:11px}
-.option-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
-.empty b{display:block;color:#536176;margin-bottom:6px;font-size:13px}
-.search{max-width:300px}
-.toast{position:fixed;bottom:22px;right:22px;background:#263348;color:white;padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:100;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;max-width:360px;font-size:12px}
-.toast.show{opacity:1;transform:translateY(0)}
-.toast.error{background:#b83e4b}
-hr{border:0;border-top:1px solid var(--border);margin:20px 0}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
-@media(max-width:720px){
-  .sidebar{width:70px;padding:20px 8px}
-  .brand{padding:0 6px 30px}
-  .brand h2,.brand small,.nav-label,.nav button span:not(.ico),.teacher-mini div:not(.avatar){display:none}
-  .nav button{justify-content:center;padding:13px 5px}
-  .teacher-mini{justify-content:center;padding:8px}
-  .main{margin-left:70px;width:calc(100% - 70px);padding:20px 14px}
-  .topbar{align-items:flex-start}
-  .topbar h1{font-size:20px}
-  .top-actions .pill{display:none}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .quick-grid{grid-template-columns:1fr}
-}
-@media(max-width:430px){.stats{gap:9px}.stat{padding:14px;min-height:110px}.stat .number{font-size:25px}}
-</style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 25px 17px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 9px 31px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+    }
+
+    .brand-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .brand-name span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    .nav-label {
+      padding: 12px 12px 9px;
+      color: #a4aabb;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      color: #7c8496;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 2px 0;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: .2s;
+    }
+
+    .nav-item i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .nav-item:hover {
+      background: #f5f6fc;
+      color: var(--primary);
+    }
+
+    .nav-item.active {
+      background: #eef0ff;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .sidebar-bottom { margin-top: auto; }
+
+    .profile-mini {
+      border-top: 1px solid var(--border);
+      padding: 18px 7px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--lavender);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .profile-mini strong { font-size: 12px; display: block; }
+    .profile-mini small { font-size: 10px; color: var(--muted); }
+
+    .main {
+      margin-left: 245px;
+      width: calc(100% - 245px);
+      padding: 28px 36px 55px;
+      max-width: 1700px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .mobile-menu {
+      display: none;
+      border: 0;
+      background: white;
+      border-radius: 11px;
+      width: 40px;
+      height: 40px;
+      color: var(--text);
+    }
+
+    .breadcrumb { font-size: 12px; color: var(--muted); }
+    .breadcrumb strong { color: var(--text); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-search {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      width: 220px;
+      color: var(--muted);
+    }
+
+    .top-search input {
+      border: 0;
+      outline: 0;
+      width: 100%;
+      font-size: 12px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .top-profile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: white;
+      padding: 6px 11px 6px 6px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .top-profile .avatar { width: 32px; height: 32px; border-radius: 10px; }
+    .top-profile strong { font-size: 11px; display: block; }
+    .top-profile small { font-size: 10px; color: var(--muted); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .welcome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 25px;
+      letter-spacing: -.7px;
+      margin-bottom: 7px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 15px;
+    }
+
+    .section-heading h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .section-heading p {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: .2s;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-light { background: #f1f3fa; color: #667087; }
+    .btn-light:hover { background: #e8ebf5; }
+    .btn-danger { background: #fff0f1; color: var(--danger); }
+    .btn-success { background: #e6f7ef; color: #27966e; }
+    .btn-small { padding: 7px 10px; font-size: 11px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 19px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+
+    .stat-icon {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      font-size: 16px;
+    }
+
+    .stat-icon.mint { background: var(--mint); color: #4aab85; }
+    .stat-icon.pink { background: var(--pink); color: #dc7b9b; }
+    .stat-icon.yellow { background: var(--yellow); color: #c99836; }
+    .stat-icon.lavender { background: var(--lavender); color: #7770d6; }
+
+    .stat-card h3 {
+      font-size: 27px;
+      margin: 0 0 4px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    .stat-card p { font-size: 11px; color: var(--muted); margin: 0; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 17px;
+      margin-top: 20px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 21px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .panel-subtitle { color: var(--muted); font-size: 11px; margin-bottom: 17px; }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .activity-item:last-child { border-bottom: 0; }
+    .activity-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+    .activity-item strong { display: block; font-size: 12px; }
+    .activity-item small { color: var(--muted); font-size: 10px; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .quick-action {
+      border: 0;
+      border-radius: 14px;
+      padding: 15px;
+      text-align: left;
+      min-height: 95px;
+      color: var(--text);
+    }
+
+    .quick-action i { display: block; font-size: 18px; margin-bottom: 11px; }
+    .quick-action strong { font-size: 12px; display: block; }
+    .quick-action small { font-size: 10px; opacity: .7; }
+    .quick-action.mint { background: var(--mint); }
+    .quick-action.pink { background: var(--pink); }
+    .quick-action.yellow { background: var(--yellow); }
+    .quick-action.lavender { background: var(--lavender); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .field, .select, .textarea {
+      width: 100%;
+      border: 1px solid #e5e9f1;
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #fff;
+      outline: none;
+      color: var(--text);
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .field:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(101,120,223,.1);
+    }
+
+    .textarea { resize: vertical; min-height: 90px; }
+
+    .toolbar .field { width: min(270px, 100%); }
+    .toolbar .select { width: auto; min-width: 145px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group { min-width: 0; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #626b7e;
+    }
+
+    .hint { color: var(--muted); font-size: 10px; margin-top: 6px; }
+
+    .upload-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 18px;
+    }
+
+    .drop-zone {
+      border: 1.5px dashed #cfd5e6;
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      background: #fafbff;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .drop-zone:hover { border-color: var(--primary); background: #f5f6ff; }
+    .drop-zone i { font-size: 28px; color: var(--primary); margin-bottom: 10px; }
+    .drop-zone strong { display: block; font-size: 12px; }
+    .drop-zone small { display: block; color: var(--muted); font-size: 10px; margin-top: 6px; }
+
+    .file-name {
+      font-size: 11px;
+      color: var(--primary);
+      margin-top: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .resource-card, .item-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .resource-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .file-icon {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #eef0ff;
+      color: var(--primary);
+      font-size: 17px;
+    }
+
+    .resource-card h3, .item-card h3 {
+      font-size: 13px;
+      line-height: 1.4;
+      margin: 0 0 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .resource-card p, .item-card p {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      margin: 0 0 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      background: #f2f4f8;
+      color: #727b8d;
+      border-radius: 20px;
+      padding: 5px 8px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .tag.published { background: #e4f6ed; color: #32966d; }
+    .tag.draft { background: #fff2d7; color: #ad812a; }
+    .tag.urgent { background: #ffe7e9; color: #c95361; }
+    .tag.important { background: #fff2d7; color: #a47b29; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-top: 1px solid #f0f2f6;
+      padding-top: 11px;
+    }
+
+    .card-actions .btn { flex: 1; min-width: 65px; }
+
+    .empty-state {
+      background: white;
+      border: 1px dashed #dce1eb;
+      border-radius: 15px;
+      padding: 35px 15px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      grid-column: 1 / -1;
+    }
+
+    .empty-state i { display: block; font-size: 25px; margin-bottom: 10px; opacity: .5; }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .student-row:last-child { border-bottom: 0; }
+    .student-info { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .student-info .avatar { flex-shrink: 0; }
+    .student-info strong { display: block; font-size: 12px; }
+    .student-info small { color: var(--muted); font-size: 10px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 31, 51, .52);
+      z-index: 100;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: white;
+      width: min(720px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 19px;
+      padding: 23px;
+      box-shadow: 0 20px 80px rgba(0,0,0,.2);
+    }
+
+    .modal.large { width: min(1000px, 100%); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+    .modal-header h2 { font-family: "Plus Jakarta Sans"; font-size: 17px; margin: 0; }
+    .close-btn { border: 0; background: #f1f3f8; width: 33px; height: 33px; border-radius: 10px; color: #657087; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .question-editor {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin: 13px 0;
+      background: #fcfcfe;
+    }
+
+    .question-editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .question-editor-header strong { font-size: 12px; }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 70vh;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8f9fc;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 300;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #252d42;
+      color: white;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      max-width: 340px;
+      animation: toastIn .2s ease;
+    }
+
+    .toast.error { background: #b94b5a; }
+    .toast.success { background: #278b68; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .loading {
+      opacity: .65;
+      pointer-events: none;
+    }
+
+    .hidden { display: none !important; }
+
+    .announcement-message {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 11px;
+      color: #657087;
+      margin: 9px 0 13px;
+    }
+
+    .quiz-question-count {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main { padding: 25px 23px; }
+    }
+
+    @media (max-width: 800px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 10px 0 40px rgba(0,0,0,.1); }
+      .main { margin-left: 0; width: 100%; padding: 20px 16px 40px; }
+      .mobile-menu { display: block; }
+      .dashboard-grid, .upload-layout { grid-template-columns: 1fr; }
+      .top-search { display: none; }
+    }
+
+    @media (max-width: 550px) {
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 14px; }
+      .stat-card h3 { font-size: 22px; }
+      .resource-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: auto; }
+      .welcome { align-items: flex-start; flex-direction: column; }
+      .top-profile div:last-child { display: none; }
+      .toolbar .field, .toolbar .select { width: 100%; }
+      .option-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 
 <body>
 <div class="app">
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-icon">M</div>
-    <div><h2>Mr. Matt's</h2><small>Teacher Portal</small></div>
-  </div>
-  <div class="nav-label">WORKSPACE</div>
-  <nav class="nav">
-    <button class="active" data-page="overview"><span class="ico">▦</span><span>Overview</span></button>
-    <button data-page="students"><span class="ico">♙</span><span>Students</span></button>
-    <button data-page="resources"><span class="ico">▤</span><span>Upload Resources</span></button>
-    <button data-page="quizzes"><span class="ico">✎</span><span>Quiz Builder</span></button>
-    <button data-page="announcements"><span class="ico">◉</span><span>Announcements</span></button>
-    <button data-page="library"><span class="ico">▧</span><span>Resource Library</span></button>
-  </nav>
-  <div class="sidebar-bottom">
-    <div class="teacher-mini">
-      <div class="avatar">M</div>
-      <div><strong id="sidebarName">Teacher</strong><small>Administrator</small></div>
-    </div>
-    <button id="signOut" style="margin-top:12px;width:100%;border:0;background:none;color:#8792a5;padding:12px;text-align:left">↪ &nbsp; Sign out</button>
-  </div>
-</aside>
 
-<main class="main">
-<header class="topbar">
-  <div><h1 id="pageTitle">Welcome back, Teacher!</h1><p id="pageSubtitle">Here's what's happening in your classroom.</p></div>
-  <div class="top-actions"><span class="pill" id="todayDate"></span><button class="btn btn-primary" data-goto="quizzes">＋ Create Quiz</button></div>
-</header>
-
-<section class="page active" id="page-overview">
-  <div class="stats">
-    <div class="stat"><div class="label">Total Students</div><div class="number" id="statStudents">—</div><small>Registered students</small></div>
-    <div class="stat"><div class="label">Learning Resources</div><div class="number" id="statResources">—</div><small>Uploaded resources</small></div>
-    <div class="stat"><div class="label">Published Quizzes</div><div class="number" id="statQuizzes">—</div><small>Available to students</small></div>
-    <div class="stat"><div class="label">Announcements</div><div class="number" id="statAnnouncements">—</div><small>Published notices</small></div>
-  </div>
-  <div class="grid-two">
-    <div class="card">
-      <div class="card-head"><div><h3>Quick Actions</h3><p>Manage your classroom content.</p></div></div>
-      <div class="quick-grid">
-        <button class="quick" data-goto="quizzes"><span class="qicon">✎</span><span><strong>Create a Quiz</strong><small>Build and publish a quiz</small></span></button>
-        <button class="quick" data-goto="announcements"><span class="qicon">◉</span><span><strong>Post Announcement</strong><small>Notify your students</small></span></button>
-        <button class="quick" data-goto="resources"><span class="qicon">▤</span><span><strong>Upload Resources</strong><small>Slides, documents and files</small></span></button>
-        <button class="quick" data-goto="library"><span class="qicon">▧</span><span><strong>Resource Library</strong><small>Manage your uploads</small></span></button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="brand-name">
+        Mr. Matt's Portal
+        <span>Teacher Workspace</span>
       </div>
     </div>
-    <div class="card"><div class="card-head"><div><h3>Recent Announcements</h3><p>Your latest classroom notices.</p></div><button class="btn btn-soft btn-small" data-goto="announcements">View all</button></div><div id="overviewAnnouncements"><div class="empty">Loading...</div></div></div>
-  </div>
-  <div class="card"><div class="card-head"><div><h3>Recently Created Quizzes</h3><p>Manage quizzes and publication status.</p></div><button class="btn btn-soft btn-small" data-goto="quizzes">Manage quizzes</button></div><div id="overviewQuizzes"><div class="empty">Loading...</div></div></div>
-</section>
 
-<section class="page" id="page-students">
-  <div class="card">
-    <div class="card-head"><div><h3>Your Students</h3><p>Students registered on the learning portal.</p></div><input class="search" id="studentSearch" placeholder="Search students..."></div>
-    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Username</th><th>Grade</th><th>Role</th></tr></thead><tbody id="studentRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
-  </div>
-</section>
+    <div class="nav-label">Workspace</div>
+    <button class="nav-item active" data-page="overview"><i class="fa-solid fa-house"></i> Overview</button>
+    <button class="nav-item" data-page="students"><i class="fa-solid fa-users"></i> Manage Students</button>
+    <button class="nav-item" data-page="upload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Resources</button>
+    <button class="nav-item" data-page="library"><i class="fa-solid fa-folder-open"></i> Resource Library</button>
 
-<section class="page" id="page-resources">
-  <div class="card">
-    <div class="card-head"><div><h3>Upload Learning Resources</h3><p>Share presentations, worksheets and other learning materials.</p></div></div>
-    <form id="resourceForm">
-      <div class="form-grid">
-        <div class="field"><label>Resource Title *</label><input id="resourceTitle" required placeholder="e.g. Cell Division - Lesson 3"></div>
-        <div class="field"><label>Subject *</label><select id="resourceSubject" required><option value="">Select subject</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>Science</option><option>Other</option></select></div>
-        <div class="field"><label>Grade *</label><select id="resourceGrade" required><option value="">Select grade</option><option value="9">Grade 9</option><option value="11">Grade 11</option><option value="all">All Grades</option></select></div>
-        <div class="field"><label>Resource Type</label><select id="resourceType"><option value="presentation">Presentation</option><option value="worksheet">Worksheet</option><option value="notes">Revision Notes</option><option value="video">Video</option><option value="other">Other</option></select></div>
-        <div class="field full"><label>Description</label><textarea id="resourceDescription" placeholder="Briefly describe this resource..."></textarea></div>
-        <div class="field full"><label>Choose File *</label><input type="file" id="resourceFile" required accept=".ppt,.pptx,.html,.htm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp"><div class="helper">PPT, PPTX, HTML, PDF, Word, Excel, TXT and image files. Maximum 50 MB.</div></div>
-      </div>
-      <div class="actions"><button class="btn btn-primary" type="submit" id="uploadButton">Upload Resource</button></div>
-    </form>
-  </div>
-</section>
+    <div class="nav-label">Teaching Tools</div>
+    <button class="nav-item" data-page="quizzes"><i class="fa-solid fa-clipboard-question"></i> Quiz Builder</button>
+    <button class="nav-item" data-page="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
 
-<section class="page" id="page-quizzes">
-  <div class="card">
-    <div class="card-head"><div><h3 id="quizFormHeading">Quiz Builder</h3><p>Create a quiz and publish it directly to your students' portal.</p></div><span class="status draft" id="quizModeLabel">New quiz</span></div>
-    <form id="quizForm">
-      <div class="form-grid">
-        <div class="field"><label>Quiz Title *</label><input id="quizTitle" required placeholder="e.g. Biology - Cell Division Quiz"></div>
-        <div class="field"><label>Subject *</label><select id="quizSubject" required><option value="">Select subject</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>Science</option><option>Other</option></select></div>
-        <div class="field"><label>Grade *</label><select id="quizGrade" required><option value="">Select grade</option><option value="9">Grade 9</option><option value="11">Grade 11</option><option value="all">All Grades</option></select></div>
-        <div class="field"><label>Topic</label><input id="quizTopic" placeholder="e.g. Mitosis and Meiosis"></div>
-        <div class="field full"><label>Description / Instructions</label><textarea id="quizDescription" placeholder="Instructions students should read before starting..."></textarea></div>
+    <div class="sidebar-bottom">
+      <button class="nav-item" id="signOutBtn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      <div class="profile-mini">
+        <div class="avatar">M</div>
+        <div>
+          <strong id="sidebarTeacherName">Teacher</strong>
+          <small>Administrator</small>
+        </div>
       </div>
-      <hr>
-      <div class="card-head"><div><h3>Questions</h3><p>Add multiple choice, short answer or true/false questions.</p></div><button class="btn btn-soft btn-small" type="button" id="addQuestion">＋ Add Question</button></div>
-      <div id="questionList"></div>
-      <div class="actions">
-        <button class="btn btn-white" type="button" id="resetQuiz">Clear Form</button>
-        <button class="btn btn-white" type="button" id="saveQuizDraft">Save Draft</button>
-        <button class="btn btn-primary" type="button" id="publishQuiz">Publish Quiz to Students ↗</button>
-      </div>
-      <p class="helper" style="margin-top:12px">Saving a draft keeps the quiz private. Publishing makes it available in the student portal.</p>
-    </form>
-  </div>
-  <div class="card"><div class="card-head"><div><h3>Manage Quizzes</h3><p>Edit, publish, unpublish or delete existing quizzes.</p></div></div><div id="quizList"><div class="empty">Loading quizzes...</div></div></div>
-</section>
+    </div>
+  </aside>
 
-<section class="page" id="page-announcements">
-  <div class="card">
-    <div class="card-head"><div><h3 id="announcementHeading">Create Announcement</h3><p>Keep students informed about upcoming assessments, deadlines and optional work.</p></div></div>
-    <form id="announcementForm">
-      <div class="form-grid">
-        <div class="field full"><label>Announcement Title *</label><input id="announcementTitle" required placeholder="e.g. Upcoming Chemistry Test"></div>
-        <div class="field"><label>Announcement Type *</label><select id="announcementType"><option value="general">General Notice</option><option value="test">Upcoming Test</option><option value="quiz">Upcoming Quiz</option><option value="assignment">Assignment / Homework</option><option value="optional">Optional Essay / Extra Work</option><option value="reminder">Reminder</option></select></div>
-        <div class="field"><label>Target Students</label><select id="announcementGrade"><option value="all">All Students</option><option value="9">Grade 9</option><option value="11">Grade 11</option></select></div>
-        <div class="field"><label>Due Date (optional)</label><input type="date" id="announcementDueDate"></div>
-        <div class="field"><label>Priority</label><select id="announcementPriority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></div>
-        <div class="field full"><label>Announcement Details *</label><textarea id="announcementMessage" required placeholder="Write the details your students need to know..."></textarea></div>
-        <div class="field full"><label>Related Resource Link (optional)</label><input type="url" id="announcementLink" placeholder="https://..."></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="mobileMenuBtn"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumb">Teacher Workspace / <strong id="breadcrumbPage">Overview</strong></div>
       </div>
-      <div class="actions">
-        <button type="button" class="btn btn-white" id="resetAnnouncement">Clear Form</button>
-        <button type="button" class="btn btn-white" id="saveAnnouncementDraft">Save Draft</button>
-        <button type="button" class="btn btn-primary" id="publishAnnouncement">Publish Announcement ↗</button>
-      </div>
-    </form>
-  </div>
-  <div class="card"><div class="card-head"><div><h3>Manage Announcements</h3><p>Edit, publish or remove classroom notices.</p></div></div><div id="announcementList"><div class="empty">Loading announcements...</div></div></div>
-</section>
 
-<section class="page" id="page-library">
-  <div class="card">
-    <div class="card-head"><div><h3>Resource Library</h3><p>Manage resources shared with your students.</p></div><input class="search" id="resourceSearch" placeholder="Search resources..."></div>
-    <div id="resourceList"><div class="empty">Loading resources...</div></div>
-  </div>
-</section>
-</main>
+      <div class="topbar-right">
+        <div class="top-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="globalSearch" placeholder="Search resources...">
+        </div>
+        <div class="top-profile">
+          <div class="avatar">M</div>
+          <div>
+            <strong id="topTeacherName">Teacher</strong>
+            <small>Teacher account</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="welcome">
+        <div>
+          <h1>Welcome back, <span id="welcomeName">Teacher</span> 👋</h1>
+          <p class="subtitle">Here's what's happening in your classroom today.</p>
+        </div>
+        <button class="btn btn-primary" data-goto="upload"><i class="fa-solid fa-plus"></i> Upload Resource</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon mint"><i class="fa-solid fa-users"></i></div></div>
+          <h3 id="statStudents">—</h3>
+          <p>Registered Students</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon pink"><i class="fa-solid fa-folder-open"></i></div></div>
+          <h3 id="statResources">—</h3>
+          <p>Total Resources</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon yellow"><i class="fa-solid fa-clipboard-check"></i></div></div>
+          <h3 id="statQuizzes">—</h3>
+          <p>Published Quizzes</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon lavender"><i class="fa-solid fa-bullhorn"></i></div></div>
+          <h3 id="statAnnouncements">—</h3>
+          <p>Published Announcements</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>Recent Resources</h3>
+          <p class="panel-subtitle">Recently added learning materials</p>
+          <div id="recentResources"><div class="empty-state">Loading resources...</div></div>
+        </div>
+
+        <div class="panel">
+          <h3>Quick Actions</h3>
+          <p class="panel-subtitle">Get things done quickly</p>
+          <div class="quick-actions">
+            <button class="quick-action mint" data-goto="upload">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <strong>Upload Files</strong>
+              <small>Add learning materials</small>
+            </button>
+            <button class="quick-action pink" data-goto="quizzes">
+              <i class="fa-solid fa-clipboard-question"></i>
+              <strong>Create Quiz</strong>
+              <small>Build and publish a quiz</small>
+            </button>
+            <button class="quick-action yellow" data-goto="announcements">
+              <i class="fa-solid fa-bullhorn"></i>
+              <strong>Announcement</strong>
+              <small>Notify your students</small>
+            </button>
+            <button class="quick-action lavender" data-goto="students">
+              <i class="fa-solid fa-user-plus"></i>
+              <strong>Add Student</strong>
+              <small>Create a student account</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="page" id="page-students">
+      <div class="welcome">
+        <div>
+          <h1>Manage Students</h1>
+          <p class="subtitle">Create and manage student accounts for Grade 9 and Grade 11.</p>
+        </div>
+        <button class="btn btn-primary" id="openStudentFormBtn"><i class="fa-solid fa-user-plus"></i> Add Student</button>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading" style="margin-top:0">
+          <div><h2>Student Accounts</h2><p>Registered students in your portal</p></div>
+        </div>
+        <div class="toolbar">
+          <input class="field" id="studentSearch" placeholder="Search by name or username...">
+          <select class="select" id="studentGradeFilter">
+            <option value="">All Grades</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+        <div id="studentList"><div class="empty-state">Loading students...</div></div>
+      </div>
+    </section>
+
+    <!-- UPLOAD -->
+    <section class="page" id="page-upload">
+      <div class="welcome">
+        <div>
+          <h1>Upload Resources</h1>
+          <p class="subtitle">Add presentations, worksheets, documents and other learning materials.</p>
+        </div>
+      </div>
+
+      <div class="upload-layout">
+        <div class="panel">
+          <h3>Resource Information</h3>
+          <p class="panel-subtitle">New uploads are saved as drafts until you publish them.</p>
+
+          <form id="uploadForm">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="resourceTitle">Resource Title *</label>
+                <input class="field" id="resourceTitle" required placeholder="e.g. Grade 11 - Acids and Bases">
+              </div>
+
+              <div class="form-group full">
+                <label for="resourceDescription">Description</label>
+                <textarea class="textarea" id="resourceDescription" placeholder="Briefly describe this resource..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="resourceGrade">Target Grade *</label>
+                <select class="select" id="resourceGrade" required>
+                  <option value="">Select grade</option>
+                  <option value="9">Grade 9</option>
+                  <option value="11">Grade 11</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="resourceSubject">Subject *</label>
+                <select class="select" id="resourceSubject" required>
+                  <option value="">Select subject</option>
+                  <option>Biology</option>
+                  <option>Chemistry</option>
+                  <option>Physics</option>
+                  <option>Mathematics</option>
+                  <option>Science</option>
+                  <option>General</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label for="resourceFile">Select File *</label>
+                <div class="drop-zone" id="dropZone">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <strong>Click to choose a file or drag it here</strong>
+                  <small>Maximum 50 MB. PPT, PPTX, HTML, PDF, DOCX, XLSX, TXT and images.</small>
+                  <div class="file-name" id="selectedFileName">No file selected</div>
+                </div>
+                <input type="file" id="resourceFile" hidden required>
+                <p class="hint">Supported: PPT/PPTX, HTML/HTM, PDF, DOC/DOCX, XLS/XLSX, TXT, PNG, JPG, JPEG and WEBP.</p>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:20px">
+              <button class="btn btn-primary" type="submit" id="uploadSubmitBtn">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Resource
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Upload Guidelines</h3>
+          <p class="panel-subtitle">A few things to remember</p>
+          <div class="activity-item">
+            <div class="stat-icon mint"><i class="fa-solid fa-lock"></i></div>
+            <div><strong>Private Storage</strong><small>Files are stored in a private bucket.</small></div>
+          </div>
+          <div class="activity-item">
+            <div class="stat-icon pink"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div><strong>Grade Restrictions</strong><small>Choose Grade 9 or Grade 11.</small></div>
+          </div>
+          <div class="activity-item">
+            <div class="stat-icon yellow"><i class="fa-solid fa-file-circle-check"></i></div>
+            <div><strong>Draft First</strong><small>Review your resource before publishing.</small></div>
+          </div>
+          <div class="activity-item">
+            <div class="stat-icon lavender"><i class="fa-solid fa-weight-hanging"></i></div>
+            <div><strong>50 MB Maximum</strong><small>Files larger than 50 MB are rejected.</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="page" id="page-library">
+      <div class="welcome">
+        <div>
+          <h1>Resource Library</h1>
+          <p class="subtitle">Manage, preview and publish your learning materials.</p>
+        </div>
+        <button class="btn btn-primary" data-goto="upload"><i class="fa-solid fa-plus"></i> Add Resource</button>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" id="resourceSearch" placeholder="Search resources...">
+        <select class="select" id="resourceGradeFilter">
+          <option value="">All Grades</option>
+          <option value="9">Grade 9</option>
+          <option value="11">Grade 11</option>
+        </select>
+        <select class="select" id="resourceSubjectFilter">
+          <option value="">All Subjects</option>
+          <option>Biology</option>
+          <option>Chemistry</option>
+          <option>Physics</option>
+          <option>Mathematics</option>
+          <option>Science</option>
+          <option>General</option>
+        </select>
+        <select class="select" id="resourceStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
+      <div class="resource-grid" id="resourceList">
+        <div class="empty-state">Loading resources...</div>
+      </div>
+    </section>
+
+    <!-- QUIZZES -->
+    <section class="page" id="page-quizzes">
+      <div class="welcome">
+        <div>
+          <h1>Quiz Builder</h1>
+          <p class="subtitle">Create quizzes and publish them directly to your students' portal.</p>
+        </div>
+        <button class="btn btn-primary" id="createQuizBtn"><i class="fa-solid fa-plus"></i> Create Quiz</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar" style="margin-top:0">
+          <input class="field" id="quizSearch" placeholder="Search quizzes...">
+          <select class="select" id="quizGradeFilter">
+            <option value="">All Grades</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+          <select class="select" id="quizStatusFilter">
+            <option value="">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+        <div class="resource-grid" id="quizList">
+          <div class="empty-state">Loading quizzes...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANNOUNCEMENTS -->
+    <section class="page" id="page-announcements">
+      <div class="welcome">
+        <div>
+          <h1>Announcements</h1>
+          <p class="subtitle">Keep students informed about tests, quizzes, deadlines and extra work.</p>
+        </div>
+        <button class="btn btn-primary" id="createAnnouncementBtn"><i class="fa-solid fa-plus"></i> New Announcement</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar" style="margin-top:0">
+          <input class="field" id="announcementSearch" placeholder="Search announcements...">
+          <select class="select" id="announcementGradeFilter">
+            <option value="">All Grades</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+          <select class="select" id="announcementStatusFilter">
+            <option value="">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+        <div class="resource-grid" id="announcementList">
+          <div class="empty-state">Loading announcements...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
-<div class="toast" id="toast"></div>
 
-<script>
-(() => {
-"use strict";
+<!-- STUDENT MODAL -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Create Student Account</h2>
+      <button class="close-btn" data-close="studentModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
 
-let db=null,currentUser=null,teacherProfile=null;
-let editingQuizId=null,editingAnnouncementId=null;
-let resources=[],quizzes=[],announcements=[],students=[];
-let questionCounter=0;
+    <form id="studentForm">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Student's Full Name *</label>
+          <input class="field" id="studentName" required placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label>Username *</label>
+          <input class="field" id="studentUsername" required autocomplete="off" placeholder="e.g. student01">
+        </div>
+        <div class="form-group">
+          <label>Grade *</label>
+          <select class="select" id="studentGrade" required>
+            <option value="">Select grade</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Temporary Password *</label>
+          <input class="field" id="studentPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters">
+        </div>
+      </div>
+      <p class="hint">The student can use these credentials to sign in to the student portal.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-close="studentModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="createStudentSubmit">Create Account</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-const $=id=>document.getElementById(id);
-const escapeHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+<!-- QUIZ MODAL -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal large">
+    <div class="modal-header">
+      <div>
+        <h2 id="quizModalTitle">Create Quiz</h2>
+        <p class="subtitle" style="margin-top:5px">Build your quiz and publish it for students.</p>
+      </div>
+      <button class="close-btn" data-close="quizModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
 
-function notify(message,error=false){
-  const el=$("toast");
-  el.textContent=message;
-  el.className="toast show"+(error?" error":"");
-  clearTimeout(notify.timer);
-  notify.timer=setTimeout(()=>el.className="toast",3500);
-}
-function gradeName(g){return !g||g==="all"?"All Students":"Grade "+g;}
-function statusBadge(s){
-  const published=s==="published"||s===true;
-  return `<span class="status ${published?"published":"draft"}">${published?"Published":"Draft"}</span>`;
-}
-function showPage(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  const page=$("page-"+name);
-  if(!page)return;
-  page.classList.add("active");
-  document.querySelectorAll(".nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  const titles={
-    overview:["Welcome back, "+(teacherProfile?.display_name||"Teacher")+"!","Here's what's happening in your classroom."],
-    students:["Your Students","Students registered on the learning portal."],
-    resources:["Upload Resources","Share learning materials with your students."],
-    quizzes:["Quiz Builder","Create, edit and publish quizzes."],
-    announcements:["Announcements","Keep your students informed."],
-    library:["Resource Library","Manage your uploaded learning materials."]
+    <form id="quizForm">
+      <input type="hidden" id="editingQuizId">
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Quiz Title *</label>
+          <input class="field" id="quizTitle" required placeholder="e.g. Grade 11 - Acids and Bases Quiz">
+        </div>
+        <div class="form-group">
+          <label>Grade *</label>
+          <select class="select" id="quizGrade" required>
+            <option value="">Select grade</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject *</label>
+          <select class="select" id="quizSubject" required>
+            <option value="">Select subject</option>
+            <option>Biology</option>
+            <option>Chemistry</option>
+            <option>Physics</option>
+            <option>Mathematics</option>
+            <option>Science</option>
+            <option>General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Topic</label>
+          <input class="field" id="quizTopic" placeholder="e.g. Neutralisation">
+        </div>
+        <div class="form-group">
+          <label>Quiz Description</label>
+          <input class="field" id="quizDescription" placeholder="Instructions or overview for students">
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div><h2>Questions</h2><p>Add multiple-choice, true/false or short-answer questions.</p></div>
+        <button class="btn btn-light btn-small" type="button" id="addQuestionBtn"><i class="fa-solid fa-plus"></i> Add Question</button>
+      </div>
+
+      <div id="questionEditors"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-close="quizModal">Cancel</button>
+        <button type="button" class="btn btn-light" id="saveQuizDraftBtn">Save Draft</button>
+        <button type="submit" class="btn btn-primary" id="publishQuizBtn"><i class="fa-solid fa-paper-plane"></i> Publish Quiz</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT MODAL -->
+<div class="modal-backdrop" id="announcementModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="announcementModalTitle">New Announcement</h2>
+      <button class="close-btn" data-close="announcementModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <form id="announcementForm">
+      <input type="hidden" id="editingAnnouncementId">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Announcement Title *</label>
+          <input class="field" id="announcementTitle" required placeholder="e.g. Upcoming Chemistry Test">
+        </div>
+        <div class="form-group">
+          <label>Announcement Type *</label>
+          <select class="select" id="announcementType" required>
+            <option value="general">General Notice</option>
+            <option value="test">Upcoming Test</option>
+            <option value="quiz">Upcoming Quiz</option>
+            <option value="assignment">Assignment / Homework</option>
+            <option value="essay">Optional Essay / Extra Work</option>
+            <option value="deadline">Due Date / Deadline</option>
+            <option value="reminder">Reminder</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Target Students *</label>
+          <select class="select" id="announcementGrade" required>
+            <option value="all">Both Grades</option>
+            <option value="9">Grade 9</option>
+            <option value="11">Grade 11</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Due Date (optional)</label>
+          <input class="field" id="announcementDueDate" type="date">
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select class="select" id="announcementPriority">
+            <option value="normal">Normal</option>
+            <option value="important">Important</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Message *</label>
+          <textarea class="textarea" id="announcementMessage" required placeholder="Write the announcement for your students..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Related Resource URL (optional)</label>
+          <input class="field" id="announcementResourceUrl" type="url" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-close="announcementModal">Cancel</button>
+        <button type="button" class="btn btn-light" id="saveAnnouncementDraftBtn">Save Draft</button>
+        <button type="submit" class="btn btn-primary" id="publishAnnouncementBtn"><i class="fa-solid fa-paper-plane"></i> Publish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RESOURCE PREVIEW MODAL -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal large">
+    <div class="modal-header">
+      <h2 id="previewTitle">Resource Preview</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-small" id="previewDownloadBtn"><i class="fa-solid fa-download"></i> Download</button>
+        <button class="close-btn" data-close="previewModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="previewContent"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="module">
+  import { supabase } from "./supabase.js";
+
+  // -------------------------------------------------------
+  // CONFIGURATION
+  // -------------------------------------------------------
+
+  const BUCKET = "learning-materials";
+  const MAX_FILE_SIZE = 50 * 1024 * 1024;
+  const SIGNED_URL_SECONDS = 3600;
+
+  const ALLOWED_GRADES = ["9", "11"];
+
+  const ALLOWED_EXTENSIONS = [
+    "ppt", "pptx", "html", "htm", "pdf",
+    "doc", "docx", "xls", "xlsx", "txt",
+    "png", "jpg", "jpeg", "webp"
+  ];
+
+  const MIME_TYPES = {
+    ppt: "application/vnd.ms-powerpoint",
+    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    html: "text/html",
+    htm: "text/html",
+    pdf: "application/pdf",
+    doc: "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    xls: "application/vnd.ms-excel",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    txt: "text/plain",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp"
   };
-  $("pageTitle").textContent=titles[name][0];
-  $("pageSubtitle").textContent=titles[name][1];
-}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));
 
-async function initSupabase(){
-  if(!window.supabase?.createClient)throw new Error("Supabase library did not load. Check your internet connection.");
-  const config=window.PORTAL_CONFIG||window.SUPABASE_CONFIG||{};
-  const url=config.SUPABASE_URL||config.supabaseUrl;
-  const key=config.SUPABASE_ANON_KEY||config.supabaseAnonKey;
-  if(!url||!key)throw new Error("Supabase URL or anon key is missing. Check supabase.js.");
-  db=window.supabase.createClient(url,key);
-}
-async function requireTeacher(){
-  const {data:{session},error}=await db.auth.getSession();
-  if(error)throw error;
-  if(!session){location.href="index.html";return false;}
-  currentUser=session.user;
-  const {data:profile,error:profileError}=await db.from("profiles")
-    .select("id,display_name,username,role,grade").eq("id",currentUser.id).maybeSingle();
-  if(profileError)throw profileError;
-  if(!profile||profile.role!=="teacher"){
-    await db.auth.signOut();location.href="index.html";return false;
+  let currentUser = null;
+  let currentProfile = null;
+  let resources = [];
+  let students = [];
+  let quizzes = [];
+  let announcements = [];
+  let questionCounter = 0;
+  let activePreviewUrl = null;
+
+  const $ = id => document.getElementById(id);
+
+  // -------------------------------------------------------
+  // GENERAL UTILITIES
+  // -------------------------------------------------------
+
+  function toast(message, type = "success") {
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    $("toastContainer").appendChild(el);
+    setTimeout(() => el.remove(), 3800);
   }
-  teacherProfile=profile;
-  const name=profile.display_name||profile.username||"Teacher";
-  $("sidebarName").textContent=name;
-  $("pageTitle").textContent="Welcome back, "+name+"!";
-  return true;
-}
-async function safeQuery(promise){
-  const {data,error}=await promise;
-  if(error)throw error;
-  return data||[];
-}
-async function refreshAll(){
-  await Promise.allSettled([loadStudents(),loadResources(),loadQuizzes(),loadAnnouncements()]);
-  updateStats();
-}
-async function loadStudents(){
-  try{
-    students=await safeQuery(db.from("profiles").select("id,display_name,username,grade,role").eq("role","student").order("display_name"));
-    renderStudents();
-  }catch(e){$("studentRows").innerHTML=`<tr><td colspan="4">${escapeHTML(e.message)}</td></tr>`;}
-}
-async function loadResources(){
-  try{resources=await safeQuery(db.from("resources").select("*").order("created_at",{ascending:false}));renderResources();}
-  catch(e){$("resourceList").innerHTML=`<div class="empty">Could not load resources: ${escapeHTML(e.message)}</div>`;}
-}
-async function loadQuizzes(){
-  try{quizzes=await safeQuery(db.from("quizzes").select("*").order("created_at",{ascending:false}));renderQuizzes();}
-  catch(e){$("quizList").innerHTML=`<div class="empty">Could not load quizzes: ${escapeHTML(e.message)}</div>`;}
-}
-async function loadAnnouncements(){
-  try{announcements=await safeQuery(db.from("announcements").select("*").order("created_at",{ascending:false}));renderAnnouncements();}
-  catch(e){$("announcementList").innerHTML=`<div class="empty">Could not load announcements: ${escapeHTML(e.message)}</div>`;}
-}
-function updateStats(){
-  $("statStudents").textContent=students.length;
-  $("statResources").textContent=resources.length;
-  $("statQuizzes").textContent=quizzes.filter(q=>q.status==="published").length;
-  $("statAnnouncements").textContent=announcements.filter(a=>a.published).length;
-}
-function renderStudents(){
-  const term=($("studentSearch").value||"").toLowerCase();
-  const list=students.filter(s=>[s.display_name,s.username,s.grade].join(" ").toLowerCase().includes(term));
-  $("studentRows").innerHTML=list.length?list.map(s=>`<tr><td><strong>${escapeHTML(s.display_name||"Student")}</strong></td><td>${escapeHTML(s.username||"—")}</td><td>${escapeHTML(gradeName(s.grade))}</td><td><span class="status published">Student</span></td></tr>`).join(""):`<tr><td colspan="4">No students found.</td></tr>`;
-}
-$("studentSearch").addEventListener("input",renderStudents);
 
-function renderQuizzes(){
-  $("quizList").innerHTML=quizzes.length?`<div class="table-wrap"><table><thead><tr><th>Quiz</th><th>Grade</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead><tbody>${quizzes.map(q=>`<tr><td><strong>${escapeHTML(q.title)}</strong><br><span class="muted">${escapeHTML(q.topic||"")}</span></td><td>${escapeHTML(gradeName(q.grade))}</td><td>${escapeHTML(q.subject||"—")}</td><td>${statusBadge(q.status)}</td><td><button class="btn btn-white btn-small" data-quiz-edit="${q.id}">Edit</button> <button class="btn btn-soft btn-small" data-quiz-toggle="${q.id}">${q.status==="published"?"Unpublish":"Publish"}</button> <button class="btn btn-danger btn-small" data-quiz-delete="${q.id}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty"><b>No quizzes yet</b>Create your first quiz above.</div>`;
-  $("overviewQuizzes").innerHTML=quizzes.slice(0,4).length?`<div class="table-wrap"><table><thead><tr><th>Quiz</th><th>Status</th></tr></thead><tbody>${quizzes.slice(0,4).map(q=>`<tr><td>${escapeHTML(q.title)}</td><td>${statusBadge(q.status)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No quizzes created yet.</div>`;
-}
-function renderAnnouncements(){
-  $("announcementList").innerHTML=announcements.length?`<div class="table-wrap"><table><thead><tr><th>Announcement</th><th>Target</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${announcements.map(a=>`<tr><td><strong>${escapeHTML(a.title)}</strong><br><span class="muted">${escapeHTML(a.announcement_type||"general")}</span></td><td>${escapeHTML(gradeName(a.grade))}</td><td>${a.due_date?escapeHTML(a.due_date):"—"}</td><td>${statusBadge(a.published)}</td><td><button class="btn btn-white btn-small" data-ann-edit="${a.id}">Edit</button> <button class="btn btn-soft btn-small" data-ann-toggle="${a.id}">${a.published?"Unpublish":"Publish"}</button> <button class="btn btn-danger btn-small" data-ann-delete="${a.id}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty"><b>No announcements yet</b>Publish a notice to your students.</div>`;
-  const recent=announcements.filter(a=>a.published).slice(0,3);
-  $("overviewAnnouncements").innerHTML=recent.length?recent.map(a=>`<div style="padding:12px 0;border-bottom:1px solid var(--border)"><strong>${escapeHTML(a.title)}</strong><div class="muted" style="margin-top:5px;font-size:11px">${escapeHTML(gradeName(a.grade))} · ${escapeHTML(a.announcement_type||"Notice")}</div></div>`).join(""):`<div class="empty">No published announcements.</div>`;
-}
-function renderResources(){
-  const term=($("resourceSearch").value||"").toLowerCase();
-  const list=resources.filter(r=>[r.title,r.subject,r.file_name,r.grade].join(" ").toLowerCase().includes(term));
-  $("resourceList").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Resource</th><th>Subject</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(r=>`<tr><td><strong>${escapeHTML(r.title)}</strong><br><span class="muted">${escapeHTML(r.file_name||"")}</span></td><td>${escapeHTML(r.subject||"—")}</td><td>${escapeHTML(gradeName(r.grade))}</td><td>${statusBadge(r.published)}</td><td><button class="btn btn-soft btn-small" data-resource-toggle="${r.id}">${r.published?"Unpublish":"Publish"}</button> <button class="btn btn-danger btn-small" data-resource-delete="${r.id}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No matching resources found.</div>`;
-}
-$("resourceSearch").addEventListener("input",renderResources);
+  function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
 
-function addQuestion(data={}){
-  const id=++questionCounter;
-  const type=data.question_type||"mcq";
-  const options=Array.isArray(data.options)?data.options:["","","",""];
-  const card=document.createElement("div");
-  card.className="question-card";
-  card.dataset.questionId=id;
-  card.innerHTML=`
-    <div class="question-top"><strong>Question ${document.querySelectorAll(".question-card").length+1}</strong><button type="button" class="btn btn-danger btn-small remove-question">Remove</button></div>
-    <div class="field"><label>Question Type</label><select class="q-type"><option value="mcq" ${type==="mcq"?"selected":""}>Multiple Choice</option><option value="short_answer" ${type==="short_answer"?"selected":""}>Short Answer</option><option value="true_false" ${type==="true_false"?"selected":""}>True / False</option></select></div>
-    <div class="field"><label>Question *</label><textarea class="q-prompt" placeholder="Write your question...">${escapeHTML(data.prompt||"")}</textarea></div>
-    <div class="option-area"></div>
-    <div class="form-grid">
-      <div class="field"><label>Correct Answer *</label><input class="q-answer" value="${escapeHTML(data.answer||"")}" placeholder="Correct answer"></div>
-      <div class="field"><label>Marks</label><input class="q-marks" type="number" min="1" value="${Number(data.marks||1)}"></div>
-      <div class="field full"><label>Accepted Alternative Answers</label><input class="q-accepted" value="${escapeHTML((data.accepted_answers||[]).join(" | "))}" placeholder="Alternative 1 | Alternative 2"></div>
-      <div class="field full"><label>Explanation / Feedback</label><textarea class="q-explanation" placeholder="Explanation shown after answering...">${escapeHTML(data.explanation||"")}</textarea></div>
-      <div class="field full"><label>Marking Guidance</label><textarea class="q-rubric" placeholder="How should this answer be marked?">${escapeHTML(data.marking_scheme||"")}</textarea></div>
-    </div>`;
-  $("questionList").appendChild(card);
-  const typeSelect=card.querySelector(".q-type"),area=card.querySelector(".option-area");
-  function drawOptions(){
-    const current=[...area.querySelectorAll(".q-option")].map(i=>i.value);
-    if(typeSelect.value==="mcq"){
-      const values=current.length?current:options;
-      area.innerHTML=`<div class="field"><label>Answer Options</label><div class="option-row">${[0,1,2,3].map(i=>`<input class="q-option" placeholder="Option ${String.fromCharCode(65+i)}" value="${escapeHTML(values[i]||"")}">`).join("")}</div><div class="helper">Enter the four options. For Correct Answer, enter A, B, C or D.</div></div>`;
-      card.querySelector(".q-answer").placeholder="Correct option: A, B, C or D";
-    }else if(typeSelect.value==="true_false"){
-      area.innerHTML='<div class="helper">Students will choose True or False.</div>';
-      card.querySelector(".q-answer").placeholder="Enter True or False";
-    }else{
-      area.innerHTML='<div class="helper">Students will type a short answer.</div>';
-      card.querySelector(".q-answer").placeholder="Correct answer";
+  function formatDate(value) {
+    if (!value) return "No date";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "No date";
+    return date.toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function gradeLabel(grade) {
+    if (grade === null || grade === undefined || grade === "" || grade === "all") return "Both Grades";
+    return `Grade ${grade}`;
+  }
+
+  function extensionOf(filename = "") {
+    return filename.split(".").pop().toLowerCase();
+  }
+
+  function getFileIcon(filename = "") {
+    const ext = extensionOf(filename);
+    if (["ppt", "pptx"].includes(ext)) return "fa-file-powerpoint";
+    if (["doc", "docx"].includes(ext)) return "fa-file-word";
+    if (["xls", "xlsx"].includes(ext)) return "fa-file-excel";
+    if (["png", "jpg", "jpeg", "webp"].includes(ext)) return "fa-file-image";
+    if (ext === "pdf") return "fa-file-pdf";
+    if (["html", "htm"].includes(ext)) return "fa-file-code";
+    return "fa-file-lines";
+  }
+
+  function setBusy(button, busy, busyText = "Please wait...") {
+    if (!button) return;
+    if (busy) {
+      button.dataset.originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${busyText}`;
+    } else {
+      button.disabled = false;
+      if (button.dataset.originalText) {
+        button.innerHTML = button.dataset.originalText;
+        delete button.dataset.originalText;
+      }
     }
   }
-  typeSelect.addEventListener("change",drawOptions);
-  drawOptions();
-  card.querySelector(".remove-question").addEventListener("click",()=>{card.remove();renumberQuestions();});
-}
-function renumberQuestions(){
-  document.querySelectorAll(".question-card").forEach((c,i)=>c.querySelector(".question-top strong").textContent="Question "+(i+1));
-}
-$("addQuestion").addEventListener("click",()=>addQuestion());
 
-function resetQuizForm(){
-  editingQuizId=null;
-  $("quizForm").reset();
-  $("questionList").innerHTML="";
-  $("quizFormHeading").textContent="Quiz Builder";
-  $("quizModeLabel").textContent="New quiz";
-  $("quizModeLabel").className="status draft";
-  addQuestion();
-}
-$("resetQuiz").addEventListener("click",resetQuizForm);
+  function showModal(id) {
+    $(id).classList.add("show");
+  }
 
-function collectQuiz(){
-  const title=$("quizTitle").value.trim(),subject=$("quizSubject").value,grade=$("quizGrade").value;
-  if(!title||!subject||!grade)throw new Error("Please complete the quiz title, subject and grade.");
-  const cards=[...document.querySelectorAll(".question-card")];
-  if(!cards.length)throw new Error("Please add at least one question.");
-  const questions=cards.map((card,index)=>{
-    const type=card.querySelector(".q-type").value;
-    const prompt=card.querySelector(".q-prompt").value.trim();
-    const answer=card.querySelector(".q-answer").value.trim();
-    if(!prompt||!answer)throw new Error(`Question ${index+1}: enter both the question and correct answer.`);
-    if(type==="mcq"){
-      const opts=[...card.querySelectorAll(".q-option")].map(i=>i.value.trim());
-      if(opts.some(v=>!v))throw new Error(`Question ${index+1}: complete all four answer options.`);
-      if(!["A","B","C","D"].includes(answer.toUpperCase()))throw new Error(`Question ${index+1}: enter A, B, C or D as the correct answer.`);
-      return {position:index+1,question_type:type,prompt,topic:$("quizTopic").value.trim(),marks:Number(card.querySelector(".q-marks").value)||1,options:opts,hints:[],answer:answer.toUpperCase(),accepted_answers:[],explanation:card.querySelector(".q-explanation").value.trim(),marking_scheme:card.querySelector(".q-rubric").value.trim()};
+  function closeModal(id) {
+    $(id).classList.remove("show");
+  }
+
+  async function requireSuccess(result, fallback) {
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  // -------------------------------------------------------
+  // AUTHENTICATION
+  // -------------------------------------------------------
+
+  async function initialise() {
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
+
+      if (!session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      currentUser = session.user;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      if (profile.role !== "teacher") {
+        toast("You do not have permission to access the teacher dashboard.", "error");
+        await supabase.auth.signOut();
+        window.location.href = "index.html";
+        return;
+      }
+
+      currentProfile = profile;
+
+      const teacherName = profile.display_name || currentUser.email || "Teacher";
+      $("welcomeName").textContent = teacherName.split(" ")[0];
+      $("topTeacherName").textContent = teacherName;
+      $("sidebarTeacherName").textContent = teacherName;
+
+      await refreshAll();
+    } catch (error) {
+      console.error("Initialisation error:", error);
+      toast(error.message || "Could not load teacher dashboard.", "error");
     }
-    if(type==="true_false"&&!["true","false"].includes(answer.toLowerCase()))throw new Error(`Question ${index+1}: answer must be True or False.`);
-    return {position:index+1,question_type:type,prompt,topic:$("quizTopic").value.trim(),marks:Number(card.querySelector(".q-marks").value)||1,options:[],hints:[],answer,accepted_answers:card.querySelector(".q-accepted").value.split("|").map(s=>s.trim()).filter(Boolean),explanation:card.querySelector(".q-explanation").value.trim(),marking_scheme:card.querySelector(".q-rubric").value.trim()};
+  }
+
+  async function signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast(error.message, "error");
+      return;
+    }
+    window.location.href = "index.html";
+  }
+
+  // -------------------------------------------------------
+  // NAVIGATION
+  // -------------------------------------------------------
+
+  function navigate(page) {
+    document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-item[data-page]").forEach(el => el.classList.remove("active"));
+
+    const target = $(`page-${page}`);
+    if (!target) return;
+
+    target.classList.add("active");
+
+    const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (nav) nav.classList.add("active");
+
+    const label = nav ? nav.textContent.trim() : page;
+    $("breadcrumbPage").textContent = label;
+
+    $("sidebar").classList.remove("open");
+
+    if (page === "students") loadStudents();
+    if (page === "library") loadResources();
+    if (page === "quizzes") loadQuizzes();
+    if (page === "announcements") loadAnnouncements();
+  }
+
+  document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+    button.addEventListener("click", () => navigate(button.dataset.page));
   });
-  return {title,subject,grade,topic:$("quizTopic").value.trim(),description:$("quizDescription").value.trim(),questions};
-}
-async function saveQuiz(publish){
-  const data=collectQuiz();
-  const payload={title:data.title,subject:data.subject,grade:data.grade,topic:data.topic,description:data.description,status:publish?"published":"draft",created_by:currentUser.id,published_at:publish?new Date().toISOString():null};
-  let quizId=editingQuizId;
-  if(quizId){
-    const update={...payload};delete update.created_by;
-    const {error}=await db.from("quizzes").update(update).eq("id",quizId);
-    if(error)throw error;
-    const old=await safeQuery(db.from("quiz_questions").select("id").eq("quiz_id",quizId));
-    const oldIds=old.map(q=>q.id);
-    if(oldIds.length){
-      const {error:keyError}=await db.from("quiz_answer_keys").delete().in("question_id",oldIds);
-      if(keyError)throw keyError;
-    }
-    const {error:delError}=await db.from("quiz_questions").delete().eq("quiz_id",quizId);
-    if(delError)throw delError;
-  }else{
-    const {data:created,error}=await db.from("quizzes").insert(payload).select("id").single();
-    if(error)throw error;
-    quizId=created.id;
-  }
-  for(const q of data.questions){
-    const {data:question,error}=await db.from("quiz_questions").insert({
-      quiz_id:quizId,position:q.position,question_type:q.question_type,prompt:q.prompt,
-      topic:q.topic,marks:q.marks,options:q.options,hints:q.hints
-    }).select("id").single();
-    if(error)throw error;
-    const {error:keyError}=await db.from("quiz_answer_keys").insert({
-      question_id:question.id,answer:q.answer,accepted_answers:q.accepted_answers,
-      explanation:q.explanation,marking_scheme:q.marking_scheme
+
+  document.querySelectorAll("[data-goto]").forEach(button => {
+    button.addEventListener("click", () => navigate(button.dataset.goto));
+  });
+
+  $("mobileMenuBtn").addEventListener("click", () => {
+    $("sidebar").classList.toggle("open");
+  });
+
+  $("signOutBtn").addEventListener("click", signOut);
+
+  document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => closeModal(button.dataset.close));
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", event => {
+      if (event.target === backdrop) backdrop.classList.remove("show");
     });
-    if(keyError)throw keyError;
-  }
-  notify(publish?"Quiz published! Students can now access it.":"Quiz saved as a draft.");
-  resetQuizForm();
-  await loadQuizzes();updateStats();
-}
-$("saveQuizDraft").addEventListener("click",async()=>{
-  try{$("saveQuizDraft").disabled=true;await saveQuiz(false);}
-  catch(e){notify(e.message||"Could not save quiz.",true);}
-  finally{$("saveQuizDraft").disabled=false;}
-});
-$("publishQuiz").addEventListener("click",async()=>{
-  try{$("publishQuiz").disabled=true;await saveQuiz(true);}
-  catch(e){notify(e.message||"Could not publish quiz.",true);}
-  finally{$("publishQuiz").disabled=false;}
-});
+  });
 
-async function editQuiz(id){
-  try{
-    const quiz=quizzes.find(q=>String(q.id)===String(id));
-    if(!quiz)throw new Error("Quiz not found.");
-    const questions=await safeQuery(db.from("quiz_questions").select("*").eq("quiz_id",id).order("position"));
-    const ids=questions.map(q=>q.id);
-    const keys=ids.length?await safeQuery(db.from("quiz_answer_keys").select("*").in("question_id",ids)):[];
-    const keyMap=new Map(keys.map(k=>[String(k.question_id),k]));
-    editingQuizId=id;
-    $("quizTitle").value=quiz.title||"";
-    $("quizSubject").value=quiz.subject||"";
-    $("quizGrade").value=quiz.grade||"";
-    $("quizTopic").value=quiz.topic||"";
-    $("quizDescription").value=quiz.description||"";
-    $("questionList").innerHTML="";
-    questions.forEach(q=>addQuestion({...q,...keyMap.get(String(q.id))}));
-    if(!questions.length)addQuestion();
-    $("quizFormHeading").textContent="Edit Quiz";
-    $("quizModeLabel").textContent="Editing";
-    $("quizModeLabel").className="status published";
-    showPage("quizzes");window.scrollTo({top:0,behavior:"smooth"});
-  }catch(e){notify(e.message,true);}
-}
-async function toggleQuiz(id){
-  try{
-    const quiz=quizzes.find(q=>String(q.id)===String(id));if(!quiz)return;
-    const publish=quiz.status!=="published";
-    const {error}=await db.from("quizzes").update({status:publish?"published":"draft",published_at:publish?new Date().toISOString():null}).eq("id",id);
-    if(error)throw error;
-    notify(publish?"Quiz published to students.":"Quiz unpublished.");
-    await loadQuizzes();updateStats();
-  }catch(e){notify(e.message,true);}
-}
-async function deleteQuiz(id){
-  if(!confirm("Delete this quiz permanently?"))return;
-  try{
-    const qs=await safeQuery(db.from("quiz_questions").select("id").eq("quiz_id",id));
-    const ids=qs.map(q=>q.id);
-    if(ids.length){
-      const {error}=await db.from("quiz_answer_keys").delete().in("question_id",ids);
-      if(error)throw error;
+  // -------------------------------------------------------
+  // LOAD ALL DASHBOARD DATA
+  // -------------------------------------------------------
+
+  async function refreshAll() {
+    await Promise.allSettled([
+      loadStudents(),
+      loadResources(),
+      loadQuizzes(),
+      loadAnnouncements()
+    ]);
+    updateStats();
+  }
+
+  function updateStats() {
+    $("statStudents").textContent = students.length;
+    $("statResources").textContent = resources.length;
+    $("statQuizzes").textContent = quizzes.filter(q => q.status === "published").length;
+    $("statAnnouncements").textContent = announcements.filter(a => a.published === true).length;
+    renderRecentResources();
+  }
+
+  // -------------------------------------------------------
+  // STUDENT MANAGEMENT
+  // -------------------------------------------------------
+
+  async function loadStudents() {
+    const container = $("studentList");
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id,display_name,username,role,grade")
+      .eq("role", "student")
+      .order("display_name", { ascending: true });
+
+    if (error) {
+      console.error(error);
+      container.innerHTML = `<div class="empty-state">Unable to load students. ${escapeHTML(error.message)}</div>`;
+      return;
     }
-    const {error:qError}=await db.from("quiz_questions").delete().eq("quiz_id",id);
-    if(qError)throw qError;
-    const {error}=await db.from("quizzes").delete().eq("id",id);
-    if(error)throw error;
-    notify("Quiz deleted.");
-    if(String(editingQuizId)===String(id))resetQuizForm();
-    await loadQuizzes();updateStats();
-  }catch(e){notify(e.message,true);}
-}
 
-function resetAnnouncementForm(){
-  editingAnnouncementId=null;
-  $("announcementForm").reset();
-  $("announcementHeading").textContent="Create Announcement";
-}
-$("resetAnnouncement").addEventListener("click",resetAnnouncementForm);
-function collectAnnouncement(){
-  const title=$("announcementTitle").value.trim(),message=$("announcementMessage").value.trim();
-  if(!title||!message)throw new Error("Please enter an announcement title and details.");
-  return {title,message,announcement_type:$("announcementType").value,grade:$("announcementGrade").value==="all"?null:$("announcementGrade").value,due_date:$("announcementDueDate").value||null,priority:$("announcementPriority").value,resource_url:$("announcementLink").value.trim()||null};
-}
-async function saveAnnouncement(publish){
-  const payload={...collectAnnouncement(),published:publish,created_by:currentUser.id};
-  let error;
-  if(editingAnnouncementId){
-    delete payload.created_by;
-    ({error}=await db.from("announcements").update(payload).eq("id",editingAnnouncementId));
-  }else{
-    ({error}=await db.from("announcements").insert(payload));
+    students = data || [];
+    renderStudents();
+    updateStats();
   }
-  if(error)throw error;
-  notify(publish?"Announcement published to students.":"Announcement saved as a draft.");
-  resetAnnouncementForm();
-  await loadAnnouncements();updateStats();
-}
-$("saveAnnouncementDraft").addEventListener("click",async()=>{
-  try{$("saveAnnouncementDraft").disabled=true;await saveAnnouncement(false);}
-  catch(e){notify(e.message,true);}
-  finally{$("saveAnnouncementDraft").disabled=false;}
-});
-$("publishAnnouncement").addEventListener("click",async()=>{
-  try{$("publishAnnouncement").disabled=true;await saveAnnouncement(true);}
-  catch(e){notify(e.message,true);}
-  finally{$("publishAnnouncement").disabled=false;}
-});
-function editAnnouncement(id){
-  const a=announcements.find(x=>String(x.id)===String(id));if(!a)return;
-  editingAnnouncementId=id;
-  $("announcementTitle").value=a.title||"";
-  $("announcementMessage").value=a.message||"";
-  $("announcementType").value=a.announcement_type||"general";
-  $("announcementGrade").value=a.grade||"all";
-  $("announcementDueDate").value=a.due_date||"";
-  $("announcementPriority").value=a.priority||"normal";
-  $("announcementLink").value=a.resource_url||"";
-  $("announcementHeading").textContent="Edit Announcement";
-  showPage("announcements");window.scrollTo({top:0,behavior:"smooth"});
-}
-async function toggleAnnouncement(id){
-  try{
-    const a=announcements.find(x=>String(x.id)===String(id));if(!a)return;
-    const {error}=await db.from("announcements").update({published:!a.published}).eq("id",id);
-    if(error)throw error;
-    notify(a.published?"Announcement unpublished.":"Announcement published.");
-    await loadAnnouncements();updateStats();
-  }catch(e){notify(e.message,true);}
-}
-async function deleteAnnouncement(id){
-  if(!confirm("Delete this announcement permanently?"))return;
-  try{
-    const {error}=await db.from("announcements").delete().eq("id",id);
-    if(error)throw error;
-    notify("Announcement deleted.");
-    if(String(editingAnnouncementId)===String(id))resetAnnouncementForm();
-    await loadAnnouncements();updateStats();
-  }catch(e){notify(e.message,true);}
-}
 
-$("resourceForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const button=$("uploadButton"),file=$("resourceFile").files[0];
-  if(!file)return notify("Please select a file.",true);
-  if(file.size>50*1024*1024)return notify("File exceeds the 50 MB limit.",true);
-  const title=$("resourceTitle").value.trim(),subject=$("resourceSubject").value,grade=$("resourceGrade").value;
-  if(!title||!subject||!grade)return notify("Complete the required fields.",true);
-  button.disabled=true;button.textContent="Uploading...";
-  let storagePath=null;
-  try{
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    storagePath=`${currentUser.id}/${Date.now()}_${safeName}`;
-    const {error:uploadError}=await db.storage.from("learning-materials").upload(storagePath,file,{upsert:false,contentType:file.type||undefined});
-    if(uploadError)throw uploadError;
-    const {error:insertError}=await db.from("resources").insert({
-      title,description:$("resourceDescription").value.trim(),
-      grade:grade==="all"?null:grade,subject,resource_type:$("resourceType").value,
-      file_name:file.name,file_path:storagePath,mime_type:file.type||null,
-      published:true,created_by:currentUser.id
+  function renderStudents() {
+    const search = ($("studentSearch").value || "").toLowerCase();
+    const grade = $("studentGradeFilter").value;
+
+    const filtered = students.filter(student => {
+      const name = (student.display_name || "").toLowerCase();
+      const username = (student.username || "").toLowerCase();
+      const matchesSearch = name.includes(search) || username.includes(search);
+      const matchesGrade = !grade || String(student.grade) === grade;
+      return matchesSearch && matchesGrade;
     });
-    if(insertError)throw insertError;
-    $("resourceForm").reset();
-    notify("Resource uploaded and published successfully.");
-    await loadResources();updateStats();
-  }catch(err){
-    if(storagePath)await db.storage.from("learning-materials").remove([storagePath]);
-    notify(err.message||"Upload failed.",true);
-  }finally{button.disabled=false;button.textContent="Upload Resource";}
-});
-async function toggleResource(id){
-  try{
-    const r=resources.find(x=>String(x.id)===String(id));if(!r)return;
-    const {error}=await db.from("resources").update({published:!r.published}).eq("id",id);
-    if(error)throw error;
-    notify(r.published?"Resource unpublished.":"Resource published.");
-    await loadResources();updateStats();
-  }catch(e){notify(e.message,true);}
-}
-async function deleteResource(id){
-  if(!confirm("Delete this resource permanently?"))return;
-  try{
-    const r=resources.find(x=>String(x.id)===String(id));
-    if(r?.file_path){
-      const {error}=await db.storage.from("learning-materials").remove([r.file_path]);
-      if(error)console.warn(error.message);
+
+    if (!filtered.length) {
+      $("studentList").innerHTML = `<div class="empty-state"><i class="fa-solid fa-users"></i>No students found.</div>`;
+      return;
     }
-    const {error}=await db.from("resources").delete().eq("id",id);
-    if(error)throw error;
-    notify("Resource deleted.");
-    await loadResources();updateStats();
-  }catch(e){notify(e.message,true);}
-}
 
-document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.quizEdit)editQuiz(b.dataset.quizEdit);
-  if(b.dataset.quizToggle)toggleQuiz(b.dataset.quizToggle);
-  if(b.dataset.quizDelete)deleteQuiz(b.dataset.quizDelete);
-  if(b.dataset.annEdit)editAnnouncement(b.dataset.annEdit);
-  if(b.dataset.annToggle)toggleAnnouncement(b.dataset.annToggle);
-  if(b.dataset.annDelete)deleteAnnouncement(b.dataset.annDelete);
-  if(b.dataset.resourceToggle)toggleResource(b.dataset.resourceToggle);
-  if(b.dataset.resourceDelete)deleteResource(b.dataset.resourceDelete);
-});
-$("signOut").addEventListener("click",async()=>{
-  try{await db.auth.signOut();location.href="index.html";}
-  catch(e){notify(e.message,true);}
-});
-
-$("todayDate").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
-
-async function start(){
-  try{
-    await initSupabase();
-    const authorised=await requireTeacher();
-    if(!authorised)return;
-    resetQuizForm();
-    await refreshAll();
-  }catch(e){
-    console.error(e);
-    notify(e.message||"Unable to load the teacher dashboard.",true);
+    $("studentList").innerHTML = filtered.map(student => `
+      <div class="student-row">
+        <div class="student-info">
+          <div class="avatar">${escapeHTML((student.display_name || "S").charAt(0).toUpperCase())}</div>
+          <div>
+            <strong>${escapeHTML(student.display_name || "Unnamed Student")}</strong>
+            <small>@${escapeHTML(student.username || "No username")} · ${gradeLabel(student.grade)}</small>
+          </div>
+        </div>
+        <span class="tag published">Active</span>
+      </div>
+    `).join("");
   }
-}
-start();
-})();
+
+  $("studentSearch").addEventListener("input", renderStudents);
+  $("studentGradeFilter").addEventListener("change", renderStudents);
+
+  $("openStudentFormBtn").addEventListener("click", () => {
+    $("studentForm").reset();
+    showModal("studentModal");
+  });
+
+  $("studentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("createStudentSubmit");
+    const display_name = $("studentName").value.trim();
+    const username = $("studentUsername").value.trim();
+    const grade = $("studentGrade").value;
+    const password = $("studentPassword").value;
+
+    if (!ALLOWED_GRADES.includes(grade)) {
+      toast("Students can only be assigned to Grade 9 or Grade 11.", "error");
+      return;
+    }
+
+    if (password.length < 6) {
+      toast("Password must contain at least 6 characters.", "error");
+      return;
+    }
+
+    setBusy(button, true, "Creating account...");
+
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session) throw new Error("Your session has expired. Please sign in again.");
+
+      const response = await fetch("/api/create-student", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          display_name,
+          username,
+          grade: Number(grade),
+          password
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.error || result.message || "Unable to create student account.");
+      }
+
+      toast("Student account created successfully.");
+      closeModal("studentModal");
+      $("studentForm").reset();
+      await loadStudents();
+
+    } catch (error) {
+      console.error("Student creation error:", error);
+      toast(error.message || "Student creation failed.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  // -------------------------------------------------------
+  // RESOURCE UPLOAD
+  // -------------------------------------------------------
+
+  $("dropZone").addEventListener("click", () => $("resourceFile").click());
+
+  $("dropZone").addEventListener("dragover", event => {
+    event.preventDefault();
+    $("dropZone").style.borderColor = "var(--primary)";
+  });
+
+  $("dropZone").addEventListener("dragleave", () => {
+    $("dropZone").style.borderColor = "";
+  });
+
+  $("dropZone").addEventListener("drop", event => {
+    event.preventDefault();
+    $("dropZone").style.borderColor = "";
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      $("resourceFile").files = event.dataTransfer.files;
+      showSelectedFile(file);
+    }
+  });
+
+  $("resourceFile").addEventListener("change", () => {
+    const file = $("resourceFile").files[0];
+    showSelectedFile(file);
+  });
+
+  function showSelectedFile(file) {
+    $("selectedFileName").textContent = file ? file.name : "No file selected";
+  }
+
+  function validateResourceFile(file) {
+    if (!file) throw new Error("Please select a file.");
+    if (file.size > MAX_FILE_SIZE) throw new Error("The file exceeds the 50 MB upload limit.");
+
+    const ext = extensionOf(file.name);
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      throw new Error("This file format is not supported.");
+    }
+
+    return ext;
+  }
+
+  $("uploadForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("uploadSubmitBtn");
+
+    const title = $("resourceTitle").value.trim();
+    const description = $("resourceDescription").value.trim();
+    const grade = $("resourceGrade").value;
+    const subject = $("resourceSubject").value;
+    const file = $("resourceFile").files[0];
+
+    if (!title || !subject || !ALLOWED_GRADES.includes(grade)) {
+      toast("Please complete the title, subject and grade fields.", "error");
+      return;
+    }
+
+    setBusy(button, true, "Uploading...");
+
+    let uploadedPath = null;
+
+    try {
+      const ext = validateResourceFile(file);
+      const mimeType = MIME_TYPES[ext] || file.type || "application/octet-stream";
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+      uploadedPath = filePath;
+
+      const { error: storageError } = await supabase.storage
+        .from(BUCKET)
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          contentType: mimeType,
+          upsert: false
+        });
+
+      if (storageError) throw storageError;
+
+      const { error: databaseError } = await supabase
+        .from("resources")
+        .insert({
+          title,
+          description,
+          grade: Number(grade),
+          subject,
+          resource_type: ext,
+          file_name: file.name,
+          file_path: filePath,
+          mime_type: mimeType,
+          published: false,
+          created_by: currentUser.id
+        });
+
+      if (databaseError) {
+        await supabase.storage.from(BUCKET).remove([filePath]);
+        uploadedPath = null;
+        throw databaseError;
+      }
+
+      toast("Resource uploaded successfully and saved as a draft.");
+      $("uploadForm").reset();
+      showSelectedFile(null);
+
+      await loadResources();
+      navigate("library");
+
+    } catch (error) {
+      console.error("Upload error:", error);
+
+      if (uploadedPath) {
+        await supabase.storage.from(BUCKET).remove([uploadedPath]).catch(() => {});
+      }
+
+      toast(error.message || "Resource upload failed.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  // -------------------------------------------------------
+  // RESOURCE LIBRARY
+  // -------------------------------------------------------
+
+  async function loadResources() {
+    const container = $("resourceList");
+
+    const { data, error } = await supabase
+      .from("resources")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Resource loading error:", error);
+      container.innerHTML = `<div class="empty-state">Unable to load resources. ${escapeHTML(error.message)}</div>`;
+      return;
+    }
+
+    resources = (data || []).filter(resource =>
+      ALLOWED_GRADES.includes(String(resource.grade))
+    );
+
+    renderResources();
+    updateStats();
+  }
+
+  function renderResources() {
+    const search = ($("resourceSearch").value || "").toLowerCase();
+    const grade = $("resourceGradeFilter").value;
+    const subject = $("resourceSubjectFilter").value;
+    const status = $("resourceStatusFilter").value;
+
+    const filtered = resources.filter(resource => {
+      const text = `${resource.title || ""} ${resource.description || ""} ${resource.file_name || ""}`.toLowerCase();
+      const matchesSearch = text.includes(search);
+      const matchesGrade = !grade || String(resource.grade) === grade;
+      const matchesSubject = !subject || resource.subject === subject;
+      const matchesStatus = !status || (status === "published" ? resource.published : !resource.published);
+      return matchesSearch && matchesGrade && matchesSubject && matchesStatus;
+    });
+
+    if (!filtered.length) {
+      $("resourceList").innerHTML = `<div class="empty-state"><i class="fa-solid fa-folder-open"></i>No resources found. Upload your first learning resource.</div>`;
+      return;
+    }
+
+    $("resourceList").innerHTML = filtered.map(resource => `
+      <article class="resource-card">
+        <div class="resource-card-top">
+          <div class="file-icon"><i class="fa-solid ${getFileIcon(resource.file_name)}"></i></div>
+          <span class="tag ${resource.published ? "published" : "draft"}">${resource.published ? "Published" : "Draft"}</span>
+        </div>
+        <h3>${escapeHTML(resource.title)}</h3>
+        <p>${escapeHTML(resource.description || resource.file_name || "No description provided.")}</p>
+        <div class="meta-row">
+          <span class="tag">${gradeLabel(resource.grade)}</span>
+          <span class="tag">${escapeHTML(resource.subject || "General")}</span>
+          <span class="tag">${escapeHTML((resource.resource_type || extensionOf(resource.file_name)).toUpperCase())}</span>
+        </div>
+        <p><i class="fa-regular fa-calendar"></i> ${formatDate(resource.created_at)}</p>
+        <div class="card-actions">
+          <button class="btn btn-light btn-small" data-resource-action="preview" data-id="${resource.id}"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button class="btn btn-light btn-small" data-resource-action="download" data-id="${resource.id}"><i class="fa-solid fa-download"></i></button>
+          <button class="btn ${resource.published ? "btn-light" : "btn-success"} btn-small" data-resource-action="toggle" data-id="${resource.id}">
+            ${resource.published ? "Unpublish" : "Publish"}
+          </button>
+          <button class="btn btn-danger btn-small" data-resource-action="delete" data-id="${resource.id}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </article>
+    `).join("");
+
+    $("resourceList").querySelectorAll("[data-resource-action]").forEach(button => {
+      button.addEventListener("click", () => {
+        const resource = resources.find(item => String(item.id) === button.dataset.id);
+        if (!resource) return;
+
+        const action = button.dataset.resourceAction;
+        if (action === "preview") previewResource(resource);
+        if (action === "download") downloadResource(resource);
+        if (action === "toggle") togglePublish(resource);
+        if (action === "delete") deleteResource(resource);
+      });
+    });
+  }
+
+  $("resourceSearch").addEventListener("input", renderResources);
+  $("resourceGradeFilter").addEventListener("change", renderResources);
+  $("resourceSubjectFilter").addEventListener("change", renderResources);
+  $("resourceStatusFilter").addEventListener("change", renderResources);
+
+  $("globalSearch").addEventListener("input", event => {
+    const search = event.target.value;
+    if (search) {
+      navigate("library");
+      $("resourceSearch").value = search;
+      renderResources();
+    }
+  });
+
+  async function getResourceSignedUrl(resource, download = false) {
+    const options = download ? { download: resource.file_name } : undefined;
+
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(resource.file_path, SIGNED_URL_SECONDS, options);
+
+    if (error) throw error;
+    if (!data?.signedUrl) throw new Error("Could not generate a secure file link.");
+    return data.signedUrl;
+  }
+
+  async function previewResource(resource) {
+    try {
+      const url = await getResourceSignedUrl(resource, false);
+      activePreviewUrl = await getResourceSignedUrl(resource, true);
+
+      $("previewTitle").textContent = resource.title;
+      $("previewDownloadBtn").onclick = () => window.open(activePreviewUrl, "_blank", "noopener");
+
+      const ext = extensionOf(resource.file_name);
+
+      if (["png", "jpg", "jpeg", "webp"].includes(ext)) {
+        $("previewContent").innerHTML = `<img src="${url}" alt="Resource preview" style="max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:12px">`;
+      } else if (ext === "pdf") {
+        $("previewContent").innerHTML = `<iframe class="preview-frame" title="PDF preview" src="${url}"></iframe>`;
+      } else if (["html", "htm"].includes(ext)) {
+        $("previewContent").innerHTML = `<iframe class="preview-frame" title="HTML preview" sandbox="allow-scripts allow-forms" src="${url}"></iframe>`;
+      } else if (["ppt", "pptx", "doc", "docx", "xls", "xlsx"].includes(ext)) {
+        const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+        $("previewContent").innerHTML = `
+          <iframe class="preview-frame" title="Office document preview" src="${officeUrl}"></iframe>
+          <p class="hint">If the Office preview does not load, use the Download button above.</p>`;
+      } else {
+        $("previewContent").innerHTML = `<div class="empty-state">Preview is not available for this file type. Please download the file.</div>`;
+      }
+
+      showModal("previewModal");
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not preview resource.", "error");
+    }
+  }
+
+  async function downloadResource(resource) {
+    try {
+      const url = await getResourceSignedUrl(resource, true);
+      window.open(url, "_blank", "noopener");
+    } catch (error) {
+      toast(error.message || "Could not download resource.", "error");
+    }
+  }
+
+  async function togglePublish(resource) {
+    const nextState = !resource.published;
+    const action = nextState ? "publish" : "unpublish";
+
+    if (!confirm(`Are you sure you want to ${action} "${resource.title}"?`)) return;
+
+    const { error } = await supabase
+      .from("resources")
+      .update({ published: nextState })
+      .eq("id", resource.id)
+      .eq("created_by", currentUser.id);
+
+    if (error) {
+      toast(error.message || "Could not update resource.", "error");
+      return;
+    }
+
+    toast(nextState ? "Resource published." : "Resource unpublished.");
+    await loadResources();
+  }
+
+  async function deleteResource(resource) {
+    if (!confirm(`Permanently delete "${resource.title}"? This cannot be undone.`)) return;
+
+    try {
+      const { error: databaseError } = await supabase
+        .from("resources")
+        .delete()
+        .eq("id", resource.id)
+        .eq("created_by", currentUser.id);
+
+      if (databaseError) throw databaseError;
+
+      const { error: storageError } = await supabase.storage
+        .from(BUCKET)
+        .remove([resource.file_path]);
+
+      if (storageError) {
+        console.warn("Storage file deletion issue:", storageError);
+        toast("Resource record deleted, but the stored file could not be removed.", "error");
+      } else {
+        toast("Resource deleted successfully.");
+      }
+
+      await loadResources();
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not delete resource.", "error");
+    }
+  }
+
+  function renderRecentResources() {
+    const recent = resources.slice(0, 5);
+
+    if (!recent.length) {
+      $("recentResources").innerHTML = `<div class="empty-state">No resources uploaded yet.</div>`;
+      return;
+    }
+
+    $("recentResources").innerHTML = recent.map(resource => `
+      <div class="activity-item">
+        <div class="file-icon"><i class="fa-solid ${getFileIcon(resource.file_name)}"></i></div>
+        <div style="flex:1;min-width:0">
+          <strong>${escapeHTML(resource.title)}</strong>
+          <small>${gradeLabel(resource.grade)} · ${escapeHTML(resource.subject || "General")} · ${formatDate(resource.created_at)}</small>
+        </div>
+        <span class="tag ${resource.published ? "published" : "draft"}">${resource.published ? "Published" : "Draft"}</span>
+      </div>
+    `).join("");
+  }
+
+  // -------------------------------------------------------
+  // QUIZ BUILDER
+  // -------------------------------------------------------
+
+  async function loadQuizzes() {
+    const container = $("quizList");
+
+    const { data, error } = await supabase
+      .from("quizzes")
+      .select("*")
+      .eq("created_by", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Quiz loading error:", error);
+      container.innerHTML = `<div class="empty-state">Unable to load quizzes. ${escapeHTML(error.message)}</div>`;
+      return;
+    }
+
+    quizzes = data || [];
+    renderQuizzes();
+    updateStats();
+  }
+
+  function renderQuizzes() {
+    const search = ($("quizSearch").value || "").toLowerCase();
+    const grade = $("quizGradeFilter").value;
+    const status = $("quizStatusFilter").value;
+
+    const filtered = quizzes.filter(quiz => {
+      const text = `${quiz.title || ""} ${quiz.subject || ""} ${quiz.topic || ""}`.toLowerCase();
+      const matchesSearch = text.includes(search);
+      const matchesGrade = !grade || String(quiz.grade) === grade;
+      const matchesStatus = !status || quiz.status === status;
+      return matchesSearch && matchesGrade && matchesStatus;
+    });
+
+    if (!filtered.length) {
+      $("quizList").innerHTML = `<div class="empty-state"><i class="fa-solid fa-clipboard-question"></i>No quizzes found. Create your first quiz.</div>`;
+      return;
+    }
+
+    $("quizList").innerHTML = filtered.map(quiz => `
+      <article class="resource-card">
+        <div class="resource-card-top">
+          <div class="file-icon"><i class="fa-solid fa-clipboard-question"></i></div>
+          <span class="tag ${quiz.status === "published" ? "published" : "draft"}">${quiz.status === "published" ? "Published" : "Draft"}</span>
+        </div>
+        <h3>${escapeHTML(quiz.title)}</h3>
+        <p>${escapeHTML(quiz.description || quiz.topic || "No description provided.")}</p>
+        <div class="meta-row">
+          <span class="tag">${gradeLabel(quiz.grade)}</span>
+          <span class="tag">${escapeHTML(quiz.subject || "General")}</span>
+          ${quiz.topic ? `<span class="tag">${escapeHTML(quiz.topic)}</span>` : ""}
+        </div>
+        <p><i class="fa-regular fa-calendar"></i> ${formatDate(quiz.created_at)}</p>
+        <div class="card-actions">
+          <button class="btn btn-light btn-small" data-quiz-action="edit" data-id="${quiz.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+          <button class="btn ${quiz.status === "published" ? "btn-light" : "btn-success"} btn-small" data-quiz-action="toggle" data-id="${quiz.id}">
+            ${quiz.status === "published" ? "Unpublish" : "Publish"}
+          </button>
+          <button class="btn btn-danger btn-small" data-quiz-action="delete" data-id="${quiz.id}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </article>
+    `).join("");
+
+    $("quizList").querySelectorAll("[data-quiz-action]").forEach(button => {
+      button.addEventListener("click", () => {
+        const quiz = quizzes.find(item => String(item.id) === button.dataset.id);
+        if (!quiz) return;
+
+        if (button.dataset.quizAction === "edit") editQuiz(quiz);
+        if (button.dataset.quizAction === "toggle") toggleQuiz(quiz);
+        if (button.dataset.quizAction === "delete") deleteQuiz(quiz);
+      });
+    });
+  }
+
+  $("quizSearch").addEventListener("input", renderQuizzes);
+  $("quizGradeFilter").addEventListener("change", renderQuizzes);
+  $("quizStatusFilter").addEventListener("change", renderQuizzes);
+
+  $("createQuizBtn").addEventListener("click", () => openQuizEditor());
+  $("addQuestionBtn").addEventListener("click", () => addQuestionEditor());
+
+  function openQuizEditor(quiz = null) {
+    $("quizForm").reset();
+    $("editingQuizId").value = quiz?.id || "";
+    $("quizModalTitle").textContent = quiz ? "Edit Quiz" : "Create Quiz";
+    $("questionEditors").innerHTML = "";
+    questionCounter = 0;
+
+    if (quiz) {
+      $("quizTitle").value = quiz.title || "";
+      $("quizGrade").value = String(quiz.grade || "");
+      $("quizSubject").value = quiz.subject || "";
+      $("quizTopic").value = quiz.topic || "";
+      $("quizDescription").value = quiz.description || "";
+    }
+
+    showModal("quizModal");
+  }
+
+  async function editQuiz(quiz) {
+    try {
+      const { data: questions, error } = await supabase
+        .from("quiz_questions")
+        .select("*")
+        .eq("quiz_id", quiz.id)
+        .order("position", { ascending: true });
+
+      if (error) throw error;
+
+      const questionIds = (questions || []).map(q => q.id);
+      let answerKeys = [];
+
+      if (questionIds.length) {
+        const { data, error: keyError } = await supabase
+          .from("quiz_answer_keys")
+          .select("*")
+          .in("question_id", questionIds);
+
+        if (keyError) throw keyError;
+        answerKeys = data || [];
+      }
+
+      openQuizEditor(quiz);
+
+      (questions || []).forEach(question => {
+        const answerKey = answerKeys.find(key => String(key.question_id) === String(question.id));
+        addQuestionEditor({
+          ...question,
+          answerKey
+        });
+      });
+
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not load quiz questions.", "error");
+    }
+  }
+
+  function addQuestionEditor(question = {}) {
+    const id = ++questionCounter;
+    const type = question.question_type || "mcq";
+    const options = Array.isArray(question.options) ? question.options : ["", "", "", ""];
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "question-editor";
+    wrapper.dataset.questionId = id;
+
+    wrapper.innerHTML = `
+      <div class="question-editor-header">
+        <strong>Question ${id}</strong>
+        <button class="btn btn-danger btn-small remove-question" type="button"><i class="fa-solid fa-trash"></i> Remove</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Question *</label>
+          <textarea class="textarea question-prompt" required placeholder="Write your question...">${escapeHTML(question.prompt || "")}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Question Type *</label>
+          <select class="select question-type">
+            <option value="mcq" ${type === "mcq" ? "selected" : ""}>Multiple Choice</option>
+            <option value="true_false" ${type === "true_false" ? "selected" : ""}>True / False</option>
+            <option value="short_answer" ${type === "short_answer" ? "selected" : ""}>Short Answer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Marks</label>
+          <input class="field question-marks" type="number" min="1" value="${Number(question.marks || 1)}">
+        </div>
+        <div class="form-group full">
+          <label>Topic (optional)</label>
+          <input class="field question-topic" value="${escapeHTML(question.topic || "")}" placeholder="Question topic">
+        </div>
+        <div class="form-group full options-area"></div>
+        <div class="form-group full">
+          <label>Hint for Students (optional)</label>
+          <input class="field question-hint" value="${escapeHTML(question.hints || "")}" placeholder="A helpful hint">
+        </div>
+        <div class="form-group full">
+          <label>Explanation / Feedback (optional)</label>
+          <textarea class="textarea question-explanation" placeholder="Explain the correct answer...">${escapeHTML(question.answerKey?.explanation || "")}</textarea>
+        </div>
+      </div>
+    `;
+
+    $("questionEditors").appendChild(wrapper);
+
+    const typeSelect = wrapper.querySelector(".question-type");
+    typeSelect.addEventListener("change", () => updateQuestionType(wrapper));
+
+    wrapper.querySelector(".remove-question").addEventListener("click", () => {
+      wrapper.remove();
+      renumberQuestions();
+    });
+
+    updateQuestionType(wrapper, question);
+  }
+
+  function updateQuestionType(wrapper, question = {}) {
+    const type = wrapper.querySelector(".question-type").value;
+    const area = wrapper.querySelector(".options-area");
+    const key = question.answerKey || {};
+
+    if (type === "mcq") {
+      const options = Array.isArray(question.options) ? question.options : ["", "", "", ""];
+      const correct = key.answer ?? "";
+
+      area.innerHTML = `
+        <label>Answer Options *</label>
+        <div class="option-row">
+          ${[0, 1, 2, 3].map((index) => `
+            <input class="field mcq-option" data-index="${index}" placeholder="Option ${String.fromCharCode(65 + index)}" value="${escapeHTML(options[index] || "")}">
+          `).join("")}
+        </div>
+        <div style="margin-top:10px">
+          <label>Correct Answer *</label>
+          <select class="select correct-answer">
+            <option value="">Choose correct option</option>
+            ${["A", "B", "C", "D"].map((letter, index) => `
+              <option value="${letter}" ${String(correct).toUpperCase() === letter ? "selected" : ""}>${letter}</option>
+            `).join("")}
+          </select>
+        </div>
+      `;
+    } else if (type === "true_false") {
+      area.innerHTML = `
+        <label>Correct Answer *</label>
+        <select class="select correct-answer">
+          <option value="">Choose answer</option>
+          <option value="True" ${String(key.answer).toLowerCase() === "true" ? "selected" : ""}>True</option>
+          <option value="False" ${String(key.answer).toLowerCase() === "false" ? "selected" : ""}>False</option>
+        </select>
+      `;
+    } else {
+      const answer = key.answer || "";
+      const accepted = Array.isArray(key.accepted_answers) ? key.accepted_answers.join(", ") : "";
+
+      area.innerHTML = `
+        <label>Expected Answer *</label>
+        <textarea class="textarea short-answer-key" placeholder="Enter the expected answer...">${escapeHTML(answer)}</textarea>
+        <label style="margin-top:10px">Other Accepted Answers (optional)</label>
+        <input class="field accepted-answers" value="${escapeHTML(accepted)}" placeholder="Separate alternative answers with commas">
+      `;
+    }
+  }
+
+  function renumberQuestions() {
+    [...$("questionEditors").children].forEach((element, index) => {
+      element.querySelector(".question-editor-header strong").textContent = `Question ${index + 1}`;
+    });
+  }
+
+  function collectQuestions() {
+    const editors = [...$("questionEditors").children];
+
+    if (!editors.length) throw new Error("Please add at least one question.");
+
+    return editors.map((wrapper, index) => {
+      const prompt = wrapper.querySelector(".question-prompt").value.trim();
+      const type = wrapper.querySelector(".question-type").value;
+      const marks = Math.max(1, Number(wrapper.querySelector(".question-marks").value || 1));
+      const topic = wrapper.querySelector(".question-topic").value.trim();
+      const hints = wrapper.querySelector(".question-hint").value.trim();
+      const explanation = wrapper.querySelector(".question-explanation").value.trim();
+
+      if (!prompt) throw new Error(`Question ${index + 1} needs a question prompt.`);
+
+      let options = null;
+      let answer = "";
+      let acceptedAnswers = [];
+
+      if (type === "mcq") {
+        options = [...wrapper.querySelectorAll(".mcq-option")].map(input => input.value.trim());
+
+        if (options.length !== 4 || options.some(option => !option)) {
+          throw new Error(`Question ${index + 1}: complete all four answer options.`);
+        }
+
+        answer = wrapper.querySelector(".correct-answer").value;
+        if (!["A", "B", "C", "D"].includes(answer)) {
+          throw new Error(`Question ${index + 1}: choose the correct option.`);
+        }
+      } else if (type === "true_false") {
+        answer = wrapper.querySelector(".correct-answer").value;
+        if (!["True", "False"].includes(answer)) {
+          throw new Error(`Question ${index + 1}: choose True or False.`);
+        }
+        options = ["True", "False"];
+      } else {
+        answer = wrapper.querySelector(".short-answer-key").value.trim();
+        if (!answer) throw new Error(`Question ${index + 1}: provide an expected answer.`);
+
+        acceptedAnswers = wrapper.querySelector(".accepted-answers").value
+          .split(",")
+          .map(value => value.trim())
+          .filter(Boolean);
+      }
+
+      return {
+        position: index + 1,
+        question_type: type,
+        prompt,
+        topic: topic || null,
+        marks,
+        options,
+        hints: hints || null,
+        answer,
+        accepted_answers: acceptedAnswers,
+        explanation: explanation || null
+      };
+    });
+  }
+
+  async function saveQuiz(status) {
+    const title = $("quizTitle").value.trim();
+    const grade = $("quizGrade").value;
+    const subject = $("quizSubject").value;
+    const topic = $("quizTopic").value.trim();
+    const description = $("quizDescription").value.trim();
+
+    if (!title || !subject || !ALLOWED_GRADES.includes(grade)) {
+      throw new Error("Please complete the quiz title, subject and grade.");
+    }
+
+    const questions = collectQuestions();
+    const editingId = $("editingQuizId").value;
+
+    const quizPayload = {
+      title,
+      grade: Number(grade),
+      subject,
+      topic: topic || null,
+      description: description || null,
+      status,
+      created_by: currentUser.id,
+      ...(status === "published" ? { published_at: new Date().toISOString() } : {})
+    };
+
+    let quizId = editingId;
+
+    if (editingId) {
+      const { error } = await supabase
+        .from("quizzes")
+        .update(quizPayload)
+        .eq("id", editingId)
+        .eq("created_by", currentUser.id);
+
+      if (error) throw error;
+
+      quizId = editingId;
+
+      // Remove answer keys before deleting old questions.
+      const { data: oldQuestions, error: oldQuestionError } = await supabase
+        .from("quiz_questions")
+        .select("id")
+        .eq("quiz_id", quizId);
+
+      if (oldQuestionError) throw oldQuestionError;
+
+      const oldIds = (oldQuestions || []).map(question => question.id);
+
+      if (oldIds.length) {
+        const { error: keyDeleteError } = await supabase
+          .from("quiz_answer_keys")
+          .delete()
+          .in("question_id", oldIds);
+
+        if (keyDeleteError) throw keyDeleteError;
+      }
+
+      const { error: questionDeleteError } = await supabase
+        .from("quiz_questions")
+        .delete()
+        .eq("quiz_id", quizId);
+
+      if (questionDeleteError) throw questionDeleteError;
+
+    } else {
+      const { data, error } = await supabase
+        .from("quizzes")
+        .insert(quizPayload)
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      quizId = data.id;
+    }
+
+    const questionRows = questions.map(question => ({
+      quiz_id: quizId,
+      position: question.position,
+      question_type: question.question_type,
+      prompt: question.prompt,
+      topic: question.topic,
+      marks: question.marks,
+      options: question.options,
+      hints: question.hints
+    }));
+
+    const { data: insertedQuestions, error: insertQuestionError } = await supabase
+      .from("quiz_questions")
+      .insert(questionRows)
+      .select("id,position");
+
+    if (insertQuestionError) throw insertQuestionError;
+
+    const answerKeyRows = insertedQuestions.map(inserted => {
+      const question = questions.find(q => q.position === inserted.position);
+
+      return {
+        question_id: inserted.id,
+        answer: question.answer,
+        accepted_answers: question.accepted_answers,
+        explanation: question.explanation
+      };
+    });
+
+    const { error: keyInsertError } = await supabase
+      .from("quiz_answer_keys")
+      .insert(answerKeyRows);
+
+    if (keyInsertError) throw keyInsertError;
+
+    return quizId;
+  }
+
+  $("quizForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("publishQuizBtn");
+
+    setBusy(button, true, "Publishing...");
+
+    try {
+      await saveQuiz("published");
+      toast("Quiz published successfully. Students can now access it.");
+      closeModal("quizModal");
+      await loadQuizzes();
+    } catch (error) {
+      console.error("Quiz publishing error:", error);
+      toast(error.message || "Could not publish quiz.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  $("saveQuizDraftBtn").addEventListener("click", async () => {
+    const button = $("saveQuizDraftBtn");
+    setBusy(button, true, "Saving...");
+
+    try {
+      await saveQuiz("draft");
+      toast("Quiz saved as a draft.");
+      closeModal("quizModal");
+      await loadQuizzes();
+    } catch (error) {
+      console.error("Quiz draft error:", error);
+      toast(error.message || "Could not save quiz draft.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  async function toggleQuiz(quiz) {
+    const nextStatus = quiz.status === "published" ? "draft" : "published";
+    const action = nextStatus === "published" ? "publish" : "unpublish";
+
+    if (!confirm(`Are you sure you want to ${action} "${quiz.title}"?`)) return;
+
+    const payload = {
+      status: nextStatus,
+      published_at: nextStatus === "published" ? new Date().toISOString() : null
+    };
+
+    const { error } = await supabase
+      .from("quizzes")
+      .update(payload)
+      .eq("id", quiz.id)
+      .eq("created_by", currentUser.id);
+
+    if (error) {
+      toast(error.message || "Could not update quiz.", "error");
+      return;
+    }
+
+    toast(nextStatus === "published" ? "Quiz published." : "Quiz unpublished.");
+    await loadQuizzes();
+  }
+
+  async function deleteQuiz(quiz) {
+    if (!confirm(`Permanently delete "${quiz.title}" and all its questions?`)) return;
+
+    try {
+      const { data: questions, error: questionError } = await supabase
+        .from("quiz_questions")
+        .select("id")
+        .eq("quiz_id", quiz.id);
+
+      if (questionError) throw questionError;
+
+      const ids = (questions || []).map(question => question.id);
+
+      if (ids.length) {
+        const { error: keyError } = await supabase
+          .from("quiz_answer_keys")
+          .delete()
+          .in("question_id", ids);
+
+        if (keyError) throw keyError;
+      }
+
+      const { error: deleteQuestionsError } = await supabase
+        .from("quiz_questions")
+        .delete()
+        .eq("quiz_id", quiz.id);
+
+      if (deleteQuestionsError) throw deleteQuestionsError;
+
+      const { error: deleteQuizError } = await supabase
+        .from("quizzes")
+        .delete()
+        .eq("id", quiz.id)
+        .eq("created_by", currentUser.id);
+
+      if (deleteQuizError) throw deleteQuizError;
+
+      toast("Quiz and its questions deleted.");
+      await loadQuizzes();
+
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not delete quiz.", "error");
+    }
+  }
+
+  // -------------------------------------------------------
+  // ANNOUNCEMENTS
+  // -------------------------------------------------------
+
+  async function loadAnnouncements() {
+    const container = $("announcementList");
+
+    const { data, error } = await supabase
+      .from("announcements")
+      .select("*")
+      .eq("created_by", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Announcement loading error:", error);
+      container.innerHTML = `<div class="empty-state">Unable to load announcements. ${escapeHTML(error.message)}</div>`;
+      return;
+    }
+
+    announcements = data || [];
+    renderAnnouncements();
+    updateStats();
+  }
+
+  function renderAnnouncements() {
+    const search = ($("announcementSearch").value || "").toLowerCase();
+    const grade = $("announcementGradeFilter").value;
+    const status = $("announcementStatusFilter").value;
+
+    const filtered = announcements.filter(announcement => {
+      const text = `${announcement.title || ""} ${announcement.message || ""} ${announcement.announcement_type || ""}`.toLowerCase();
+      const matchesSearch = text.includes(search);
+      const matchesGrade = !grade || String(announcement.grade ?? "all") === grade || announcement.grade === null;
+      const matchesStatus = !status || (status === "published" ? announcement.published : !announcement.published);
+      return matchesSearch && matchesGrade && matchesStatus;
+    });
+
+    if (!filtered.length) {
+      $("announcementList").innerHTML = `<div class="empty-state"><i class="fa-solid fa-bullhorn"></i>No announcements found.</div>`;
+      return;
+    }
+
+    $("announcementList").innerHTML = filtered.map(announcement => `
+      <article class="item-card">
+        <div class="resource-card-top">
+          <div class="file-icon"><i class="fa-solid fa-bullhorn"></i></div>
+          <span class="tag ${announcement.published ? "published" : "draft"}">${announcement.published ? "Published" : "Draft"}</span>
+        </div>
+        <h3>${escapeHTML(announcement.title)}</h3>
+        <div class="meta-row">
+          <span class="tag">${escapeHTML(announcement.announcement_type || "general")}</span>
+          <span class="tag">${gradeLabel(announcement.grade)}</span>
+          ${announcement.priority && announcement.priority !== "normal" ? `<span class="tag ${announcement.priority}">${escapeHTML(announcement.priority)}</span>` : ""}
+        </div>
+        <div class="announcement-message">${escapeHTML(announcement.message || "")}</div>
+        ${announcement.due_date ? `<p><i class="fa-regular fa-calendar"></i> Due: ${formatDate(announcement.due_date)}</p>` : ""}
+        <p><i class="fa-regular fa-clock"></i> ${formatDate(announcement.created_at)}</p>
+        <div class="card-actions">
+          <button class="btn btn-light btn-small" data-announcement-action="edit" data-id="${announcement.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+          <button class="btn ${announcement.published ? "btn-light" : "btn-success"} btn-small" data-announcement-action="toggle" data-id="${announcement.id}">
+            ${announcement.published ? "Unpublish" : "Publish"}
+          </button>
+          <button class="btn btn-danger btn-small" data-announcement-action="delete" data-id="${announcement.id}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </article>
+    `).join("");
+
+    $("announcementList").querySelectorAll("[data-announcement-action]").forEach(button => {
+      button.addEventListener("click", () => {
+        const announcement = announcements.find(item => String(item.id) === button.dataset.id);
+        if (!announcement) return;
+
+        if (button.dataset.announcementAction === "edit") editAnnouncement(announcement);
+        if (button.dataset.announcementAction === "toggle") toggleAnnouncement(announcement);
+        if (button.dataset.announcementAction === "delete") deleteAnnouncement(announcement);
+      });
+    });
+  }
+
+  $("announcementSearch").addEventListener("input", renderAnnouncements);
+  $("announcementGradeFilter").addEventListener("change", renderAnnouncements);
+  $("announcementStatusFilter").addEventListener("change", renderAnnouncements);
+
+  $("createAnnouncementBtn").addEventListener("click", () => openAnnouncementEditor());
+
+  function openAnnouncementEditor(announcement = null) {
+    $("announcementForm").reset();
+    $("editingAnnouncementId").value = announcement?.id || "";
+    $("announcementModalTitle").textContent = announcement ? "Edit Announcement" : "New Announcement";
+
+    if (announcement) {
+      $("announcementTitle").value = announcement.title || "";
+      $("announcementType").value = announcement.announcement_type || "general";
+      $("announcementGrade").value = announcement.grade === null ? "all" : String(announcement.grade || "all");
+      $("announcementDueDate").value = announcement.due_date ? String(announcement.due_date).slice(0, 10) : "";
+      $("announcementPriority").value = announcement.priority || "normal";
+      $("announcementMessage").value = announcement.message || "";
+      $("announcementResourceUrl").value = announcement.resource_url || "";
+    }
+
+    showModal("announcementModal");
+  }
+
+  function editAnnouncement(announcement) {
+    openAnnouncementEditor(announcement);
+  }
+
+  async function saveAnnouncement(published) {
+    const title = $("announcementTitle").value.trim();
+    const message = $("announcementMessage").value.trim();
+    const type = $("announcementType").value;
+    const gradeValue = $("announcementGrade").value;
+    const dueDate = $("announcementDueDate").value || null;
+    const priority = $("announcementPriority").value;
+    const resourceUrl = $("announcementResourceUrl").value.trim() || null;
+    const editingId = $("editingAnnouncementId").value;
+
+    if (!title || !message || !type || !gradeValue) {
+      throw new Error("Please complete the announcement title, message and target grade.");
+    }
+
+    const payload = {
+      title,
+      message,
+      announcement_type: type,
+      grade: gradeValue === "all" ? null : Number(gradeValue),
+      due_date: dueDate,
+      priority,
+      resource_url: resourceUrl,
+      published,
+      created_by: currentUser.id
+    };
+
+    if (editingId) {
+      const { error } = await supabase
+        .from("announcements")
+        .update(payload)
+        .eq("id", editingId)
+        .eq("created_by", currentUser.id);
+
+      if (error) throw error;
+    } else {
+      const { error } = await supabase
+        .from("announcements")
+        .insert(payload);
+
+      if (error) throw error;
+    }
+  }
+
+  $("announcementForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("publishAnnouncementBtn");
+    setBusy(button, true, "Publishing...");
+
+    try {
+      await saveAnnouncement(true);
+      toast("Announcement published successfully.");
+      closeModal("announcementModal");
+      await loadAnnouncements();
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not publish announcement.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  $("saveAnnouncementDraftBtn").addEventListener("click", async () => {
+    const button = $("saveAnnouncementDraftBtn");
+    setBusy(button, true, "Saving...");
+
+    try {
+      await saveAnnouncement(false);
+      toast("Announcement saved as a draft.");
+      closeModal("announcementModal");
+      await loadAnnouncements();
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Could not save announcement.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  async function toggleAnnouncement(announcement) {
+    const nextState = !announcement.published;
+    const action = nextState ? "publish" : "unpublish";
+
+    if (!confirm(`Are you sure you want to ${action} this announcement?`)) return;
+
+    const { error } = await supabase
+      .from("announcements")
+      .update({ published: nextState })
+      .eq("id", announcement.id)
+      .eq("created_by", currentUser.id);
+
+    if (error) {
+      toast(error.message || "Could not update announcement.", "error");
+      return;
+    }
+
+    toast(nextState ? "Announcement published." : "Announcement unpublished.");
+    await loadAnnouncements();
+  }
+
+  async function deleteAnnouncement(announcement) {
+    if (!confirm(`Delete "${announcement.title}"?`)) return;
+
+    const { error } = await supabase
+      .from("announcements")
+      .delete()
+      .eq("id", announcement.id)
+      .eq("created_by", currentUser.id);
+
+    if (error) {
+      toast(error.message || "Could not delete announcement.", "error");
+      return;
+    }
+
+    toast("Announcement deleted.");
+    await loadAnnouncements();
+  }
+
+  // -------------------------------------------------------
+  // INITIALISE
+  // -------------------------------------------------------
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      window.location.href = "index.html";
+    }
+  });
+
+  initialise();
 </script>
 </body>
 </html>
