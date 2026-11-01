@@ -18,6 +18,20 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  async function rollbackUser(userId, adminHeaders, URL) {
+    const response = await fetch(
+      `${URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
+      {
+        method: "DELETE",
+        headers: adminHeaders
+      }
+    );
+
+    return response.ok
+      ? "Authentication account deleted successfully."
+      : await readResponse(response);
+  }
+
   try {
     // 1. CONFIGURATION
 
@@ -168,8 +182,7 @@ export async function onRequestPost({ request, env }) {
       const diagnostic = await readResponse(duplicateResponse);
 
       return json({
-        error: `USERNAME CHECK FAILED: HTTP ${duplicateResponse.status} — ${JSON.stringify(diagnostic)}`,
-        details: diagnostic
+        error: `USERNAME CHECK FAILED: HTTP ${duplicateResponse.status} — ${JSON.stringify(diagnostic)}`
       }, 500);
     }
 
@@ -227,42 +240,80 @@ export async function onRequestPost({ request, env }) {
       }, 500);
     }
 
-    // 8. INSERT PROFILE
+    // 8. PREPARE PROFILE DATA
 
-    const profileInsert = await fetch(
-      `${URL}/rest/v1/profiles`,
+    const profileData = {
+      id: createdUser.id,
+      username,
+      display_name: displayName,
+      role: "student",
+      grade
+    };
+
+    const profileLookup = await fetch(
+      `${URL}/rest/v1/profiles?id=eq.${encodeURIComponent(createdUser.id)}&select=id`,
       {
-        method: "POST",
-        headers: {
-          ...adminHeaders,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({
-          id: createdUser.id,
-          username,
-          display_name: displayName,
-          role: "student",
-          grade
-        })
+        headers: adminHeaders
       }
     );
 
-    if (!profileInsert.ok) {
-      const diagnostic = await readResponse(profileInsert);
+    if (!profileLookup.ok) {
+      const diagnostic = await readResponse(profileLookup);
+      const rollback = await rollbackUser(createdUser.id, adminHeaders, URL);
 
-      // Roll back the Auth user to avoid orphaned accounts.
-      const rollbackResponse = await fetch(
-        `${URL}/auth/v1/admin/users/${createdUser.id}`,
+      return json({
+        error: `PROFILE LOOKUP FAILED: HTTP ${profileLookup.status} — ${JSON.stringify(diagnostic)}`,
+        rollback
+      }, 500);
+    }
+
+    const existingProfiles = await readResponse(profileLookup);
+
+    // 9. UPDATE EXISTING PROFILE OR INSERT NEW PROFILE
+
+    let profileResponse;
+
+    if (Array.isArray(existingProfiles) && existingProfiles.length > 0) {
+      // Supabase trigger already created the profile.
+      // Update it instead of inserting a duplicate.
+
+      profileResponse = await fetch(
+        `${URL}/rest/v1/profiles?id=eq.${encodeURIComponent(createdUser.id)}`,
         {
-          method: "DELETE",
-          headers: adminHeaders
+          method: "PATCH",
+          headers: {
+            ...adminHeaders,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({
+            username,
+            display_name: displayName,
+            role: "student",
+            grade
+          })
         }
       );
+    } else {
+      // No automatic profile was created, so insert one.
 
-      const rollback = rollbackResponse.ok
-        ? "Authentication account deleted successfully."
-        : await readResponse(rollbackResponse);
+      profileResponse = await fetch(
+        `${URL}/rest/v1/profiles`,
+        {
+          method: "POST",
+          headers: {
+            ...adminHeaders,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(profileData)
+        }
+      );
+    }
+
+    if (!profileResponse.ok) {
+      const diagnostic = await readResponse(profileResponse);
+      const rollback = await rollbackUser(createdUser.id, adminHeaders, URL);
 
       const databaseMessage = [
         diagnostic.code,
@@ -272,13 +323,13 @@ export async function onRequestPost({ request, env }) {
       ].filter(Boolean).join(" | ");
 
       return json({
-        error: `STUDENT PROFILE INSERTION FAILED: HTTP ${profileInsert.status} — ${databaseMessage || JSON.stringify(diagnostic)}`,
+        error: `STUDENT PROFILE SAVE FAILED: HTTP ${profileResponse.status} — ${databaseMessage || JSON.stringify(diagnostic)}`,
         details: diagnostic,
         rollback
       }, 500);
     }
 
-    // 9. SUCCESS
+    // 10. SUCCESS
 
     return json({
       success: true,
