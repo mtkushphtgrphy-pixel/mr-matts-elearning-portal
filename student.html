@@ -3879,11 +3879,36 @@
         });
         if (error) throw error;
 
-        // Phase 2: independently verify and persist the result server-side.
-        // The RPC checks the teacher-only answer key and saves wrong answers
-        // to this student's private My Mistakes notebook.
         let recordedResult = null;
-        try {
+
+        if (q.question_type === 'short_answer') {
+          // Short answers are marked semantically by the authenticated
+          // Cloudflare Pages Function. The answer key never reaches the browser.
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) throw sessionError;
+          const token = sessionData?.session?.access_token;
+          if (!token) throw new Error('Your session has expired. Please sign in again.');
+
+          const response = await fetch('/api/grade-answer', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              attemptId: activeQuizAttemptId,
+              questionId: q.id,
+              answer
+            })
+          });
+          const aiResult = await response.json().catch(() => ({}));
+          if (!response.ok || !aiResult.success) {
+            throw new Error(aiResult.error || 'AI grading is temporarily unavailable. Please try again.');
+          }
+          recordedResult = aiResult;
+        } else {
+          // Objective questions continue to use deterministic server-side
+          // answer-key checking; AI is reserved for written responses.
           const { data: savedResult, error: saveError } = await supabase.rpc('record_practice_result', {
             p_attempt_id: activeQuizAttemptId,
             p_question_id: q.id,
@@ -3891,18 +3916,13 @@
           });
           if (saveError) throw saveError;
           recordedResult = savedResult;
-        } catch (saveError) {
-          console.error('Could not save practice result:', saveError);
-          showToast('Your answer was checked, but revision tracking could not be updated. Please tell your teacher.');
         }
 
-        const isCorrect = recordedResult ? recordedResult.correct === true : data?.correct === true;
+        const isCorrect = recordedResult?.correct === true;
         if (isCorrect) {
           quizAnswerLocked = true;
-          renderActiveQuestion({ correct: true, explanation: recordedResult?.explanation || data.explanation || '' });
+          renderActiveQuestion({ correct: true, explanation: recordedResult?.explanation || data?.explanation || '' });
         } else {
-          // Never reveal the correct answer during practice. A wrong answer
-          // is saved privately in My Mistakes when the Phase 2 RPC succeeds.
           const savedMessage = recordedResult?.saved_to_mistakes
             ? 'This question has been saved to your My Mistakes notebook. Review it later and try again.'
             : (data?.message || 'Try again, review your notes or use a hint.');
