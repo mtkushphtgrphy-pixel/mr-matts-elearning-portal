@@ -9,7 +9,6 @@ export async function onRequestPost({ request, env }) {
       }
     });
 
-  // Safely read Supabase responses, whether JSON or plain text.
   async function readResponse(response) {
     const raw = await response.text();
 
@@ -20,28 +19,31 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // Include the real diagnostic in the error shown to the teacher.
+  function diagnosticText(data) {
+    if (typeof data === "string") return data;
+
+    return JSON.stringify(data);
+  }
+
   function failure(message, status, diagnostic) {
-    const detail = diagnostic
-      ? typeof diagnostic === "string"
-        ? diagnostic
-        : JSON.stringify(diagnostic)
-      : "No additional details provided.";
+    const detail = diagnosticText(diagnostic);
 
     return json({
-      error: `${message} (HTTP ${status})`,
-      details: detail
+      error: `${message} (HTTP ${status}) — ${detail}`,
+      details: detail,
+      status
     }, status);
   }
 
   try {
-    // ------------------------------------------
-    // 1. SERVER CONFIGURATION
-    // ------------------------------------------
+    // ==========================================
+    // 1. ENVIRONMENT CONFIGURATION
+    // ==========================================
 
     const SUPABASE_URL = env.SUPABASE_URL?.replace(/\/+$/, "");
     const SUPABASE_ANON_KEY = env.SUPABASE_ANON_KEY;
-    const SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+    const SUPABASE_SERVICE_ROLE_KEY =
+      env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (
       !SUPABASE_URL ||
@@ -50,19 +52,19 @@ export async function onRequestPost({ request, env }) {
     ) {
       return json({
         error: "Server configuration is incomplete.",
-        details: "Check SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in Cloudflare."
+        details: "Check the three Supabase environment variables in Cloudflare."
       }, 500);
     }
 
-    // Administrative requests must only happen server-side.
+    // Server-side administrative headers.
     const adminHeaders = {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
     };
 
-    // ------------------------------------------
-    // 2. VERIFY TEACHER LOGIN
-    // ------------------------------------------
+    // ==========================================
+    // 2. VERIFY TEACHER AUTHENTICATION
+    // ==========================================
 
     const authorization = request.headers.get("Authorization");
 
@@ -85,12 +87,10 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!authResponse.ok) {
-      const diagnostic = await readResponse(authResponse);
-
       return failure(
-        "Your login session is invalid or expired.",
+        "Teacher authentication failed.",
         authResponse.status,
-        diagnostic
+        await readResponse(authResponse)
       );
     }
 
@@ -98,13 +98,13 @@ export async function onRequestPost({ request, env }) {
 
     if (!authenticatedUser?.id) {
       return json({
-        error: "Could not identify your authenticated account."
+        error: "Unable to identify the logged-in teacher."
       }, 401);
     }
 
-    // ------------------------------------------
-    // 3. VERIFY TEACHER ROLE
-    // ------------------------------------------
+    // ==========================================
+    // 3. VERIFY TEACHER PROFILE
+    // ==========================================
 
     const profileResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(authenticatedUser.id)}&select=role`,
@@ -117,12 +117,10 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!profileResponse.ok) {
-      const diagnostic = await readResponse(profileResponse);
-
       return failure(
         "Could not verify teacher permissions.",
         profileResponse.status,
-        diagnostic
+        await readResponse(profileResponse)
       );
     }
 
@@ -130,8 +128,8 @@ export async function onRequestPost({ request, env }) {
 
     if (!Array.isArray(profiles) || profiles.length === 0) {
       return json({
-        error: "Your account has no portal profile.",
-        details: "Check that your teacher account exists in public.profiles."
+        error: "Teacher profile not found.",
+        details: "The authenticated account does not have a matching public.profiles record."
       }, 403);
     }
 
@@ -141,9 +139,9 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    // ------------------------------------------
-    // 4. READ REQUEST DATA
-    // ------------------------------------------
+    // ==========================================
+    // 4. READ REQUEST BODY
+    // ==========================================
 
     let body;
 
@@ -151,7 +149,7 @@ export async function onRequestPost({ request, env }) {
       body = await request.json();
     } catch {
       return json({
-        error: "Invalid request data."
+        error: "Invalid JSON request."
       }, 400);
     }
 
@@ -163,53 +161,56 @@ export async function onRequestPost({ request, env }) {
     const displayName = String(body.display_name || "").trim();
     const grade = Number(body.grade);
 
-    // ------------------------------------------
-    // 5. VALIDATE STUDENT DETAILS
-    // ------------------------------------------
+    // ==========================================
+    // 5. VALIDATE INPUT
+    // ==========================================
 
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
       return json({
-        error: "Username must be 3–40 characters and use only lowercase letters, numbers, dots, underscores or hyphens."
+        error: "Username must be 3–40 characters and contain only lowercase letters, numbers, dots, underscores or hyphens."
       }, 400);
     }
 
     if (username === "mrmatt") {
       return json({
-        error: "That username is reserved for the teacher account."
+        error: "This username is reserved for the teacher."
       }, 400);
     }
 
     if (password.length < 8 || password.length > 128) {
       return json({
-        error: "Password must contain 8–128 characters."
+        error: "Password must be between 8 and 128 characters."
       }, 400);
     }
 
     if (!displayName || displayName.length > 80) {
       return json({
-        error: "Enter a valid student name (maximum 80 characters)."
+        error: "Student name is required and must not exceed 80 characters."
       }, 400);
     }
 
     if (![9, 11].includes(grade)) {
       return json({
-        error: "Students can only be assigned to Grade 9 or Grade 11."
+        error: "Only Grade 9 and Grade 11 are supported."
       }, 400);
     }
 
-    // ------------------------------------------
-    // 6. GENERATE INTERNAL EMAIL
-    // ------------------------------------------
+    const email =
+      `${username}@students.mrmatts-portal.invalid`;
 
-    const email = `${username}@students.mrmatts-portal.invalid`;
+    // ==========================================
+    // 6. CHECK USERNAME AVAILABILITY
+    // ==========================================
 
-    // ------------------------------------------
-    // 7. CHECK USERNAME AVAILABILITY
-    // ------------------------------------------
+    const duplicateURL =
+      `${SUPABASE_URL}/rest/v1/profiles` +
+      `?username=eq.${encodeURIComponent(username)}` +
+      `&select=id`;
 
     const duplicateResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?username=eq.${encodeURIComponent(username)}&select=id`,
+      duplicateURL,
       {
+        method: "GET",
         headers: {
           ...adminHeaders,
           Accept: "application/json"
@@ -231,20 +232,20 @@ export async function onRequestPost({ request, env }) {
 
     if (!Array.isArray(duplicates)) {
       return json({
-        error: "Supabase returned an unexpected response while checking the username.",
-        details: JSON.stringify(duplicates)
+        error: "Unexpected response from username lookup.",
+        details: diagnosticText(duplicates)
       }, 500);
     }
 
     if (duplicates.length > 0) {
       return json({
-        error: "That username is already taken. Please choose another."
+        error: "That username is already taken. Choose another username."
       }, 409);
     }
 
-    // ------------------------------------------
-    // 8. CREATE SUPABASE AUTH USER
-    // ------------------------------------------
+    // ==========================================
+    // 7. CREATE AUTH USER
+    // ==========================================
 
     const createResponse = await fetch(
       `${SUPABASE_URL}/auth/v1/admin/users`,
@@ -271,10 +272,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!createResponse.ok) {
       return failure(
-        createdUser.msg ||
-          createdUser.message ||
-          createdUser.error_description ||
-          "Could not create the student authentication account.",
+        "Could not create the authentication account.",
         createResponse.status,
         createdUser
       );
@@ -282,14 +280,14 @@ export async function onRequestPost({ request, env }) {
 
     if (!createdUser?.id) {
       return json({
-        error: "Supabase returned an unexpected authentication response.",
-        details: JSON.stringify(createdUser)
+        error: "Supabase did not return a valid student ID.",
+        details: diagnosticText(createdUser)
       }, 500);
     }
 
-    // ------------------------------------------
-    // 9. CREATE STUDENT PROFILE
-    // ------------------------------------------
+    // ==========================================
+    // 8. INSERT STUDENT PROFILE
+    // ==========================================
 
     const profileInsert = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles`,
@@ -313,7 +311,7 @@ export async function onRequestPost({ request, env }) {
     if (!profileInsert.ok) {
       const diagnostic = await readResponse(profileInsert);
 
-      // Roll back the Auth account if profile creation fails.
+      // Roll back Auth user to avoid orphaned accounts.
       const rollbackResponse = await fetch(
         `${SUPABASE_URL}/auth/v1/admin/users/${createdUser.id}`,
         {
@@ -322,20 +320,20 @@ export async function onRequestPost({ request, env }) {
         }
       );
 
-      const rollbackDiagnostic = rollbackResponse.ok
-        ? "Authentication account successfully rolled back."
-        : `WARNING: Authentication rollback failed (HTTP ${rollbackResponse.status}).`;
+      const rollbackMessage = rollbackResponse.ok
+        ? "Authentication account rolled back successfully."
+        : `Authentication rollback failed: HTTP ${rollbackResponse.status}.`;
 
       return json({
-        error: "The student profile could not be created.",
-        details: diagnostic,
-        rollback: rollbackDiagnostic
+        error: "Could not create the student profile.",
+        details: diagnosticText(diagnostic),
+        rollback: rollbackMessage
       }, 500);
     }
 
-    // ------------------------------------------
-    // 10. SUCCESS
-    // ------------------------------------------
+    // ==========================================
+    // 9. SUCCESS
+    // ==========================================
 
     return json({
       success: true,
@@ -350,7 +348,7 @@ export async function onRequestPost({ request, env }) {
 
   } catch (error) {
     return json({
-      error: "An unexpected server error occurred.",
+      error: "Unexpected server error.",
       details: error?.message || String(error)
     }, 500);
   }
