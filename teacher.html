@@ -2295,7 +2295,7 @@
           title: title + " — AI quiz source",
           description: "Private source PDF used to generate a quiz draft.",
           grade: Number(grade),
-          subject: subject,
+          subject: subject === "biology" ? "Biology" : "Chemistry",
           resource_type: "pdf",
           file_name: file.name,
           file_path: storedPdfPath,
@@ -2472,7 +2472,7 @@
     if (quiz) {
       $("quizTitle").value = quiz.title || "";
       $("quizGrade").value = String(quiz.grade || "");
-      $("quizSubject").value = quiz.subject || "";
+      $("quizSubject").value = String(quiz.subject || "").toLowerCase();
       $("quizTopic").value = quiz.topic || "";
       $("quizDescription").value = quiz.description || "";
     }
