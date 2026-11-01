@@ -3600,7 +3600,7 @@
 
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
-      const displayAchievements=achievementDefinitions.filter(a=>a.slug!=='streak_14');
+      const displayAchievements=achievementDefinitions;
       if(selectedAvatar?.selected_character_slug){$('#avatar').textContent=characterSymbols[selectedAvatar.selected_character_slug]||'⭐';}
       const unlockedCount=studentAchievementRows.filter(x=>x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
