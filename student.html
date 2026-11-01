@@ -1495,6 +1495,43 @@
       display: none !important;
     }
 
+
+    /* LIVE ANNOUNCEMENTS + DATABASE QUIZZES */
+    .announcement-list { display:flex; flex-direction:column; gap:10px; }
+    .announcement-card { background:var(--surface-soft); border:1px solid var(--line); border-radius:15px; padding:15px; }
+    .announcement-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+    .announcement-kind { font-size:9px; letter-spacing:.08em; font-weight:800; color:var(--primary); text-transform:uppercase; }
+    .announcement-priority { border-radius:20px; padding:4px 8px; font-size:9px; font-weight:800; text-transform:uppercase; background:var(--success-light); color:var(--primary); }
+    .announcement-priority.important { background:#fff1cf; color:#91651a; }
+    .announcement-priority.urgent { background:#ffe2e2; color:#a33b3b; }
+    .announcement-card h3 { font-family:"Plus Jakarta Sans",sans-serif; font-size:13px; margin:0 0 6px; }
+    .announcement-card p { color:var(--muted); font-size:11px; line-height:1.6; white-space:pre-wrap; margin:0; }
+    .announcement-card footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:11px; color:var(--muted); font-size:9px; }
+    .announcement-card a { color:var(--primary); font-weight:800; text-decoration:none; }
+    .quiz-progress-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+    .quiz-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 13px; }
+    .quiz-card-tags span { border-radius:20px; padding:5px 8px; background:var(--surface-soft); color:var(--muted); font-size:9px; font-weight:700; }
+    .quiz-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,.38fr); gap:13px; height:100%; min-height:0; padding:14px; background:var(--page); overflow:auto; }
+    .quiz-main-pane,.quiz-notes-pane { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:18px; min-width:0; }
+    .quiz-runner-top { display:flex; justify-content:space-between; gap:10px; align-items:center; color:var(--muted); font-size:10px; margin-bottom:12px; }
+    .quiz-question { font-family:"Plus Jakarta Sans",sans-serif; font-size:18px; line-height:1.5; margin:12px 0; }
+    .quiz-question-meta { color:var(--muted); font-size:10px; }
+    .quiz-answer-options { display:grid; gap:9px; margin:18px 0; }
+    .quiz-option { width:100%; text-align:left; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface-soft); font-size:12px; }
+    .quiz-option:hover,.quiz-option.selected { border-color:var(--primary); background:var(--primary-light); }
+    .quiz-answer-input,.quiz-notes-input { width:100%; border:1px solid var(--line); border-radius:11px; background:var(--surface-soft); color:var(--text); padding:12px; font-size:12px; outline:none; }
+    .quiz-notes-input { min-height:220px; resize:vertical; line-height:1.6; }
+    .quiz-feedback { border-radius:12px; padding:12px; margin:12px 0; font-size:11px; line-height:1.6; background:var(--surface-soft); color:var(--text); }
+    .quiz-feedback.correct { background:var(--success-light); }
+    .quiz-feedback.incorrect { background:#fff1e7; color:#8d542f; }
+    .quiz-hint { border-left:3px solid var(--accent); padding:10px 12px; margin:12px 0; color:var(--muted); background:var(--surface-soft); font-size:11px; line-height:1.6; white-space:pre-wrap; }
+    .quiz-runner-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+    .quiz-complete { text-align:center; padding:30px 15px; }
+    .quiz-complete h2 { font-family:"Plus Jakarta Sans",sans-serif; }
+    .quiz-complete-score { font-size:34px; font-weight:800; color:var(--primary); margin:12px; }
+    @media(max-width:850px) { .quiz-workspace { grid-template-columns:1fr; } .quiz-notes-input { min-height:130px; } }
+    @media(max-width:600px) { .quiz-progress-summary { grid-template-columns:1fr; } }
+
     /* RESPONSIVE */
 
     @media (max-width: 1050px) {
@@ -1883,10 +1920,8 @@
                 </div>
                 <button class="text-button" data-open-page="announcements">View →</button>
               </div>
-              <div class="announcement-empty">
-                <div class="empty-icon">✉</div>
-                <strong>No announcements yet</strong>
-                <p>Your teacher's updates and important reminders will appear here.</p>
+              <div id="dashboard-announcement-list" class="announcement-list">
+                <div class="announcement-empty"><div class="empty-icon">✉</div><strong>Loading announcements…</strong><p>Checking for classroom updates.</p></div>
               </div>
             </section>
 
@@ -1999,6 +2034,21 @@
           </div>
         </div>
 
+        <div class="panel quiz-progress-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PRACTICE & MASTERY</p>
+              <h2>Quiz progress</h2>
+            </div>
+          </div>
+          <div id="quiz-progress-summary" class="quiz-progress-summary">
+            <div class="progress-tile"><small>Quiz attempts</small><strong>0</strong><span>Completed attempts</span></div>
+            <div class="progress-tile"><small>First-try accuracy</small><strong>—</strong><span>Questions correct first time</span></div>
+            <div class="progress-tile"><small>Questions mastered</small><strong>0</strong><span>Answered correctly</span></div>
+          </div>
+          <p class="progress-note">Your quiz progress is based on submitted answers and completed attempts. You can retry questions as often as you need while practising.</p>
+        </div>
+
         <div class="panel">
           <div class="section-heading">
             <div>
@@ -2018,12 +2068,8 @@
           <p>Important classroom updates and messages from Mr. Matt.</p>
         </div>
 
-        <div class="panel">
-          <div class="announcement-empty">
-            <div class="empty-icon">✉</div>
-            <strong>No announcements yet</strong>
-            <p>When your teacher publishes an announcement, it will appear here.</p>
-          </div>
+        <div id="announcement-list" class="announcement-list">
+          <div class="panel announcement-empty"><div class="empty-icon">✉</div><strong>Loading announcements…</strong><p>Checking for classroom updates.</p></div>
         </div>
       </section>
 
@@ -2636,7 +2682,7 @@
       }).join("");
     }
 
-    function renderQuizzes() {
+    function renderQuizzesLegacy() {
       const search = ($("#quiz-search").value || "").toLowerCase().trim();
 
       const items = getQuizzes().filter(resource =>
@@ -2704,7 +2750,7 @@
       }).join("");
     }
 
-    function renderDashboardCounts() {
+    function renderDashboardCountsLegacy() {
       const presentations = getPresentations().length;
       const quizzes = getQuizzes().length;
 
@@ -2714,7 +2760,7 @@
       $("#subject-quiz-count").textContent = `${quizzes} available`;
     }
 
-    function renderAll() {
+    function renderAllLegacy() {
       renderDashboardCounts();
       renderProgress();
       renderStreak();
@@ -2868,6 +2914,7 @@
         addHistory("presentation", resource.title);
         saveActivity();
         addActivityDay();
+        logRemoteActivity('presentation_opened', `Opened presentation: ${resource.title}`, resource.id, null);
         renderProgress();
       }
 
@@ -3004,7 +3051,7 @@
       resources = data || [];
     }
 
-    async function initialisePortal() {
+    async function initialisePortalLegacy() {
       try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
 
@@ -3080,6 +3127,358 @@
       }
     }
 
+
+    // ============================================================
+    // SUPABASE-BACKED QUIZZES, ANNOUNCEMENTS & LEARNING ACTIVITY
+    // ============================================================
+    let publishedQuizzes = [];
+    let announcements = [];
+    let quizAttempts = [];
+    let quizResponses = [];
+    let activeQuiz = null;
+    let activeQuizQuestions = [];
+    let activeQuizAttemptId = null;
+    let activeQuestionIndex = 0;
+    let selectedQuizOption = null;
+    let quizAnswerLocked = false;
+    let currentHintLevel = 0;
+
+    function safeOptions(value) {
+      if (Array.isArray(value)) return value.map((item, index) => {
+        if (item && typeof item === 'object') return { value: String(item.value ?? item.id ?? item.label ?? index), label: String(item.label ?? item.text ?? item.value ?? item.id ?? '') };
+        return { value: String(item), label: String(item) };
+      });
+      if (value && typeof value === 'object') return Object.entries(value).map(([key, label]) => ({ value: key, label: `${key}. ${String(label)}` }));
+      return [];
+    }
+
+    function renderAnnouncements() {
+      const makeCard = item => {
+        const due = item.due_date ? `Due ${new Date(`${item.due_date}T00:00:00`).toLocaleDateString()}` : '';
+        const created = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+        const link = item.resource_url && /^https?:\/\//i.test(item.resource_url)
+          ? `<a href="${escapeHTML(item.resource_url)}" target="_blank" rel="noopener noreferrer">Open related resource ↗</a>` : '';
+        return `<article class="announcement-card">
+          <div class="announcement-card-top"><span class="announcement-kind">${escapeHTML((item.announcement_type || 'general').replaceAll('_',' '))}</span><span class="announcement-priority ${escapeHTML(item.priority || 'normal')}">${escapeHTML(item.priority || 'normal')}</span></div>
+          <h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.message)}</p>
+          <footer><span>${escapeHTML([due, created].filter(Boolean).join(' · '))}</span>${link}</footer>
+        </article>`;
+      };
+      const dashboard = $('#dashboard-announcement-list');
+      const full = $('#announcement-list');
+      if (!announcements.length) {
+        const empty = `<div class="announcement-empty"><div class="empty-icon">✉</div><strong>No announcements yet</strong><p>Your teacher's updates and important reminders will appear here.</p></div>`;
+        if (dashboard) dashboard.innerHTML = empty;
+        if (full) full.innerHTML = `<div class="panel">${empty}</div>`;
+        return;
+      }
+      if (dashboard) dashboard.innerHTML = announcements.slice(0,3).map(makeCard).join('');
+      if (full) full.innerHTML = announcements.map(makeCard).join('');
+    }
+
+    async function loadAnnouncements() {
+      const { data, error } = await supabase.from('announcements')
+        .select('id,title,message,announcement_type,grade,due_date,priority,resource_url,published,created_at')
+        .eq('published', true)
+        .or(`grade.is.null,grade.eq.${Number(profile.grade)}`)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      announcements = data || [];
+      renderAnnouncements();
+    }
+
+    async function loadPublishedQuizzes() {
+      const { data, error } = await supabase.from('quizzes')
+        .select('id,title,grade,subject,topic,description,status,created_at,published_at')
+        .eq('status', 'published')
+        .eq('grade', Number(profile.grade))
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      publishedQuizzes = data || [];
+    }
+
+    async function loadQuizProgress() {
+      const { data: attempts, error: attemptError } = await supabase.from('quiz_attempts')
+        .select('id,quiz_id,user_id,started_at,completed_at,total_questions,correct_count,completed')
+        .eq('user_id', currentUser.id).order('started_at', { ascending: false });
+      if (attemptError) throw attemptError;
+      quizAttempts = attempts || [];
+      const ids = quizAttempts.map(item => item.id);
+      if (!ids.length) { quizResponses = []; renderQuizProgress(); return; }
+      const { data: responses, error: responseError } = await supabase.from('quiz_responses')
+        .select('id,attempt_id,question_id,try_count,first_correct,is_correct,hint_level,answered_at')
+        .in('attempt_id', ids);
+      if (responseError) throw responseError;
+      quizResponses = responses || [];
+      renderQuizProgress();
+    }
+
+    function renderQuizProgress() {
+      const completed = quizAttempts.filter(a => a.completed);
+      const firstAnswered = quizResponses.filter(r => r.first_correct !== null);
+      const firstCorrect = firstAnswered.filter(r => r.first_correct === true).length;
+      const mastered = new Set(quizResponses.filter(r => r.is_correct).map(r => r.question_id)).size;
+      const accuracy = firstAnswered.length ? Math.round(firstCorrect / firstAnswered.length * 100) : null;
+      const el = $('#quiz-progress-summary');
+      if (el) el.innerHTML = `
+        <div class="progress-tile"><small>Quiz attempts</small><strong>${completed.length}</strong><span>Completed attempts</span></div>
+        <div class="progress-tile"><small>First-try accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${firstAnswered.length} questions attempted</span></div>
+        <div class="progress-tile"><small>Questions mastered</small><strong>${mastered}</strong><span>Answered correctly at least once</span></div>`;
+    }
+
+    async function loadRemoteActivity() {
+      const { data, error } = await supabase.from('student_activity')
+        .select('id,activity_type,description,resource_id,quiz_id,created_at')
+        .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      const remote = data || [];
+      const remoteDays = remote.map(row => localDateKey(new Date(row.created_at)));
+      activityData.activityDays = [...new Set([...activityData.activityDays, ...remoteDays])].sort();
+      const existing = new Set(activityData.history.map(h => `${h.type}|${h.title}|${h.time || h.date}`));
+      for (const row of remote) {
+        const type = row.activity_type === 'presentation_opened' ? 'presentation' : row.activity_type === 'quiz_completed' ? 'quiz' : 'activity';
+        const item = { type, title: row.description || 'Learning activity', date: localDateKey(new Date(row.created_at)), time: row.created_at };
+        const key = `${item.type}|${item.title}|${item.time || item.date}`;
+        if (!existing.has(key)) activityData.history.push(item);
+      }
+      activityData.history.sort((a,b) => new Date(b.time || b.date) - new Date(a.time || a.date));
+      activityData.history = activityData.history.slice(0,30);
+      saveActivity();
+    }
+
+    async function logRemoteActivity(activityType, description, resourceId = null, quizId = null) {
+      addActivityDay();
+      const row = { user_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
+      const { error } = await supabase.from('student_activity').insert(row);
+      if (error) console.warn('Could not sync activity to Supabase:', error.message);
+    }
+
+    function renderQuizzes() {
+      const search = ($('#quiz-search').value || '').toLowerCase().trim();
+      const dbItems = publishedQuizzes.filter(q => `${q.title} ${q.description || ''} ${q.subject || ''} ${q.topic || ''}`.toLowerCase().includes(search));
+      const legacy = getQuizzes().filter(r => `${r.title} ${r.description || ''}`.toLowerCase().includes(search));
+      const dbCards = dbItems.map(q => {
+        const attempts = quizAttempts.filter(a => a.quiz_id === q.id && a.completed).length;
+        return `<article class="resource-card">
+          <div class="resource-card-top"><div class="file-icon quiz">✓</div><span class="activity-label">PUBLISHED QUIZ</span></div>
+          <h3>${escapeHTML(q.title)}</h3>
+          <p>${escapeHTML(q.description || 'Practise your understanding and strengthen your knowledge.')}</p>
+          <div class="quiz-card-tags"><span>${escapeHTML(q.subject || 'Class practice')}</span>${q.topic ? `<span>${escapeHTML(q.topic)}</span>` : ''}<span>${attempts} completed ${attempts === 1 ? 'attempt' : 'attempts'}</span></div>
+          <div class="resource-actions"><button class="btn btn-primary" data-db-quiz-id="${escapeHTML(q.id)}">Start practising ↗</button></div>
+        </article>`;
+      }).join('');
+      const legacyHtml = legacy.map(r => {
+        const icon = '✓';
+        return `<article class="resource-card"><div class="resource-card-top"><div class="file-icon quiz">${icon}</div><span class="activity-label">HTML PRACTICE</span></div><h3>${escapeHTML(r.title)}</h3><p>${escapeHTML(r.description || 'Open this existing practice activity.')}</p><div class="resource-actions"><button class="btn btn-primary" data-preview-id="${escapeHTML(r.id)}">Open practice ↗</button><button class="btn btn-secondary" data-download-id="${escapeHTML(r.id)}">Download ↓</button></div></article>`;
+      }).join('');
+      $('#quiz-list').innerHTML = dbCards + legacyHtml || `<div class="empty-state"><strong>No quizzes available yet</strong>Your teacher's published quizzes will appear here.</div>`;
+    }
+
+    function renderDashboardCounts() {
+      const presentations = getPresentations().length;
+      const quizzes = publishedQuizzes.length + getQuizzes().length;
+      $('#dashboard-ppt-count').textContent = `${presentations} available presentations`;
+      $('#dashboard-quiz-count').textContent = `${quizzes} available quizzes`;
+      $('#subject-ppt-count').textContent = `${presentations} available`;
+      $('#subject-quiz-count').textContent = `${quizzes} available`;
+    }
+
+    function renderAll() {
+      renderDashboardCounts();
+      renderProgress();
+      renderStreak();
+      renderRecent();
+      renderQuizzes();
+      renderLibrary();
+      renderActivityHistory();
+      renderCalendar();
+      renderAnnouncements();
+      renderQuizProgress();
+    }
+
+    function quizNotesKey(quizId) { return `mrmatts-quiz-notes-${currentUser.id}-${quizId}`; }
+
+    async function openDatabaseQuiz(quizId) {
+      const quiz = publishedQuizzes.find(q => q.id === quizId);
+      if (!quiz) return;
+      activeQuiz = quiz;
+      activeQuizQuestions = [];
+      activeQuestionIndex = 0;
+      activeQuizAttemptId = null;
+      selectedQuizOption = null;
+      quizAnswerLocked = false;
+      currentHintLevel = 0;
+      $('#preview-title').textContent = quiz.title;
+      $('#preview-description').textContent = `${quiz.subject || 'Practice'}${quiz.topic ? ' · ' + quiz.topic : ''} · Untimed practice · Unlimited retries`;
+      $('#quiz-completion-control').classList.add('hidden');
+      $('#preview-content').innerHTML = `<div class="modal-message">Loading your quiz…</div>`;
+      $('#preview-modal').classList.add('open');
+      try {
+        const { data: questions, error } = await supabase.from('quiz_questions')
+          .select('id,quiz_id,position,question_type,prompt,topic,marks,options,hints')
+          .eq('quiz_id', quiz.id).order('position', { ascending: true });
+        if (error) throw error;
+        activeQuizQuestions = questions || [];
+        if (!activeQuizQuestions.length) throw new Error('Your teacher has not added any questions to this quiz yet.');
+        const { data: attemptId, error: startError } = await supabase.rpc('start_quiz_attempt', { p_quiz_id: quiz.id });
+        if (startError) throw startError;
+        activeQuizAttemptId = attemptId;
+        renderActiveQuestion();
+      } catch (error) {
+        $('#preview-content').innerHTML = `<div class="modal-message"><div><strong>Unable to start this quiz</strong><br>${escapeHTML(error.message || 'Please try again later.')}</div></div>`;
+      }
+    }
+
+    function renderActiveQuestion(feedback = null, hint = '') {
+      const q = activeQuizQuestions[activeQuestionIndex];
+      if (!q) return;
+      const options = safeOptions(q.options);
+      const type = q.question_type;
+      let answerControl = '';
+      if (type === 'mcq' || type === 'true_false') {
+        const choices = type === 'true_false' && !options.length ? [{value:'true',label:'True'},{value:'false',label:'False'}] : options;
+        answerControl = `<div class="quiz-answer-options">${choices.map(opt => `<button type="button" class="quiz-option ${selectedQuizOption === opt.value ? 'selected' : ''}" data-quiz-option="${escapeHTML(opt.value)}">${escapeHTML(opt.label)}</button>`).join('')}</div>`;
+      } else {
+        answerControl = `<input id="quiz-short-answer" class="quiz-answer-input" type="text" placeholder="Type your answer here…" autocomplete="off" ${quizAnswerLocked ? 'disabled' : ''}>`;
+      }
+      const progress = Math.round((activeQuestionIndex / activeQuizQuestions.length) * 100);
+      const hintText = hint ? `<div class="quiz-hint"><strong>Hint</strong><br>${escapeHTML(hint)}</div>` : '';
+      const feedbackHtml = feedback ? `<div class="quiz-feedback ${feedback.correct ? 'correct' : 'incorrect'}">${feedback.correct ? '✓ Correct! ' + escapeHTML(feedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(feedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
+      $('#preview-content').innerHTML = `<div class="quiz-workspace">
+        <section class="quiz-main-pane">
+          <div class="quiz-runner-top"><span>QUESTION ${activeQuestionIndex + 1} OF ${activeQuizQuestions.length}</span><span>${Number(q.marks || 1)} ${Number(q.marks || 1) === 1 ? 'mark' : 'marks'} · No timer</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+          <div class="quiz-question-meta">${escapeHTML(q.topic || activeQuiz.topic || activeQuiz.subject || 'Practice question')}</div>
+          <h2 class="quiz-question">${escapeHTML(q.prompt)}</h2>
+          ${answerControl}
+          ${hintText}${feedbackHtml}
+          <div class="quiz-runner-actions">
+            ${feedback && feedback.correct ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
+            <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
+          </div>
+          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">You can retry as many times as you need. Incorrect attempts will not reveal the answer. The explanation appears after you answer correctly.</p>
+        </section>
+        <aside class="quiz-notes-pane"><p class="eyebrow">YOUR STUDY NOTES</p><h3 style="margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif">Notes for this quiz</h3><p class="muted" style="font-size:10px;line-height:1.5">Write down ideas, formulas or reminders while you work. Your notes are saved on this device.</p><textarea id="quiz-notes" class="quiz-notes-input" placeholder="Write your notes here…"></textarea></aside>
+      </div>`;
+      const notes = $('#quiz-notes');
+      notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
+      notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
+    }
+
+    async function submitActiveAnswer() {
+      if (quizAnswerLocked || !activeQuizAttemptId) return;
+      const q = activeQuizQuestions[activeQuestionIndex];
+      let answer = '';
+      if (q.question_type === 'mcq' || q.question_type === 'true_false') answer = selectedQuizOption ?? '';
+      else answer = ($('#quiz-short-answer')?.value || '').trim();
+      if (!answer) { showToast('Choose or enter an answer first.'); return; }
+      const button = $('#quiz-submit-answer');
+      if (button) { button.disabled = true; button.textContent = 'Checking…'; }
+      try {
+        const { data, error } = await supabase.rpc('submit_quiz_answer', {
+          p_attempt_id: activeQuizAttemptId,
+          p_question_id: q.id,
+          p_answer: answer,
+          p_hint_level: currentHintLevel
+        });
+        if (error) throw error;
+        if (data?.correct) {
+          quizAnswerLocked = true;
+          renderActiveQuestion({ correct: true, explanation: data.explanation || '' });
+        } else {
+          // Deliberately do not display or infer the correct answer.
+          renderActiveQuestion({ correct: false, message: data?.message || 'Try again, review your notes or use a hint.' });
+        }
+      } catch (error) {
+        showToast(error.message || 'Your answer could not be checked. Please retry.');
+        if (button) { button.disabled = false; button.textContent = 'Check answer'; }
+      }
+    }
+
+    function revealQuizHint() {
+      const q = activeQuizQuestions[activeQuestionIndex];
+      if (!q || !q.hints) { showToast('No hint has been added for this question.'); return; }
+      const hints = Array.isArray(q.hints) ? q.hints : String(q.hints).split(/\n|\|/).map(x => x.trim()).filter(Boolean);
+      if (!hints.length) { showToast('No hint has been added for this question.'); return; }
+      currentHintLevel = Math.min(currentHintLevel + 1, hints.length);
+      const shown = hints.slice(0, currentHintLevel).join('\n\n');
+      renderActiveQuestion(null, shown);
+    }
+
+    async function advanceQuiz() {
+      if (activeQuestionIndex < activeQuizQuestions.length - 1) {
+        activeQuestionIndex++;
+        selectedQuizOption = null;
+        quizAnswerLocked = false;
+        currentHintLevel = 0;
+        renderActiveQuestion();
+        return;
+      }
+      try {
+        const { data, error } = await supabase.rpc('finish_quiz_attempt', { p_attempt_id: activeQuizAttemptId });
+        if (error) throw error;
+        await logRemoteActivity('quiz_completed', `Completed quiz: ${activeQuiz.title}`, null, activeQuiz.id);
+        await loadQuizProgress();
+        renderAll();
+        const pct = data?.percentage ?? 0;
+        $('#preview-content').innerHTML = `<div class="quiz-workspace"><section class="quiz-main-pane quiz-complete"><p class="eyebrow">PRACTICE COMPLETE</p><h2>Well done!</h2><div class="quiz-complete-score">${escapeHTML(data?.correct_count ?? 0)} / ${escapeHTML(data?.total_questions ?? activeQuizQuestions.length)}</div><p class="muted">You answered ${escapeHTML(pct)}% of the questions correctly in this attempt.</p><p class="muted" style="font-size:11px">You can take this quiz again whenever you want to practise.</p><button class="btn btn-primary" id="quiz-close-complete">Back to quizzes</button></section><aside class="quiz-notes-pane"><p class="eyebrow">YOUR NOTES</p><h3>Keep these for revision</h3><p style="white-space:pre-wrap;font-size:11px;line-height:1.6">${escapeHTML(localStorage.getItem(quizNotesKey(activeQuiz.id)) || 'No notes added.')}</p></aside></div>`;
+        showToast('Quiz attempt saved successfully.');
+      } catch (error) {
+        showToast(error.message || 'Could not finish this quiz attempt.');
+      }
+    }
+
+    // Event delegation for quiz controls rendered inside the preview modal.
+    $('#preview-content').addEventListener('click', event => {
+      const option = event.target.closest('[data-quiz-option]');
+      if (option && !quizAnswerLocked) {
+        selectedQuizOption = option.dataset.quizOption;
+        renderActiveQuestion();
+        return;
+      }
+      if (event.target.closest('#quiz-submit-answer')) submitActiveAnswer();
+      if (event.target.closest('#quiz-show-hint')) revealQuizHint();
+      if (event.target.closest('#quiz-next-question')) advanceQuiz();
+      if (event.target.closest('#quiz-close-complete')) closePreview();
+    });
+
+    // Replace the original initialiser with the database-connected version.
+    async function initialisePortal() {
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const session = sessionData.session;
+        if (!session) { window.location.href = 'index.html'; return; }
+        currentUser = session.user;
+        const { data: profileData, error: profileError } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+        if (profileError) throw profileError;
+        profile = profileData;
+        if (profile.role === 'teacher') { window.location.href = 'teacher.html'; return; }
+        if (profile.role !== 'student') { await supabase.auth.signOut(); window.location.href = 'index.html'; return; }
+        if (![9,11].includes(Number(profile.grade))) throw new Error('Your student profile does not have a valid grade assigned. Please contact Mr. Matt.');
+        const displayName = (profile.display_name || profile.username || 'Student').trim();
+        const nameParts = displayName.split(/\s+/).filter(Boolean);
+        const preferredName = nameParts[nameParts.length - 1] || 'Student';
+        $('#student-name').textContent = displayName;
+        $('#welcome-name').textContent = preferredName;
+        $('#avatar').textContent = preferredName.charAt(0).toUpperCase();
+        $('#student-grade').textContent = `Grade ${profile.grade}`;
+        applyTheme(profile.grade);
+        loadActivity();
+        await loadResources();
+        await Promise.all([loadPublishedQuizzes(), loadAnnouncements(), loadRemoteActivity(), loadQuizProgress()]);
+        renderQuoteAndReminder();
+        renderAll();
+        $('#loading-screen').classList.add('hidden');
+        $('#portal').classList.remove('hidden');
+        startActiveTimer();
+      } catch (error) {
+        console.error('Portal initialisation error:', error);
+        $('#loading-screen').innerHTML = `<div class="loading-card"><div class="loading-mark">MM</div><strong>Unable to load your learning space</strong><p>${escapeHTML(error.message || 'Something went wrong. Please try again.')}</p><button class="btn btn-primary" id="retry-portal">Try again</button></div>`;
+        $('#retry-portal')?.addEventListener('click', () => location.reload());
+      }
+    }
+
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
       button.addEventListener("click", () => setPage(button.dataset.page));
@@ -3093,7 +3492,9 @@
     document.addEventListener("click", event => {
       const previewButton = event.target.closest("[data-preview-id]");
       const downloadButton = event.target.closest("[data-download-id]");
+      const databaseQuizButton = event.target.closest("[data-db-quiz-id]");
 
+      if (databaseQuizButton) openDatabaseQuiz(databaseQuizButton.dataset.dbQuizId);
       if (previewButton) openResource(previewButton.dataset.previewId);
       if (downloadButton) downloadResource(downloadButton.dataset.downloadId);
     });
