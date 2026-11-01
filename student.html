@@ -3460,12 +3460,35 @@
           p_hint_level: currentHintLevel
         });
         if (error) throw error;
-        if (data?.correct) {
+
+        // Phase 2: independently verify and persist the result server-side.
+        // The RPC checks the teacher-only answer key and saves wrong answers
+        // to this student's private My Mistakes notebook.
+        let recordedResult = null;
+        try {
+          const { data: savedResult, error: saveError } = await supabase.rpc('record_practice_result', {
+            p_attempt_id: activeQuizAttemptId,
+            p_question_id: q.id,
+            p_answer: answer
+          });
+          if (saveError) throw saveError;
+          recordedResult = savedResult;
+        } catch (saveError) {
+          console.error('Could not save practice result:', saveError);
+          showToast('Your answer was checked, but revision tracking could not be updated. Please tell your teacher.');
+        }
+
+        const isCorrect = recordedResult ? recordedResult.correct === true : data?.correct === true;
+        if (isCorrect) {
           quizAnswerLocked = true;
-          renderActiveQuestion({ correct: true, explanation: data.explanation || '' });
+          renderActiveQuestion({ correct: true, explanation: recordedResult?.explanation || data.explanation || '' });
         } else {
-          // Deliberately do not display or infer the correct answer.
-          renderActiveQuestion({ correct: false, message: data?.message || 'Try again, review your notes or use a hint.' });
+          // Never reveal the correct answer during practice. A wrong answer
+          // is saved privately in My Mistakes when the Phase 2 RPC succeeds.
+          const savedMessage = recordedResult?.saved_to_mistakes
+            ? 'This question has been saved to your My Mistakes notebook. Review it later and try again.'
+            : (data?.message || 'Try again, review your notes or use a hint.');
+          renderActiveQuestion({ correct: false, message: savedMessage });
         }
       } catch (error) {
         showToast(error.message || 'Your answer could not be checked. Please retry.');
