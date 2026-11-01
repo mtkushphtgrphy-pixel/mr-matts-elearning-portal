@@ -1,8 +1,11 @@
+
 export async function onRequestPost({ request, env }) {
   const json = (data, status = 200) =>
     new Response(JSON.stringify(data), {
       status,
-      headers: { "Content-Type": "application/json" }
+      headers: {
+        "Content-Type": "application/json"
+      }
     });
 
   try {
@@ -12,22 +15,29 @@ export async function onRequestPost({ request, env }) {
       SUPABASE_SERVICE_ROLE_KEY
     } = env;
 
+    // ------------------------------------------
+    // 1. CHECK SERVER CONFIGURATION
+    // ------------------------------------------
+
     if (
       !SUPABASE_URL ||
       !SUPABASE_ANON_KEY ||
       !SUPABASE_SERVICE_ROLE_KEY
     ) {
       return json({
-        error: "Server configuration is incomplete."
+        error: "Server configuration is incomplete. Check your Cloudflare environment variables."
       }, 500);
     }
 
-    // 1. Verify the teacher's login session.
+    // ------------------------------------------
+    // 2. VERIFY AUTHENTICATION
+    // ------------------------------------------
+
     const authorization = request.headers.get("Authorization");
 
     if (!authorization || !authorization.startsWith("Bearer ")) {
       return json({
-        error: "Authentication required."
+        error: "Authentication required. Please sign in again."
       }, 401);
     }
 
@@ -45,38 +55,64 @@ export async function onRequestPost({ request, env }) {
 
     if (!authResponse.ok) {
       return json({
-        error: "Your session is invalid or expired."
+        error: "Your login session is invalid or expired. Please sign in again."
       }, 401);
     }
 
     const authenticatedUser = await authResponse.json();
 
-    // 2. Verify the signed-in user is a teacher.
+    if (!authenticatedUser?.id) {
+      return json({
+        error: "Could not identify your authenticated account."
+      }, 401);
+    }
+
+    // ------------------------------------------
+    // 3. VERIFY TEACHER ROLE
+    // ------------------------------------------
+    // IMPORTANT:
+    // Use the user's own access token here.
+    // The profiles_select_own RLS policy permits
+    // users to read their own profile.
+
     const profileResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(authenticatedUser.id)}&select=role`,
       {
         headers: {
-          apikey: SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${accessToken}`
         }
       }
     );
 
     if (!profileResponse.ok) {
+      const diagnostic = await profileResponse.text();
+
       return json({
-        error: "Could not verify teacher permissions."
+        error: "Could not verify teacher permissions.",
+        details: `Supabase profile lookup returned HTTP ${profileResponse.status}.`,
+        diagnostic
       }, 500);
     }
 
     const profiles = await profileResponse.json();
 
-    if (!profiles.length || profiles[0].role !== "teacher") {
+    if (!Array.isArray(profiles) || profiles.length === 0) {
+      return json({
+        error: "Your account has no portal profile. Check the profiles table in Supabase."
+      }, 403);
+    }
+
+    if (profiles[0].role !== "teacher") {
       return json({
         error: "Only teachers can create student accounts."
       }, 403);
     }
 
-    // 3. Read and validate the student details.
+    // ------------------------------------------
+    // 4. READ STUDENT DETAILS
+    // ------------------------------------------
+
     let body;
 
     try {
@@ -94,6 +130,10 @@ export async function onRequestPost({ request, env }) {
     const password = String(body.password || "");
     const displayName = String(body.display_name || "").trim();
     const grade = Number(body.grade);
+
+    // ------------------------------------------
+    // 5. VALIDATE STUDENT DETAILS
+    // ------------------------------------------
 
     if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
       return json({
@@ -125,10 +165,16 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    // 4. Generate the internal email automatically.
+    // ------------------------------------------
+    // 6. GENERATE INTERNAL EMAIL
+    // ------------------------------------------
+
     const email = `${username}@students.mrmatts-portal.invalid`;
 
-    // 5. Check whether the username is already in use.
+    // ------------------------------------------
+    // 7. CHECK DUPLICATE USERNAME
+    // ------------------------------------------
+
     const duplicateResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles?username=eq.${encodeURIComponent(username)}&select=id`,
       {
@@ -140,8 +186,12 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!duplicateResponse.ok) {
+      const diagnostic = await duplicateResponse.text();
+
       return json({
-        error: "Could not check username availability."
+        error: "Could not check username availability.",
+        details: `Supabase returned HTTP ${duplicateResponse.status}.`,
+        diagnostic
       }, 500);
     }
 
@@ -153,7 +203,10 @@ export async function onRequestPost({ request, env }) {
       }, 409);
     }
 
-    // 6. Create the Supabase authentication account.
+    // ------------------------------------------
+    // 8. CREATE AUTHENTICATION ACCOUNT
+    // ------------------------------------------
+
     const createResponse = await fetch(
       `${SUPABASE_URL}/auth/v1/admin/users`,
       {
@@ -184,11 +237,21 @@ export async function onRequestPost({ request, env }) {
           createdUser.msg ||
           createdUser.message ||
           createdUser.error_description ||
-          "Could not create the student account."
+          "Could not create the student account.",
+        details: `Supabase Auth returned HTTP ${createResponse.status}.`
       }, createResponse.status);
     }
 
-    // 7. Create or update the student's portal profile.
+    if (!createdUser?.id) {
+      return json({
+        error: "Supabase created an unexpected authentication response."
+      }, 500);
+    }
+
+    // ------------------------------------------
+    // 9. CREATE STUDENT PROFILE
+    // ------------------------------------------
+
     const profileInsert = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles?on_conflict=id`,
       {
@@ -212,7 +275,9 @@ export async function onRequestPost({ request, env }) {
     if (!profileInsert.ok) {
       const errorText = await profileInsert.text();
 
-      // Roll back the authentication account if profile creation fails.
+      // Roll back the Auth account if the
+      // profile could not be created.
+
       await fetch(
         `${SUPABASE_URL}/auth/v1/admin/users/${createdUser.id}`,
         {
@@ -225,12 +290,15 @@ export async function onRequestPost({ request, env }) {
       );
 
       return json({
-        error: "The student profile could not be created. The account was rolled back.",
+        error: "The student profile could not be created. The authentication account was rolled back.",
         details: errorText
       }, 500);
     }
 
-    // 8. Return confirmation without exposing the internal email.
+    // ------------------------------------------
+    // 10. SUCCESS
+    // ------------------------------------------
+
     return json({
       success: true,
       message: "Student account created successfully.",
