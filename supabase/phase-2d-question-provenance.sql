@@ -4,7 +4,6 @@
 -- This records where a quiz's question ideas/content came from; it does not
 -- scrape or reproduce copyrighted papers. Teachers remain responsible for
 -- checking reuse rights and approving every question before publication.
-
 begin;
 
 create table if not exists public.quiz_source_metadata (
