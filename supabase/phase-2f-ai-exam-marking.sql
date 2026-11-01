@@ -73,7 +73,10 @@ begin
 end;
 $$;
 
-grant select on table public.exam_attempts, public.exam_attempt_questions,\n  public.exam_attempt_responses, public.exam_response_grading to service_role;\n\nrevoke all on function public.record_exam_ai_grade(uuid,uuid,uuid,numeric,text,text) from public, anon, authenticated;
+grant select on table public.exam_attempts, public.exam_attempt_questions,
+  public.exam_attempt_responses, public.exam_response_grading to service_role;
+
+revoke all on function public.record_exam_ai_grade(uuid,uuid,uuid,numeric,text,text) from public, anon, authenticated;
 grant execute on function public.record_exam_ai_grade(uuid,uuid,uuid,numeric,text,text) to service_role;
 
 commit;
