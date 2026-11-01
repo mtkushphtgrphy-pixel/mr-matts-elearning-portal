@@ -3198,31 +3198,44 @@
     }
 
     async function loadQuizProgress() {
+      // Quiz answers are stored securely in quiz_attempts.answers.
+      // Do not query quiz_responses: that table is not part of this database schema.
       const { data: attempts, error: attemptError } = await supabase.from('quiz_attempts')
-        .select('id,quiz_id,user_id,started_at,completed_at,total_questions,correct_count,completed')
+        .select('id,quiz_id,user_id,started_at,completed_at,total_questions,correct_count,completed,answers')
         .eq('user_id', currentUser.id).order('started_at', { ascending: false });
       if (attemptError) throw attemptError;
       quizAttempts = attempts || [];
-      const ids = quizAttempts.map(item => item.id);
-      if (!ids.length) { quizResponses = []; renderQuizProgress(); return; }
-      const { data: responses, error: responseError } = await supabase.from('quiz_responses')
-        .select('id,attempt_id,question_id,try_count,first_correct,is_correct,hint_level,answered_at')
-        .in('attempt_id', ids);
-      if (responseError) throw responseError;
-      quizResponses = responses || [];
+
+      quizResponses = [];
+      quizAttempts.forEach(attempt => {
+        const savedAnswers = attempt.answers && typeof attempt.answers === 'object'
+          ? attempt.answers : {};
+        Object.entries(savedAnswers).forEach(([questionId, response]) => {
+          if (!response || typeof response !== 'object') return;
+          quizResponses.push({
+            id: attempt.id + ':' + questionId,
+            attempt_id: attempt.id,
+            question_id: questionId,
+            try_count: Number(response.attempts || 0),
+            is_correct: response.correct === true,
+            answered_at: attempt.completed_at || attempt.started_at
+          });
+        });
+      });
+
       renderQuizProgress();
     }
 
     function renderQuizProgress() {
       const completed = quizAttempts.filter(a => a.completed);
-      const firstAnswered = quizResponses.filter(r => r.first_correct !== null);
-      const firstCorrect = firstAnswered.filter(r => r.first_correct === true).length;
+      const answered = quizResponses;
+      const correct = answered.filter(r => r.is_correct).length;
       const mastered = new Set(quizResponses.filter(r => r.is_correct).map(r => r.question_id)).size;
-      const accuracy = firstAnswered.length ? Math.round(firstCorrect / firstAnswered.length * 100) : null;
+      const accuracy = answered.length ? Math.round(correct / answered.length * 100) : null;
       const el = $('#quiz-progress-summary');
       if (el) el.innerHTML = `
         <div class="progress-tile"><small>Quiz attempts</small><strong>${completed.length}</strong><span>Completed attempts</span></div>
-        <div class="progress-tile"><small>First-try accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${firstAnswered.length} questions attempted</span></div>
+        <div class="progress-tile"><small>Question accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${answered.length} questions answered</span></div>
         <div class="progress-tile"><small>Questions mastered</small><strong>${mastered}</strong><span>Answered correctly at least once</span></div>`;
     }
 
