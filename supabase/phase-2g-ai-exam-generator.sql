@@ -11,6 +11,7 @@ alter table public.generated_exam_question_keys enable row level security;
 revoke all on public.generated_exam_question_keys from anon, authenticated;
 grant select, insert, update, delete on public.generated_exam_question_keys to service_role;
 grant select, insert, update, delete on public.exam_attempts, public.exam_attempt_questions to service_role;
+grant select on public.profiles, public.exam_attempt_responses, public.exam_response_grading to service_role;
 
 create or replace function public.submit_generated_exam_simulation(p_exam_attempt_id uuid)
 returns jsonb language plpgsql security definer set search_path=public as $$
