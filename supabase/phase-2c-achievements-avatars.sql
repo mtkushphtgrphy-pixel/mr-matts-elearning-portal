@@ -4,6 +4,15 @@
 
 begin;
 
+insert into public.avatar_skins
+  (slug, character_slug, name, tier, description, unlock_achievement_slug, display_order)
+select c.slug || '_special', c.slug, 'Mastery Outfit', 'special',
+       'A rare outfit awarded for exceptional learning milestones.', null, 5
+from public.avatar_characters c
+on conflict (slug) do update set
+  name = excluded.name, tier = excluded.tier, description = excluded.description,
+  is_active = true;
+
 create or replace function public.refresh_student_rewards(p_student_id uuid)
 returns void
 language plpgsql
@@ -73,15 +82,15 @@ begin
   -- Earned revision tiers unlock matching outfits for characters the student owns.
   insert into public.student_unlocked_skins
     (student_id, skin_slug, source_achievement_slug)
-  select p_student_id, s.slug, s.unlock_achievement_slug
+  select distinct p_student_id, s.slug, a.achievement_slug
   from public.avatar_skins s
   join public.student_unlocked_characters uc
     on uc.student_id = p_student_id and uc.character_slug = s.character_slug
   join public.student_achievements a
-    on a.student_id = p_student_id
-   and a.achievement_slug = s.unlock_achievement_slug
-   and a.unlocked_at is not null
+    on a.student_id = p_student_id and a.unlocked_at is not null
+  join public.achievement_definitions d on d.slug = a.achievement_slug
   where s.is_active = true and s.tier <> 'base'
+    and d.reward_skin_tier = s.tier
   on conflict (student_id, skin_slug) do nothing;
 end;
 $$;
