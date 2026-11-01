@@ -2289,25 +2289,29 @@
 
       if (storageError) throw storageError;
 
-      const { error: resourceError } = await supabase
-        .from("resources")
+      // Keep the source PDF in private Storage. The legacy "resources"
+      // table has a separate resource_type CHECK constraint, so do not
+      // write this upload there. Register it using the current
+      // learning_content schema and the content_kind enum value "resource".
+      const { error: contentError } = await supabase
+        .from("learning_content")
         .insert({
           title: title + " — AI quiz source",
           description: "Private source PDF used to generate a quiz draft.",
+          subject: subject,
           grade: Number(grade),
-          subject: subject === "biology" ? "Biology" : "Chemistry",
-          resource_type: "pdf",
-          file_name: file.name,
+          kind: "resource",
           file_path: storedPdfPath,
-          mime_type: "application/pdf",
+          file_name: file.name,
+          file_type: "application/pdf",
           published: false,
           created_by: currentUser.id
         });
 
-      if (resourceError) {
+      if (contentError) {
         await supabase.storage.from(BUCKET).remove([storedPdfPath]);
         storedPdfPath = null;
-        throw resourceError;
+        throw contentError;
       }
 
       openQuizEditor();
