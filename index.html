@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7fb">
+  <title>Mr. Matt's eLearning Portal</title>
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --navy: #202b4b;
+      --blue: #6176c9;
+      --lavender: #e9e9fb;
+      --muted: #7c8297;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--navy);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    header {
+      max-width: 1180px;
+      margin: auto;
+      padding: 26px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.7px;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .nav-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 42px auto 80px;
+      padding: 0 28px;
+    }
+
+    .hero {
+      background: linear-gradient(125deg, #202b4b, #465b91);
+      color: white;
+      padding: 65px 58px;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #c9d2f4;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 58px);
+      letter-spacing: -2px;
+      line-height: 1.08;
+      max-width: 650px;
+      margin: 20px 0;
+    }
+
+    .hero p {
+      color: #e0e5f5;
+      line-height: 1.7;
+      max-width: 510px;
+      font-size: 15px;
+    }
+
+    .hero-mark {
+      position: absolute;
+      right: 55px;
+      bottom: -80px;
+      width: 260px;
+      height: 260px;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+    }
+
+    .hero-mark::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin: 45px 0 20px;
+      gap: 20px;
+    }
+
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.7px;
+      margin: 0;
+    }
+
+    .section-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid #ececf4;
+      border-radius: 20px;
+      padding: 25px;
+      min-height: 190px;
+      box-shadow: 0 8px 25px #26345b08;
+    }
+
+    .card-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      background: var(--lavender);
+      border-radius: 14px;
+      font-size: 20px;
+      margin-bottom: 22px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin: 0 0 9px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .notice {
+      margin-top: 25px;
+      background: #eeeffa;
+      border-radius: 16px;
+      padding: 18px 22px;
+      color: #59658c;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 750px) {
+      header { padding: 20px; }
+      main { margin-top: 20px; padding: 0 18px; }
+      .hero { padding: 42px 27px; }
+      .hero-mark { opacity: .35; right: -120px; }
+      .cards { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">MR. MATT'S <span>eLEARNING</span></div>
+    <div class="nav-label">STUDENT LEARNING PORTAL</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Learn · Explore · Grow</div>
+      <h1>Your classroom.<br>Your resources.<br>Your next step.</h1>
+      <p>
+        Welcome to your learning hub. Access lesson presentations,
+        revision materials, quizzes and additional resources
+        to support your studies beyond the classroom.
+      </p>
+      <div class="hero-mark"></div>
+    </section>
+
+    <div class="section-heading">
+      <div>
+        <h2>Your learning space</h2>
+        <p>Everything you need to keep learning.</p>
+      </div>
+    </div>
+
+    <section class="cards">
+      <article class="card">
+        <div class="card-icon">📚</div>
+        <h3>Lesson Presentations</h3>
+        <p>Revisit classroom slides and review important concepts from previous lessons.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">✏️</div>
+        <h3>Quizzes & Practice</h3>
+        <p>Test your understanding and practise applying what you have learned.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🔎</div>
+        <h3>Extra Resources</h3>
+        <p>Explore additional materials, worksheets and resources to deepen your knowledge.</p>
+      </article>
+    </section>
+
+    <div class="notice">
+      <strong>Coming together, one lesson at a time.</strong>
+      Your learning resources will appear here once you sign in.
+    </div>
+  </main>
+
+  <footer>
+    © 2026 Mr. Matt's eLearning Portal · Built for curious minds.
+  </footer>
+</body>
+</html>
