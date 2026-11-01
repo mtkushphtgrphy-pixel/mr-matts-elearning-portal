@@ -839,6 +839,7 @@
     <div class="nav-label">Workspace</div>
     <button class="nav-item active" data-page="overview"><i class="fa-solid fa-house"></i> Overview</button>
     <button class="nav-item" data-page="students"><i class="fa-solid fa-users"></i> Manage Students</button>
+    <button class="nav-item" data-page="analytics"><i class="fa-solid fa-chart-line"></i> Performance Analytics</button>
     <button class="nav-item" data-page="upload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Resources</button>
     <button class="nav-item" data-page="library"><i class="fa-solid fa-folder-open"></i> Resource Library</button>
 
@@ -973,6 +974,42 @@
         </div>
         <div id="studentList"><div class="empty-state">Loading students...</div></div>
       </div>
+    </section>
+
+    <!-- PERFORMANCE ANALYTICS -->
+    <section class="page" id="page-analytics">
+      <div class="welcome">
+        <div>
+          <h1>Performance Analytics</h1>
+          <p class="subtitle">See how students are progressing across practice quizzes, exam simulations and topic mastery.</p>
+        </div>
+        <button class="btn btn-primary" id="refreshAnalyticsBtn"><i class="fa-solid fa-rotate"></i> Refresh data</button>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:18px">
+        <label for="analyticsGradeFilter" class="muted">Class</label>
+        <select class="select" id="analyticsGradeFilter">
+          <option value="">All students</option>
+          <option value="9">Grade 9 · IGCSE Biology</option>
+          <option value="11">Grade 11 · IB Chemistry</option>
+        </select>
+        <input class="field" id="analyticsSearch" placeholder="Search students by name or username..." style="max-width:360px">
+      </div>
+
+      <div class="stats-grid" id="analyticsSummary">
+        <div class="stat-card"><h3>—</h3><p>Students</p></div>
+        <div class="stat-card"><h3>—</h3><p>Quiz completions</p></div>
+        <div class="stat-card"><h3>—</h3><p>Exam simulations</p></div>
+        <div class="stat-card"><h3>—</h3><p>Average topic mastery</p></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="section-heading" style="margin-top:0">
+          <div><h2>Student performance</h2><p>Individual progress across the learning portal</p></div>
+        </div>
+        <div id="analyticsStudentList"><div class="empty-state">Loading performance data...</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Averages are calculated from recorded completed activities. Students with no recorded attempts are not included in score averages. Topic mastery is based on practice questions recorded by the revision system.</p>
     </section>
 
     <!-- UPLOAD -->
@@ -1509,6 +1546,7 @@
   let students = [];
   let quizzes = [];
   let announcements = [];
+  let teacherAnalytics = null;
   let questionCounter = 0;
   let activePreviewUrl = null;
 
@@ -1674,6 +1712,7 @@
     if (page === "library") loadResources();
     if (page === "quizzes") loadQuizzes();
     if (page === "announcements") loadAnnouncements();
+    if (page === "analytics") loadTeacherAnalytics();
   }
 
   document.querySelectorAll(".nav-item[data-page]").forEach(button => {
@@ -1721,6 +1760,87 @@
     $("statAnnouncements").textContent = announcements.filter(a => a.published === true).length;
     renderRecentResources();
   }
+
+  // -------------------------------------------------------
+  // TEACHER PERFORMANCE ANALYTICS
+  // -------------------------------------------------------
+
+  async function loadTeacherAnalytics() {
+    const target = $("analyticsStudentList");
+    if (target) target.innerHTML = '<div class="empty-state">Loading performance data...</div>';
+    const gradeValue = $("analyticsGradeFilter")?.value || "";
+    const { data, error } = await supabase.rpc("get_teacher_class_analytics", {
+      p_grade: gradeValue ? Number(gradeValue) : null
+    });
+    if (error) {
+      console.error("Teacher analytics error:", error);
+      if (target) target.innerHTML = '<div class="empty-state">Unable to load analytics. Run the Phase 3A database migration and try again. ' + escapeHTML(error.message) + '</div>';
+      return;
+    }
+    teacherAnalytics = data || { summary: {}, students: [] };
+    renderTeacherAnalytics();
+  }
+
+  function renderTeacherAnalytics() {
+    const summary = teacherAnalytics?.summary || {};
+    const studentsForGrade = teacherAnalytics?.students || [];
+    const number = value => Number(value || 0).toLocaleString();
+    $("analyticsSummary").innerHTML = [
+      ["Registered students", number(summary.student_count), "fa-users", "mint"],
+      ["Quiz completions", number(summary.quiz_completions), "fa-clipboard-check", "pink"],
+      ["Graded exam simulations", number(summary.exam_completions), "fa-file-circle-check", "yellow"],
+      ["Average topic mastery", number(summary.average_topic_mastery) + "%", "fa-brain", "lavender"]
+    ].map(([label,value,icon,tone]) => `
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon ${tone}"><i class="fa-solid ${icon}"></i></div></div>
+        <h3>${escapeHTML(value)}</h3><p>${escapeHTML(label)}</p>
+      </div>`
+    ).join("");
+
+    const query = ($("analyticsSearch").value || "").trim().toLowerCase();
+    const filtered = studentsForGrade.filter(student =>
+      String(student.display_name || "").toLowerCase().includes(query) ||
+      String(student.username || "").toLowerCase().includes(query)
+    );
+    if (!filtered.length) {
+      $("analyticsStudentList").innerHTML = '<div class="empty-state">No student performance records match this filter yet.</div>';
+      return;
+    }
+
+    $("analyticsStudentList").innerHTML = `
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:760px">
+          <thead><tr style="text-align:left;border-bottom:1px solid var(--border)">
+            <th style="padding:12px 8px">Student</th><th style="padding:12px 8px">Practice quizzes</th>
+            <th style="padding:12px 8px">Quiz average</th><th style="padding:12px 8px">Exam papers</th>
+            <th style="padding:12px 8px">Exam average</th><th style="padding:12px 8px">Topic mastery</th>
+            <th style="padding:12px 8px">Last activity</th>
+          </tr></thead>
+          <tbody>
+            ${filtered.map(student => {
+              const quiz = Number(student.average_quiz_score || 0);
+              const exam = Number(student.average_exam_score || 0);
+              const mastery = Number(student.average_topic_mastery || 0);
+              const last = student.last_activity ? formatDate(student.last_activity) : "No activity";
+              return `<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:14px 8px"><strong>${escapeHTML(student.display_name || "Unnamed student")}</strong><br><small class="muted">@${escapeHTML(student.username || "no username")} · ${gradeLabel(student.grade)}</small></td>
+                <td style="padding:14px 8px">${number(student.quiz_completions)}</td>
+                <td style="padding:14px 8px">${student.quiz_completions ? quiz.toFixed(1)+"%" : "—"}</td>
+                <td style="padding:14px 8px">${number(student.exam_completions)}</td>
+                <td style="padding:14px 8px">${student.exam_completions ? exam.toFixed(1)+"%" : "—"}</td>
+                <td style="padding:14px 8px"><strong>${student.topics_tracked ? mastery.toFixed(1)+"%" : "—"}</strong><br><small class="muted">${number(student.mastered_topics)} / ${number(student.topics_tracked)} topics mastered</small></td>
+                <td style="padding:14px 8px"><small>${escapeHTML(last)}</small></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:12px">Showing ${filtered.length} of ${studentsForGrade.length} students · ${number(summary.active_last_30_days)} active in the last 30 days</p>`;
+  }
+
+  $("refreshAnalyticsBtn").addEventListener("click", loadTeacherAnalytics);
+  $("analyticsGradeFilter").addEventListener("change", loadTeacherAnalytics);
+  $("analyticsSearch").addEventListener("input", renderTeacherAnalytics);
 
   // -------------------------------------------------------
   // STUDENT MANAGEMENT
