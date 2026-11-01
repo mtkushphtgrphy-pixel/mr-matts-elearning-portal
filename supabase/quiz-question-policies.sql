@@ -1,6 +1,10 @@
 -- Mr. Matt's eLearning Portal
--- Quiz question access policies
--- Run in Supabase SQL Editor after the quiz schema has been created.
+-- Quiz question table privileges and Row Level Security policies.
+-- Run this complete script in Supabase SQL Editor.
+
+grant select, insert, update, delete
+on table public.quiz_questions
+to authenticated;
 
 alter table public.quiz_questions enable row level security;
 
@@ -12,8 +16,7 @@ to authenticated
 using (
   public.current_user_role() = 'teacher'
   and exists (
-    select 1
-    from public.quizzes q
+    select 1 from public.quizzes q
     where q.id = quiz_questions.quiz_id
       and q.created_by = auth.uid()
   )
@@ -21,8 +24,7 @@ using (
 with check (
   public.current_user_role() = 'teacher'
   and exists (
-    select 1
-    from public.quizzes q
+    select 1 from public.quizzes q
     where q.id = quiz_questions.quiz_id
       and q.created_by = auth.uid()
   )
