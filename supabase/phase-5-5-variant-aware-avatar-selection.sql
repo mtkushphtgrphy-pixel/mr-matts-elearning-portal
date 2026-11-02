@@ -9,7 +9,7 @@ begin;
 insert into public.avatar_skins
   (slug,character_slug,name,tier,description,asset_path,unlock_achievement_slug,display_order,is_active)
 select c.slug || '_base', c.slug, 'Signature Look', 'base',
-       'The character starter outfit.', null, null, 0, true
+       'The character starter outfit.', '', null, 0, true
 from public.avatar_characters c
 where c.slug in (
   'alchemist','cartographer','botanist','astronomer','engineer','historian',
