@@ -70,8 +70,28 @@
       --shadow: 0 8px 28px rgba(0,0,0,.20);
       --shadow-hover: 0 14px 35px rgba(0,0,0,.30);
     }
+    /* Student-selected palette colours take precedence in both appearance modes. */
     body.dark-mode.theme-biology { --primary: #8bb99a; --primary-dark: #a8d0b3; --accent: #9aaf7d; }
     body.dark-mode.theme-chemistry { --primary: #91b9e8; --primary-dark: #b2d0f2; }
+    body.dark-mode[style*="--primary:"] { --text: #f1f5fb; --muted: #c0cad8; }
+    body.dark-mode .page-heading h1,
+    body.dark-mode .page-heading h2,
+    body.dark-mode .section-heading h2,
+    body.dark-mode .welcome-copy h1,
+    body.dark-mode .user-info strong,
+    body.dark-mode .breadcrumb,
+    body.dark-mode .eyebrow { color:var(--text); }
+    body.dark-mode .page-heading p,
+    body.dark-mode .section-heading p,
+    body.dark-mode .welcome-copy p,
+    body.dark-mode .user-info small,
+    body.dark-mode .breadcrumb span,
+    body.dark-mode .activity-label,
+    body.dark-mode .resource-card p,
+    body.dark-mode .panel p { color:var(--muted); }
+    body.dark-mode .btn-primary,
+    body.dark-mode .nav-button.active,
+    body.dark-mode .palette-preview-primary { color:var(--primary-contrast,#fff); }
     body.dark-mode .modal,
     body.dark-mode .loading-card { background: var(--surface); color: var(--text); }
     body.dark-mode .modal-header,
@@ -2139,12 +2159,19 @@
     .palette-picker-copy { display:flex; flex-direction:column; gap:6px; }
     .palette-picker-copy strong { color:var(--text); font-size:13px; }
     .palette-picker-copy small { color:var(--muted); font-size:11px; line-height:1.55; }
-    .palette-control-row { display:flex; align-items:center; gap:12px; }
-    .palette-control-row input[type="color"] { appearance:none; -webkit-appearance:none; width:58px; height:48px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); cursor:pointer; }
-    .palette-control-row input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
-    .palette-control-row input[type="color"]::-webkit-color-swatch { border:0; border-radius:8px; }
-    .palette-control-row input[type="color"]::-moz-color-swatch { border:0; border-radius:8px; }
-    .palette-control-row output { color:var(--text); font-family:monospace; font-size:12px; font-weight:700; letter-spacing:.04em; }
+    .advanced-color-editor { display:grid; gap:13px; }
+    .color-sv-picker { position:relative; height:154px; overflow:hidden; border-radius:12px; cursor:crosshair; touch-action:none; background-image:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),linear-gradient(var(--picker-hue,#365d43),var(--picker-hue,#365d43)); border:1px solid var(--line); }
+    .color-picker-handle { position:absolute; left:100%; top:0%; width:15px; height:15px; border:2px solid white; border-radius:50%; box-shadow:0 1px 5px #0008; transform:translate(-50%,-50%); pointer-events:none; }
+    .color-hue-control { display:grid; grid-template-columns:32px 1fr; gap:12px; align-items:center; color:var(--muted); font-size:10px; font-weight:700; }
+    .color-hue-control input[type="range"] { width:100%; accent-color:var(--primary); cursor:pointer; }
+    .color-value-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .color-value-row input[type="color"] { appearance:none; -webkit-appearance:none; width:42px; height:38px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); cursor:pointer; }
+    .color-value-row input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
+    .color-value-row input[type="color"]::-webkit-color-swatch { border:0; border-radius:6px; }
+    .color-value-row input[type="color"]::-moz-color-swatch { border:0; border-radius:6px; }
+    .color-hex-label { display:grid; gap:4px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.08em; }
+    .color-hex-label input { width:104px; padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); font-family:monospace; font-size:11px; font-weight:700; }
+    .color-value-row output { margin-left:auto; color:var(--text); font-family:monospace; font-size:11px; font-weight:800; letter-spacing:.03em; }
     .palette-preview-wrap { margin-top:24px; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--surface-soft); }
     .palette-preview-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
     .palette-preview-heading strong { color:var(--text); font-size:12px; }
@@ -2160,6 +2187,17 @@
     .palette-preview-primary { color:white; background:var(--primary); }
     .palette-preview-secondary { color:var(--text); background:var(--accent-light); border:1px solid var(--accent); }
     .palette-save-note { margin:14px 0 0; color:var(--muted); font-size:10px; }
+    body.dark-mode .customize-panel,
+    body.dark-mode .palette-picker-card,
+    body.dark-mode .palette-preview-wrap { color:var(--text); }
+    body.dark-mode .palette-picker-copy strong,
+    body.dark-mode .palette-preview-heading strong,
+    body.dark-mode .palette-preview-card h3 { color:var(--text); }
+    body.dark-mode .palette-picker-copy small,
+    body.dark-mode .palette-preview-heading span,
+    body.dark-mode .palette-preview-card p,
+    body.dark-mode .palette-save-note { color:var(--muted); }
+    body.dark-mode .color-hex-label input { background:var(--surface); color:var(--text); border-color:var(--line); }
     @media(max-width:650px) {
       .palette-picker-grid { grid-template-columns:1fr; }
       .palette-preview-wrap { padding:12px; }
@@ -2674,10 +2712,17 @@
                 <strong>Primary colour</strong>
                 <small>Main buttons, navigation, highlights and key elements</small>
               </span>
-              <span class="palette-control-row">
-                <input id="palette-primary" type="color" value="#365d43" aria-label="Choose primary colour">
-                <output id="palette-primary-value" for="palette-primary">#365D43</output>
-              </span>
+              <div class="advanced-color-editor" data-color-editor="primary">
+                <div class="color-sv-picker" id="primary-sv" role="group" aria-label="Primary colour saturation and brightness">
+                  <span class="color-picker-handle" id="primary-sv-handle"></span>
+                </div>
+                <label class="color-hue-control">Hue <input id="primary-hue" type="range" min="0" max="360" value="135" aria-label="Primary colour hue"></label>
+                <div class="color-value-row">
+                  <input id="palette-primary" type="color" value="#365d43" aria-label="Primary colour native picker">
+                  <label class="color-hex-label">HEX <input id="palette-primary-hex" type="text" value="#365D43" maxlength="7" spellcheck="false" aria-label="Primary colour HEX value"></label>
+                  <output id="palette-primary-value" for="palette-primary">#365D43</output>
+                </div>
+              </div>
             </label>
 
             <label class="palette-picker-card" for="palette-secondary">
@@ -2685,10 +2730,17 @@
                 <strong>Secondary colour</strong>
                 <small>Accent details, secondary cards and supporting highlights</small>
               </span>
-              <span class="palette-control-row">
-                <input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Choose secondary colour">
-                <output id="palette-secondary-value" for="palette-secondary">#B9C9A3</output>
-              </span>
+              <div class="advanced-color-editor" data-color-editor="secondary">
+                <div class="color-sv-picker" id="secondary-sv" role="group" aria-label="Secondary colour saturation and brightness">
+                  <span class="color-picker-handle" id="secondary-sv-handle"></span>
+                </div>
+                <label class="color-hue-control">Hue <input id="secondary-hue" type="range" min="0" max="360" value="85" aria-label="Secondary colour hue"></label>
+                <div class="color-value-row">
+                  <input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Secondary colour native picker">
+                  <label class="color-hex-label">HEX <input id="palette-secondary-hex" type="text" value="#B9C9A3" maxlength="7" spellcheck="false" aria-label="Secondary colour HEX value"></label>
+                  <output id="palette-secondary-value" for="palette-secondary">#B9C9A3</output>
+                </div>
+              </div>
             </label>
           </div>
 
@@ -3639,6 +3691,8 @@
       document.body.classList.toggle("dark-mode", dark);
       try { localStorage.setItem("mrmatts-color-mode", dark ? "dark" : "light"); } catch (_) {}
       applySavedColorMode();
+      const palette=currentPalette();
+      applyPalette(palette.primary,palette.secondary);
     }
 
     const DEFAULT_PALETTES = {
@@ -3655,30 +3709,85 @@
       return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : fallback;
     }
 
+    function hexToRgb(hex) {
+      const value = normalizeHex(hex, "#000000").slice(1);
+      return { r: parseInt(value.slice(0,2),16), g: parseInt(value.slice(2,4),16), b: parseInt(value.slice(4,6),16) };
+    }
+
+    function rgbToHex(r,g,b) {
+      return "#" + [r,g,b].map(v => Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase();
+    }
+
+    function rgbToHsv(hex) {
+      const {r:rr,g:gg,b:bb}=hexToRgb(hex);
+      const r=rr/255,g=gg/255,b=bb/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+      let h=0;
+      if(d) {
+        if(max===r) h=((g-b)/d)%6;
+        else if(max===g) h=(b-r)/d+2;
+        else h=(r-g)/d+4;
+        h*=60; if(h<0) h+=360;
+      }
+      return {h,s:max===0?0:d/max,v:max};
+    }
+
+    function hsvToHex(h,s,v) {
+      const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;
+      let r=0,g=0,b=0;
+      if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;}
+      else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;}
+      else if(h<300){r=x;b=c;} else {r=c;b=x;}
+      return rgbToHex((r+m)*255,(g+m)*255,(b+m)*255);
+    }
+
+    function readableOn(hex) {
+      const rgb=hexToRgb(hex);
+      const linear=[rgb.r,rgb.g,rgb.b].map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+      const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+      return luminance>.42 ? "#172033" : "#FFFFFF";
+    }
+
     function applyPalette(primary, secondary) {
-      const p = normalizeHex(primary, DEFAULT_PALETTES[Number(profile?.grade) === 9 ? 9 : 11].primary);
-      const a = normalizeHex(secondary, DEFAULT_PALETTES[Number(profile?.grade) === 9 ? 9 : 11].secondary);
-      const style = document.body.style;
-      style.setProperty("--primary", p);
-      style.setProperty("--primary-dark", "color-mix(in srgb, " + p + " 78%, #000000)");
-      style.setProperty("--primary-light", "color-mix(in srgb, " + p + " 16%, #ffffff)");
-      style.setProperty("--accent", a);
-      style.setProperty("--accent-light", "color-mix(in srgb, " + a + " 20%, #ffffff)");
-      style.setProperty("--secondary", "color-mix(in srgb, " + a + " 28%, #ffffff)");
-      style.setProperty("--success", a);
-      style.setProperty("--success-light", "color-mix(in srgb, " + a + " 18%, #ffffff)");
-      updatePaletteControls(p, a);
+      const grade=Number(profile?.grade)===9?9:11;
+      const p=normalizeHex(primary,DEFAULT_PALETTES[grade].primary);
+      const a=normalizeHex(secondary,DEFAULT_PALETTES[grade].secondary);
+      const style=document.body.style;
+      style.setProperty("--primary",p);
+      style.setProperty("--primary-dark","color-mix(in srgb, "+p+" 78%, #000000)");
+      style.setProperty("--primary-light","color-mix(in srgb, "+p+" 16%, #ffffff)");
+      style.setProperty("--primary-contrast",readableOn(p));
+      style.setProperty("--accent",a);
+      style.setProperty("--accent-light","color-mix(in srgb, "+a+" 20%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      style.setProperty("--accent-contrast",readableOn(a));
+      style.setProperty("--secondary","color-mix(in srgb, "+a+" 28%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      style.setProperty("--success",a);
+      style.setProperty("--success-light","color-mix(in srgb, "+a+" 18%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      updatePaletteControls(p,a);
+    }
+
+    function updateColorEditor(which, hex) {
+      const hsv=rgbToHsv(hex);
+      const hue=$("#"+which+"-hue");
+      const square=$("#"+which+"-sv");
+      const handle=$("#"+which+"-sv-handle");
+      if(hue) hue.value=String(Math.round(hsv.h));
+      if(square) square.style.setProperty("--picker-hue",hsvToHex(hsv.h,1,1));
+      if(handle) {
+        handle.style.left=(hsv.s*100)+"%";
+        handle.style.top=((1-hsv.v)*100)+"%";
+      }
     }
 
     function updatePaletteControls(primary, secondary) {
-      const primaryInput = $("#palette-primary");
-      const secondaryInput = $("#palette-secondary");
-      if (primaryInput) primaryInput.value = primary;
-      if (secondaryInput) secondaryInput.value = secondary;
-      const primaryValue = $("#palette-primary-value");
-      const secondaryValue = $("#palette-secondary-value");
-      if (primaryValue) primaryValue.textContent = primary;
-      if (secondaryValue) secondaryValue.textContent = secondary;
+      for(const [which,hex] of [["primary",primary],["secondary",secondary]]) {
+        const picker=$("#palette-"+which);
+        const hexInput=$("#palette-"+which+"-hex");
+        const output=$("#palette-"+which+"-value");
+        if(picker) picker.value=hex;
+        if(hexInput && document.activeElement!==hexInput) hexInput.value=hex;
+        if(output) output.textContent=hex;
+        updateColorEditor(which,hex);
+      }
     }
 
     function savePalette(primary, secondary) {
@@ -3731,11 +3840,54 @@
       if (note) note.textContent = "Default " + (grade === 9 ? "Biology" : "Chemistry") + " colours restored.";
     }
 
-    function handlePaletteChange() {
-      const primary = $("#palette-primary")?.value || DEFAULT_PALETTES[9].primary;
-      const secondary = $("#palette-secondary")?.value || DEFAULT_PALETTES[9].secondary;
-      applyPalette(primary, secondary);
-      savePalette(primary, secondary);
+    function currentPalette() {
+      return {
+        primary: $("#palette-primary")?.value || DEFAULT_PALETTES[9].primary,
+        secondary: $("#palette-secondary")?.value || DEFAULT_PALETTES[9].secondary
+      };
+    }
+
+    function commitPalette(which, hex) {
+      const palette=currentPalette();
+      palette[which]=normalizeHex(hex,palette[which]);
+      applyPalette(palette.primary,palette.secondary);
+      savePalette(palette.primary,palette.secondary);
+    }
+
+    function handlePaletteChange(which) {
+      commitPalette(which,$("#palette-"+which).value);
+    }
+
+    function handleHexChange(which) {
+      const input=$("#palette-"+which+"-hex");
+      const value=input.value.trim();
+      if(/^#[0-9a-fA-F]{6}$/.test(value)) commitPalette(which,value);
+      else input.setAttribute("aria-invalid","true");
+      if(/^#[0-9a-fA-F]{6}$/.test(value)) input.removeAttribute("aria-invalid");
+    }
+
+    function handleHsvChange(which, patch) {
+      const current=rgbToHsv(currentPalette()[which]);
+      const hsv={...current,...patch};
+      commitPalette(which,hsvToHex(hsv.h,hsv.s,hsv.v));
+    }
+
+    function bindSaturationPicker(which) {
+      const square=$("#"+which+"-sv");
+      if(!square) return;
+      const update=event=>{
+        const rect=square.getBoundingClientRect();
+        const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+        const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+        handleHsvChange(which,{s:x,v:1-y});
+      };
+      square.addEventListener("pointerdown",event=>{
+        square.setPointerCapture(event.pointerId);
+        update(event);
+      });
+      square.addEventListener("pointermove",event=>{
+        if(event.buttons===1 || event.pressure>0) update(event);
+      });
     }
 
     function applyTheme(grade) {
@@ -4847,8 +4999,14 @@
     $("#theme-toggle").addEventListener("click", toggleColorMode);
 
     // STUDENT PALETTE CUSTOMIZATION
-    $("#palette-primary").addEventListener("input", handlePaletteChange);
-    $("#palette-secondary").addEventListener("input", handlePaletteChange);
+    $("#palette-primary").addEventListener("input", () => handlePaletteChange("primary"));
+    $("#palette-secondary").addEventListener("input", () => handlePaletteChange("secondary"));
+    $("#palette-primary-hex").addEventListener("change", () => handleHexChange("primary"));
+    $("#palette-secondary-hex").addEventListener("change", () => handleHexChange("secondary"));
+    $("#primary-hue").addEventListener("input", event => handleHsvChange("primary",{h:Number(event.target.value)}));
+    $("#secondary-hue").addEventListener("input", event => handleHsvChange("secondary",{h:Number(event.target.value)}));
+    bindSaturationPicker("primary");
+    bindSaturationPicker("secondary");
     $("#palette-reset").addEventListener("click", resetStudentPalette);
 
     // SEARCH
