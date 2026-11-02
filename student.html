@@ -388,11 +388,17 @@
       font-size: 17px;
     }
 
-    .streak-pill small {
-      font-size: 10px;
-      font-weight: 600;
-      color: #b77d58;
+    .streak-pill small { display: none; }
+
+    .xp-pill {
+      display:flex; align-items:center; gap:7px; padding:9px 13px;
+      border-radius:30px; background:var(--surface); color:var(--primary);
+      box-shadow:var(--shadow); font-size:12px; font-weight:800; white-space:nowrap;
     }
+    .xp-pill .xp-spark { font-size:16px; color:#d5a13d; }
+    .xp-pill strong { font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; }
+    .xp-pill small { color:var(--muted); font-size:10px; font-weight:700; }
+    .xp-pill .xp-rank { padding-left:6px; margin-left:1px; border-left:1px solid var(--line); }
 
     .user-profile {
       display: flex;
@@ -401,16 +407,17 @@
     }
 
     .avatar {
-      width: 41px;
-      height: 41px;
-      border-radius: 50%;
-      background: var(--primary-light);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
+      width: 41px; height: 41px; border-radius: 50%;
+      background: var(--primary-light); color: var(--primary);
+      display: grid; place-items: center; overflow:hidden;
+      border:2px solid var(--line); box-shadow:0 2px 8px rgba(20,30,50,.10);
+      font-weight: 800; font-size: 15px; flex:0 0 41px;
     }
+    .avatar svg { width:100%; height:100%; display:block; }
+    .avatar.avatar-bronze { border-color:#b87946; }
+    .avatar.avatar-silver { border-color:#9aa8b7; }
+    .avatar.avatar-gold { border-color:#d7a928; }
+    .avatar.avatar-base { border-color:var(--line); }
 
     .user-info {
       display: flex;
@@ -2478,9 +2485,15 @@
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
 
           <div class="streak-pill" title="Your learning streak">
-            <span class="fire">🔥</span>
+            <span class="fire" aria-hidden="true">🔥</span>
             <strong id="top-streak">0</strong>
-            <small>day streak</small>
+          </div>
+
+          <div class="xp-pill" id="top-xp-pill" title="Your experience points and rank">
+            <span class="xp-spark" aria-hidden="true">✦</span>
+            <strong id="top-xp">0</strong>
+            <small>XP</small>
+            <small class="xp-rank" id="top-rank">Basic</small>
           </div>
 
           <div class="user-profile">
@@ -4656,8 +4669,14 @@
 
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
-    // Original, self-contained 3D-inspired SVG character artwork. No external image host is required.
+    // Achievement-unlocked mini avatars use original inline SVG artwork and need no 3D files.
     function characterArt(slug){
+      const miniAvatars = {
+        botanist: '<svg viewBox="0 0 160 160" role="img" aria-label="The Botanist"><circle cx="80" cy="80" r="76" fill="#e5f3df"/><path d="M80 125V65" stroke="#477c45" stroke-width="9" stroke-linecap="round"/><path d="M78 91C35 91 30 54 38 34c35 1 52 20 40 57Z" fill="#75ad68" stroke="#477c45" stroke-width="4"/><path d="M82 78c3-37 31-52 55-45 2 32-18 53-55 45Z" fill="#a2c97b" stroke="#477c45" stroke-width="4"/><circle cx="80" cy="132" r="9" fill="#b78355"/></svg>',
+        astronaut: '<svg viewBox="0 0 160 160" role="img" aria-label="The Astronaut"><circle cx="80" cy="80" r="76" fill="#e8eafa"/><path d="M37 130Q40 99 80 96Q120 99 123 130Z" fill="#f7f8ff" stroke="#7784b7" stroke-width="5"/><circle cx="80" cy="62" r="43" fill="#f7f8ff" stroke="#7784b7" stroke-width="6"/><rect x="47" y="43" width="66" height="39" rx="19" fill="#344b78"/><path d="M55 55Q80 35 105 55" fill="none" stroke="#9ed9ed" stroke-width="5"/><circle cx="80" cy="62" r="5" fill="#d7f4ff"/><path d="M35 111l-12 9m102-9 12 9" stroke="#7784b7" stroke-width="7" stroke-linecap="round"/><circle cx="124" cy="35" r="5" fill="#e6bb55"/></svg>',
+        phoenix: '<svg viewBox="0 0 160 160" role="img" aria-label="The Phoenix"><circle cx="80" cy="80" r="76" fill="#fff0df"/><path d="M80 133C32 108 34 70 58 39c1 23 12 29 22 32 10-22 24-32 37-43 2 34 21 54 4 83-8 14-23 21-41 22Z" fill="#e58b45" stroke="#a84e36" stroke-width="5"/><path d="M80 118C59 99 66 79 81 62c5 19 21 25 19 41-1 9-9 15-20 15Z" fill="#f7cf62"/><path d="M48 79 25 65l12 31m75-17 23-14-12 31" fill="#d76c40" stroke="#a84e36" stroke-width="4" stroke-linejoin="round"/><circle cx="72" cy="78" r="3" fill="#4a342e"/></svg>'
+      };
+      if(miniAvatars[slug]) return miniAvatars[slug];
       const art={
         explorer:`<svg viewBox="0 0 160 160" role="img" aria-label="The Explorer, 18th-century sea captain"><defs><linearGradient id="excoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#345c85"/><stop offset="1" stop-color="#172e4c"/></linearGradient><linearGradient id="exgold"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#b77b2e"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#243b55" opacity=".16"/><path d="M36 145 Q40 104 62 99 L98 99 Q121 108 125 145Z" fill="url(#excoat)" stroke="#172e4c" stroke-width="3"/><path d="M63 100 L80 122 97 100 91 145 69 145Z" fill="#f0e5cc"/><path d="M73 116 L80 125 87 116 84 145 76 145Z" fill="#a33e37"/><rect x="69" y="84" width="22" height="22" rx="8" fill="#bd805b"/><ellipse cx="80" cy="66" rx="30" ry="35" fill="#d99b70"/><path d="M51 62 Q52 25 80 27 Q111 27 110 64 Q99 49 81 49 Q65 49 51 62" fill="#4c3429"/><path d="M42 48 Q80 18 119 48 L109 54 Q80 44 51 56Z" fill="#253d5a" stroke="#152940" stroke-width="3"/><path d="M51 47 Q80 8 109 47Z" fill="#344f70" stroke="#152940" stroke-width="3"/><path d="M60 76 Q80 89 100 76" fill="none" stroke="#68402f" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="66" r="3" fill="#263342"/><circle cx="91" cy="66" r="3" fill="#263342"/><path d="M54 91 Q80 106 106 91" fill="none" stroke="#f2c76f" stroke-width="4"/><path d="M120 86 L135 118" stroke="#8c5a2d" stroke-width="5" stroke-linecap="round"/><circle cx="137" cy="122" r="10" fill="url(#exgold)" stroke="#8c5a2d" stroke-width="3"/><path d="M130 122h14 M137 115v14" stroke="#8c5a2d" stroke-width="2"/></svg>`,
         scientist:`<svg viewBox="0 0 160 160" role="img" aria-label="The Scientist, eccentric mad scientist"><defs><linearGradient id="sccoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d2d2"/></linearGradient><linearGradient id="scglass"><stop stop-color="#a5f0db" stop-opacity=".9"/><stop offset="1" stop-color="#3b9e9b" stop-opacity=".5"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#244b4b" opacity=".16"/><path d="M34 145 Q39 104 62 99 L98 99 Q121 105 126 145Z" fill="url(#sccoat)" stroke="#9aafb0" stroke-width="3"/><path d="M63 101 L80 125 97 101" fill="none" stroke="#6c8587" stroke-width="4"/><path d="M74 115 L86 115 90 145 70 145Z" fill="#3e9a86"/><rect x="69" y="84" width="22" height="22" rx="8" fill="#c88c69"/><ellipse cx="80" cy="66" rx="29" ry="34" fill="#e2ae87"/><path d="M52 53 Q38 33 56 25 Q61 4 78 24 Q91 1 102 24 Q125 21 109 51 Q95 42 80 45 Q65 43 52 53" fill="#f0f0d8" stroke="#8c9b9b" stroke-width="3"/><path d="M53 65 Q68 57 78 66 M82 66 Q96 57 107 65" stroke="#6b493c" stroke-width="3" fill="none"/><circle cx="67" cy="68" r="8" fill="url(#scglass)" stroke="#3f7375" stroke-width="3"/><circle cx="94" cy="68" r="8" fill="url(#scglass)" stroke="#3f7375" stroke-width="3"/><path d="M75 68h11" stroke="#3f7375" stroke-width="3"/><path d="M70 85 Q80 78 91 85" stroke="#784b3c" stroke-width="3" fill="none"/><path d="M45 110 L25 128 M115 110 L135 128" stroke="#c88c69" stroke-width="9" stroke-linecap="round"/><path d="M128 116 Q142 105 145 119 Q149 132 135 137Z" fill="#8bd7b6" stroke="#3e8b7c" stroke-width="3"/><circle cx="136" cy="121" r="4" fill="#e6fff2"/></svg>`,
@@ -4734,7 +4753,13 @@
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
-      if(selectedAvatar?.selected_character_slug){$('#avatar').innerHTML=characterArt(selectedAvatar.selected_character_slug);}
+      if(selectedAvatar?.selected_character_slug){
+        const equippedSlug=selectedAvatar.selected_character_slug;
+        const equippedSkin=avatarSkins.find(x=>x.slug===selectedAvatar.selected_skin_slug);
+        $('#avatar').innerHTML=characterArt(equippedSlug);
+        $('#avatar').className='avatar avatar-'+(equippedSkin?.tier||'base');
+        $('#avatar').setAttribute('aria-label','Equipped avatar: '+(avatarCharacters.find(x=>x.slug===equippedSlug)?.name||'Student avatar'));
+      }
       const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
       const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
@@ -4773,7 +4798,7 @@
           <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
           <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
-          <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}">Preview in 3D</button>
+          ${['botanist','astronaut','phoenix'].includes(c.slug)?'<span class="avatar-preview-button">Achievement mini avatar</span>':'<button class="avatar-preview-button" type="button" data-preview-character="'+escapeHTML(c.slug)+'">Preview in 3D</button>'}
           ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
@@ -5362,11 +5387,27 @@
 
     let xpSummary = { total_xp: 0, recent_awards: [] };
     let xpSummaryWarningShown = false;
+    const XP_RANKS = [
+      { name:"Mythical", min:240000 }, { name:"Elite", min:150000 },
+      { name:"Diamond", min:110000 }, { name:"Platinum", min:80000 },
+      { name:"Gold", min:50000 }, { name:"Silver", min:25000 },
+      { name:"Bronze", min:7500 }, { name:"Basic", min:0 }
+    ];
+    function getXpRank(totalXp) {
+      const total=Math.max(0,Number(totalXp)||0);
+      return XP_RANKS.find(rank=>total>=rank.min)||XP_RANKS[XP_RANKS.length-1];
+    }
+
     async function loadXpSummary() {
       try {
         const {data,error}=await supabase.rpc("get_my_xp_summary");
         if(error) throw error;
         xpSummary=data||{total_xp:0,recent_awards:[]};
+        const xpTotal=Number(xpSummary.total_xp||0);
+        const topXp=$("#top-xp"); if(topXp) topXp.textContent=xpTotal.toLocaleString();
+        const rank=getXpRank(xpTotal);
+        const topRank=$("#top-rank"); if(topRank) topRank.textContent=rank.name;
+        const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+xpTotal.toLocaleString()+" XP";
         const total=$("#student-xp-total");
         if(total) total.textContent=Number(xpSummary.total_xp||0).toLocaleString();
         const recent=$("#student-xp-recent");
