@@ -1854,7 +1854,9 @@
     .avatar-card-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
     .avatar-tier{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#e9edf3;color:#566174;margin-top:7px}
     .avatar-tier.bronze{background:#f1dfd0;color:#8c542c}.avatar-tier.silver{background:#e7ebf1;color:#5f6d80}.avatar-tier.gold{background:#f8edc9;color:#89691b}.avatar-tier.elite{background:#e6ddfa;color:#6242a4}
-    .avatar-card select{width:100%;margin:10px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
+    .avatar-card select{width:100%;margin:6px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
+    .avatar-field-label{display:block;margin:12px 0 4px;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .avatar-lock-note{margin-top:8px!important;padding:8px 10px;border-radius:9px;background:var(--surface);font-size:10px!important}
     .avatar-card .btn{width:100%}
     #avatar svg{width:100%;height:100%;display:block}
     .avatar-showcase{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 18px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
@@ -4660,6 +4662,7 @@
     let studentAchievementRows = [];
     let avatarCharacters = [];
     let avatarSkins = [];
+    let avatarVariants = [];
     let unlockedCharacterSlugs = new Set();
     let unlockedSkinSlugs = new Set();
     let selectedAvatar = null;
@@ -4698,19 +4701,23 @@
       return avatar3DModulePromise;
     }
 
-    async function showAvatarPreview(characterSlug, tier = "base") {
-      if (!characterSlug) return;
-      avatar3DLastRequest = { characterSlug, tier };
-      const name = avatarCharacters.find(c => c.slug === characterSlug)?.name || "Character preview";
-      $("#avatar-3d-name").textContent = name + " · " + (tier === "base" ? "Starter" : tier.charAt(0).toUpperCase() + tier.slice(1));
+    async function showAvatarPreview(characterSlug,tier="base",variantSlug=null) {
+      if(!characterSlug)return;
+      const variant=avatarVariants.find(v=>v.slug===variantSlug);
+      avatar3DLastRequest={characterSlug,tier,variantSlug};
+      const name=avatarCharacters.find(c=>c.slug===characterSlug)?.name||"Character preview";
+      const variantLabel=variant?.variant_code?" · "+(variant.variant_code==="male"?"Male":"Female"):"";
+      $("#avatar-3d-name").textContent=name+variantLabel+" · "+(tier==="base"?"Starter":tier.charAt(0).toUpperCase()+tier.slice(1));
       try {
-        const viewer = await ensureAvatar3DViewer();
-        const request = avatar3DLastRequest;
-        if (request) await viewer.showCharacter(request.characterSlug, request.tier);
-      } catch (error) {
-        console.warn("3D avatar preview is unavailable:", error);
-        const status = $("[data-avatar-status]");
-        if (status) status.textContent = "3D preview is unavailable. You can still equip outfits below.";
+        const viewer=await ensureAvatar3DViewer();
+        const request=avatar3DLastRequest;
+        if(request)await viewer.showCharacter(request.characterSlug,request.tier);
+        const status=$("[data-avatar-status]");
+        if(status&&variant&&!variant.asset_path)status.textContent="Variant saved as a selection. Dedicated artwork will appear when its assets are uploaded.";
+      } catch(error) {
+        console.warn("3D avatar preview is unavailable:",error);
+        const status=$("[data-avatar-status]");
+        if(status)status.textContent="3D preview is unavailable. You can still select and equip your character.";
       }
     }
 
@@ -4730,7 +4737,8 @@
         supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('student_unlocked_skins').select('skin_slug').eq('student_id',uid),
-        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_skin_slug').eq('student_id',uid).maybeSingle()
+        supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').order('display_order'),
+        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_skin_slug,selected_variant_slug').eq('student_id',uid).maybeSingle()
       ]);
       const issue = results.find(x=>x.error);
       if(issue){
@@ -4746,7 +4754,8 @@
       avatarSkins=results[3].data||[];
       unlockedCharacterSlugs=new Set((results[4].data||[]).map(x=>x.character_slug));
       unlockedSkinSlugs=new Set((results[5].data||[]).map(x=>x.skin_slug));
-      selectedAvatar=results[6].data||null;
+      avatarVariants=results[6].data||[];
+      selectedAvatar=results[7].data||null;
       renderAchievements();
     }
 
@@ -4792,28 +4801,41 @@
         const selectedSkinRow=skins.find(x=>x.slug===selectedSkin);
         const selectedTier=selectedSkinRow?.tier||'base';
         const selectId='avatar-skin-'+c.slug;
+        const variantSelectId='avatar-variant-'+c.slug;
+        const variants=avatarVariants.filter(v=>v.character_slug===c.slug);
+        const defaultVariant=variants.find(v=>v.variant_code==='male')||variants[0];
+        const selectedVariant=active?(variants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)||defaultVariant):defaultVariant;
         const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
         const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
           <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
-          <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description)}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
-          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Unlock through achievements')}</p>
-          ${['botanist','astronaut','phoenix'].includes(c.slug)?'<span class="avatar-preview-button">Achievement mini avatar</span>':'<button class="avatar-preview-button" type="button" data-preview-character="'+escapeHTML(c.slug)+'">Preview in 3D</button>'}
-          ${owned?'<select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'">'+(active?'Update outfit':'Equip character')+'</button>':''}
+          <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description||'Choose your character variant.')}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
+          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Character locked')}</p>
+          <label class="avatar-field-label" for="${variantSelectId}">Character variant</label>
+          <select id="${variantSelectId}" aria-label="Choose character variant for ${escapeHTML(c.name)}" ${variants.length?'':'disabled'}>
+            ${variants.map(v=>'<option value="'+escapeHTML(v.slug)+'" '+(v.slug===selectedVariant?.slug?'selected':'')+'>'+escapeHTML(v.display_name)+'</option>').join('')}
+          </select>
+          <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}" data-variant-select="${variantSelectId}">Preview character</button>
+          ${owned&&ownedSkins.length?'<label class="avatar-field-label" for="'+selectId+'">Outfit</label><select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'" data-variant-select="'+variantSelectId+'">'+(active?'Save character':'Equip character')+'</button>':(owned?'<p class="avatar-lock-note">No outfit is available yet. Ask your teacher to add the starter outfit.</p>':'')}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
     }
 
-    async function equipAvatar(characterSlug,selectId){
+    async function equipAvatar(characterSlug,selectId,variantSelectId){
       const skinSlug=$('#'+selectId)?.value;
+      const variantSlug=$('#'+variantSelectId)?.value;
       if(!skinSlug){showToast('Unlock an outfit before equipping this character.');return;}
-      const {error}=await supabase.rpc('set_my_avatar',{p_character_slug:characterSlug,p_skin_slug:skinSlug});
+      if(!variantSlug){showToast('Choose a character variant first.');return;}
+      const {error}=await supabase.rpc('set_my_avatar',{
+        p_character_slug:characterSlug,p_skin_slug:skinSlug,p_variant_slug:variantSlug
+      });
       if(error){showToast(error.message||'Could not update your avatar.');return;}
-      showToast('Your character has been updated!');
+      showToast('Your character and variant have been saved!');
       await Promise.all([loadAchievements(),loadXpSummary()]);
-      const selectedSkin = avatarSkins.find(x => x.slug === skinSlug);
-      await showAvatarPreview(characterSlug, selectedSkin?.tier || "base");
+      const selectedSkin=avatarSkins.find(x=>x.slug===skinSlug);
+      await showAvatarPreview(characterSlug,selectedSkin?.tier||'base',variantSlug);
     }
+
 
     async function loadRevisionData() {
       revisionTablesReady = true;
@@ -5718,17 +5740,25 @@
       const button=event.target.closest('[data-equip-character]');
       if(preview){
         const slug=preview.dataset.previewCharacter;
+        const variantSlug=$('#'+preview.dataset.variantSelect)?.value||null;
         const selected=$('#avatar-skin-'+slug)?.value;
         const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base');
+        showAvatarPreview(slug,skin?.tier||'base',variantSlug);
       }
-      if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect);
+      if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect,button.dataset.variantSelect);
     });
     $('#avatar-collection').addEventListener('change',event=>{
       if(event.target.matches('select[id^="avatar-skin-"]')){
         const slug=event.target.id.replace('avatar-skin-','');
         const skin=avatarSkins.find(x=>x.slug===event.target.value);
-        showAvatarPreview(slug,skin?.tier||'base');
+        const variantSlug=$('#avatar-variant-'+slug)?.value||null;
+        showAvatarPreview(slug,skin?.tier||'base',variantSlug);
+      }
+      if(event.target.matches('select[id^="avatar-variant-"]')){
+        const slug=event.target.id.replace('avatar-variant-','');
+        const selected=$('#avatar-skin-'+slug)?.value;
+        const skin=avatarSkins.find(x=>x.slug===selected);
+        showAvatarPreview(slug,skin?.tier||'base',event.target.value);
       }
     });
     $("#mistakes-list").addEventListener("click", event => {
