@@ -5116,8 +5116,13 @@
       if (quizAnswerLocked || !activeQuizAttemptId) return;
       const q = activeQuizQuestions[activeQuestionIndex];
       let answer = '';
-      if (q.question_type === 'mcq' || q.question_type === 'true_false') answer = selectedQuizOption ?? '';
-      else answer = ($('#quiz-short-answer')?.value || '').trim();
+      if (q.question_type === 'mcq' || q.question_type === 'true_false') {
+        // The secure checker resolves letter-based keys (A-D) to the
+        // displayed option text. Submit that same text, not the UI's
+        // internal option value/ID, so both grading RPCs compare like-for-like.
+        const selected = safeOptions(q.options).find(option => String(option.value) === String(selectedQuizOption));
+        answer = selected?.label ?? selectedQuizOption ?? '';
+      } else answer = ($('#quiz-short-answer')?.value || '').trim();
       if (!answer) { showToast('Choose or enter an answer first.'); return; }
       const button = $('#quiz-submit-answer');
       if (button) { button.disabled = true; button.textContent = 'Checking…'; }
