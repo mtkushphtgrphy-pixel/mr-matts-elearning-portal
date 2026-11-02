@@ -5177,7 +5177,7 @@
         renderSurfacePaletteControls();
       });
     });
-old surface input handler    $("#surface-palette-controls").addEventListener("change",event=>{
+    $("#surface-palette-controls").addEventListener("change",event=>{
       const role=event.target.dataset.surfaceHex;
       if(!role) return;
       const value=event.target.value.trim();
