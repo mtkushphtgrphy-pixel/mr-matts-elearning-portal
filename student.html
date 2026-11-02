@@ -2161,11 +2161,24 @@
     .palette-picker-copy small { color:var(--muted); font-size:11px; line-height:1.55; }
     .advanced-color-editor { display:grid; gap:13px; }
     .color-value-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
-    .rainbow-picker-shell { display:inline-grid; place-items:center; width:48px; height:48px; padding:3px; flex:0 0 48px; border-radius:13px; background:linear-gradient(135deg,#ff3434 0%,#ff9b24 16%,#f5e642 32%,#4acb62 48%,#27c9d7 64%,#3975f6 80%,#a34be8 92%,#ff3434 100%); box-shadow:0 2px 8px rgba(20,30,50,.13); cursor:pointer; }
-    .rainbow-picker-shell input[type="color"] { appearance:none; -webkit-appearance:none; width:100%; height:100%; min-width:0; padding:3px; border:2px solid var(--surface); border-radius:10px; background:var(--surface); cursor:pointer; }
-    .rainbow-picker-shell input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
-    .rainbow-picker-shell input[type="color"]::-webkit-color-swatch { border:0; border-radius:6px; }
-    .rainbow-picker-shell input[type="color"]::-moz-color-swatch { border:0; border-radius:6px; }
+    .color-swatch-button{width:48px;height:48px;flex:0 0 48px;padding:5px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 3px 10px rgba(20,30,50,.1);cursor:pointer}
+    .color-swatch-button span{display:block;width:100%;height:100%;border-radius:8px;background:var(--swatch-color,#888)}
+    .color-swatch-button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+    .surface-color-inputs .color-swatch-button{width:38px;height:38px;flex-basis:38px;padding:4px;border-radius:10px}
+    .surface-color-inputs .color-swatch-button span{border-radius:6px}
+    .color-picker-popover{position:fixed;z-index:1000;width:min(330px,calc(100vw - 24px));padding:17px;border:1px solid #ffffff17;border-radius:18px;background:#171c29;color:#eef2fa;box-shadow:0 18px 55px #080e1c61}
+    .color-picker-popover[hidden]{display:none}.color-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.color-picker-head strong{font-size:12px}
+    .color-picker-close{width:28px;height:28px;border:0;border-radius:8px;background:#252d3e;color:#cbd4e3;font-size:18px}
+    .color-picker-main{display:flex;align-items:center;justify-content:center;gap:17px;padding:4px 0 12px}
+    .color-wheel-wrap{position:relative;width:190px;height:190px;flex:0 0 190px}.color-wheel-canvas{display:block;width:190px;height:190px;border-radius:50%;cursor:crosshair;touch-action:none}
+    .color-wheel-marker{position:absolute;width:15px;height:15px;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 5px #000a;pointer-events:none;transform:translate(-50%,-50%)}
+    .brightness-control{display:flex;flex-direction:column;align-items:center;gap:8px;height:190px}.brightness-control label{color:#aeb9ca;font-size:9px;font-weight:800;letter-spacing:.1em;writing-mode:vertical-rl;transform:rotate(180deg)}
+    .brightness-slider{appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;width:13px;height:150px;margin:0;border:1px solid #ffffff30;border-radius:20px;cursor:pointer}
+    .brightness-slider::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border:3px solid #fff;border-radius:50%;background:#252d3e}.brightness-slider::-moz-range-thumb{width:13px;height:13px;border:3px solid #fff;border-radius:50%;background:#252d3e}
+    .brightness-value{color:#c7d0df;font:10px ui-monospace,monospace}.picker-color-readout{display:flex;align-items:center;gap:9px;padding-top:11px;border-top:1px solid #30394a}
+    .picker-color-preview{width:30px;height:30px;flex:0 0 30px;border:2px solid #ffffff26;border-radius:9px}.picker-hex-field{width:100%;margin-top:4px;padding:9px 10px;border:1px solid #394458;border-radius:9px;background:#202839;color:#f4f6fb;font:700 12px ui-monospace,monospace}
+    .picker-color-readout small{color:#96a2b5;font-size:9px;font-weight:800;letter-spacing:.08em}.picker-hint{margin:10px 0 0;color:#8996aa;font-size:10px;line-height:1.5}
+    @media(max-width:520px){.palette-picker-grid{grid-template-columns:1fr}.color-wheel-wrap,.color-wheel-canvas{width:174px;height:174px}.color-wheel-wrap{flex-basis:174px}.brightness-control{height:174px}.brightness-slider{height:134px}}
     .color-hex-label { display:grid; gap:4px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.08em; }
     .color-hex-label input { width:104px; padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); font-family:monospace; font-size:11px; font-weight:700; }
     .color-value-row output { margin-left:auto; color:var(--text); font-family:monospace; font-size:11px; font-weight:800; letter-spacing:.03em; }
@@ -2321,8 +2334,7 @@
     .surface-color-copy strong{font-size:12px;color:var(--text)}
     .surface-color-copy small{font-size:10px;line-height:1.4;color:var(--muted)}
     .surface-color-inputs{display:flex;align-items:center;gap:7px;flex:0 0 auto}
-    .surface-color-inputs .rainbow-picker-shell{width:38px;height:38px;flex-basis:38px;border-radius:10px}
-    .surface-color-inputs .rainbow-picker-shell input[type=color]{border-width:2px;border-radius:8px}
+    
     .surface-color-inputs input[type=text]{width:88px;max-width:24vw;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--text);font:700 11px ui-monospace,monospace}
     .surface-customizer-note{margin-top:12px}
     body.dark-mode .surface-customizer{background:var(--surface-soft);border-color:var(--line)}
@@ -2833,33 +2845,8 @@
           </div>
 
           <div class="palette-picker-grid">
-            <label class="palette-picker-card" for="palette-primary">
-              <span class="palette-picker-copy">
-                <strong>Primary colour</strong>
-                <small>Main buttons, navigation, highlights and key elements</small>
-              </span>
-              <div class="advanced-color-editor" data-color-editor="primary">
-                <div class="color-value-row">
-                  <span class="rainbow-picker-shell"><input id="palette-primary" type="color" value="#365d43" aria-label="Choose primary colour" title="Click to open the colour picker"></span>
-                  <label class="color-hex-label">HEX <input id="palette-primary-hex" type="text" value="#365D43" maxlength="7" spellcheck="false" aria-label="Primary colour HEX value"></label>
-                  <output id="palette-primary-value" for="palette-primary">#365D43</output>
-                </div>
-              </div>
-            </label>
-
-            <label class="palette-picker-card" for="palette-secondary">
-              <span class="palette-picker-copy">
-                <strong>Secondary colour</strong>
-                <small>Accent details, secondary cards and supporting highlights</small>
-              </span>
-              <div class="advanced-color-editor" data-color-editor="secondary">
-                <div class="color-value-row">
-                  <span class="rainbow-picker-shell"><input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Choose secondary colour" title="Click to open the colour picker"></span>
-                  <label class="color-hex-label">HEX <input id="palette-secondary-hex" type="text" value="#B9C9A3" maxlength="7" spellcheck="false" aria-label="Secondary colour HEX value"></label>
-                  <output id="palette-secondary-value" for="palette-secondary">#B9C9A3</output>
-                </div>
-              </div>
-            </label>
+            <div class="palette-picker-card"><span class="palette-picker-copy"><strong>Primary colour</strong><small>Main buttons, navigation, highlights and key elements</small></span><div class="advanced-color-editor"><div class="color-value-row"><button id="palette-primary" class="color-swatch-button" type="button" data-color-open="primary" aria-label="Open primary colour picker" style="--swatch-color:#365D43"><span></span></button><label class="color-hex-label">HEX <input id="palette-primary-hex" type="text" value="#365D43" maxlength="7" spellcheck="false" aria-label="Primary colour HEX value"></label><output id="palette-primary-value">#365D43</output></div></div></div>
+            <div class="palette-picker-card"><span class="palette-picker-copy"><strong>Secondary colour</strong><small>Accent details, secondary cards and supporting highlights</small></span><div class="advanced-color-editor"><div class="color-value-row"><button id="palette-secondary" class="color-swatch-button" type="button" data-color-open="secondary" aria-label="Open secondary colour picker" style="--swatch-color:#B9C9A3"><span></span></button><label class="color-hex-label">HEX <input id="palette-secondary-hex" type="text" value="#B9C9A3" maxlength="7" spellcheck="false" aria-label="Secondary colour HEX value"></label><output id="palette-secondary-value">#B9C9A3</output></div></div></div>
           </div>
 
           <section class="surface-customizer">
@@ -2898,6 +2885,8 @@
 
     </main>
   </div>
+
+  <div id="palette-picker-popover" class="color-picker-popover" role="dialog" aria-label="Colour picker" hidden><div class="color-picker-head"><strong id="palette-picker-title">Choose a colour</strong><button type="button" class="color-picker-close" id="palette-picker-close" aria-label="Close colour picker">×</button></div><div class="color-picker-main"><div class="color-wheel-wrap"><canvas id="palette-color-wheel" class="color-wheel-canvas" width="380" height="380" role="slider" tabindex="0" aria-label="Choose hue and saturation on the colour wheel"></canvas><span id="palette-color-wheel-marker" class="color-wheel-marker"></span></div><div class="brightness-control"><label for="palette-brightness">Brightness</label><input id="palette-brightness" class="brightness-slider" type="range" min="0" max="100" value="100" aria-label="Brightness"><span id="palette-brightness-value" class="brightness-value">100%</span></div></div><div class="picker-color-readout"><span id="palette-picker-preview" class="picker-color-preview"></span><div style="flex:1;min-width:0"><small>HEX VALUE</small><input id="palette-picker-hex" class="picker-hex-field" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Selected colour HEX value"></div></div><p class="picker-hint">Drag around the wheel to choose hue and saturation. Use the separate slider to adjust brightness.</p></div>
 
   <!-- RESOURCE PREVIEW MODAL -->
   <div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
@@ -3917,13 +3906,7 @@
       const values={...defaults,...(advancedPaletteOverrides[activePaletteEditorMode]||{})};
       host.innerHTML=SURFACE_ROLES.map(role=>{
         const value=normalizeHex(values[role.key],defaults[role.key]);
-        return `<label class="surface-color-control">
-          <span class="surface-color-copy"><strong>${role.label}</strong><small>${role.description}</small></span>
-          <span class="surface-color-inputs">
-            <span class="rainbow-picker-shell"><input type="color" data-surface-role="${role.key}" value="${value}" aria-label="Choose ${role.label} colour" title="Click to open the colour picker"></span>
-            <input type="text" data-surface-hex="${role.key}" value="${value}" maxlength="7" spellcheck="false" aria-label="${role.label} HEX value">
-          </span>
-        </label>`;
+        return `<div class="surface-color-control"><span class="surface-color-copy"><strong>${role.label}</strong><small>${role.description}</small></span><span class="surface-color-inputs"><button type="button" class="color-swatch-button" data-color-open="surface:${role.key}" aria-label="Open ${role.label} colour picker" style="--swatch-color:${value}"><span></span></button><input type="text" data-surface-hex="${role.key}" value="${value}" maxlength="7" spellcheck="false" aria-label="${role.label} HEX value"></span></div>`;
       }).join("");
       document.querySelectorAll("[data-palette-mode]").forEach(button=>{
         const active=button.dataset.paletteMode===activePaletteEditorMode;
@@ -3969,28 +3952,10 @@
       updatePaletteControls(p,a);
     }
 
-    function updateColorEditor(which, hex) {
-      const hsv=rgbToHsv(hex);
-      const hue=$("#"+which+"-hue");
-      const square=$("#"+which+"-sv");
-      const handle=$("#"+which+"-sv-handle");
-      if(hue) hue.value=String(Math.round(hsv.h));
-      if(square) square.style.setProperty("--picker-hue",hsvToHex(hsv.h,1,1));
-      if(handle) {
-        handle.style.left=(hsv.s*100)+"%";
-        handle.style.top=((1-hsv.v)*100)+"%";
-      }
-    }
-
-    function updatePaletteControls(primary, secondary) {
-      for(const [which,hex] of [["primary",primary],["secondary",secondary]]) {
-        const picker=$("#palette-"+which);
-        const hexInput=$("#palette-"+which+"-hex");
-        const output=$("#palette-"+which+"-value");
-        if(picker) picker.value=hex;
-        if(hexInput && document.activeElement!==hexInput) hexInput.value=hex;
-        if(output) output.textContent=hex;
-        updateColorEditor(which,hex);
+    function updatePaletteControls(primary,secondary){
+      for(const [which,hex] of [["primary",primary],["secondary",secondary]]){
+        const picker=$("#palette-"+which),field=$("#palette-"+which+"-hex"),output=$("#palette-"+which+"-value");
+        if(picker)picker.style.setProperty("--swatch-color",hex);if(field&&document.activeElement!==field)field.value=hex;if(output)output.textContent=hex;
       }
     }
 
@@ -4066,41 +4031,15 @@
       savePalette(palette.primary,palette.secondary);
     }
 
-    function handlePaletteChange(which) {
-      commitPalette(which,$("#palette-"+which).value);
-    }
-
-    function handleHexChange(which) {
-      const input=$("#palette-"+which+"-hex");
-      const value=input.value.trim();
-      if(/^#[0-9a-fA-F]{6}$/.test(value)) commitPalette(which,value);
-      else input.setAttribute("aria-invalid","true");
-      if(/^#[0-9a-fA-F]{6}$/.test(value)) input.removeAttribute("aria-invalid");
-    }
-
-    function handleHsvChange(which, patch) {
-      const current=rgbToHsv(currentPalette()[which]);
-      const hsv={...current,...patch};
-      commitPalette(which,hsvToHex(hsv.h,hsv.s,hsv.v));
-    }
-
-    function bindSaturationPicker(which) {
-      const square=$("#"+which+"-sv");
-      if(!square) return;
-      const update=event=>{
-        const rect=square.getBoundingClientRect();
-        const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-        const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-        handleHsvChange(which,{s:x,v:1-y});
-      };
-      square.addEventListener("pointerdown",event=>{
-        square.setPointerCapture(event.pointerId);
-        update(event);
-      });
-      square.addEventListener("pointermove",event=>{
-        if(event.buttons===1 || event.pressure>0) update(event);
-      });
-    }
+    function getColorTargetValue(target){if(target==="primary"||target==="secondary")return currentPalette()[target];const role=target.split(":")[1],grade=Number(profile?.grade)===9?9:11;return normalizeHex(advancedPaletteOverrides[activePaletteEditorMode]?.[role],defaultSurfacePalette(grade,activePaletteEditorMode)[role]);}
+    function setColorTargetValue(target,hex){const value=normalizeHex(hex,getColorTargetValue(target));if(target==="primary"||target==="secondary")commitPalette(target,value);else{const role=target.split(":")[1];advancedPaletteOverrides[activePaletteEditorMode][role]=value;const field=$("#surface-palette-controls [data-surface-hex='"+role+"']"),swatch=$("#surface-palette-controls [data-color-open='surface:"+role+"']");if(field&&document.activeElement!==field)field.value=value;if(swatch)swatch.style.setProperty("--swatch-color",value);applyPalette(currentPalette().primary,currentPalette().secondary);savePalette(currentPalette().primary,currentPalette().secondary);}if(!$("#palette-picker-popover").hidden)updateColorPickerUI();}
+    let activeColorTarget=null,activeColorHSV=null;
+    function drawColorWheel(){const c=$("#palette-color-wheel"),ctx=c.getContext("2d"),n=c.width,mid=(n-1)/2,rad=n/2-2,img=ctx.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x-mid)/rad,dy=(y-mid)/rad,d=Math.hypot(dx,dy),i=(y*n+x)*4;if(d>1){img.data[i+3]=0;continue;}const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360,rgb=hexToRgb(hsvToHex(h,Math.min(1,d),1));img.data[i]=rgb.r;img.data[i+1]=rgb.g;img.data[i+2]=rgb.b;img.data[i+3]=255;}ctx.putImageData(img,0,0);}
+    function updateColorPickerUI(){if(!activeColorHSV)return;const v=activeColorHSV,hex=hsvToHex(v.h,v.s,v.v),marker=$("#palette-color-wheel-marker");marker.style.left=(95+Math.cos(v.h*Math.PI/180)*88*v.s)+"px";marker.style.top=(95+Math.sin(v.h*Math.PI/180)*88*v.s)+"px";const slider=$("#palette-brightness");slider.value=Math.round(v.v*100);slider.style.background="linear-gradient(to top,#05070c,"+hsvToHex(v.h,v.s,1)+")";$("#palette-brightness-value").textContent=Math.round(v.v*100)+"%";$("#palette-picker-preview").style.background=hex;const field=$("#palette-picker-hex");if(document.activeElement!==field)field.value=hex;}
+    function openColorPicker(target,anchor){activeColorTarget=target;activeColorHSV=rgbToHsv(getColorTargetValue(target));$("#palette-picker-title").textContent=target==="primary"?"Primary colour":target==="secondary"?"Secondary colour":SURFACE_ROLES.find(x=>x.key===target.split(":")[1])?.label||"Surface colour";const pop=$("#palette-picker-popover");pop.hidden=false;const r=anchor.getBoundingClientRect(),w=Math.min(330,innerWidth-24),h=350;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";pop.style.top=(r.bottom+h+12<innerHeight?r.bottom+10:Math.max(12,r.top-h-10))+"px";drawColorWheel();updateColorPickerUI();}
+    function closeColorPicker(){const p=$("#palette-picker-popover");if(p)p.hidden=true;activeColorTarget=null;activeColorHSV=null;}
+    function updateFromWheel(e){const c=$("#palette-color-wheel"),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1,d=Math.min(1,Math.hypot(x,y)),h=(Math.atan2(y,x)*180/Math.PI+360)%360;activeColorHSV.h=h;activeColorHSV.s=d;setColorTargetValue(activeColorTarget,hsvToHex(h,d,activeColorHSV.v));updateColorPickerUI();}
+    function handleHexChange(which){const input=$("#palette-"+which+"-hex"),value=input.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(value))commitPalette(which,value);else input.setAttribute("aria-invalid","true");if(/^#[0-9a-fA-F]{6}$/.test(value))input.removeAttribute("aria-invalid");}
 
     function applyTheme(grade) {
       document.body.classList.remove("theme-biology", "theme-chemistry");
@@ -5211,8 +5150,13 @@
     $("#theme-toggle").addEventListener("click", toggleColorMode);
 
     // STUDENT PALETTE CUSTOMIZATION
-    $("#palette-primary").addEventListener("input", () => handlePaletteChange("primary"));
-    $("#palette-secondary").addEventListener("input", () => handlePaletteChange("secondary"));
+    document.addEventListener("click",e=>{const t=e.target.closest("[data-color-open]"),p=$("#palette-picker-popover");if(t){openColorPicker(t.dataset.colorOpen,t);return;}if(p&&!p.hidden&&!e.target.closest("#palette-picker-popover"))closeColorPicker();});
+    $("#palette-picker-close").addEventListener("click",closeColorPicker);
+    $("#palette-picker-hex").addEventListener("change",e=>{const v=e.target.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)&&activeColorTarget){activeColorHSV=rgbToHsv(v);setColorTargetValue(activeColorTarget,v);}else e.target.setAttribute("aria-invalid","true");});
+    $("#palette-brightness").addEventListener("input",e=>{if(!activeColorHSV||!activeColorTarget)return;activeColorHSV.v=Number(e.target.value)/100;setColorTargetValue(activeColorTarget,hsvToHex(activeColorHSV.h,activeColorHSV.s,activeColorHSV.v));});
+    const wheel=$("#palette-color-wheel");let dragging=false;wheel.addEventListener("pointerdown",e=>{dragging=true;wheel.setPointerCapture(e.pointerId);updateFromWheel(e);});wheel.addEventListener("pointermove",e=>{if(dragging)updateFromWheel(e);});wheel.addEventListener("pointerup",()=>dragging=false);wheel.addEventListener("pointercancel",()=>dragging=false);
+    wheel.addEventListener("keydown",e=>{if(!activeColorHSV)return;const step=e.shiftKey?10:2;if(e.key==="ArrowLeft")activeColorHSV.h=(activeColorHSV.h-step+360)%360;else if(e.key==="ArrowRight")activeColorHSV.h=(activeColorHSV.h+step)%360;else if(e.key==="ArrowUp")activeColorHSV.s=Math.min(1,activeColorHSV.s+.02);else if(e.key==="ArrowDown")activeColorHSV.s=Math.max(0,activeColorHSV.s-.02);else return;e.preventDefault();setColorTargetValue(activeColorTarget,hsvToHex(activeColorHSV.h,activeColorHSV.s,activeColorHSV.v));});
+    window.addEventListener("resize",closeColorPicker);window.addEventListener("scroll",closeColorPicker,true);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeColorPicker();});
     $("#palette-primary-hex").addEventListener("change", () => handleHexChange("primary"));
     $("#palette-secondary-hex").addEventListener("change", () => handleHexChange("secondary"));
     // Native colour swatches open the system colour picker when clicked.
@@ -5233,26 +5177,15 @@
         renderSurfacePaletteControls();
       });
     });
-    $("#surface-palette-controls").addEventListener("input",event=>{
-      const role=event.target.dataset.surfaceRole;
-      if(!role) return;
-      const grade=Number(profile?.grade)===9?9:11;
-      const defaults=defaultSurfacePalette(grade,activePaletteEditorMode);
-      advancedPaletteOverrides[activePaletteEditorMode][role]=normalizeHex(event.target.value,defaults[role]);
-      const hex=$("#surface-palette-controls [data-surface-hex='"+role+"']");
-      if(hex) hex.value=event.target.value.toUpperCase();
-      applyPalette(currentPalette().primary,currentPalette().secondary);
-      savePalette(currentPalette().primary,currentPalette().secondary);
-    });
-    $("#surface-palette-controls").addEventListener("change",event=>{
+old surface input handler    $("#surface-palette-controls").addEventListener("change",event=>{
       const role=event.target.dataset.surfaceHex;
       if(!role) return;
       const value=event.target.value.trim();
       if(!/^#[0-9a-fA-F]{6}$/.test(value)){event.target.setAttribute("aria-invalid","true");return;}
       event.target.removeAttribute("aria-invalid");
       advancedPaletteOverrides[activePaletteEditorMode][role]=value.toUpperCase();
-      const picker=$("#surface-palette-controls [data-surface-role='"+role+"']");
-      if(picker) picker.value=value;
+      const picker=$("#surface-palette-controls [data-color-open='surface:"+role+"']");
+      if(picker) picker.style.setProperty("--swatch-color",value.toUpperCase());
       applyPalette(currentPalette().primary,currentPalette().secondary);
       savePalette(currentPalette().primary,currentPalette().secondary);
     });
