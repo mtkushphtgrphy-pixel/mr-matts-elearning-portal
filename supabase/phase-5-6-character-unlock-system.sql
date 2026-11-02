@@ -82,7 +82,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public
-as $
+as $phase56$
 declare
   v_xp bigint := 0;
   v_rank record;
@@ -125,7 +125,7 @@ begin
   where s.is_active=true and s.tier in ('bronze','silver','gold')
   on conflict (student_id,skin_slug) do nothing;
 end;
-$;
+$phase56$;
 
 revoke all on function public.sync_student_xp_avatar_rewards(uuid) from public,anon,authenticated;
 
@@ -134,13 +134,13 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $phase56$
 begin
   perform public.sync_student_xp_avatar_rewards(new.student_id);
   perform public.refresh_student_avatar_unlocks(new.student_id);
   return new;
 end;
-$;
+$phase56$;
 
 revoke all on function public.trigger_sync_student_xp_avatar_rewards() from public,anon,authenticated;
 drop trigger if exists trg_sync_student_xp_avatar_rewards on public.student_xp_accounts;
