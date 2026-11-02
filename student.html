@@ -2342,10 +2342,72 @@
     body.dark-mode .surface-color-copy strong{color:var(--text)}
     body.dark-mode .surface-color-copy small,body.dark-mode .surface-customizer-heading p,body.dark-mode .surface-customizer-note{color:var(--muted)}
     @media(max-width:680px){.surface-palette-grid{grid-template-columns:1fr}.surface-color-control{align-items:flex-start}.surface-customizer{padding:15px}}
+
+    /* FLASHCARDS */
+    .flashcards-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+    .flashcards-intro .page-heading{margin:0}
+    .flashcards-count{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:11px;white-space:nowrap}
+    .flashcards-count strong{font-size:17px;color:var(--text)}
+    .flashcards-builder{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:16px;margin-bottom:20px}
+    .flashcards-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:21px;box-shadow:var(--shadow);min-width:0}
+    .flashcards-panel h2{font-size:15px;margin:0 0 6px;color:var(--text)}
+    .flashcards-panel>p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 17px}
+    .flashcards-field{display:grid;gap:7px;margin-bottom:13px}
+    .flashcards-field label{font-size:11px;font-weight:800;color:var(--text)}
+    .flashcards-field input,.flashcards-field textarea,.flashcards-field select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);color:var(--text);padding:11px 12px;font:inherit;font-size:12px;outline:none}
+    .flashcards-field textarea{min-height:78px;resize:vertical;line-height:1.5}
+    .flashcards-field input:focus,.flashcards-field textarea:focus,.flashcards-field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent)}
+    .flashcards-source-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr);gap:10px}
+    .flashcards-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .flashcards-hint{font-size:10px;line-height:1.5;color:var(--muted);margin-top:9px}
+    .flashcards-status{font-size:11px;color:var(--muted);min-height:16px;margin-top:10px}
+    .flashcards-status.error{color:#d45e65}
+    .flashcards-status.success{color:#2b9a72}
+    .flashcards-file{display:flex;align-items:center;gap:10px;padding:11px;border:1px dashed var(--line);border-radius:11px;background:var(--surface-soft);font-size:11px;color:var(--muted);min-width:0}
+    .flashcards-file input{max-width:100%;font-size:10px}
+    .flashcards-decks-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 13px}
+    .flashcards-decks-heading h2{font-size:16px;margin:0;color:var(--text)}
+    .flashcards-deck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    .flashcards-deck-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;min-width:0;box-shadow:var(--shadow)}
+    .flashcards-deck-card .deck-tag{display:inline-flex;padding:5px 8px;border-radius:7px;background:var(--accent-light);color:var(--primary);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+    .flashcards-deck-card h3{font-size:14px;line-height:1.35;margin:12px 0 5px;color:var(--text);overflow-wrap:anywhere}
+    .flashcards-deck-card p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}
+    .flashcards-deck-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+    .flashcards-deck-card footer span{font-size:10px;color:var(--muted)}
+    .flashcards-study{margin-top:18px}
+    .flashcards-study-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .flashcards-study-top h2{font-size:17px;margin:0;color:var(--text)}
+    .flashcards-study-top p{font-size:10px;color:var(--muted);margin:4px 0 0}
+    .flashcard-progress{height:5px;border-radius:20px;background:var(--surface-soft);overflow:hidden;margin-bottom:16px}
+    .flashcard-progress span{display:block;height:100%;background:var(--primary);border-radius:20px;transition:width .2s}
+    .flashcard-stage{perspective:1200px;max-width:760px;margin:0 auto}
+    .flashcard-flip{width:100%;min-height:300px;border:0;background:transparent;padding:0;cursor:pointer;text-align:center;color:var(--text);perspective:1200px}
+    .flashcard-inner{position:relative;min-height:300px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+    .flashcard-flip.is-flipped .flashcard-inner{transform:rotateY(180deg)}
+    .flashcard-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:35px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .flashcard-face.back{transform:rotateY(180deg);background:var(--surface-soft)}
+    .flashcard-face small{font-size:9px;font-weight:800;letter-spacing:1.3px;color:var(--primary);text-transform:uppercase}
+    .flashcard-face strong{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(19px,3vw,27px);line-height:1.4;max-width:620px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .flashcard-face span{font-size:10px;color:var(--muted)}
+    .flashcards-study-controls{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:16px 0}
+    .flashcards-study-meta{display:flex;align-items:center;justify-content:center;gap:14px;font-size:10px;color:var(--muted)}
+    .flashcards-study-meta strong{color:var(--text)}
+    .flashcards-empty{padding:30px 18px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:11px;line-height:1.6}
+    .flashcards-manual{margin-top:16px}
+    .flashcards-manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .flashcards-manual-list{display:grid;gap:8px;margin:12px 0}
+    .flashcards-manual-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--text)}
+    .flashcards-manual-item span{overflow-wrap:anywhere}
+    .flashcards-manual-item button{border:0;background:transparent;color:#d45e65;font-size:11px}
+    @media(max-width:900px){.flashcards-builder{grid-template-columns:1fr}.flashcards-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.flashcards-intro{display:block}.flashcards-count{display:inline-flex;margin-top:12px}.flashcards-deck-grid{grid-template-columns:1fr}.flashcards-source-row,.flashcards-manual-grid{grid-template-columns:1fr}.flashcards-panel{padding:16px}.flashcard-flip,.flashcard-inner{min-height:260px}.flashcard-face{padding:24px}.flashcards-study-top{align-items:flex-start;flex-direction:column}}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 
 <body>
@@ -2372,6 +2434,7 @@
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements & avatars" aria-label="Achievements and avatars">★</button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library">▣</button>
+        <button class="nav-button" data-page="flashcards" data-tooltip="Flashcards" aria-label="Flashcards">▤</button>
         <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize colours">◉</button>
       </nav>
 
@@ -2825,6 +2888,94 @@
         </div>
 
         <div id="library-list" class="resource-grid"></div>
+      </section>
+
+      <!-- FLASHCARDS -->
+      <section id="page-flashcards" class="page-view">
+        <div class="flashcards-intro">
+          <div class="page-heading">
+            <p class="eyebrow">ACTIVE RECALL · SMART REVISION</p>
+            <h1>Flashcards</h1>
+            <p>Build a deck from your lesson, ask AI to make one, or create every card yourself.</p>
+          </div>
+          <div class="flashcards-count"><strong id="flashcards-total-decks">0</strong><span>saved decks</span></div>
+        </div>
+
+        <div class="flashcards-builder">
+          <section class="flashcards-panel">
+            <h2><span aria-hidden="true">✦</span> Create with AI</h2>
+            <p>Ask for a specific concept or base your cards on one of your class presentations. AI will keep the cards relevant to your grade and subject.</p>
+            <div class="flashcards-field">
+              <label for="flashcards-topic">What do you want to study?</label>
+              <input id="flashcards-topic" type="text" maxlength="140" placeholder="e.g. Atomic & ionic radii, periodic trends, cell organelles…">
+            </div>
+            <div class="flashcards-source-row">
+              <div class="flashcards-field">
+                <label for="flashcards-resource">Use a lesson from your library (optional)</label>
+                <select id="flashcards-resource"><option value="">No lesson selected — use topic only</option></select>
+              </div>
+              <div class="flashcards-field">
+                <label for="flashcards-count">Number of cards</label>
+                <select id="flashcards-count"><option value="10">10 cards</option><option value="15">15 cards</option><option value="20">20 cards</option><option value="30">30 cards</option></select>
+              </div>
+            </div>
+            <div class="flashcards-field">
+              <label>Or upload lesson material</label>
+              <div class="flashcards-file"><span aria-hidden="true">↥</span><input id="flashcards-file" type="file" accept=".pptx,.pdf,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.presentationml.presentation"><span id="flashcards-file-name">PPTX, PDF or TXT</span></div>
+            </div>
+            <div class="flashcards-actions">
+              <button type="button" class="btn btn-primary" id="flashcards-generate">✦ Generate flashcards</button>
+              <button type="button" class="btn btn-secondary" id="flashcards-clear-source">Clear source</button>
+            </div>
+            <p class="flashcards-hint">When a lesson is selected or uploaded, its extracted text is used as the source. Without a lesson, AI creates cards from the topic using Grade ${profile?.grade || ''} ${profile?.grade === 9 ? 'Biology' : 'Chemistry'} knowledge.</p>
+            <div id="flashcards-ai-status" class="flashcards-status" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="flashcards-panel">
+            <h2>Create your own deck</h2>
+            <p>Write your own question and answer pairs. You can add as many cards as you need before saving.</p>
+            <div class="flashcards-field"><label for="flashcards-manual-title">Deck title</label><input id="flashcards-manual-title" maxlength="100" placeholder="e.g. Key definitions"></div>
+            <div class="flashcards-manual-grid">
+              <div class="flashcards-field"><label for="flashcards-manual-front">Front · Question or term</label><textarea id="flashcards-manual-front" maxlength="400" placeholder="What is atomic radius?"></textarea></div>
+              <div class="flashcards-field"><label for="flashcards-manual-back">Back · Answer</label><textarea id="flashcards-manual-back" maxlength="400" placeholder="A measure of the size of an atom…"></textarea></div>
+            </div>
+            <div class="flashcards-actions">
+              <button type="button" class="btn btn-secondary" id="flashcards-add-manual">＋ Add card</button>
+              <button type="button" class="btn btn-primary" id="flashcards-save-manual">Save manual deck</button>
+            </div>
+            <div id="flashcards-manual-list" class="flashcards-manual-list"></div>
+            <div id="flashcards-manual-status" class="flashcards-status" role="status" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="flashcards-decks-heading"><h2>Your study decks</h2><button type="button" class="btn btn-secondary btn-small" id="flashcards-refresh">Refresh</button></div>
+        <div id="flashcards-deck-list" class="flashcards-deck-grid"><div class="flashcards-empty">Loading your saved decks…</div></div>
+
+        <section id="flashcards-study" class="flashcards-panel flashcards-study hidden">
+          <div class="flashcards-study-top">
+            <div><h2 id="flashcards-study-title">Study deck</h2><p id="flashcards-study-subtitle">Tap the card to reveal the answer.</p></div>
+            <div class="flashcards-actions" style="margin:0"><button type="button" class="btn btn-secondary btn-small" id="flashcards-shuffle">Shuffle</button><button type="button" class="btn btn-secondary btn-small" id="flashcards-close-study">Close</button></div>
+          </div>
+          <div class="flashcard-progress"><span id="flashcards-progress-bar" style="width:0%"></span></div>
+          <div class="flashcard-stage">
+            <button type="button" class="flashcard-flip" id="flashcards-flip" aria-label="Flip flashcard">
+              <span class="flashcard-inner">
+                <span class="flashcard-face front"><small>QUESTION</small><strong id="flashcards-front"></strong><span>Tap to reveal answer ↻</span></span>
+                <span class="flashcard-face back"><small>ANSWER</small><strong id="flashcards-back"></strong><span>Tap to return to question</span></span>
+              </span>
+            </button>
+          </div>
+          <div class="flashcards-study-controls">
+            <button type="button" class="btn btn-secondary" id="flashcards-previous">← Previous</button>
+            <span class="flashcards-study-meta"><strong id="flashcards-card-position">1 / 10</strong></span>
+            <button type="button" class="btn btn-secondary" id="flashcards-next">Next →</button>
+          </div>
+          <div class="flashcards-study-controls">
+            <button type="button" class="btn btn-danger" id="flashcards-missed">↻ Study again</button>
+            <button type="button" class="btn btn-success" id="flashcards-known">✓ I know this</button>
+          </div>
+          <div class="flashcards-study-meta"><span><strong id="flashcards-known-count">0</strong> known</span><span><strong id="flashcards-missed-count">0</strong> to review</span></div>
+        </section>
       </section>
 
       <!-- STUDENT PALETTE CUSTOMIZATION -->
@@ -3556,7 +3707,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "announcements", "library", "customize"];
+      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "announcements", "library", "flashcards", "customize"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -3579,6 +3730,7 @@
         achievements: "Achievements & avatars",
         announcements: "Announcements",
         library: "Resource library",
+        flashcards: "Flashcards",
         customize: "Customize"
       };
 
@@ -5091,7 +5243,8 @@
           ['learning activity', loadRemoteActivity()],
           ['quiz progress', loadQuizProgress()],
           ['revision records', loadRevisionData()],
-          ['achievements', loadAchievements()]
+          ['achievements', loadAchievements()],
+          ['flashcard decks', loadFlashcardDecks()]
         ];
         await Promise.all(startupTasks.map(async ([label, task]) => {
           try {
@@ -5124,6 +5277,167 @@
         $('#retry-portal')?.addEventListener('click', () => location.reload());
       }
     }
+
+
+    // FLASHCARDS — private student decks, AI generation and active recall
+    let flashcardDecks = [];
+    let manualFlashcardCards = [];
+    let activeFlashcardDeck = null;
+    let activeFlashcardCards = [];
+    let activeFlashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardKnown = new Set();
+    let flashcardMissed = new Set();
+
+    function flashcardSubject() { return Number(profile?.grade) === 9 ? "biology" : "chemistry"; }
+    function setFlashcardStatus(id, message, type="") {
+      const el = $("#"+id); if (!el) return;
+      el.textContent = message; el.className = "flashcards-status"+(type ? " "+type : "");
+    }
+    function renderFlashcardResourceOptions() {
+      const select=$("#flashcards-resource"); if(!select) return;
+      const eligible=(resources||[]).filter(r=>["pptx","pdf","txt"].includes(getFileExtension(r)));
+      select.innerHTML='<option value="">No lesson selected — use topic only</option>'+eligible.map(r=>'<option value="'+escapeHTML(r.id)+'">'+escapeHTML(r.title)+' · '+getFileExtension(r).toUpperCase()+'</option>').join("");
+    }
+    async function loadFlashcardDecks() {
+      const {data,error}=await supabase.from("student_flashcard_decks")
+        .select("id,title,topic,source_title,source_type,cards,created_at,updated_at")
+        .eq("student_id",currentUser.id).order("updated_at",{ascending:false});
+      if(error) throw error;
+      flashcardDecks=data||[];
+      renderFlashcardDecks();
+      renderFlashcardResourceOptions();
+    }
+    function renderFlashcardDecks() {
+      const host=$("#flashcards-deck-list"); if(!host)return;
+      $("#flashcards-total-decks").textContent=flashcardDecks.length;
+      if(!flashcardDecks.length){host.innerHTML='<div class="flashcards-empty" style="grid-column:1/-1">No decks yet. Generate your first deck from a lesson or create one manually.</div>';return;}
+      host.innerHTML=flashcardDecks.map(deck=>{
+        const cards=Array.isArray(deck.cards)?deck.cards:[];
+        return '<article class="flashcards-deck-card"><span class="deck-tag">'+escapeHTML(deck.source_type||"Manual")+'</span><h3>'+escapeHTML(deck.title)+'</h3><p>'+escapeHTML(deck.topic||deck.source_title||"Personal study deck")+'</p><footer><span>'+cards.length+' cards</span><button class="btn btn-primary btn-small" data-study-deck="'+escapeHTML(deck.id)+'">Study deck →</button></footer></article>';
+      }).join("");
+    }
+    async function saveFlashcardDeck(title,topic,cards,sourceTitle="",sourceType="manual") {
+      const cleanCards=cards.map(c=>({front:String(c.front||"").trim(),back:String(c.back||"").trim()})).filter(c=>c.front&&c.back);
+      if(!cleanCards.length) throw new Error("Add at least one complete flashcard.");
+      if(cleanCards.length>100) throw new Error("A deck can contain up to 100 cards.");
+      const payload={student_id:currentUser.id,grade:Number(profile.grade),subject:flashcardSubject(),title:title.trim().slice(0,100),topic:(topic||"").trim().slice(0,140)||null,source_title:sourceTitle||null,source_type:sourceType,cards:cleanCards};
+      const {data,error}=await supabase.from("student_flashcard_decks").insert(payload).select("id").single();
+      if(error) throw error;
+      await loadFlashcardDecks();
+      return data.id;
+    }
+    function openFlashcardDeck(id) {
+      const deck=flashcardDecks.find(d=>String(d.id)===String(id)); if(!deck)return;
+      const cards=Array.isArray(deck.cards)?deck.cards:[];
+      if(!cards.length){showToast("This deck has no cards yet.");return;}
+      activeFlashcardDeck=deck;activeFlashcardCards=cards.map((c,i)=>({...c,_original:i}));
+      activeFlashcardIndex=0;flashcardFlipped=false;flashcardKnown=new Set();flashcardMissed=new Set();
+      $("#flashcards-study").classList.remove("hidden");
+      $("#flashcards-study-title").textContent=deck.title;
+      $("#flashcards-study-subtitle").textContent=(deck.topic||"Your saved study deck")+" · Tap a card to flip it";
+      renderActiveFlashcard();
+      $("#flashcards-study").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function renderActiveFlashcard() {
+      const card=activeFlashcardCards[activeFlashcardIndex];if(!card)return;
+      $("#flashcards-front").textContent=card.front;$("#flashcards-back").textContent=card.back;
+      $("#flashcards-flip").classList.toggle("is-flipped",flashcardFlipped);
+      $("#flashcards-card-position").textContent=(activeFlashcardIndex+1)+" / "+activeFlashcardCards.length;
+      $("#flashcards-progress-bar").style.width=((activeFlashcardIndex+1)/activeFlashcardCards.length*100)+"%";
+      $("#flashcards-known-count").textContent=flashcardKnown.size;
+      $("#flashcards-missed-count").textContent=flashcardMissed.size;
+      $("#flashcards-previous").disabled=activeFlashcardIndex===0;
+      $("#flashcards-next").disabled=activeFlashcardIndex===activeFlashcardCards.length-1;
+    }
+    function moveFlashcard(delta) {
+      activeFlashcardIndex=Math.max(0,Math.min(activeFlashcardCards.length-1,activeFlashcardIndex+delta));
+      flashcardFlipped=false;renderActiveFlashcard();
+    }
+    function addManualFlashcard() {
+      const front=$("#flashcards-manual-front").value.trim(),back=$("#flashcards-manual-back").value.trim();
+      if(!front||!back){setFlashcardStatus("flashcards-manual-status","Add both a front and a back before adding the card.","error");return;}
+      if(manualFlashcardCards.length>=100){setFlashcardStatus("flashcards-manual-status","A deck can contain up to 100 cards.","error");return;}
+      manualFlashcardCards.push({front,back});$("#flashcards-manual-front").value="";$("#flashcards-manual-back").value="";
+      renderManualFlashcardList();setFlashcardStatus("flashcards-manual-status",manualFlashcardCards.length+" cards ready to save.","success");
+    }
+    function renderManualFlashcardList() {
+      const host=$("#flashcards-manual-list");
+      host.innerHTML=manualFlashcardCards.map((c,i)=>'<div class="flashcards-manual-item"><span><strong>'+(i+1)+'.</strong> '+escapeHTML(c.front)+' <span style="opacity:.65">→ '+escapeHTML(c.back)+'</span></span><button type="button" data-remove-manual="'+i+'" aria-label="Remove card">Remove</button></div>').join("");
+    }
+    async function extractFlashcardSource(file) {
+      const ext=(file.name.split(".").pop()||"").toLowerCase();
+      if(ext==="txt") return await file.text();
+      if(ext==="pptx") {
+        if(!window.JSZip) throw new Error("The PowerPoint text reader did not load. Refresh and try again.");
+        const zip=await JSZip.loadAsync(file);const slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)?.[1])-Number(b.match(/slide(\d+)/i)?.[1]));
+        const parts=[];
+        for(const name of slides){const xml=await zip.files[name].async("text");const doc=new DOMParser().parseFromString(xml,"application/xml");const texts=[...doc.getElementsByTagName("a:t")].map(n=>n.textContent.trim()).filter(Boolean);if(texts.length)parts.push(texts.join(" "));}
+        return parts.join("\n");
+      }
+      if(ext==="pdf") {
+        if(!window.pdfjsLib) throw new Error("The PDF reader did not load. Refresh and try again.");
+        pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const bytes=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:bytes}).promise,parts=[];
+        for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),content=await page.getTextContent();parts.push(content.items.map(x=>x.str).join(" "));}
+        return parts.join("\n");
+      }
+      throw new Error("Please use a PPTX, PDF or TXT file.");
+    }
+    async function generateFlashcards() {
+      const button=$("#flashcards-generate"),topic=$("#flashcards-topic").value.trim(),selectedId=$("#flashcards-resource").value,file=$("#flashcards-file").files[0];
+      if(!topic&&!selectedId&&!file){setFlashcardStatus("flashcards-ai-status","Enter a topic, choose a lesson, or upload a file first.","error");return;}
+      button.disabled=true;button.textContent="Generating…";setFlashcardStatus("flashcards-ai-status","Preparing lesson content for the AI…");
+      try {
+        let sourceText="",sourceTitle="";
+        if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
+        else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceFile=new File([blob],resource.file_name||resource.title);sourceText=await extractFlashcardSource(sourceFile);}
+        if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
+        if(sourceText.length>55000)sourceText=sourceText.slice(0,55000);
+        const {data:sessionData}=await supabase.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");
+        const response=await fetch("/api/flashcards-generate",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value)})});
+        const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Flashcard generation failed.");
+        const title=(topic||data.title||sourceTitle.replace(/\.[^.]+$/,"")||"Lesson flashcards").slice(0,100);
+        const deckId=await saveFlashcardDeck(data.title||title,topic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic");
+        setFlashcardStatus("flashcards-ai-status","Created and saved "+data.cards.length+" flashcards. Your deck is ready below.","success");
+        $("#flashcards-topic").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";$("#flashcards-resource").value="";
+        openFlashcardDeck(deckId);
+      } catch(error){console.error("Flashcard generation:",error);setFlashcardStatus("flashcards-ai-status",error.message||"Could not generate flashcards.","error");}
+      finally{button.disabled=false;button.textContent="✦ Generate flashcards";}
+    }
+    async function saveManualFlashcardDeck() {
+      const title=$("#flashcards-manual-title").value.trim();
+      if(!title){setFlashcardStatus("flashcards-manual-status","Give your deck a title first.","error");return;}
+      if(!manualFlashcardCards.length){setFlashcardStatus("flashcards-manual-status","Add at least one card before saving.","error");return;}
+      const button=$("#flashcards-save-manual");button.disabled=true;
+      try{const id=await saveFlashcardDeck(title,title,manualFlashcardCards,"","Manual");manualFlashcardCards=[];$("#flashcards-manual-title").value="";renderManualFlashcardList();setFlashcardStatus("flashcards-manual-status","Your deck has been saved.","success");openFlashcardDeck(id);}
+      catch(error){setFlashcardStatus("flashcards-manual-status",error.message||"Could not save deck.","error");}
+      finally{button.disabled=false;}
+    }
+    async function deleteFlashcardDeck(id) {
+      if(!confirm("Delete this flashcard deck? This cannot be undone."))return;
+      const {error}=await supabase.from("student_flashcard_decks").delete().eq("id",id).eq("student_id",currentUser.id);
+      if(error){showToast(error.message||"Could not delete deck.");return;}
+      flashcardDecks=flashcardDecks.filter(d=>String(d.id)!==String(id));renderFlashcardDecks();$("#flashcards-study").classList.add("hidden");showToast("Deck deleted.");
+    }
+    function bindFlashcardEvents() {
+      $("#flashcards-generate").addEventListener("click",generateFlashcards);
+      $("#flashcards-clear-source").addEventListener("click",()=>{$("#flashcards-resource").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";});
+      $("#flashcards-file").addEventListener("change",e=>{$("#flashcards-file-name").textContent=e.target.files[0]?.name||"PPTX, PDF or TXT";});
+      $("#flashcards-add-manual").addEventListener("click",addManualFlashcard);
+      $("#flashcards-save-manual").addEventListener("click",saveManualFlashcardDeck);
+      $("#flashcards-manual-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-manual]");if(b){manualFlashcardCards.splice(Number(b.dataset.removeManual),1);renderManualFlashcardList();setFlashcardStatus("flashcards-manual-status",manualFlashcardCards.length+" cards ready to save.");}});
+      $("#flashcards-deck-list").addEventListener("click",e=>{const b=e.target.closest("[data-study-deck]");if(b)openFlashcardDeck(b.dataset.studyDeck);});
+      $("#flashcards-refresh").addEventListener("click",()=>loadFlashcardDecks().catch(e=>showToast(e.message)));
+      $("#flashcards-flip").addEventListener("click",()=>{flashcardFlipped=!flashcardFlipped;renderActiveFlashcard();});
+      $("#flashcards-previous").addEventListener("click",()=>moveFlashcard(-1));
+      $("#flashcards-next").addEventListener("click",()=>moveFlashcard(1));
+      $("#flashcards-close-study").addEventListener("click",()=>$("#flashcards-study").classList.add("hidden"));
+      $("#flashcards-shuffle").addEventListener("click",()=>{for(let i=activeFlashcardCards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[activeFlashcardCards[i],activeFlashcardCards[j]]=[activeFlashcardCards[j],activeFlashcardCards[i]];}activeFlashcardIndex=0;flashcardFlipped=false;renderActiveFlashcard();});
+      $("#flashcards-known").addEventListener("click",()=>{flashcardKnown.add(activeFlashcardCards[activeFlashcardIndex]._original);flashcardMissed.delete(activeFlashcardCards[activeFlashcardIndex]._original);if(activeFlashcardIndex<activeFlashcardCards.length-1)moveFlashcard(1);else renderActiveFlashcard();});
+      $("#flashcards-missed").addEventListener("click",()=>{flashcardMissed.add(activeFlashcardCards[activeFlashcardIndex]._original);flashcardKnown.delete(activeFlashcardCards[activeFlashcardIndex]._original);if(activeFlashcardIndex<activeFlashcardCards.length-1)moveFlashcard(1);else renderActiveFlashcard();});
+    }
+    bindFlashcardEvents();
 
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
