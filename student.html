@@ -4766,24 +4766,38 @@
 
     async function loadRevisionData() {
       revisionTablesReady = true;
-      const [mistakesResult, masteryResult] = await Promise.all([
+      const [mistakesResult, masteryResult, flashcardReviewsResult] = await Promise.all([
         supabase.from('student_mistakes')
           .select('id,quiz_id,question_id,question_prompt,question_type,question_options,topic,student_answer,correct_answer,explanation,occurrence_count,first_missed_at,last_missed_at,understood_at')
           .eq('student_id', currentUser.id).order('last_missed_at', { ascending: false }),
         supabase.from('student_topic_mastery')
           .select('id,subject,topic,questions_attempted,questions_correct,mastery_percent,last_practised_at,mastered_at')
-          .eq('student_id', currentUser.id).order('subject').order('topic')
+          .eq('student_id', currentUser.id).order('subject').order('topic'),
+        supabase.from('student_flashcard_reviews')
+          .select('id,deck_id,deck_title,card_front,card_back,topic,occurrence_count,first_marked_at,last_marked_at,understood_at')
+          .eq('student_id', currentUser.id).order('last_marked_at', { ascending: false })
       ]);
-      if (mistakesResult.error || masteryResult.error) {
+      if (mistakesResult.error || masteryResult.error || flashcardReviewsResult.error) {
         revisionTablesReady = false;
-        const issue = mistakesResult.error || masteryResult.error;
+        const issue = mistakesResult.error || masteryResult.error || flashcardReviewsResult.error;
         console.warn('Revision tables are not available yet:', issue.message);
         studentMistakes = [];
         topicMastery = [];
         renderRevisionData();
         return;
       }
-      studentMistakes = mistakesResult.data || [];
+      const quizMistakes = mistakesResult.data || [];
+      const flashcardMistakes = (flashcardReviewsResult.data || []).map(item => ({
+        id: item.id, source_type: 'flashcard', deck_id: item.deck_id,
+        quiz_id: null, question_id: null, question_prompt: item.card_front,
+        question_type: 'flashcard', question_options: null, topic: item.topic || item.deck_title || 'Flashcards',
+        student_answer: 'Marked for review during flashcard study',
+        correct_answer: item.card_back, explanation: 'This card was marked “Study again” in your Flashcards deck.',
+        occurrence_count: item.occurrence_count || 1,
+        first_missed_at: item.first_marked_at, last_missed_at: item.last_marked_at,
+        understood_at: item.understood_at
+      }));
+      studentMistakes = [...quizMistakes, ...flashcardMistakes].sort((a,b) => new Date(b.last_missed_at || 0) - new Date(a.last_missed_at || 0));
       topicMastery = masteryResult.data || [];
       renderRevisionData();
     }
@@ -4855,10 +4869,17 @@
 
     async function markMistakeUnderstood(mistakeId) {
       try {
-        const { data, error } = await supabase.rpc('mark_mistake_understood', { p_mistake_id: mistakeId });
-        if (error) throw error;
-        if (data !== true) throw new Error('This notebook entry could not be updated.');
         const row = studentMistakes.find(item => String(item.id) === String(mistakeId));
+        if (row?.source_type === 'flashcard') {
+          const { error } = await supabase.from('student_flashcard_reviews')
+            .update({ understood_at: new Date().toISOString() })
+            .eq('id', mistakeId).eq('student_id', currentUser.id);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabase.rpc('mark_mistake_understood', { p_mistake_id: mistakeId });
+          if (error) throw error;
+          if (data !== true) throw new Error('This notebook entry could not be updated.');
+        }
         if (row) row.understood_at = new Date().toISOString();
         renderMistakes();
         showToast('Marked as understood. Keep up the good work!');
@@ -5458,7 +5479,28 @@
       $("#flashcards-close-study").addEventListener("click",()=>$("#flashcards-study").classList.add("hidden"));
       $("#flashcards-shuffle").addEventListener("click",()=>{for(let i=activeFlashcardCards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[activeFlashcardCards[i],activeFlashcardCards[j]]=[activeFlashcardCards[j],activeFlashcardCards[i]];}activeFlashcardIndex=0;flashcardFlipped=false;renderActiveFlashcard();});
       $("#flashcards-known").addEventListener("click",()=>{flashcardKnown.add(activeFlashcardCards[activeFlashcardIndex]._original);flashcardMissed.delete(activeFlashcardCards[activeFlashcardIndex]._original);if(activeFlashcardIndex<activeFlashcardCards.length-1)moveFlashcard(1);else renderActiveFlashcard();});
-      $("#flashcards-missed").addEventListener("click",()=>{flashcardMissed.add(activeFlashcardCards[activeFlashcardIndex]._original);flashcardKnown.delete(activeFlashcardCards[activeFlashcardIndex]._original);if(activeFlashcardIndex<activeFlashcardCards.length-1)moveFlashcard(1);else renderActiveFlashcard();});
+      $("#flashcards-missed").addEventListener("click",async()=>{
+      const card=activeFlashcardCards[activeFlashcardIndex];
+      if(!card||!activeFlashcardDeck)return;
+      flashcardMissed.add(card._original);flashcardKnown.delete(card._original);
+      const button=$("#flashcards-missed");button.disabled=true;
+      try {
+        const {error}=await supabase.rpc("save_flashcard_for_review",{
+          p_deck_id:activeFlashcardDeck.id,
+          p_deck_title:activeFlashcardDeck.title,
+          p_card_front:String(card.front||""),
+          p_card_back:String(card.back||""),
+          p_topic:activeFlashcardDeck.topic||activeFlashcardDeck.title
+        });
+        if(error)throw error;
+        await loadRevisionData();
+        showToast("Added to My Revision → My Mistakes → Needs review.");
+      } catch(error) {
+        console.error("Could not save flashcard for revision:",error);
+        showToast("Could not save this card for review. Please try again.");
+      } finally {button.disabled=false;}
+      if(activeFlashcardIndex<activeFlashcardCards.length-1)moveFlashcard(1);else renderActiveFlashcard();
+    });
     }
     bindFlashcardEvents();
 
