@@ -89,9 +89,11 @@ declare
 begin
   if p_student_id is null then return; end if;
 
-  select coalesce(x.total_xp,0) into v_xp
-  from public.student_xp_accounts x
-  where x.student_id=p_student_id;
+  select coalesce((
+    select x.total_xp
+    from public.student_xp_accounts x
+    where x.student_id=p_student_id
+  ),0) into v_xp;
 
   for v_rank in
     select d.slug,d.threshold
