@@ -33,7 +33,7 @@ milestones as (
   from families f cross join generate_series(1,42) n
 )
 insert into public.achievement_definitions
-  (slug,name,description,category,difficulty,condition_type,threshold,reward_skin_tier)
+  (slug,name,description,category,difficulty,condition_type,threshold,reward_skin_tier,grade_scope)
 select
   metric || '_' || lpad(n::text,2,'0'),
   title || ' ' || threshold,
@@ -45,7 +45,10 @@ select
        else 'legendary' end,
   metric,
   threshold,
-  null
+  null,
+  case when metric in ('biology_questions','biology_correct') then '9'
+       when metric in ('chemistry_questions','chemistry_correct') then '11'
+       else 'shared' end
 from milestones
 on conflict (slug) do update set
   name=excluded.name,
@@ -53,7 +56,8 @@ on conflict (slug) do update set
   category=excluded.category,
   difficulty=excluded.difficulty,
   condition_type=excluded.condition_type,
-  threshold=excluded.threshold;
+  threshold=excluded.threshold,
+  grade_scope=excluded.grade_scope;
 
 create index if not exists student_question_result_events_student_metric_idx
   on public.student_question_result_events(student_id, subject, created_at);
