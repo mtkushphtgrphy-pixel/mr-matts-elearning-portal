@@ -2871,16 +2871,16 @@
           <p>Every practice question and completed exam helps you make progress. Earn badges and unlock character outfits as you learn.</p>
         </div>
         <div class="panel" style="margin-bottom:17px">
-          <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2><p class="progress-note">Equip one of the four hero characters or unlock achievement mini avatars as you progress.</p></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
+          <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2><p class="progress-note">Choose from the 17-character collection, select a male or female variant, and unlock characters as you progress.</p></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
           <div class="avatar-tier-guide">
-            <span><b>BASIC</b> 0 XP</span><span><b>BRONZE</b> 25,000 XP</span><span><b>SILVER</b> 80,000 XP</span><span><b>GOLD</b> 240,000 XP</span>
+            <span><b>BASIC</b> 0 XP</span><span><b>BRONZE</b> 7,500 XP</span><span><b>SILVER</b> 25,000 XP</span><span><b>GOLD</b> 50,000 XP</span><span><b>PLATINUM</b> 80,000 XP</span><span><b>DIAMOND</b> 110,000 XP</span><span><b>ELITE</b> 150,000 XP</span><span><b>MYTHICAL</b> 240,000 XP</span>
           </div>
           <div class="avatar-showcase" id="avatar-3d-showcase">
             <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">3D character preview</strong><span>Interactive · Drag to rotate · Scroll to zoom</span></div>
             <div class="avatar-showcase-stage" data-avatar-canvas><div class="avatar-showcase-status" data-avatar-status>3D preview loads when you open this collection.</div></div>
           </div>
           <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
-          <p class="progress-note">Outfits are unlocked by lifetime XP: Bronze at Silver rank (25,000 XP), Silver at Platinum rank (80,000 XP), and Gold at Mythical rank (240,000 XP). Rank titles progress through Bronze, Silver, Gold, Platinum, Diamond, Elite and Mythical.</p>
+          <p class="progress-note">Outfit rewards follow the eight-rank system: Bronze at 7,500 XP, Silver at 25,000 XP, and Gold at 50,000 XP. Higher ranks are Platinum (80,000), Diamond (110,000), Elite (150,000), and Mythical (240,000 XP).</p>
         </div>
         <div class="panel">
           <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore more than 500 milestones across revision, mastery, exams and consistency.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
@@ -4725,7 +4725,7 @@
       const equippedSlug = selectedAvatar?.selected_character_slug || avatarCharacters.find(c => c.is_default)?.slug || avatarCharacters[0]?.slug;
       const equippedSkin = selectedAvatar?.selected_skin_slug;
       const skin = avatarSkins.find(x => x.slug === equippedSkin);
-      showAvatarPreview(equippedSlug, skin?.tier || "base");
+      showAvatarPreview(equippedSlug, skin?.tier || "base", selectedAvatar?.selected_variant_slug || null);
     }
 
     async function loadAchievements() {
