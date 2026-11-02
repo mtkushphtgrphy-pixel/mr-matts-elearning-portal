@@ -39,6 +39,63 @@ on conflict (slug) do update set
   display_order=excluded.display_order, is_default=false,
   unlock_achievement_slug=excluded.unlock_achievement_slug, is_active=true;
 
+-- Each mini avatar has a starter look plus the three XP-ranked outfit tiers.
+insert into public.avatar_skins
+  (slug,character_slug,name,tier,description,asset_path,unlock_achievement_slug,display_order,is_active)
+select
+  c.slug || '_' || t.tier,
+  c.slug,
+  t.name,
+  t.tier,
+  t.description,
+  '',
+  t.achievement_slug,
+  t.display_order,
+  true
+from public.avatar_characters c
+cross join (values
+  ('base','Signature Look','The original mini-avatar look.',null::text,0),
+  ('bronze','Bronze Outfit','Unlocked at 25,000 XP (Silver rank).','xp_rank_silver_outfit',1),
+  ('silver','Silver Outfit','Unlocked at 80,000 XP (Platinum rank).','xp_rank_platinum_outfit',2),
+  ('gold','Gold Outfit','Unlocked at 240,000 XP (Mythical rank).','xp_rank_mythical_outfit',3)
+) as t(tier,name,description,achievement_slug,display_order)
+where c.slug in ('botanist','astronaut','phoenix')
+on conflict (slug) do update set
+  name=excluded.name,tier=excluded.tier,description=excluded.description,
+  asset_path=excluded.asset_path,unlock_achievement_slug=excluded.unlock_achievement_slug,
+  display_order=excluded.display_order,is_active=true;
+
+-- A newly unlocked character receives its starter skin immediately.
+create or replace function public.grant_character_base_skin()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.student_unlocked_skins(student_id,skin_slug,source_achievement_slug)
+  select new.student_id,s.slug,new.source_achievement_slug
+  from public.avatar_skins s
+  where s.character_slug=new.character_slug and s.tier='base' and s.is_active=true
+  on conflict (student_id,skin_slug) do nothing;
+  return new;
+end;
+$;
+
+revoke all on function public.grant_character_base_skin() from public,anon,authenticated;
+drop trigger if exists trg_grant_character_base_skin on public.student_unlocked_characters;
+create trigger trg_grant_character_base_skin
+after insert on public.student_unlocked_characters
+for each row execute function public.grant_character_base_skin();
+
+-- Backfill base skins for any mini avatars already unlocked before this migration.
+insert into public.student_unlocked_skins(student_id,skin_slug,source_achievement_slug)
+select uc.student_id,s.slug,uc.source_achievement_slug
+from public.student_unlocked_characters uc
+join public.avatar_skins s on s.character_slug=uc.character_slug
+where s.tier='base' and s.is_active=true
+on conflict (student_id,skin_slug) do nothing;
+
 create or replace function public.award_achievement_xp()
 returns trigger
 language plpgsql
