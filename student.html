@@ -2310,6 +2310,29 @@
     body.dark-mode textarea::placeholder { color:#9DAABD; opacity:1; }
     body.dark-mode .customize-panel,
     body.dark-mode .palette-preview-card { color:var(--text); }
+
+    /* Expanded student-controlled surface palette */
+    .surface-customizer{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
+    .surface-customizer-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .surface-customizer-heading h3{margin:0 0 5px;color:var(--text);font-size:16px}
+    .surface-customizer-heading p,.surface-customizer-note{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+    .palette-mode-switch{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+    .palette-mode-button{padding:8px 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:800;cursor:pointer}
+    .palette-mode-button.active{background:var(--primary);color:var(--primary-contrast)}
+    .surface-palette-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .surface-color-control{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
+    .surface-color-copy{display:grid;gap:3px;min-width:0}
+    .surface-color-copy strong{font-size:12px;color:var(--text)}
+    .surface-color-copy small{font-size:10px;line-height:1.4;color:var(--muted)}
+    .surface-color-inputs{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+    .surface-color-inputs input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+    .surface-color-inputs input[type=text]{width:88px;max-width:24vw;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--text);font:700 11px ui-monospace,monospace}
+    .surface-customizer-note{margin-top:12px}
+    body.dark-mode .surface-customizer{background:var(--surface-soft);border-color:var(--line)}
+    body.dark-mode .surface-color-control{background:var(--surface);border-color:var(--line)}
+    body.dark-mode .surface-color-copy strong{color:var(--text)}
+    body.dark-mode .surface-color-copy small,body.dark-mode .surface-customizer-heading p,body.dark-mode .surface-customizer-note{color:var(--muted)}
+    @media(max-width:680px){.surface-palette-grid{grid-template-columns:1fr}.surface-color-control{align-items:flex-start}.surface-customizer{padding:15px}}
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -2849,6 +2872,18 @@
               </div>
             </label>
           </div>
+
+          <section class="surface-customizer">
+            <div class="surface-customizer-heading">
+              <div><h3>Fine-tune every surface</h3><p>Control backgrounds, cards, text and borders independently. Light and dark themes have separate settings.</p></div>
+              <div class="palette-mode-switch" role="group" aria-label="Choose appearance to customize">
+                <button type="button" class="palette-mode-button active" data-palette-mode="light" aria-pressed="true">☀ Light mode</button>
+                <button type="button" class="palette-mode-button" data-palette-mode="dark" aria-pressed="false">☾ Dark mode</button>
+              </div>
+            </div>
+            <div id="surface-palette-controls" class="surface-palette-grid"></div>
+            <p class="surface-customizer-note">These settings affect the active appearance only. Your other mode keeps its own colours.</p>
+          </section>
 
           <div class="palette-preview-wrap">
             <div class="palette-preview-heading">
@@ -3853,50 +3888,92 @@
       return luminance>.42 ? "#172033" : "#FFFFFF";
     }
 
+    let advancedPaletteOverrides = { light: {}, dark: {} };
+    let activePaletteEditorMode = "light";
+
+    function defaultSurfacePalette(grade, mode) {
+      const biology=grade===9;
+      if(mode==="dark") return {
+        page: biology?"#111B15":"#111322",
+        surface: biology?"#19261E":"#1A1E32",
+        surfaceSoft: biology?"#202F25":"#222741",
+        text:"#F3F6FC",
+        muted:"#C0CAD8",
+        line:biology?"#34463A":"#373C59"
+      };
+      return {
+        page:biology?"#F1F3ED":"#F1F2F8",
+        surface:"#FFFFFF",
+        surfaceSoft:biology?"#F7F7F0":"#F8F8FC",
+        text:biology?"#26372C":"#252943",
+        muted:biology?"#718075":"#747A91",
+        line:biology?"#E3E8DF":"#E4E6F0"
+      };
+    }
+
+    const SURFACE_ROLES = [
+      {key:"page",label:"Page background",description:"The main canvas behind the dashboard"},
+      {key:"surface",label:"Cards & panels",description:"Cards, panels, sidebar and modal surfaces"},
+      {key:"surfaceSoft",label:"Soft surfaces",description:"Input fields, subtle tiles and secondary areas"},
+      {key:"text",label:"Main text",description:"Headings and primary readable content"},
+      {key:"muted",label:"Secondary text",description:"Descriptions, hints and supporting labels"},
+      {key:"line",label:"Borders & dividers",description:"Card outlines, separators and input borders"}
+    ];
+
+    function renderSurfacePaletteControls() {
+      const host=$("#surface-palette-controls");
+      if(!host) return;
+      const grade=Number(profile?.grade)===9?9:11;
+      const defaults=defaultSurfacePalette(grade,activePaletteEditorMode);
+      const values={...defaults,...(advancedPaletteOverrides[activePaletteEditorMode]||{})};
+      host.innerHTML=SURFACE_ROLES.map(role=>{
+        const value=normalizeHex(values[role.key],defaults[role.key]);
+        return `<label class="surface-color-control">
+          <span class="surface-color-copy"><strong>${role.label}</strong><small>${role.description}</small></span>
+          <span class="surface-color-inputs">
+            <input type="color" data-surface-role="${role.key}" value="${value}" aria-label="${role.label} colour">
+            <input type="text" data-surface-hex="${role.key}" value="${value}" maxlength="7" spellcheck="false" aria-label="${role.label} HEX value">
+          </span>
+        </label>`;
+      }).join("");
+      document.querySelectorAll("[data-palette-mode]").forEach(button=>{
+        const active=button.dataset.paletteMode===activePaletteEditorMode;
+        button.classList.toggle("active",active);
+        button.setAttribute("aria-pressed",String(active));
+      });
+    }
+
     function applyPalette(primary, secondary) {
       const grade=Number(profile?.grade)===9?9:11;
       const p=normalizeHex(primary,DEFAULT_PALETTES[grade].primary);
       const a=normalizeHex(secondary,DEFAULT_PALETTES[grade].secondary);
-      const dark=document.body.classList.contains("dark-mode");
+      const mode=document.body.classList.contains("dark-mode")?"dark":"light";
+      const dark=mode==="dark";
       const style=document.body.style;
-      // Build the whole design-token set from the student's two chosen colours.
-      // Dark mode uses deep tinted surfaces rather than the pale tints that
-      // previously made labels and card text difficult to read.
-      const pageBase=dark?(grade===9?"#111B15":"#111322"):(grade===9?"#F1F3ED":"#F1F2F8");
-      const surfaceBase=dark?(grade===9?"#19261E":"#1A1E32"):"#FFFFFF";
-      const softBase=dark?(grade===9?"#202F25":"#222741"):(grade===9?"#F7F7F0":"#F8F8FC");
-      const page=dark
-        ? "color-mix(in srgb, "+p+" 5%, "+pageBase+")"
-        : "color-mix(in srgb, "+p+" 3%, "+pageBase+")";
-      const surface=dark
-        ? "color-mix(in srgb, "+p+" 7%, "+surfaceBase+")"
-        : "color-mix(in srgb, "+p+" 2%, "+surfaceBase+")";
-      const soft=dark
-        ? "color-mix(in srgb, "+a+" 9%, "+softBase+")"
-        : "color-mix(in srgb, "+a+" 5%, "+softBase+")";
+      const defaults=defaultSurfacePalette(grade,mode);
+      const overrides=advancedPaletteOverrides[mode]||{};
+      const surfaces={...defaults,...overrides};
+      Object.entries(surfaces).forEach(([key,value])=>{
+        const cssKey=key==="surfaceSoft"?"--surface-soft":"--"+key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase());
+        style.setProperty(cssKey,normalizeHex(value,defaults[key]));
+      });
       const primarySoft=dark
-        ? "color-mix(in srgb, "+p+" 25%, "+soft+")"
+        ? "color-mix(in srgb, "+p+" 25%, "+surfaces.surfaceSoft+")"
         : "color-mix(in srgb, "+p+" 15%, #FFFFFF)";
       const accentSoft=dark
-        ? "color-mix(in srgb, "+a+" 23%, "+soft+")"
+        ? "color-mix(in srgb, "+a+" 23%, "+surfaces.surfaceSoft+")"
         : "color-mix(in srgb, "+a+" 17%, #FFFFFF)";
       const successSoft=dark
-        ? "color-mix(in srgb, "+a+" 17%, "+soft+")"
+        ? "color-mix(in srgb, "+a+" 17%, "+surfaces.surfaceSoft+")"
         : "color-mix(in srgb, "+a+" 13%, #FFFFFF)";
-      style.setProperty("--page",page);
-      style.setProperty("--surface",surface);
-      style.setProperty("--surface-soft",soft);
-      style.setProperty("--text",dark?"#F3F6FC":(grade===9?"#26372C":"#252943"));
-      style.setProperty("--muted",dark?"#C0CAD8":(grade===9?"#718075":"#747A91"));
-      style.setProperty("--line",dark?"color-mix(in srgb, "+a+" 18%, #465064)":"color-mix(in srgb, "+p+" 12%, #E4E7EF)");
       style.setProperty("--primary",p);
-      style.setProperty("--primary-dark",readableOn(primarySoft));
+      style.setProperty("--primary-dark",dark?"color-mix(in srgb, "+p+" 72%, #000000)":"color-mix(in srgb, "+p+" 78%, #000000)");
       style.setProperty("--primary-light",primarySoft);
       style.setProperty("--primary-contrast",readableOn(p));
       style.setProperty("--accent",a);
       style.setProperty("--accent-light",accentSoft);
       style.setProperty("--accent-contrast",readableOn(a));
-      style.setProperty("--secondary","color-mix(in srgb, "+a+" 28%, "+soft+")");
+      style.setProperty("--secondary","color-mix(in srgb, "+a+" 28%, "+surfaces.surfaceSoft+")");
       style.setProperty("--success",a);
       style.setProperty("--success-light",successSoft);
       style.setProperty("--warning",dark?"#806B45":"#EAD9B8");
@@ -3932,7 +4009,7 @@
       const key = paletteStorageKey();
       if (!key) return;
       try {
-        localStorage.setItem(key, JSON.stringify({ primary, secondary }));
+        localStorage.setItem(key, JSON.stringify({ primary, secondary, surfaces: advancedPaletteOverrides }));
         const note = $("#palette-save-note");
         if (note) note.textContent = "Saved automatically on this device.";
       } catch (error) {
@@ -3954,10 +4031,15 @@
               primary: normalizeHex(saved.primary, defaults.primary),
               secondary: normalizeHex(saved.secondary, defaults.secondary)
             };
+            advancedPaletteOverrides = {
+              light: saved.surfaces?.light && typeof saved.surfaces.light==="object" ? saved.surfaces.light : {},
+              dark: saved.surfaces?.dark && typeof saved.surfaces.dark==="object" ? saved.surfaces.dark : {}
+            };
           }
         } catch (_) {}
       }
       applyPalette(palette.primary, palette.secondary);
+      renderSurfacePaletteControls();
       const description = $("#customize-grade-description");
       if (description) {
         description.textContent = grade === 9
@@ -3973,7 +4055,9 @@
       if (key) {
         try { localStorage.removeItem(key); } catch (_) {}
       }
+      advancedPaletteOverrides = { light: {}, dark: {} };
       applyPalette(defaults.primary, defaults.secondary);
+      renderSurfacePaletteControls();
       const note = $("#palette-save-note");
       if (note) note.textContent = "Default " + (grade === 9 ? "Biology" : "Chemistry") + " colours restored.";
     }
@@ -5146,6 +5230,35 @@
     bindSaturationPicker("primary");
     bindSaturationPicker("secondary");
     $("#palette-reset").addEventListener("click", resetStudentPalette);
+    document.querySelectorAll("[data-palette-mode]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        activePaletteEditorMode=button.dataset.paletteMode;
+        renderSurfacePaletteControls();
+      });
+    });
+    $("#surface-palette-controls").addEventListener("input",event=>{
+      const role=event.target.dataset.surfaceRole;
+      if(!role) return;
+      const grade=Number(profile?.grade)===9?9:11;
+      const defaults=defaultSurfacePalette(grade,activePaletteEditorMode);
+      advancedPaletteOverrides[activePaletteEditorMode][role]=normalizeHex(event.target.value,defaults[role]);
+      const hex=$("#surface-palette-controls [data-surface-hex='"+role+"']");
+      if(hex) hex.value=event.target.value.toUpperCase();
+      applyPalette(currentPalette().primary,currentPalette().secondary);
+      savePalette(currentPalette().primary,currentPalette().secondary);
+    });
+    $("#surface-palette-controls").addEventListener("change",event=>{
+      const role=event.target.dataset.surfaceHex;
+      if(!role) return;
+      const value=event.target.value.trim();
+      if(!/^#[0-9a-fA-F]{6}$/.test(value)){event.target.setAttribute("aria-invalid","true");return;}
+      event.target.removeAttribute("aria-invalid");
+      advancedPaletteOverrides[activePaletteEditorMode][role]=value.toUpperCase();
+      const picker=$("#surface-palette-controls [data-surface-role='"+role+"']");
+      if(picker) picker.value=value;
+      applyPalette(currentPalette().primary,currentPalette().secondary);
+      savePalette(currentPalette().primary,currentPalette().secondary);
+    });
 
     // SEARCH
     $("#library-search").addEventListener("input", renderLibrary);
