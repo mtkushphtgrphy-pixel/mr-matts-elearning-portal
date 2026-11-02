@@ -20,10 +20,19 @@ function cleanQuestion(q,i){
  const marks=Math.max(1,Math.min(10,Number(q.marks)||1));let options=[],answerValue="";
  if(q.type==="mcq"){
   if(!Array.isArray(q.options)||q.options.length!==4)throw new Error("The AI returned an invalid multiple-choice question. Please try again.");
-  options=q.options.map((o,i)=>({value:["A","B","C","D"][i],label:String(o.label||"").trim()}));
-  if(options.some(o=>!o.label)||new Set(options.map(o=>o.label.toLowerCase())).size!==4)throw new Error("The AI returned duplicate or incomplete answer choices. Please try again.");
-  answerValue=String(q.answer_value||"").toUpperCase();
-  if(!["A","B","C","D"].includes(answerValue)||q.answer.trim()!==options[["A","B","C","D"].indexOf(answerValue)].label)throw new Error("The AI marking key did not match its correct option. Please generate the paper again.");
+  options=q.options.map((o,i)=>({value:["A","B","C","D"][i],label:String(typeof o==="string"?o:(o?.label??o?.text??"")).trim()}));
+  const normalizeChoice=value=>String(value??"").normalize("NFKC").replace(/[\\u2018\\u2019]/g,"'").replace(/[\\u201C\\u201D]/g,'"').replace(/\\s+/g," ").trim().toLowerCase();
+  if(options.some(o=>!o.label)||new Set(options.map(o=>normalizeChoice(o.label))).size!==4)throw new Error("The AI returned duplicate or incomplete answer choices. Please try again.");
+  const letters=["A","B","C","D"];
+  const answerTextIndex=options.findIndex(o=>normalizeChoice(o.label)===normalizeChoice(q.answer));
+  const suppliedAnswerIndex=letters.indexOf(String(q.answer_value||"").trim().toUpperCase());
+  // The model sometimes returns the correct letter and answer text with minor formatting
+  // differences, or gives a stale letter. Prefer an exact answer-text match when available;
+  // otherwise use a valid answer letter and canonicalise the private key to that option.
+  const resolvedAnswerIndex=answerTextIndex>=0?answerTextIndex:suppliedAnswerIndex;
+  if(resolvedAnswerIndex<0)throw new Error("The AI did not identify a valid correct multiple-choice option. Please try again.");
+  answerValue=letters[resolvedAnswerIndex];
+  q.answer=options[resolvedAnswerIndex].label;
  }
  const criteria=Array.isArray(q.marking_criteria)?q.marking_criteria.map(String).filter(Boolean):[];
  if(q.type==="short_answer"&&!criteria.length)throw new Error("A written question was missing its marking points. Please try again.");
