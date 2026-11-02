@@ -4680,7 +4680,7 @@
     async function loadAchievements() {
       const uid = currentUser.id;
       const results = await Promise.all([
-        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier').order('category').order('threshold'),
+        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default').order('display_order'),
         supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').order('display_order'),
@@ -4710,7 +4710,8 @@
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
       if(selectedAvatar?.selected_character_slug){$('#avatar').innerHTML=characterArt(selectedAvatar.selected_character_slug);}
-      const unlockedCount=studentAchievementRows.filter(x=>x.unlocked_at).length;
+      const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
+      const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
       $('#avatar-unlock-count').textContent=unlockedCharacterSlugs.size+' / '+avatarCharacters.length+' characters';
       const search=($('#achievement-search')?.value||'').trim().toLowerCase();
