@@ -172,6 +172,10 @@ The marks_awarded value must be numeric and between 0 and ${maxMarks}.
       return {
         position: x.position,
         prompt: x.question_snapshot?.prompt || "Question",
+        question_type: x.question_snapshot?.question_type || "",
+        options: x.question_snapshot?.options || [],
+        table: x.question_snapshot?.table || null,
+        visuals: x.question_snapshot?.visuals || [],
         student_answer: response?.student_answer || "",
         correct_answer: grade?.correct_answer_snapshot || "",
         correct: grade?.is_correct === true,
