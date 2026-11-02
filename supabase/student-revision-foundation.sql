@@ -196,6 +196,8 @@ create table if not exists public.achievement_definitions (
   reward_skin_tier text check (
     reward_skin_tier is null or reward_skin_tier in ('bronze', 'silver', 'gold', 'diamond', 'special')
   ),
+  grade_scope text not null default 'shared'
+    check (grade_scope in ('shared', '9', '11')),
   created_at timestamptz not null default now()
 );
 
