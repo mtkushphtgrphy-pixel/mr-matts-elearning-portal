@@ -2927,7 +2927,7 @@
               <button type="button" class="btn btn-primary" id="flashcards-generate">✦ Generate flashcards</button>
               <button type="button" class="btn btn-secondary" id="flashcards-clear-source">Clear source</button>
             </div>
-            <p class="flashcards-hint">When a lesson is selected or uploaded, its extracted text is used as the source. Without a lesson, AI creates cards from the topic using Grade ${profile?.grade || ''} ${profile?.grade === 9 ? 'Biology' : 'Chemistry'} knowledge.</p>
+            <p class="flashcards-hint">When a lesson is selected or uploaded, its extracted text is used as the source. Without a lesson, AI creates cards from the topic using knowledge appropriate to your grade and subject.</p>
             <div id="flashcards-ai-status" class="flashcards-status" role="status" aria-live="polite"></div>
           </section>
 
@@ -5252,6 +5252,10 @@
           } catch (error) {
             console.warn('Dashboard startup: ' + label + ' could not be loaded:', error);
             startupIssues.push(label);
+            if (label === 'flashcard decks') {
+              const host = $('#flashcards-deck-list');
+              if (host) host.innerHTML = '<div class="flashcards-empty" style="grid-column:1/-1">Flashcard saving is not set up yet. Run the phase-2h-student-flashcards.sql script in Supabase, then refresh this page.</div>';
+            }
             if (label === 'revision records') {
               revisionTablesReady = false;
               studentMistakes = [];
@@ -5261,6 +5265,7 @@
           }
         }));
 
+        renderFlashcardResourceOptions();
         initialiseExamPage();
         renderQuoteAndReminder();
         renderRevisionData();
@@ -5391,7 +5396,7 @@
       try {
         let sourceText="",sourceTitle="";
         if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
-        else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceFile=new File([blob],resource.file_name||resource.title);sourceText=await extractFlashcardSource(sourceFile);}
+        else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceExt=getFileExtension(resource);const sourceName=resource.file_name||((resource.title||'lesson')+'.'+sourceExt);const sourceFile=new File([blob],sourceName);sourceText=await extractFlashcardSource(sourceFile);}
         if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
         if(sourceText.length>55000)sourceText=sourceText.slice(0,55000);
         const {data:sessionData}=await supabase.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");
