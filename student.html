@@ -1841,7 +1841,17 @@
     .achievement-progress span{display:block;height:100%;background:var(--success);border-radius:20px}
     .achievement-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
-    .avatar-card.locked{opacity:.82}
+    .avatar-card.locked{opacity:.76;filter:saturate(.48)}
+    .avatar-card.locked .avatar-art{position:relative;filter:grayscale(.88);background:linear-gradient(145deg,#e5e8ed,#d5dbe3)}
+    .avatar-lock-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 12px;border-radius:20px;background:rgba(35,43,56,.82);color:#fff;font-size:10px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+    .avatar-card.locked select,.avatar-card.locked .avatar-preview-button{opacity:.55;cursor:not-allowed}
+    .avatar-card.locked .avatar-lock-note{display:grid;gap:7px;margin:10px 0!important;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);font-size:10px!important;line-height:1.5}
+    .avatar-card.locked .avatar-lock-note strong{color:var(--text);font-size:11px}
+    .avatar-card.locked .avatar-lock-note span{color:var(--muted)}
+    .avatar-card.locked .avatar-lock-note small{color:var(--muted);font-weight:700}
+    .avatar-unlock-progress{height:6px;overflow:hidden;border-radius:10px;background:var(--line)}
+    .avatar-unlock-progress span{display:block;height:100%;border-radius:10px;background:var(--primary);transition:width .25s ease}
+    .avatar-card.locked .avatar-unlock-progress span{background:#8993a4}
     .avatar-tier-guide{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
     .avatar-tier-guide span{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--muted)}
     .avatar-tier-guide b{color:var(--text);margin-right:5px}
@@ -4733,7 +4743,7 @@
       const results = await Promise.all([
         supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
-        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default').order('display_order'),
+        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug').order('display_order'),
         supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('student_unlocked_skins').select('skin_slug').eq('student_id',uid),
@@ -4793,6 +4803,12 @@
         </article>`;
       }).join('')||'<div class="empty-state">No achievements match this search or filter.</div>';
 
+      const avatarUnlockGuides={
+        chronomancer:{slug:'learning_days_30',title:'Study on 30 different days',detail:'Build a 30-day learning history by studying on 30 separate calendar days.'},
+        elementalist:{slug:'perfect_exams_20',title:'Earn 100% on 20 exam simulations',detail:'Complete 20 exam simulations with a perfect 100% score.'},
+        archivist:{slug:'correct_answers_50',title:'Answer 500 questions correctly',detail:'Keep practising until you have answered 500 revision questions correctly.'},
+        phoenix_scholar:{slug:'streak_days_42',title:'Maintain a 42-day learning streak',detail:'Study consistently for 42 consecutive days.'}
+      };
       $('#avatar-collection').innerHTML=avatarCharacters.map(c=>{
         const owned=unlockedCharacterSlugs.has(c.slug),active=selectedAvatar?.selected_character_slug===c.slug;
         const skins=avatarSkins.filter(x=>x.character_slug===c.slug);
@@ -4807,15 +4823,35 @@
         const selectedVariant=active?(variants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)||defaultVariant):defaultVariant;
         const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
         const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
+        const guide=avatarUnlockGuides[c.slug];
+        const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
+        let claimNote='';
+        if(!owned&&guide){
+          const achievement=achievementDefinitions.find(a=>a.slug===guide.slug);
+          const row=earned.get(guide.slug);
+          const current=Math.min(Number(row?.progress||0),Number(achievement?.threshold||0));
+          const target=Number(achievement?.threshold||0);
+          const pct=target?Math.round(current/target*100):0;
+          claimNote='<div class="avatar-lock-note"><strong>🔒 How to unlock</strong><span>'+escapeHTML(guide.detail)+'</span>'+(target?'<div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+current.toLocaleString()+' / '+target.toLocaleString()+' progress · '+pct+'%</small>':'<small>Progress will appear once the achievement is available.</small>')+'</div>';
+        }else if(!owned&&c.slug==='rkbot'){
+          const applicable=achievementDefinitions;
+          const completed=applicable.filter(a=>!!earned.get(a.slug)?.unlocked_at).length;
+          const total=applicable.length;
+          const pct=total?Math.round(completed/total*100):0;
+          claimNote='<div class="avatar-lock-note"><strong>🔒 Legendary character — RkBot</strong><span>Complete every achievement available to your grade. Shared achievements and your grade-specific achievements both count. New achievements will count too.</span><div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+completed+' / '+total+' applicable achievements completed · '+pct+'%</small></div>';
+        }else if(!owned){
+          claimNote='<div class="avatar-lock-note"><strong>🔒 Character locked</strong><span>Unlock requirements will be announced by your teacher.</span></div>';
+        }
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
-          <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}</div>
+          <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description||'Choose your character variant.')}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
-          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'🔒 Character locked')}</p>
+          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'Unlock this character to equip it')}</p>
+          ${claimNote}
           <label class="avatar-field-label" for="${variantSelectId}">Character variant</label>
-          <select id="${variantSelectId}" aria-label="Choose character variant for ${escapeHTML(c.name)}" ${variants.length?'':'disabled'}>
+          <select id="${variantSelectId}" aria-label="Choose character variant for ${escapeHTML(c.name)}" ${variants.length&&!owned?'disabled':''} ${variants.length?'':'disabled'}>
             ${variants.map(v=>'<option value="'+escapeHTML(v.slug)+'" '+(v.slug===selectedVariant?.slug?'selected':'')+'>'+escapeHTML(v.display_name)+'</option>').join('')}
           </select>
-          <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}" data-variant-select="${variantSelectId}">Preview character</button>
+          <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}" data-variant-select="${variantSelectId}" ${owned?'':'disabled'}>Preview character</button>
           ${owned&&ownedSkins.length?'<label class="avatar-field-label" for="'+selectId+'">Outfit</label><select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'" data-variant-select="'+variantSelectId+'">'+(active?'Save character':'Equip character')+'</button>':(owned?'<p class="avatar-lock-note">No outfit is available yet. Ask your teacher to add the starter outfit.</p>':'')}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
