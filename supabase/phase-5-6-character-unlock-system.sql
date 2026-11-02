@@ -352,7 +352,7 @@ on public.achievement_definitions
 for each row execute function public.handle_achievement_catalogue_change();
 
 -- 8) Backfill all existing students without removing any previous unlocks.
-do $$
+do $phase56do$
 declare r record;
 begin
   for r in
@@ -365,7 +365,7 @@ begin
     perform public.refresh_student_avatar_unlocks(r.id);
   end loop;
 end;
-$;
+$phase56do$;
 
 commit;
 
