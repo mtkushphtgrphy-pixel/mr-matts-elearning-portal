@@ -9,7 +9,7 @@ begin;
 insert into public.achievement_definitions
   (slug, name, description, category, difficulty, condition_type, threshold, reward_skin_tier, grade_scope)
 values
-  ('xp_rank_basic',    'Basic Rank',    'Reach Basic rank (0 XP).',          'collection','easy','xp_total',0,      null,     'shared'),
+-- Basic is the default rank (0 XP), not an achievement row; the table requires positive thresholds.
   ('xp_rank_bronze',   'Bronze Rank',   'Reach Bronze rank (7,500 XP).',     'collection','easy','xp_total',7500,   'bronze', 'shared'),
   ('xp_rank_silver',   'Silver Rank',   'Reach Silver rank (25,000 XP).',    'collection','easy','xp_total',25000,  'silver', 'shared'),
   ('xp_rank_gold',     'Gold Rank',     'Reach Gold rank (50,000 XP).',      'collection','medium','xp_total',50000, 'gold',  'shared'),
@@ -76,12 +76,12 @@ begin
   from public.student_xp_accounts
   where student_id = p_student_id;
 
-  -- Record all eight rank milestones, including Basic at zero XP.
+  -- Record the seven positive-XP rank milestones. Basic is implicit below 7,500 XP.
   for v_rank in
     select slug, threshold
     from public.achievement_definitions
     where slug in (
-      'xp_rank_basic','xp_rank_bronze','xp_rank_silver','xp_rank_gold',
+      'xp_rank_bronze','xp_rank_silver','xp_rank_gold',
       'xp_rank_platinum','xp_rank_diamond','xp_rank_elite','xp_rank_mythical'
     )
     order by threshold
@@ -172,7 +172,7 @@ $$;
 commit;
 
 -- Rank thresholds:
--- Basic 0 | Bronze 7,500 | Silver 25,000 | Gold 50,000
+-- Basic (default below 7,500) | Bronze 7,500 | Silver 25,000 | Gold 50,000
 -- Platinum 80,000 | Diamond 110,000 | Elite 150,000 | Mythical 240,000
 --
 -- Existing skin catalogue only defines base/bronze/silver/gold outfit tiers.
