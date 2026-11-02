@@ -3371,8 +3371,14 @@
         try { value = JSON.parse(value); } catch { return []; }
       }
       if (Array.isArray(value)) return value.map((item, index) => {
-        if (item && typeof item === 'object') return { value: String(item.value ?? item.id ?? ['A','B','C','D'][index] ?? index), label: String(item.label ?? item.text ?? item.value ?? item.id ?? '') };
-        return { value: ['A','B','C','D'][index] || String(index + 1), label: String(item) };
+        if (item && typeof item === 'object') {
+          const letter = ['A','B','C','D'][index] || String(index + 1);
+          let label = item.text ?? item.option_text ?? item.option ?? item.content ?? item.description ?? item.label ?? item.value ?? item.id ?? '';
+          if (/^[A-D]$/i.test(String(label).trim()) && item.text) label = item.text;
+          label = String(label).trim().replace(/^[A-D][.)、:]\s*/i, '');
+          return { value: String(item.value ?? item.id ?? letter), label };
+        }
+        return { value: ['A','B','C','D'][index] || String(index + 1), label: String(item).replace(/^[A-D][.)、:]\s*/i, '') };
       }).filter(item => item.label.trim());
       if (value && typeof value === 'object') return Object.entries(value).map(([key, label]) => ({ value: key, label: String(label) }));
       return [];
