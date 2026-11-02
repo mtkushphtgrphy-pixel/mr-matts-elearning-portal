@@ -4753,12 +4753,12 @@
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
-      if(selectedAvatar?.selected_character_slug){
-        const equippedSlug=selectedAvatar.selected_character_slug;
-        const equippedSkin=avatarSkins.find(x=>x.slug===selectedAvatar.selected_skin_slug);
-        $('#avatar').innerHTML=characterArt(equippedSlug);
+      const headerCharacterSlug=selectedAvatar?.selected_character_slug||avatarCharacters.find(x=>x.is_default)?.slug||avatarCharacters[0]?.slug;
+      if(headerCharacterSlug){
+        const equippedSkin=avatarSkins.find(x=>x.slug===selectedAvatar?.selected_skin_slug);
+        $('#avatar').innerHTML=characterArt(headerCharacterSlug);
         $('#avatar').className='avatar avatar-'+(equippedSkin?.tier||'base');
-        $('#avatar').setAttribute('aria-label','Equipped avatar: '+(avatarCharacters.find(x=>x.slug===equippedSlug)?.name||'Student avatar'));
+        $('#avatar').setAttribute('aria-label','Equipped avatar: '+(avatarCharacters.find(x=>x.slug===headerCharacterSlug)?.name||'Student avatar'));
       }
       const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
       const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
