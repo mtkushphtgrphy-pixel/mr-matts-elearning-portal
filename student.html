@@ -4696,7 +4696,7 @@
         guardian:`<svg viewBox="0 0 160 160" role="img" aria-label="The Guardian, armoured knight with sword"><defs><linearGradient id="knight" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9f0f6"/><stop offset=".5" stop-color="#8194a8"/><stop offset="1" stop-color="#3f5268"/></linearGradient><linearGradient id="shield"><stop stop-color="#c94f49"/><stop offset="1" stop-color="#762b34"/></linearGradient></defs><ellipse cx="80" cy="146" rx="44" ry="8" fill="#26374c" opacity=".17"/><path d="M38 145 Q42 103 62 99 L98 99 Q119 105 123 145Z" fill="url(#knight)" stroke="#3e5065" stroke-width="3"/><path d="M80 103 L80 144 M58 119 L102 119" stroke="#dce6ef" stroke-width="3"/><rect x="68" y="84" width="24" height="23" rx="7" fill="#aab9c9"/><path d="M51 69 Q48 27 80 24 Q112 27 109 69 L99 87 61 87Z" fill="url(#knight)" stroke="#3c4f65" stroke-width="4"/><path d="M55 59 Q80 45 105 59 L103 72 Q80 65 57 72Z" fill="#34465c"/><path d="M67 66h26" stroke="#dce7f2" stroke-width="4"/><path d="M72 82h16" stroke="#28394d" stroke-width="4"/><path d="M116 79 L143 30" stroke="#d9e3ec" stroke-width="7" stroke-linecap="round"/><path d="M135 28 L149 13" stroke="#d9e3ec" stroke-width="5" stroke-linecap="round"/><path d="M109 85 L132 91 130 126 Q120 138 109 126Z" fill="url(#shield)" stroke="#612c36" stroke-width="3"/><path d="M119 94v31 M111 109h16" stroke="#f2d18a" stroke-width="4"/><path d="M62 106 L48 122" stroke="#9baabd" stroke-width="10" stroke-linecap="round"/></svg>`,
         enchanter:`<svg viewBox="0 0 160 160" role="img" aria-label="The Enchanter, wizard with wand"><defs><linearGradient id="wizrobe" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6955a5"/><stop offset="1" stop-color="#302653"/></linearGradient><linearGradient id="wizhat"><stop stop-color="#8c79c9"/><stop offset="1" stop-color="#40336e"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#302653" opacity=".17"/><path d="M33 145 Q42 104 62 98 L98 98 Q120 106 127 145Z" fill="url(#wizrobe)" stroke="#302653" stroke-width="3"/><path d="M80 105 L80 144" stroke="#e7d38c" stroke-width="3"/><path d="M70 118h20" stroke="#e7d38c" stroke-width="3"/><rect x="69" y="83" width="22" height="24" rx="8" fill="#d8a47f"/><ellipse cx="80" cy="66" rx="29" ry="34" fill="#e7b58f"/><path d="M52 67 Q54 36 80 35 Q107 37 109 67 Q98 50 80 52 Q63 51 52 67" fill="#4a302e"/><path d="M48 48 L80 4 113 48 Q81 38 48 48Z" fill="url(#wizhat)" stroke="#302653" stroke-width="3"/><path d="M48 48 Q80 40 113 48 L111 57 Q80 50 50 57Z" fill="#c3a7ed"/><path d="M68 67h3 M91 67h3" stroke="#392c35" stroke-width="4" stroke-linecap="round"/><path d="M71 83 Q80 88 89 83" stroke="#75473b" stroke-width="3" fill="none"/><path d="M120 112 L139 65" stroke="#80552f" stroke-width="5" stroke-linecap="round"/><path d="M138 61 L143 50 148 61 159 65 148 70 143 82 138 70 127 65Z" fill="#f6df88" stroke="#b38b38" stroke-width="2"/><circle cx="142" cy="65" r="4" fill="#fff8d4"/></svg>`
       };
-      return art[slug]||art.explorer;
+      return art[slug]||'<svg viewBox="0 0 160 160" role="img" aria-label="Character model preview pending"><circle cx="80" cy="80" r="74" fill="#e9edf4"/><circle cx="80" cy="58" r="27" fill="#b8c2d2"/><path d="M31 137c3-32 21-48 49-48s46 16 49 48" fill="#b8c2d2"/><path d="M53 56c0-18 12-31 27-31s27 13 27 31" fill="none" stroke="#8c9bb0" stroke-width="5" stroke-linecap="round"/></svg>';
     }
 
 
@@ -4743,7 +4743,7 @@
       const results = await Promise.all([
         supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
-        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug').order('display_order'),
+        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug').eq('is_active',true).order('display_order'),
         supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('student_unlocked_skins').select('skin_slug').eq('student_id',uid),
@@ -4803,12 +4803,8 @@
         </article>`;
       }).join('')||'<div class="empty-state">No achievements match this search or filter.</div>';
 
-      const avatarUnlockGuides={
-        chronomancer:{slug:'learning_days_30',title:'Study on 30 different days',detail:'Build a 30-day learning history by studying on 30 separate calendar days.'},
-        elementalist:{slug:'perfect_exams_20',title:'Earn 100% on 20 exam simulations',detail:'Complete 20 exam simulations with a perfect 100% score.'},
-        archivist:{slug:'correct_answers_50',title:'Answer 500 questions correctly',detail:'Keep practising until you have answered 500 revision questions correctly.'},
-        phoenix_scholar:{slug:'streak_days_42',title:'Maintain a 42-day learning streak',detail:'Study consistently for 42 consecutive days.'}
-      };
+      // Unlock cards are driven by the live catalogue, not a duplicated list of slugs.
+      // This keeps progress accurate if an achievement description or threshold changes.
       $('#avatar-collection').innerHTML=avatarCharacters.map(c=>{
         const owned=unlockedCharacterSlugs.has(c.slug),active=selectedAvatar?.selected_character_slug===c.slug;
         const skins=avatarSkins.filter(x=>x.character_slug===c.slug);
@@ -4823,29 +4819,32 @@
         const selectedVariant=active?(variants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)||defaultVariant):defaultVariant;
         const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
         const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
-        const guide=avatarUnlockGuides[c.slug];
         const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
+        const unlockAchievement=c.unlock_achievement_slug
+          ? achievementDefinitions.find(a=>a.slug===c.unlock_achievement_slug)
+          : null;
         let claimNote='';
-        if(!owned&&guide){
-          const achievement=achievementDefinitions.find(a=>a.slug===guide.slug);
-          const row=earned.get(guide.slug);
-          const current=Math.min(Number(row?.progress||0),Number(achievement?.threshold||0));
-          const target=Number(achievement?.threshold||0);
+        if(!owned&&unlockAchievement){
+          const row=earned.get(unlockAchievement.slug);
+          const target=Number(unlockAchievement.threshold||0);
+          const current=Math.min(Number(row?.progress||0),target);
           const pct=target?Math.round(current/target*100):0;
-          claimNote='<div class="avatar-lock-note"><strong>🔒 How to unlock</strong><span>'+escapeHTML(guide.detail)+'</span>'+(target?'<div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+current.toLocaleString()+' / '+target.toLocaleString()+' progress · '+pct+'%</small>':'<small>Progress will appear once the achievement is available.</small>')+'</div>';
+          const complete=!!row?.unlocked_at;
+          claimNote='<div class="avatar-lock-note"><strong>🔒 '+escapeHTML(unlockAchievement.name)+'</strong><span>'+escapeHTML(unlockAchievement.description)+'</span><div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+current.toLocaleString()+' / '+target.toLocaleString()+' completed · '+pct+'%'+(complete?' · Achievement earned, character grant syncing':'')+'</small></div>';
         }else if(!owned&&c.slug==='rkbot'){
-          const applicable=achievementDefinitions;
-          const completed=applicable.filter(a=>!!earned.get(a.slug)?.unlocked_at).length;
-          const total=applicable.length;
+          // achievementDefinitions is already scoped to shared + this student's grade.
+          // The database remains the source of truth for the final unlock grant.
+          const completed=achievementDefinitions.filter(a=>!!earned.get(a.slug)?.unlocked_at).length;
+          const total=achievementDefinitions.length;
           const pct=total?Math.round(completed/total*100):0;
-          claimNote='<div class="avatar-lock-note"><strong>🔒 Legendary character — RkBot</strong><span>Complete every achievement available to your grade. Shared achievements and your grade-specific achievements both count. New achievements will count too.</span><div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+completed+' / '+total+' applicable achievements completed · '+pct+'%</small></div>';
+          claimNote='<div class="avatar-lock-note rkbot-unlock-note"><strong>✦ Mythical reward — RkBot</strong><span>Complete every achievement available to your grade. Shared and grade-specific achievements count; future achievements will be added automatically.</span><div class="avatar-unlock-progress"><span style="width:'+pct+'%"></span></div><small>'+completed.toLocaleString()+' / '+total.toLocaleString()+' applicable achievements completed · '+pct+'%</small></div>';
         }else if(!owned){
-          claimNote='<div class="avatar-lock-note"><strong>🔒 Character locked</strong><span>Unlock requirements will be announced by your teacher.</span></div>';
+          claimNote='<div class="avatar-lock-note"><strong>🔒 Character locked</strong><span>This character is not currently available. Ask your teacher if you think this is an error.</span></div>';
         }
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
           <div class="avatar-art ${selectedTier}">${characterArt(c.slug)}${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description||'Choose your character variant.')}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
-          <p>${owned?ownedSkins.length+' outfit(s) unlocked':(c.is_default?'Default character':'Unlock this character to equip it')}</p>
+          <p>${owned?(c.slug==='rkbot'?'Special reward unlocked':(!c.unlock_achievement_slug?'Available from the beginning · '+ownedSkins.length+' outfit(s) unlocked':ownedSkins.length+' outfit(s) unlocked')):(unlockAchievement?'Achievement required':(c.slug==='rkbot'?'Complete every applicable achievement':'Locked character'))}</p>
           ${claimNote}
           <label class="avatar-field-label" for="${variantSelectId}">Character variant</label>
           <select id="${variantSelectId}" aria-label="Choose character variant for ${escapeHTML(c.name)}" ${variants.length&&!owned?'disabled':''} ${variants.length?'':'disabled'}>
