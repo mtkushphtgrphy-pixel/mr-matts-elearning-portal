@@ -2204,7 +2204,113 @@
       .palette-preview-heading { align-items:flex-start; flex-direction:column; gap:4px; }
     }
 
-  </style>
+   
+    /* Palette-aware contrast pass: keep every dashboard surface and text role
+       tied to the active student palette in both light and dark appearance. */
+    body.dark-mode { color:var(--text); background:var(--page); }
+    body.dark-mode .page-view,
+    body.dark-mode .main-area,
+    body.dark-mode .topbar { color:var(--text); }
+    body.dark-mode .page-heading h1,
+    body.dark-mode .page-heading h2,
+    body.dark-mode .page-heading h3,
+    body.dark-mode .section-heading h2,
+    body.dark-mode .section-heading h3,
+    body.dark-mode .welcome-copy h1,
+    body.dark-mode .welcome-copy h1 span,
+    body.dark-mode .activity-card h3,
+    body.dark-mode .progress-tile strong,
+    body.dark-mode .progress-title-row strong,
+    body.dark-mode .resource-card h3,
+    body.dark-mode .resource-card h4,
+    body.dark-mode .recent-item strong,
+    body.dark-mode .achievement-card strong,
+    body.dark-mode .avatar-card strong,
+    body.dark-mode .user-info strong,
+    body.dark-mode .date-chip,
+    body.dark-mode .breadcrumb,
+    body.dark-mode .breadcrumb strong,
+    body.dark-mode .eyebrow,
+    body.dark-mode .panel h1,
+    body.dark-mode .panel h2,
+    body.dark-mode .panel h3,
+    body.dark-mode .panel h4,
+    body.dark-mode .panel label,
+    body.dark-mode .panel li,
+    body.dark-mode .panel td,
+    body.dark-mode .panel th { color:var(--text); }
+    body.dark-mode .page-heading p,
+    body.dark-mode .section-heading p,
+    body.dark-mode .welcome-copy p,
+    body.dark-mode .activity-card p,
+    body.dark-mode .activity-label,
+    body.dark-mode .progress-tile small,
+    body.dark-mode .progress-tile span,
+    body.dark-mode .progress-foot,
+    body.dark-mode .user-info small,
+    body.dark-mode .panel p,
+    body.dark-mode .panel small,
+    body.dark-mode .panel .muted,
+    body.dark-mode .resource-card p,
+    body.dark-mode .recent-item small,
+    body.dark-mode .breadcrumb span,
+    body.dark-mode .palette-picker-copy small,
+    body.dark-mode .palette-preview-heading span,
+    body.dark-mode .palette-preview-card p,
+    body.dark-mode .palette-save-note { color:var(--muted); }
+    body.dark-mode .sidebar,
+    body.dark-mode .panel,
+    body.dark-mode .welcome-panel,
+    body.dark-mode .resource-card,
+    body.dark-mode .scripture-card,
+    body.dark-mode .search-box,
+    body.dark-mode .theme-toggle,
+    body.dark-mode .modal,
+    body.dark-mode .loading-card,
+    body.dark-mode .palette-picker-card,
+    body.dark-mode .palette-preview-wrap { background:var(--surface); color:var(--text); border-color:var(--line); }
+    body.dark-mode .date-chip,
+    body.dark-mode .presentation-progress,
+    body.dark-mode .empty-state,
+    body.dark-mode .announcement-empty,
+    body.dark-mode .btn-secondary,
+    body.dark-mode .btn-light,
+    body.dark-mode input:not([type="color"]):not([type="range"]),
+    body.dark-mode select,
+    body.dark-mode textarea { background:var(--surface-soft); color:var(--text); border-color:var(--line); }
+    body.dark-mode .nav-button.active { background:var(--primary-light); color:var(--primary-dark); }
+    body.dark-mode .activity-card.blue { background:var(--primary-light); color:var(--primary-dark); }
+    body.dark-mode .activity-card.violet,
+    body.dark-mode .activity-card.brown { background:var(--accent-light); color:var(--accent-contrast); }
+    body.dark-mode .activity-card.green { background:var(--success-light); color:var(--accent-contrast); }
+    body.dark-mode .progress-tile:nth-child(1) { background:var(--primary-light); color:var(--primary-dark); }
+    body.dark-mode .progress-tile:nth-child(2),
+    body.dark-mode .progress-tile:nth-child(3) { background:var(--accent-light); color:var(--accent-contrast); }
+    body.dark-mode .quote-card,
+    body.dark-mode .btn-primary,
+    body.dark-mode .palette-preview-primary { background:var(--primary); color:var(--primary-contrast); }
+    body.dark-mode .quote-card .eyebrow,
+    body.dark-mode .quote-card blockquote,
+    body.dark-mode .quote-card p,
+    body.dark-mode .quote-card cite { color:var(--primary-contrast); }
+    body.dark-mode .welcome-panel::after { background:var(--primary-light); }
+    body.dark-mode .welcome-panel::before { background:var(--accent-light); }
+    body.dark-mode .modal-body { background:var(--page); color:var(--text); }
+    body.dark-mode .modal-close { background:var(--surface-soft); color:var(--text); }
+    body.dark-mode .activity-icon,
+    body.dark-mode .round-arrow,
+    body.dark-mode .reminder-icon { background:var(--surface); color:var(--primary); }
+    body.dark-mode .text-button,
+    body.dark-mode a { color:var(--primary); }
+    body.dark-mode .btn-primary:hover { background:var(--primary-dark); }
+    body.dark-mode .color-hue-control,
+    body.dark-mode .color-hex-label,
+    body.dark-mode .color-value-row output { color:var(--text); }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder { color:#9DAABD; opacity:1; }
+    body.dark-mode .customize-panel,
+    body.dark-mode .palette-preview-card { color:var(--text); }
+</style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
@@ -3751,17 +3857,49 @@
       const grade=Number(profile?.grade)===9?9:11;
       const p=normalizeHex(primary,DEFAULT_PALETTES[grade].primary);
       const a=normalizeHex(secondary,DEFAULT_PALETTES[grade].secondary);
+      const dark=document.body.classList.contains("dark-mode");
       const style=document.body.style;
+      // Build the whole design-token set from the student's two chosen colours.
+      // Dark mode uses deep tinted surfaces rather than the pale tints that
+      // previously made labels and card text difficult to read.
+      const pageBase=dark?(grade===9?"#111B15":"#111322"):(grade===9?"#F1F3ED":"#F1F2F8");
+      const surfaceBase=dark?(grade===9?"#19261E":"#1A1E32"):"#FFFFFF";
+      const softBase=dark?(grade===9?"#202F25":"#222741"):(grade===9?"#F7F7F0":"#F8F8FC");
+      const page=dark
+        ? "color-mix(in srgb, "+p+" 5%, "+pageBase+")"
+        : "color-mix(in srgb, "+p+" 3%, "+pageBase+")";
+      const surface=dark
+        ? "color-mix(in srgb, "+p+" 7%, "+surfaceBase+")"
+        : "color-mix(in srgb, "+p+" 2%, "+surfaceBase+")";
+      const soft=dark
+        ? "color-mix(in srgb, "+a+" 9%, "+softBase+")"
+        : "color-mix(in srgb, "+a+" 5%, "+softBase+")";
+      const primarySoft=dark
+        ? "color-mix(in srgb, "+p+" 25%, "+soft+")"
+        : "color-mix(in srgb, "+p+" 15%, #FFFFFF)";
+      const accentSoft=dark
+        ? "color-mix(in srgb, "+a+" 23%, "+soft+")"
+        : "color-mix(in srgb, "+a+" 17%, #FFFFFF)";
+      const successSoft=dark
+        ? "color-mix(in srgb, "+a+" 17%, "+soft+")"
+        : "color-mix(in srgb, "+a+" 13%, #FFFFFF)";
+      style.setProperty("--page",page);
+      style.setProperty("--surface",surface);
+      style.setProperty("--surface-soft",soft);
+      style.setProperty("--text",dark?"#F3F6FC":(grade===9?"#26372C":"#252943"));
+      style.setProperty("--muted",dark?"#C0CAD8":(grade===9?"#718075":"#747A91"));
+      style.setProperty("--line",dark?"color-mix(in srgb, "+a+" 18%, #465064)":"color-mix(in srgb, "+p+" 12%, #E4E7EF)");
       style.setProperty("--primary",p);
-      style.setProperty("--primary-dark","color-mix(in srgb, "+p+" 78%, #000000)");
-      style.setProperty("--primary-light","color-mix(in srgb, "+p+" 16%, #ffffff)");
+      style.setProperty("--primary-dark",readableOn(primarySoft));
+      style.setProperty("--primary-light",primarySoft);
       style.setProperty("--primary-contrast",readableOn(p));
       style.setProperty("--accent",a);
-      style.setProperty("--accent-light","color-mix(in srgb, "+a+" 20%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      style.setProperty("--accent-light",accentSoft);
       style.setProperty("--accent-contrast",readableOn(a));
-      style.setProperty("--secondary","color-mix(in srgb, "+a+" 28%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      style.setProperty("--secondary","color-mix(in srgb, "+a+" 28%, "+soft+")");
       style.setProperty("--success",a);
-      style.setProperty("--success-light","color-mix(in srgb, "+a+" 18%, "+(document.body.classList.contains("dark-mode")?"#243246":"#ffffff")+")");
+      style.setProperty("--success-light",successSoft);
+      style.setProperty("--warning",dark?"#806B45":"#EAD9B8");
       updatePaletteControls(p,a);
     }
 
