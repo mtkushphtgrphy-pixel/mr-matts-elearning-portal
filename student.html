@@ -4038,6 +4038,7 @@
           }
         } catch (_) {}
       }
+      activePaletteEditorMode=document.body.classList.contains("dark-mode")?"dark":"light";
       applyPalette(palette.primary, palette.secondary);
       renderSurfacePaletteControls();
       const description = $("#customize-grade-description");
@@ -5233,6 +5234,16 @@
     document.querySelectorAll("[data-palette-mode]").forEach(button=>{
       button.addEventListener("click",()=>{
         activePaletteEditorMode=button.dataset.paletteMode;
+        const dark=activePaletteEditorMode==="dark";
+        document.body.classList.toggle("dark-mode",dark);
+        try { localStorage.setItem("mrmatts-color-mode",dark?"dark":"light"); } catch (_) {}
+        const toggle=$("#theme-toggle");
+        if(toggle){
+          toggle.textContent=dark?"☀":"☾";
+          toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+          toggle.title=dark?"Switch to light mode":"Switch to dark mode";
+        }
+        applyPalette(currentPalette().primary,currentPalette().secondary);
         renderSurfacePaletteControls();
       });
     });
