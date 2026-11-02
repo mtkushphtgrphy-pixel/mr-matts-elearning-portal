@@ -3505,7 +3505,7 @@
         if(sessionError)throw sessionError;
         const token=sessionData?.session?.access_token;
         if(!token)throw new Error('Your session has expired. Please sign in again.');
-        const topics=$('#exam-topics').value.split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);
+        const topics=$('#exam-topics').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);
         const response=await fetch('/api/generate-exam',{
           method:'POST',
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
