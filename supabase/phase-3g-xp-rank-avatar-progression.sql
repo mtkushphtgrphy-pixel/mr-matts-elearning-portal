@@ -17,6 +17,13 @@ on conflict (slug) do update set
   threshold=excluded.threshold, reward_skin_tier=excluded.reward_skin_tier,
   grade_scope=excluded.grade_scope;
 
+-- Retire the previous revision-count outfit rewards. Outfit progression is now
+-- governed exclusively by lifetime XP rank milestones.
+update public.achievement_definitions
+set reward_skin_tier=null
+where slug in ('avatar_bronze_25','avatar_silver_100','avatar_gold_250','avatar_elite_500',
+               'revision_bronze_3','revision_silver_7','revision_gold_15','revision_diamond_30');
+
 insert into public.achievement_definitions
   (slug,name,description,category,difficulty,condition_type,threshold,reward_skin_tier,grade_scope)
 values
