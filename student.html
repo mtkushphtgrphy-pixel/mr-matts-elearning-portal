@@ -2160,15 +2160,12 @@
     .palette-picker-copy strong { color:var(--text); font-size:13px; }
     .palette-picker-copy small { color:var(--muted); font-size:11px; line-height:1.55; }
     .advanced-color-editor { display:grid; gap:13px; }
-    .color-sv-picker { position:relative; height:154px; overflow:hidden; border-radius:12px; cursor:crosshair; touch-action:none; background-image:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),linear-gradient(var(--picker-hue,#365d43),var(--picker-hue,#365d43)); border:1px solid var(--line); }
-    .color-picker-handle { position:absolute; left:100%; top:0%; width:15px; height:15px; border:2px solid white; border-radius:50%; box-shadow:0 1px 5px #0008; transform:translate(-50%,-50%); pointer-events:none; }
-    .color-hue-control { display:grid; grid-template-columns:32px 1fr; gap:12px; align-items:center; color:var(--muted); font-size:10px; font-weight:700; }
-    .color-hue-control input[type="range"] { width:100%; accent-color:var(--primary); cursor:pointer; }
     .color-value-row { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
-    .color-value-row input[type="color"] { appearance:none; -webkit-appearance:none; width:42px; height:38px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); cursor:pointer; }
-    .color-value-row input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
-    .color-value-row input[type="color"]::-webkit-color-swatch { border:0; border-radius:6px; }
-    .color-value-row input[type="color"]::-moz-color-swatch { border:0; border-radius:6px; }
+    .rainbow-picker-shell { display:inline-grid; place-items:center; width:48px; height:48px; padding:3px; flex:0 0 48px; border-radius:13px; background:linear-gradient(135deg,#ff3434 0%,#ff9b24 16%,#f5e642 32%,#4acb62 48%,#27c9d7 64%,#3975f6 80%,#a34be8 92%,#ff3434 100%); box-shadow:0 2px 8px rgba(20,30,50,.13); cursor:pointer; }
+    .rainbow-picker-shell input[type="color"] { appearance:none; -webkit-appearance:none; width:100%; height:100%; min-width:0; padding:3px; border:2px solid var(--surface); border-radius:10px; background:var(--surface); cursor:pointer; }
+    .rainbow-picker-shell input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
+    .rainbow-picker-shell input[type="color"]::-webkit-color-swatch { border:0; border-radius:6px; }
+    .rainbow-picker-shell input[type="color"]::-moz-color-swatch { border:0; border-radius:6px; }
     .color-hex-label { display:grid; gap:4px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.08em; }
     .color-hex-label input { width:104px; padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); font-family:monospace; font-size:11px; font-weight:700; }
     .color-value-row output { margin-left:auto; color:var(--text); font-family:monospace; font-size:11px; font-weight:800; letter-spacing:.03em; }
@@ -2303,7 +2300,6 @@
     body.dark-mode .text-button,
     body.dark-mode a { color:var(--primary); }
     body.dark-mode .btn-primary:hover { background:var(--primary-dark); }
-    body.dark-mode .color-hue-control,
     body.dark-mode .color-hex-label,
     body.dark-mode .color-value-row output { color:var(--text); }
     body.dark-mode input::placeholder,
@@ -2325,7 +2321,8 @@
     .surface-color-copy strong{font-size:12px;color:var(--text)}
     .surface-color-copy small{font-size:10px;line-height:1.4;color:var(--muted)}
     .surface-color-inputs{display:flex;align-items:center;gap:7px;flex:0 0 auto}
-    .surface-color-inputs input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+    .surface-color-inputs .rainbow-picker-shell{width:38px;height:38px;flex-basis:38px;border-radius:10px}
+    .surface-color-inputs .rainbow-picker-shell input[type=color]{border-width:2px;border-radius:8px}
     .surface-color-inputs input[type=text]{width:88px;max-width:24vw;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--text);font:700 11px ui-monospace,monospace}
     .surface-customizer-note{margin-top:12px}
     body.dark-mode .surface-customizer{background:var(--surface-soft);border-color:var(--line)}
@@ -2842,12 +2839,8 @@
                 <small>Main buttons, navigation, highlights and key elements</small>
               </span>
               <div class="advanced-color-editor" data-color-editor="primary">
-                <div class="color-sv-picker" id="primary-sv" role="group" aria-label="Primary colour saturation and brightness">
-                  <span class="color-picker-handle" id="primary-sv-handle"></span>
-                </div>
-                <label class="color-hue-control">Hue <input id="primary-hue" type="range" min="0" max="360" value="135" aria-label="Primary colour hue"></label>
                 <div class="color-value-row">
-                  <input id="palette-primary" type="color" value="#365d43" aria-label="Primary colour native picker">
+                  <span class="rainbow-picker-shell"><input id="palette-primary" type="color" value="#365d43" aria-label="Choose primary colour" title="Click to open the colour picker"></span>
                   <label class="color-hex-label">HEX <input id="palette-primary-hex" type="text" value="#365D43" maxlength="7" spellcheck="false" aria-label="Primary colour HEX value"></label>
                   <output id="palette-primary-value" for="palette-primary">#365D43</output>
                 </div>
@@ -2860,12 +2853,8 @@
                 <small>Accent details, secondary cards and supporting highlights</small>
               </span>
               <div class="advanced-color-editor" data-color-editor="secondary">
-                <div class="color-sv-picker" id="secondary-sv" role="group" aria-label="Secondary colour saturation and brightness">
-                  <span class="color-picker-handle" id="secondary-sv-handle"></span>
-                </div>
-                <label class="color-hue-control">Hue <input id="secondary-hue" type="range" min="0" max="360" value="85" aria-label="Secondary colour hue"></label>
                 <div class="color-value-row">
-                  <input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Secondary colour native picker">
+                  <span class="rainbow-picker-shell"><input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Choose secondary colour" title="Click to open the colour picker"></span>
                   <label class="color-hex-label">HEX <input id="palette-secondary-hex" type="text" value="#B9C9A3" maxlength="7" spellcheck="false" aria-label="Secondary colour HEX value"></label>
                   <output id="palette-secondary-value" for="palette-secondary">#B9C9A3</output>
                 </div>
@@ -3931,7 +3920,7 @@
         return `<label class="surface-color-control">
           <span class="surface-color-copy"><strong>${role.label}</strong><small>${role.description}</small></span>
           <span class="surface-color-inputs">
-            <input type="color" data-surface-role="${role.key}" value="${value}" aria-label="${role.label} colour">
+            <span class="rainbow-picker-shell"><input type="color" data-surface-role="${role.key}" value="${value}" aria-label="Choose ${role.label} colour" title="Click to open the colour picker"></span>
             <input type="text" data-surface-hex="${role.key}" value="${value}" maxlength="7" spellcheck="false" aria-label="${role.label} HEX value">
           </span>
         </label>`;
@@ -5226,10 +5215,7 @@
     $("#palette-secondary").addEventListener("input", () => handlePaletteChange("secondary"));
     $("#palette-primary-hex").addEventListener("change", () => handleHexChange("primary"));
     $("#palette-secondary-hex").addEventListener("change", () => handleHexChange("secondary"));
-    $("#primary-hue").addEventListener("input", event => handleHsvChange("primary",{h:Number(event.target.value)}));
-    $("#secondary-hue").addEventListener("input", event => handleHsvChange("secondary",{h:Number(event.target.value)}));
-    bindSaturationPicker("primary");
-    bindSaturationPicker("secondary");
+    // Native colour swatches open the system colour picker when clicked.
     $("#palette-reset").addEventListener("click", resetStudentPalette);
     document.querySelectorAll("[data-palette-mode]").forEach(button=>{
       button.addEventListener("click",()=>{
