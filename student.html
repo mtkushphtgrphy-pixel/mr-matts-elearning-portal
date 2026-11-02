@@ -1559,10 +1559,26 @@
     .exam-timer { font-weight:800; font-variant-numeric:tabular-nums; padding:9px 13px; border-radius:10px; background:var(--surface-soft); }
     .exam-timer.expired { color:#b54735; background:#fff0e9; }
     .exam-question { border:1px solid var(--line); border-radius:15px; padding:20px; margin:16px 0; }
-    .exam-question h3 { font-size:15px; line-height:1.65; margin:12px 0 20px; }
+    .exam-question h3 { font-size:15px; line-height:1.65; margin:12px 0 20px; white-space:pre-wrap; }
     .exam-question-meta { color:var(--muted); font-size:10px; display:flex; gap:10px; flex-wrap:wrap; }
-    .exam-choice { width:100%; text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--text); padding:12px 14px; border-radius:11px; margin:6px 0; cursor:pointer; }
-    .exam-choice.selected { border-color:var(--primary); background:var(--primary-soft); }
+    .exam-choice { width:100%; display:flex; align-items:flex-start; gap:10px; text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--text); padding:13px 14px; border-radius:11px; margin:7px 0; cursor:pointer; line-height:1.5; }
+    .exam-choice-letter { flex:0 0 25px; width:25px; height:25px; display:grid; place-items:center; border-radius:8px; background:var(--surface-soft); font-weight:800; font-size:11px; }
+    .exam-choice.selected { border-color:var(--primary); background:var(--primary-light); box-shadow:0 0 0 1px var(--primary); }
+    .exam-choice.selected .exam-choice-letter { background:var(--primary); color:white; }
+    .exam-question-table-wrap { overflow-x:auto; margin:14px 0 18px; border:1px solid var(--line); border-radius:12px; }
+    .exam-question-table { width:100%; border-collapse:collapse; min-width:320px; font-size:12px; background:var(--surface); }
+    .exam-question-table caption { text-align:left; padding:11px 12px; font-weight:700; color:var(--text); background:var(--surface-soft); }
+    .exam-question-table th,.exam-question-table td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+    .exam-question-table th { background:var(--surface-soft); font-weight:800; }
+    .exam-visual { margin:14px 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); overflow:hidden; }
+    .exam-visual-title { font-size:12px; font-weight:800; margin:0 0 10px; }
+    .exam-visual img { display:block; max-width:100%; max-height:440px; object-fit:contain; margin:auto; border-radius:8px; }
+    .exam-visual-caption { margin:8px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .exam-graph { display:block; width:100%; height:auto; max-height:320px; }
+    .exam-diagram-nodes { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; }
+    .exam-diagram-node { padding:10px 13px; border:1px solid var(--line); border-radius:9px; background:var(--surface); font-size:11px; font-weight:700; text-align:center; }
+    .exam-diagram-arrow { color:var(--primary); font-weight:900; }
+    .exam-review-options { margin:8px 0 12px; padding:10px 12px; border-radius:10px; background:var(--surface-soft); font-size:11px; line-height:1.7; }
     .exam-result-row { border-bottom:1px solid var(--line); padding:14px 0; }
     .exam-result-row p { font-size:11px; line-height:1.6; margin:7px 0; }
     .exam-score { font-size:34px; font-weight:800; color:var(--primary); }
@@ -2108,7 +2124,7 @@
             <div class="form-group"><label for="exam-question-count">Number of questions</label><select id="exam-question-count" class="field"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></div>
             <div class="form-group"><label for="exam-duration">Time limit</label><select id="exam-duration" class="field"><option value="null">Untimed</option><option value="1800">30 minutes</option><option value="2700">45 minutes</option><option value="3600" selected>60 minutes</option><option value="5400">90 minutes</option><option value="7200">120 minutes</option></select></div>
             <div class="form-group"><label for="exam-difficulty">Difficulty</label><select id="exam-difficulty" class="field"><option value="mixed">Mixed examination level</option><option value="easy">Foundation</option><option value="standard">Standard</option><option value="challenging">Challenging</option></select></div>
-            <div class="form-group full"><label for="exam-topics">Topics (optional)</label><input id="exam-topics" class="field" placeholder="e.g. cell biology, genetics, ecology — or acids and bases, redox"></div>
+            <div class="form-group full"><label for="exam-topics">Choose your revision topics (optional)</label><textarea id="exam-topics" class="field" rows="2" placeholder="Enter topics separated by commas or new lines. Example: Periodicity, periodic trends"></textarea><small class="muted">Your paper will focus on the topics you enter. Leave blank for a broad syllabus paper.</small></div>
           </div>
           <div class="exam-setup-footer"><span id="exam-bank-note" class="muted">AI will create a new paper and marking scheme for every attempt.</span><button id="exam-start-button" class="btn btn-primary">Generate my examination →</button></div>
         </div>
@@ -3351,11 +3367,14 @@
     let selectedQuizPresentationId = "";
 
     function safeOptions(value) {
+      if (typeof value === 'string') {
+        try { value = JSON.parse(value); } catch { return []; }
+      }
       if (Array.isArray(value)) return value.map((item, index) => {
-        if (item && typeof item === 'object') return { value: String(item.value ?? item.id ?? item.label ?? index), label: String(item.label ?? item.text ?? item.value ?? item.id ?? '') };
-        return { value: String(item), label: String(item) };
-      });
-      if (value && typeof value === 'object') return Object.entries(value).map(([key, label]) => ({ value: key, label: `${key}. ${String(label)}` }));
+        if (item && typeof item === 'object') return { value: String(item.value ?? item.id ?? ['A','B','C','D'][index] ?? index), label: String(item.label ?? item.text ?? item.value ?? item.id ?? '') };
+        return { value: ['A','B','C','D'][index] || String(index + 1), label: String(item) };
+      }).filter(item => item.label.trim());
+      if (value && typeof value === 'object') return Object.entries(value).map(([key, label]) => ({ value: key, label: String(label) }));
       return [];
     }
 
@@ -3486,7 +3505,7 @@
         if(sessionError)throw sessionError;
         const token=sessionData?.session?.access_token;
         if(!token)throw new Error('Your session has expired. Please sign in again.');
-        const topics=$('#exam-topics').value.split(',').map(x=>x.trim()).filter(Boolean);
+        const topics=$('#exam-topics').value.split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);
         const response=await fetch('/api/generate-exam',{
           method:'POST',
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
@@ -3518,19 +3537,52 @@
       if(activeExam?.duration_seconds)examTimerInterval=setInterval(()=>{updateExamClock();if(examRemainingSeconds()===0)submitExamSimulation(true);},1000);
     }
 
+    function renderExamTable(table){
+      if(!table||!Array.isArray(table.headers)||!Array.isArray(table.rows))return '';
+      const headers=table.headers.map(x=>'<th scope="col">'+escapeHTML(x)+'</th>').join('');
+      const rows=table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escapeHTML(cell)+'</td>').join('')+'</tr>').join('');
+      return '<div class="exam-question-table-wrap"><table class="exam-question-table">'+(table.caption?'<caption>'+escapeHTML(table.caption)+'</caption>':'')+'<thead><tr>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    }
+    function renderExamVisual(visual){
+      if(!visual||typeof visual!=='object')return '';
+      const title=visual.title?'<p class="exam-visual-title">'+escapeHTML(visual.title)+'</p>':'';
+      if(visual.type==='image'&&typeof visual.url==='string'&&/^https:\/\//i.test(visual.url)){
+        return '<figure class="exam-visual">'+title+'<img src="'+escapeHTML(visual.url)+'" alt="'+escapeHTML(visual.alt||'Question visual')+'" loading="lazy" referrerpolicy="no-referrer">'+(visual.caption?'<figcaption class="exam-visual-caption">'+escapeHTML(visual.caption)+'</figcaption>':'')+'</figure>';
+      }
+      if(visual.type==='diagram'&&Array.isArray(visual.nodes)){
+        return '<figure class="exam-visual">'+title+'<div class="exam-diagram-nodes">'+visual.nodes.map((node,i)=>(i?'<span class="exam-diagram-arrow" aria-hidden="true">→</span>':'')+'<span class="exam-diagram-node">'+escapeHTML(node)+'</span>').join('')+'</div></figure>';
+      }
+      if(visual.type==='graph'&&Array.isArray(visual.data)&&visual.data.length>=2){
+        const pts=visual.data.slice(0,16).filter(p=>Number.isFinite(Number(p.y)));
+        if(pts.length<2)return '';
+        const ys=pts.map(p=>Number(p.y)),min=Math.min(...ys),max=Math.max(...ys),range=max-min||1;
+        const coords=pts.map((p,i)=>({x:54+i*(452/Math.max(1,pts.length-1)),y:205-((Number(p.y)-min)/range)*155}));
+        const line=coords.map(p=>p.x+','+p.y).join(' ');
+        const marks=coords.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="currentColor"><title>'+escapeHTML(pts[i].x)+': '+escapeHTML(pts[i].y)+'</title></circle>').join('');
+        const labels=pts.map((p,i)=>'<text x="'+coords[i].x+'" y="226" text-anchor="middle" font-size="10" fill="currentColor">'+escapeHTML(p.x)+'</text>').join('');
+        const svg='<svg class="exam-graph" viewBox="0 0 560 260" role="img" aria-label="'+escapeHTML(visual.title||'Question graph')+'"><path d="M54 30 V205 H520" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="'+line+'" fill="none" stroke="currentColor" stroke-width="2.5"/>'+marks+labels+'<text x="12" y="20" font-size="11" fill="currentColor">'+escapeHTML(visual.y_label||'Value')+'</text><text x="520" y="250" text-anchor="end" font-size="11" fill="currentColor">'+escapeHTML(visual.x_label||'')+'</text></svg>';
+        return '<figure class="exam-visual">'+title+svg+'</figure>';
+      }
+      return '';
+    }
+    function renderExamMaterials(q){
+      return renderExamTable(q.table)+((Array.isArray(q.visuals)?q.visuals:[]).map(renderExamVisual).join(''));
+    }
     function renderExamQuestion(){
       const q=activeExam?.questions?.[examQuestionIndex];if(!q)return;
       const options=safeOptions(q.options),saved=examAnswers[q.id]??'';
+      const type=String(q.question_type||q.type||'').toLowerCase().replace(/[- ]/g,'_');
+      const isChoice=['mcq','multiple_choice','true_false'].includes(type)||options.length>0;
       let control='';
-      if(q.question_type==='mcq'||q.question_type==='true_false'){
-        const choices=q.question_type==='true_false'&&!options.length?[{value:'True',label:'True'},{value:'False',label:'False'}]:options;
-        control=choices.map(o=>`<button type="button" class="exam-choice ${String(saved)===String(o.value)?'selected':''}" data-exam-choice="${escapeHTML(o.value)}">${escapeHTML(o.label)}</button>`).join('');
-      }else control=`<textarea id="exam-short-answer" class="field" rows="4" placeholder="Write your answer here…">${escapeHTML(saved)}</textarea>`;
+      if(isChoice){
+        const choices=type==='true_false'&&!options.length?[{value:'True',label:'True'},{value:'False',label:'False'}]:options;
+        control=choices.length?choices.map((o,i)=>'<button type="button" class="exam-choice '+(String(saved)===String(o.value)?'selected':'')+'" data-exam-choice="'+escapeHTML(o.value)+'"><span class="exam-choice-letter">'+escapeHTML(o.value)+'</span><span>'+escapeHTML(o.label)+'</span></button>').join(''):'<p class="progress-note">The answer choices for this question could not be loaded. Please contact your teacher.</p>';
+      }else control='<textarea id="exam-short-answer" class="field" rows="4" placeholder="Write your answer here…">'+escapeHTML(saved)+'</textarea>';
       const progress=Math.round((examQuestionIndex+1)/activeExam.questions.length*100);
-      $('#exam-runner').innerHTML=`<div class="exam-runner-head"><div><p class="eyebrow">${escapeHTML(activeExam.exam_style)} · ${escapeHTML(activeExam.subject)}</p><strong>Question ${examQuestionIndex+1} of ${activeExam.questions.length}</strong></div><div class="exam-timer" id="exam-timer">${formatExamTime(examRemainingSeconds())}</div></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
-        <article class="exam-question"><div class="exam-question-meta"><span>${escapeHTML(q.topic||'General topic')}</span><span>${Number(q.marks||1)} mark(s)</span></div><h3>${escapeHTML(q.prompt||'Question')}</h3>${control}</article>
-        <div class="exam-navigation"><button class="btn btn-secondary" id="exam-previous" ${examQuestionIndex===0?'disabled':''}>← Previous</button><span class="muted">${Object.values(examAnswers).filter(x=>String(x).trim()).length} answered</span>${examQuestionIndex===activeExam.questions.length-1?'<button class="btn btn-primary" id="exam-submit">Submit exam</button>':'<button class="btn btn-primary" id="exam-next">Save & next →</button>'}</div>`;
+      $('#exam-runner').innerHTML='<div class="exam-runner-head"><div><p class="eyebrow">'+escapeHTML(activeExam.exam_style||'Exam')+' · '+escapeHTML(activeExam.subject||'Science')+'</p><strong>Question '+(examQuestionIndex+1)+' of '+activeExam.questions.length+'</strong></div><div class="exam-timer" id="exam-timer">'+formatExamTime(examRemainingSeconds())+'</div></div>'+
+        '<div class="progress-track"><div class="progress-fill" style="width:'+progress+'%"></div></div>'+
+        '<article class="exam-question"><div class="exam-question-meta"><span>'+escapeHTML(q.topic||'General topic')+'</span><span>'+Number(q.marks||1)+' mark(s)</span></div><h3>'+escapeHTML(q.prompt||'Question')+'</h3>'+renderExamMaterials(q)+control+'</article>'+
+        '<div class="exam-navigation"><button class="btn btn-secondary" id="exam-previous" '+(examQuestionIndex===0?'disabled':'')+'>← Previous</button><span class="muted">'+Object.values(examAnswers).filter(x=>String(x).trim()).length+' answered</span>'+(examQuestionIndex===activeExam.questions.length-1?'<button class="btn btn-primary" id="exam-submit">Submit exam</button>':'<button class="btn btn-primary" id="exam-next">Save & next →</button>')+'</div>';
       updateExamClock();
     }
 
@@ -3585,7 +3637,7 @@
       if(examTimerInterval){clearInterval(examTimerInterval);examTimerInterval=null;}
       $('#exam-runner').classList.add('hidden');const target=$('#exam-result'),pct=Number(result.percentage)||0;
       target.innerHTML=`<div class="page-heading"><p class="eyebrow">SIMULATION COMPLETE</p><h2>${auto?'Time is up — your paper was submitted':'Your results are ready'}</h2><div class="exam-score">${Number(result.score||0)} / ${Number(result.max_score||0)}</div><p>${pct.toFixed(1)}% · ${Number(result.correct_count||0)} of ${Number(result.question_count||activeExam.questions.length)} questions fully correct</p><p class="progress-note">${markingWarning?escapeHTML(markingWarning):'Written responses receive AI-assisted partial-credit marking against your teacher’s marking guide. This is a practice score, not an official IGCSE or IB grade.'}</p><button class="btn btn-primary" id="exam-new-paper">Build another paper</button></div>
-      <div class="exam-review-list">${(result.results||[]).map(x=>`<article class="exam-result-row"><div class="exam-question-meta"><strong>Question ${x.position}</strong><span>${x.correct?'✓ Correct':'Review this answer'} · ${Number(x.marks_awarded||0)}/${Number(x.marks||0)} marks</span></div><p><strong>${escapeHTML(x.prompt||'Question')}</strong></p><p>Your answer: ${escapeHTML(x.student_answer||'Not answered')}</p><p>Expected answer: ${escapeHTML(x.correct_answer||'Not available')}</p><p>${escapeHTML(x.feedback||'')}</p></article>`).join('')}</div>`;
+      <div class="exam-review-list">${(result.results||[]).map(x=>`<article class="exam-result-row"><div class="exam-question-meta"><strong>Question ${x.position}</strong><span>${x.correct?'✓ Correct':'Review this answer'} · ${Number(x.marks_awarded||0)}/${Number(x.marks||0)} marks</span></div><p><strong>${escapeHTML(x.prompt||'Question')}</strong></p>${renderExamMaterials({...activeExam.questions.find(q=>Number(q.position)===Number(x.position)),table:x.table||activeExam.questions.find(q=>Number(q.position)===Number(x.position))?.table,visuals:x.visuals||activeExam.questions.find(q=>Number(q.position)===Number(x.position))?.visuals})}<p>Your answer: ${escapeHTML(x.student_answer||'Not answered')}</p><p>Expected answer: ${escapeHTML(x.correct_answer||'Not available')}</p><p>${escapeHTML(x.feedback||'')}</p></article>`).join('')}</div>`;
       target.classList.remove('hidden');activeExam=null;loadResumableExam();
     }
 
