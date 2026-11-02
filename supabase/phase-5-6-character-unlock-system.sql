@@ -75,6 +75,79 @@ and not exists (
 )
 on conflict (slug) do nothing;
 
+-- Keep XP-rank achievements in sync as well. This version is catalogue-driven,
+-- so future xp_total achievements automatically become part of RkBot's requirement.
+create or replace function public.sync_student_xp_avatar_rewards(p_student_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_xp bigint := 0;
+  v_rank record;
+begin
+  if p_student_id is null then return; end if;
+
+  select coalesce(x.total_xp,0) into v_xp
+  from public.student_xp_accounts x
+  where x.student_id=p_student_id;
+
+  for v_rank in
+    select d.slug,d.threshold
+    from public.achievement_definitions d
+    where d.condition_type='xp_total'
+    order by d.threshold,d.slug
+  loop
+    insert into public.student_achievements
+      (student_id,achievement_slug,progress,unlocked_at,updated_at)
+    values (
+      p_student_id,v_rank.slug,least(v_xp,v_rank.threshold),
+      case when v_xp>=v_rank.threshold then now() else null end,now()
+    )
+    on conflict (student_id,achievement_slug) do update
+      set progress=greatest(public.student_achievements.progress,excluded.progress),
+          unlocked_at=coalesce(public.student_achievements.unlocked_at,excluded.unlocked_at),
+          updated_at=now();
+  end loop;
+
+  -- Award any rank-linked outfit whose achievement has been completed.
+  insert into public.student_unlocked_skins
+    (student_id,skin_slug,source_achievement_slug)
+  select distinct p_student_id,s.slug,d.slug
+  from public.avatar_skins s
+  join public.student_unlocked_characters uc
+    on uc.student_id=p_student_id and uc.character_slug=s.character_slug
+  join public.achievement_definitions d
+    on d.reward_skin_tier=s.tier and d.condition_type='xp_total'
+  join public.student_achievements a
+    on a.student_id=p_student_id and a.achievement_slug=d.slug and a.unlocked_at is not null
+  where s.is_active=true and s.tier in ('bronze','silver','gold')
+  on conflict (student_id,skin_slug) do nothing;
+end;
+$;
+
+revoke all on function public.sync_student_xp_avatar_rewards(uuid) from public,anon,authenticated;
+
+create or replace function public.trigger_sync_student_xp_avatar_rewards()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  perform public.sync_student_xp_avatar_rewards(new.student_id);
+  perform public.refresh_student_avatar_unlocks(new.student_id);
+  return new;
+end;
+$;
+
+revoke all on function public.trigger_sync_student_xp_avatar_rewards() from public,anon,authenticated;
+drop trigger if exists trg_sync_student_xp_avatar_rewards on public.student_xp_accounts;
+create trigger trg_sync_student_xp_avatar_rewards
+after insert or update of total_xp on public.student_xp_accounts
+for each row execute function public.trigger_sync_student_xp_avatar_rewards();
+
 -- 4) One trusted grant function handles standard, achievement-based and RkBot unlocks.
 create or replace function public.refresh_student_avatar_unlocks(p_student_id uuid)
 returns void
@@ -232,6 +305,7 @@ as $$
 begin
   if new.role::text='student' then
     perform public.refresh_student_rewards(new.id);
+    perform public.sync_student_xp_avatar_rewards(new.id);
     perform public.refresh_student_avatar_unlocks(new.id);
   end if;
   return new;
@@ -263,6 +337,7 @@ begin
     where p.role::text='student'
   loop
     perform public.refresh_student_rewards(r.id);
+    perform public.sync_student_xp_avatar_rewards(r.id);
     perform public.refresh_student_avatar_unlocks(r.id);
   end loop;
   return new;
@@ -286,10 +361,11 @@ begin
     where p.role::text='student'
   loop
     perform public.refresh_student_rewards(r.id);
+    perform public.sync_student_xp_avatar_rewards(r.id);
     perform public.refresh_student_avatar_unlocks(r.id);
   end loop;
 end;
-$$;
+$;
 
 commit;
 
