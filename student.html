@@ -2132,6 +2132,40 @@
       .user-info strong { max-width: 115px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
 
+    /* STUDENT PALETTE CUSTOMIZATION */
+    .customize-panel { max-width: 980px; }
+    .palette-picker-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .palette-picker-card { min-width:0; display:flex; flex-direction:column; gap:18px; padding:19px; border:1px solid var(--line); border-radius:17px; background:var(--surface-soft); cursor:pointer; }
+    .palette-picker-copy { display:flex; flex-direction:column; gap:6px; }
+    .palette-picker-copy strong { color:var(--text); font-size:13px; }
+    .palette-picker-copy small { color:var(--muted); font-size:11px; line-height:1.55; }
+    .palette-control-row { display:flex; align-items:center; gap:12px; }
+    .palette-control-row input[type="color"] { appearance:none; -webkit-appearance:none; width:58px; height:48px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); cursor:pointer; }
+    .palette-control-row input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
+    .palette-control-row input[type="color"]::-webkit-color-swatch { border:0; border-radius:8px; }
+    .palette-control-row input[type="color"]::-moz-color-swatch { border:0; border-radius:8px; }
+    .palette-control-row output { color:var(--text); font-family:monospace; font-size:12px; font-weight:700; letter-spacing:.04em; }
+    .palette-preview-wrap { margin-top:24px; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--surface-soft); }
+    .palette-preview-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
+    .palette-preview-heading strong { color:var(--text); font-size:12px; }
+    .palette-preview-heading span { color:var(--muted); font-size:10px; }
+    .palette-preview-card { padding:22px; border-radius:16px; color:var(--text); background:var(--surface); border:1px solid var(--line); }
+    .palette-preview-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .palette-preview-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:white; background:var(--primary); font-weight:800; }
+    .palette-preview-tag { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; }
+    .palette-preview-card h3 { margin:19px 0 6px; color:var(--text); font-family:"Plus Jakarta Sans",sans-serif; font-size:20px; letter-spacing:-.6px; }
+    .palette-preview-card p { margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
+    .palette-preview-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    .palette-preview-primary,.palette-preview-secondary { display:inline-flex; align-items:center; padding:9px 13px; border-radius:10px; font-size:10px; font-weight:800; }
+    .palette-preview-primary { color:white; background:var(--primary); }
+    .palette-preview-secondary { color:var(--text); background:var(--accent-light); border:1px solid var(--accent); }
+    .palette-save-note { margin:14px 0 0; color:var(--muted); font-size:10px; }
+    @media(max-width:650px) {
+      .palette-picker-grid { grid-template-columns:1fr; }
+      .palette-preview-wrap { padding:12px; }
+      .palette-preview-heading { align-items:flex-start; flex-direction:column; gap:4px; }
+    }
+
   </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -2162,6 +2196,7 @@
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements & avatars" aria-label="Achievements and avatars">★</button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library">▣</button>
+        <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize colours">◉</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -2614,6 +2649,69 @@
         </div>
 
         <div id="library-list" class="resource-grid"></div>
+      </section>
+
+      <!-- STUDENT PALETTE CUSTOMIZATION -->
+      <section id="page-customize" class="page-view">
+        <div class="page-heading">
+          <p class="eyebrow">MAKE IT YOURS</p>
+          <h1>Customize your space</h1>
+          <p>Choose two colours to give your learning dashboard a look you love. Your changes are previewed instantly.</p>
+        </div>
+
+        <section class="panel customize-panel">
+          <div class="section-heading">
+            <div>
+              <h2>Your colour palette</h2>
+              <p id="customize-grade-description">Personalize your learning space.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="palette-reset">Reset to default</button>
+          </div>
+
+          <div class="palette-picker-grid">
+            <label class="palette-picker-card" for="palette-primary">
+              <span class="palette-picker-copy">
+                <strong>Primary colour</strong>
+                <small>Main buttons, navigation, highlights and key elements</small>
+              </span>
+              <span class="palette-control-row">
+                <input id="palette-primary" type="color" value="#365d43" aria-label="Choose primary colour">
+                <output id="palette-primary-value" for="palette-primary">#365D43</output>
+              </span>
+            </label>
+
+            <label class="palette-picker-card" for="palette-secondary">
+              <span class="palette-picker-copy">
+                <strong>Secondary colour</strong>
+                <small>Accent details, secondary cards and supporting highlights</small>
+              </span>
+              <span class="palette-control-row">
+                <input id="palette-secondary" type="color" value="#b9c9a3" aria-label="Choose secondary colour">
+                <output id="palette-secondary-value" for="palette-secondary">#B9C9A3</output>
+              </span>
+            </label>
+          </div>
+
+          <div class="palette-preview-wrap">
+            <div class="palette-preview-heading">
+              <strong>Live preview</strong>
+              <span>Updates as you choose colours</span>
+            </div>
+            <div class="palette-preview-card">
+              <div class="palette-preview-top">
+                <span class="palette-preview-mark">M</span>
+                <span class="palette-preview-tag">YOUR LEARNING SPACE</span>
+              </div>
+              <h3>Learning, your way.</h3>
+              <p>Your personalized colours are applied throughout the student dashboard.</p>
+              <div class="palette-preview-actions">
+                <span class="palette-preview-primary">Primary button</span>
+                <span class="palette-preview-secondary">Secondary accent</span>
+              </div>
+            </div>
+          </div>
+          <p class="palette-save-note" id="palette-save-note" role="status" aria-live="polite">Your palette is saved automatically on this device.</p>
+        </section>
       </section>
 
     </main>
@@ -3287,7 +3385,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "announcements", "library"];
+      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "announcements", "library", "customize"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -3309,7 +3407,8 @@
         revision: "My revision",
         achievements: "Achievements & avatars",
         announcements: "Announcements",
-        library: "Resource library"
+        library: "Resource library",
+        customize: "Customize"
       };
 
       $("#breadcrumb-course").textContent = labels[page];
@@ -3542,6 +3641,103 @@
       applySavedColorMode();
     }
 
+    const DEFAULT_PALETTES = {
+      9: { primary: "#365D43", secondary: "#B9C9A3" },
+      11: { primary: "#294B79", secondary: "#A99BE8" }
+    };
+
+    function paletteStorageKey() {
+      return currentUser?.id ? "mrmatts-student-palette:" + currentUser.id : null;
+    }
+
+    function normalizeHex(value, fallback) {
+      const hex = String(value || "").trim();
+      return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : fallback;
+    }
+
+    function applyPalette(primary, secondary) {
+      const p = normalizeHex(primary, DEFAULT_PALETTES[Number(profile?.grade) === 9 ? 9 : 11].primary);
+      const a = normalizeHex(secondary, DEFAULT_PALETTES[Number(profile?.grade) === 9 ? 9 : 11].secondary);
+      const style = document.body.style;
+      style.setProperty("--primary", p);
+      style.setProperty("--primary-dark", "color-mix(in srgb, " + p + " 78%, #000000)");
+      style.setProperty("--primary-light", "color-mix(in srgb, " + p + " 16%, #ffffff)");
+      style.setProperty("--accent", a);
+      style.setProperty("--accent-light", "color-mix(in srgb, " + a + " 20%, #ffffff)");
+      style.setProperty("--secondary", "color-mix(in srgb, " + a + " 28%, #ffffff)");
+      style.setProperty("--success", a);
+      style.setProperty("--success-light", "color-mix(in srgb, " + a + " 18%, #ffffff)");
+      updatePaletteControls(p, a);
+    }
+
+    function updatePaletteControls(primary, secondary) {
+      const primaryInput = $("#palette-primary");
+      const secondaryInput = $("#palette-secondary");
+      if (primaryInput) primaryInput.value = primary;
+      if (secondaryInput) secondaryInput.value = secondary;
+      const primaryValue = $("#palette-primary-value");
+      const secondaryValue = $("#palette-secondary-value");
+      if (primaryValue) primaryValue.textContent = primary;
+      if (secondaryValue) secondaryValue.textContent = secondary;
+    }
+
+    function savePalette(primary, secondary) {
+      const key = paletteStorageKey();
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify({ primary, secondary }));
+        const note = $("#palette-save-note");
+        if (note) note.textContent = "Saved automatically on this device.";
+      } catch (error) {
+        const note = $("#palette-save-note");
+        if (note) note.textContent = "Preview updated, but this browser could not save your palette.";
+      }
+    }
+
+    function loadStudentPalette() {
+      const grade = Number(profile?.grade) === 9 ? 9 : 11;
+      const defaults = DEFAULT_PALETTES[grade];
+      let palette = defaults;
+      const key = paletteStorageKey();
+      if (key) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || "null");
+          if (saved && typeof saved === "object") {
+            palette = {
+              primary: normalizeHex(saved.primary, defaults.primary),
+              secondary: normalizeHex(saved.secondary, defaults.secondary)
+            };
+          }
+        } catch (_) {}
+      }
+      applyPalette(palette.primary, palette.secondary);
+      const description = $("#customize-grade-description");
+      if (description) {
+        description.textContent = grade === 9
+          ? "Grade 9 Biology · Start with rainforest green and soft wood-inspired accents, or make your own."
+          : "Grade 11 Chemistry · Start with deep blue and soft purple accents, or make your own.";
+      }
+    }
+
+    function resetStudentPalette() {
+      const grade = Number(profile?.grade) === 9 ? 9 : 11;
+      const defaults = DEFAULT_PALETTES[grade];
+      const key = paletteStorageKey();
+      if (key) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      }
+      applyPalette(defaults.primary, defaults.secondary);
+      const note = $("#palette-save-note");
+      if (note) note.textContent = "Default " + (grade === 9 ? "Biology" : "Chemistry") + " colours restored.";
+    }
+
+    function handlePaletteChange() {
+      const primary = $("#palette-primary")?.value || DEFAULT_PALETTES[9].primary;
+      const secondary = $("#palette-secondary")?.value || DEFAULT_PALETTES[9].secondary;
+      applyPalette(primary, secondary);
+      savePalette(primary, secondary);
+    }
+
     function applyTheme(grade) {
       document.body.classList.remove("theme-biology", "theme-chemistry");
 
@@ -3558,6 +3754,7 @@
         $("#subject-grade-label").textContent = "GRADE 11 · CHEMISTRY";
         $("#subject-description").textContent = "Explore matter, reactions and the principles behind the world around us.";
       }
+      loadStudentPalette();
     }
 
     async function loadResources() {
@@ -4648,6 +4845,11 @@
     // COLOR MODE
     applySavedColorMode();
     $("#theme-toggle").addEventListener("click", toggleColorMode);
+
+    // STUDENT PALETTE CUSTOMIZATION
+    $("#palette-primary").addEventListener("input", handlePaletteChange);
+    $("#palette-secondary").addEventListener("input", handlePaletteChange);
+    $("#palette-reset").addEventListener("click", resetStudentPalette);
 
     // SEARCH
     $("#library-search").addEventListener("input", renderLibrary);
