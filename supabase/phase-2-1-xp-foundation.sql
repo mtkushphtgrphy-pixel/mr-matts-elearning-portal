@@ -327,7 +327,7 @@ begin
     and d.student_id = v_uid
     and p.role::text = 'student'
     and p.grade = d.grade
-  for share of d;
+  for update of d;
 
   if v_cards is null then raise exception 'Flashcard deck not found'; end if;
 
