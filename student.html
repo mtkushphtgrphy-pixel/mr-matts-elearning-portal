@@ -113,6 +113,20 @@
     body.dark-mode .progress-tile { color: var(--text); }
     body.dark-mode .theme-toggle { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 
+    .xp-summary-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .xp-summary-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .xp-summary-top .eyebrow{margin-bottom:5px}
+    .xp-summary-top h3{margin:0;font:800 16px "Plus Jakarta Sans",sans-serif;color:var(--text)}
+    .xp-summary-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--accent-light);color:var(--primary);font-size:18px}
+    .xp-total-row{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}
+    .xp-total-row strong{font:800 34px "Plus Jakarta Sans",sans-serif;letter-spacing:-1.5px;color:var(--primary)}
+    .xp-total-row span{font-size:11px;font-weight:700;color:var(--muted)}
+    #student-xp-caption{margin:0 0 14px;color:var(--muted);font-size:10px;line-height:1.5}
+    .xp-recent-list{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+    .xp-recent-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px}
+    .xp-recent-row span{color:var(--muted);text-transform:capitalize}
+    .xp-recent-row strong{color:var(--primary);white-space:nowrap}
+    .xp-recent-empty{font-size:10px;color:var(--muted)}
     .theme-toggle {
       width: 40px; height: 40px; flex: 0 0 40px; border: 0; border-radius: 50%;
       background: var(--surface); color: var(--text); box-shadow: var(--shadow);
@@ -2593,6 +2607,16 @@
               <a class="quote-source" href="https://zenquotes.io/" target="_blank" rel="noopener noreferrer">Inspirational quotes by ZenQuotes</a>
             </section>
 
+            <section class="xp-summary-card">
+              <div class="xp-summary-top">
+                <div><p class="eyebrow">YOUR LEARNING REWARDS</p><h3>Experience points</h3></div>
+                <span class="xp-summary-icon" aria-hidden="true">✦</span>
+              </div>
+              <div class="xp-total-row"><strong id="student-xp-total">—</strong><span>XP earned</span></div>
+              <p id="student-xp-caption">Every completed learning activity helps you grow.</p>
+              <div id="student-xp-recent" class="xp-recent-list"><span>Loading your rewards…</span></div>
+            </section>
+
             <section class="scripture-card">
               <p class="eyebrow">A MOMENT IN SCRIPTURE</p>
               <blockquote id="scripture-reflection">Wisdom begins with reverence for God and a willingness to learn.</blockquote>
@@ -4608,6 +4632,7 @@
           markingWarning='AI marking of written responses could not be completed. The displayed result is provisional; please ask your teacher to review it before treating it as final.';
         }
         renderExamResult(finalResult,auto,markingWarning);
+        loadXpSummary();
       }catch(e){console.error('Exam submission error:',e);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
     }
     function renderExamResult(result,auto=false,markingWarning=''){
@@ -4760,7 +4785,7 @@
       const {error}=await supabase.rpc('set_my_avatar',{p_character_slug:characterSlug,p_skin_slug:skinSlug});
       if(error){showToast(error.message||'Could not update your avatar.');return;}
       showToast('Your character has been updated!');
-      await loadAchievements();
+      await Promise.all([loadAchievements(),loadXpSummary()]);
       const selectedSkin = avatarSkins.find(x => x.slug === skinSlug);
       await showAvatarPreview(characterSlug, selectedSkin?.tier || "base");
     }
@@ -5191,7 +5216,7 @@
         const { data, error } = await supabase.rpc('finish_quiz_attempt', { p_attempt_id: activeQuizAttemptId });
         if (error) throw error;
         await logRemoteActivity('quiz_completed', `Completed quiz: ${activeQuiz.title}`, null, activeQuiz.id);
-        await loadQuizProgress();
+        await Promise.all([loadQuizProgress(),loadXpSummary()]);
         renderAll();
         const pct = data?.percentage ?? 0;
         $('#preview-content').innerHTML = `<div class="quiz-workspace"><section class="quiz-main-pane quiz-complete"><p class="eyebrow">PRACTICE COMPLETE</p><h2>Well done!</h2><div class="quiz-complete-score">${escapeHTML(data?.correct_count ?? 0)} / ${escapeHTML(data?.total_questions ?? activeQuizQuestions.length)}</div><p class="muted">You answered ${escapeHTML(pct)}% of the questions correctly in this attempt.</p><p class="muted" style="font-size:11px">You can take this quiz again whenever you want to practise.</p><button class="btn btn-primary" id="quiz-close-complete">Back to quizzes</button></section><aside class="quiz-notes-pane"><p class="eyebrow">YOUR NOTES</p><h3>Keep these for revision</h3><p style="white-space:pre-wrap;font-size:11px;line-height:1.6">${escapeHTML(localStorage.getItem(quizNotesKey(activeQuiz.id)) || 'No notes added.')}</p></aside></div>`;
@@ -5278,6 +5303,7 @@
           ['quiz progress', loadQuizProgress()],
           ['revision records', loadRevisionData()],
           ['achievements', loadAchievements()],
+          ['experience points', loadXpSummary()],
           ['flashcard decks', loadFlashcardDecks()]
         ];
         await Promise.all(startupTasks.map(async ([label, task]) => {
@@ -5327,7 +5353,37 @@
     let flashcardFlipped = false;
     let flashcardKnown = new Set();
     let flashcardMissed = new Set();
+    let flashcardXpWarningShown = false;
 
+    let xpSummary = { total_xp: 0, recent_awards: [] };
+    let xpSummaryWarningShown = false;
+    async function loadXpSummary() {
+      try {
+        const {data,error}=await supabase.rpc("get_my_xp_summary");
+        if(error) throw error;
+        xpSummary=data||{total_xp:0,recent_awards:[]};
+        const total=$("#student-xp-total");
+        if(total) total.textContent=Number(xpSummary.total_xp||0).toLocaleString();
+        const recent=$("#student-xp-recent");
+        if(recent) {
+          const awards=Array.isArray(xpSummary.recent_awards)?xpSummary.recent_awards:[];
+          recent.innerHTML=awards.length?awards.slice(0,4).map(item=>{
+            const label=String(item.source_type||"learning").replace(/[_-]+/g," ");
+            return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
+          }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
+        }
+        const caption=$("#student-xp-caption");
+        if(caption) caption.textContent="Rewards are recorded securely as you complete learning activities.";
+        xpSummaryWarningShown=false;
+        return xpSummary;
+      } catch(error) {
+        if(!xpSummaryWarningShown) console.warn("XP summary unavailable. Confirm Phase 2.1 is installed:",error.message);
+        xpSummaryWarningShown=true;
+        const total=$("#student-xp-total");if(total)total.textContent="—";
+        const recent=$("#student-xp-recent");if(recent)recent.innerHTML='<div class="xp-recent-empty">Rewards will appear after XP setup is complete.</div>';
+        return null;
+      }
+    }
     function flashcardSubject() { return Number(profile?.grade) === 9 ? "biology" : "chemistry"; }
     function setFlashcardStatus(id, message, type="") {
       const el = $("#"+id); if (!el) return;
@@ -5378,8 +5434,26 @@
       renderActiveFlashcard();
       $("#flashcards-study").scrollIntoView({behavior:"smooth",block:"start"});
     }
+    async function recordFlashcardViewXp(card) {
+      if(!activeFlashcardDeck?.id || !card?.front) return;
+      try {
+        const {data,error}=await supabase.rpc("record_flashcard_xp_event",{
+          p_deck_id:activeFlashcardDeck.id,
+          p_card_front:String(card.front)
+        });
+        if(error) throw error;
+        if(Number(data)>0) await loadXpSummary();
+      } catch(error) {
+        if(!flashcardXpWarningShown) {
+          flashcardXpWarningShown=true;
+          console.warn("Flashcard XP is not available yet. Confirm the Phase 2.1 migration has been run:",error.message);
+        }
+      }
+    }
     function renderActiveFlashcard() {
       const card=activeFlashcardCards[activeFlashcardIndex];if(!card)return;
+      // The database deduplicates each card and enforces the 50 XP/deck cap.
+      recordFlashcardViewXp(card);
       $("#flashcards-front").textContent=card.front;$("#flashcards-back").textContent=card.back;
       $("#flashcards-flip").classList.toggle("is-flipped",flashcardFlipped);
       $("#flashcards-flip").setAttribute("aria-label",flashcardFlipped?"Show question":"Reveal answer");
