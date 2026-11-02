@@ -21,7 +21,7 @@ function cleanQuestion(q,i){
  if(q.type==="mcq"){
   if(!Array.isArray(q.options)||q.options.length!==4)throw new Error("The AI returned an invalid multiple-choice question. Please try again.");
   options=q.options.map((o,i)=>({value:["A","B","C","D"][i],label:String(typeof o==="string"?o:(o?.label??o?.text??"")).trim()}));
-  const normalizeChoice=value=>String(value??"").normalize("NFKC").replace(/[\\u2018\\u2019]/g,"'").replace(/[\\u201C\\u201D]/g,'"').replace(/\\s+/g," ").trim().toLowerCase();
+  const normalizeChoice=value=>String(value??"").normalize("NFKC").replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\s+/g," ").trim().toLowerCase();
   if(options.some(o=>!o.label)||new Set(options.map(o=>normalizeChoice(o.label))).size!==4)throw new Error("The AI returned duplicate or incomplete answer choices. Please try again.");
   const letters=["A","B","C","D"];
   const answerTextIndex=options.findIndex(o=>normalizeChoice(o.label)===normalizeChoice(q.answer));
