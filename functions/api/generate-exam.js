@@ -19,14 +19,14 @@ function cleanQuestion(q,i){
  if(!q||!["mcq","short_answer"].includes(q.type)||typeof q.prompt!=="string"||!q.prompt.trim()||typeof q.answer!=="string"||!q.answer.trim())throw new Error("The AI returned an incomplete question. Please generate the paper again.");
  const marks=Math.max(1,Math.min(10,Number(q.marks)||1));let options=[],answerValue="";
  if(q.type==="mcq"){
-  if(!Array.isArray(q.options)||q.options.length!==4)throw new Error("The AI returned an invalid multiple-choice question. Please try again.");
+  if(!q.options||typeof q.options!=="object")throw new Error("The AI returned an invalid multiple-choice question. Please try again.");
   const rawOptions=Array.isArray(q.options)?q.options:(q.options&&typeof q.options==="object"?["A","B","C","D"].map(letter=>q.options[letter]??q.options[letter.toLowerCase()]):[]);
   if(rawOptions.length!==4)throw new Error("The AI returned an incomplete set of four answer choices. Please try again.");
   options=rawOptions.map((o,i)=>{
    const letter=["A","B","C","D"][i];
    let text=typeof o==="string"?o:(o&&typeof o==="object"?(o.text??o.option_text??o.option??o.content??o.description??o.label??""):"");
-   text=String(text??"").trim().replace(/^[A-D][.)、:]\\s*/i,"");
-   if(o&&typeof o==="object"&&/^[A-D]$/.test(String(o.label||"").trim())&&o.text)text=String(o.text).trim().replace(/^[A-D][.)、:]\\s*/i,"");
+   text=String(text??"").trim().replace(/^[A-D][.)、:]\s*/i,"");
+   if(o&&typeof o==="object"&&/^[A-D]$/.test(String(o.label||"").trim())&&o.text)text=String(o.text).trim().replace(/^[A-D][.)、:]\s*/i,"");
    return {value:letter,label:text};
   });
   const normalizeChoice=value=>String(value??"").normalize("NFKC").replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\s+/g," ").trim().toLowerCase();
