@@ -2374,23 +2374,28 @@
     .flashcards-deck-card p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}
     .flashcards-deck-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
     .flashcards-deck-card footer span{font-size:10px;color:var(--muted)}
-    .flashcards-study{margin-top:18px}
+    .flashcards-study{margin-top:18px;padding:clamp(16px,3vw,28px)}
     .flashcards-study-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .flashcards-study-top h2{font-size:17px;margin:0;color:var(--text)}
-    .flashcards-study-top p{font-size:10px;color:var(--muted);margin:4px 0 0}
-    .flashcard-progress{height:5px;border-radius:20px;background:var(--surface-soft);overflow:hidden;margin-bottom:16px}
-    .flashcard-progress span{display:block;height:100%;background:var(--primary);border-radius:20px;transition:width .2s}
-    .flashcard-stage{perspective:1200px;max-width:760px;margin:0 auto}
-    .flashcard-flip{width:100%;min-height:300px;border:0;background:transparent;padding:0;cursor:pointer;text-align:center;color:var(--text);perspective:1200px}
-    .flashcard-inner{position:relative;min-height:300px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+    .flashcards-study-top p{font-size:11px;color:var(--muted);margin:5px 0 0}
+    .flashcard-progress{height:6px;border-radius:20px;background:var(--surface-soft);overflow:hidden;margin-bottom:18px}
+    .flashcard-progress span{display:block;height:100%;background:var(--primary);border-radius:20px;transition:width .25s ease}
+    .flashcards-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 auto 20px;max-width:760px}
+    .flashcards-stat{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft)}
+    .flashcards-stat span{display:block;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+    .flashcards-stat strong{display:block;margin-top:5px;color:var(--text);font:800 22px "Plus Jakarta Sans",sans-serif}
+    .flashcards-stat.known strong{color:#39866a}.flashcards-stat.review strong{color:#bd8750}
+    .flashcard-stage{perspective:1400px;max-width:760px;width:100%;margin:0 auto}
+    .flashcard-flip{display:block;position:relative;width:100%;height:clamp(300px,38vw,370px);min-height:0;border:0;background:transparent;padding:0;cursor:pointer;text-align:center;color:var(--text);perspective:1400px;outline-offset:5px}
+    .flashcard-inner{position:absolute;inset:0;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.75,.25,1);will-change:transform}
     .flashcard-flip.is-flipped .flashcard-inner{transform:rotateY(180deg)}
-    .flashcard-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:35px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .flashcard-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vw,20px);padding:clamp(20px,4vw,42px);border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
     .flashcard-face.back{transform:rotateY(180deg);background:var(--surface-soft)}
-    .flashcard-face small{font-size:9px;font-weight:800;letter-spacing:1.3px;color:var(--primary);text-transform:uppercase}
-    .flashcard-face strong{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(19px,3vw,27px);line-height:1.4;max-width:620px;white-space:pre-wrap;overflow-wrap:anywhere}
-    .flashcard-face span{font-size:10px;color:var(--muted)}
-    .flashcards-study-controls{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:16px 0}
-    .flashcards-study-meta{display:flex;align-items:center;justify-content:center;gap:14px;font-size:10px;color:var(--muted)}
+    .flashcard-face small{flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:1.4px;color:var(--primary);text-transform:uppercase}
+    .flashcard-face strong{display:block;width:100%;max-width:620px;max-height:70%;overflow-y:auto;padding:2px 6px;font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(17px,2.5vw,25px);line-height:1.38;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overscroll-behavior:contain;scrollbar-width:thin}
+    .flashcard-face span{flex:0 0 auto;font-size:10px;color:var(--muted)}
+    .flashcards-study-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+    .flashcards-study-meta{display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;color:var(--muted)}
     .flashcards-study-meta strong{color:var(--text)}
     .flashcards-empty{padding:30px 18px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:11px;line-height:1.6}
     .flashcards-manual{margin-top:16px}
@@ -2399,8 +2404,9 @@
     .flashcards-manual-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--text)}
     .flashcards-manual-item span{overflow-wrap:anywhere}
     .flashcards-manual-item button{border:0;background:transparent;color:#d45e65;font-size:11px}
+    .flashcards-study button:disabled{opacity:.4;cursor:not-allowed}
     @media(max-width:900px){.flashcards-builder{grid-template-columns:1fr}.flashcards-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:600px){.flashcards-intro{display:block}.flashcards-count{display:inline-flex;margin-top:12px}.flashcards-deck-grid{grid-template-columns:1fr}.flashcards-source-row,.flashcards-manual-grid{grid-template-columns:1fr}.flashcards-panel{padding:16px}.flashcard-flip,.flashcard-inner{min-height:260px}.flashcard-face{padding:24px}.flashcards-study-top{align-items:flex-start;flex-direction:column}}
+    @media(max-width:600px){.flashcards-intro{display:block}.flashcards-count{display:inline-flex;margin-top:12px}.flashcards-deck-grid{grid-template-columns:1fr}.flashcards-source-row,.flashcards-manual-grid{grid-template-columns:1fr}.flashcards-panel{padding:16px}.flashcards-study{padding:15px}.flashcard-flip{height:300px}.flashcard-face{padding:22px 18px}.flashcards-study-top{align-items:flex-start;flex-direction:column}.flashcards-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.flashcards-stat{padding:10px 12px}}
 
 </style>
   <script type="importmap">
@@ -2974,7 +2980,13 @@
             <button type="button" class="btn btn-danger" id="flashcards-missed">↻ Study again</button>
             <button type="button" class="btn btn-success" id="flashcards-known">✓ I know this</button>
           </div>
-          <div class="flashcards-study-meta"><span><strong id="flashcards-known-count">0</strong> known</span><span><strong id="flashcards-missed-count">0</strong> to review</span></div>
+          <div class="flashcards-stat-grid" aria-label="Study statistics">
+            <div class="flashcards-stat"><span>Total cards</span><strong id="flashcards-stat-total">0</strong></div>
+            <div class="flashcards-stat"><span>Studied</span><strong id="flashcards-stat-studied">0</strong></div>
+            <div class="flashcards-stat known"><span>Know it</span><strong id="flashcards-known-count">0</strong></div>
+            <div class="flashcards-stat review"><span>To review</span><strong id="flashcards-missed-count">0</strong></div>
+          </div>
+          <div class="flashcards-study-meta"><span id="flashcards-stat-summary">Session progress · 0% reviewed</span></div>
         </section>
       </section>
 
@@ -5348,12 +5360,18 @@
       const card=activeFlashcardCards[activeFlashcardIndex];if(!card)return;
       $("#flashcards-front").textContent=card.front;$("#flashcards-back").textContent=card.back;
       $("#flashcards-flip").classList.toggle("is-flipped",flashcardFlipped);
+      $("#flashcards-flip").setAttribute("aria-label",flashcardFlipped?"Show question":"Reveal answer");
       $("#flashcards-card-position").textContent=(activeFlashcardIndex+1)+" / "+activeFlashcardCards.length;
       $("#flashcards-progress-bar").style.width=((activeFlashcardIndex+1)/activeFlashcardCards.length*100)+"%";
+      const studied=flashcardKnown.size+flashcardMissed.size;
+      const total=activeFlashcardCards.length;
       $("#flashcards-known-count").textContent=flashcardKnown.size;
       $("#flashcards-missed-count").textContent=flashcardMissed.size;
+      $("#flashcards-stat-total").textContent=total;
+      $("#flashcards-stat-studied").textContent=studied;
+      $("#flashcards-stat-summary").textContent="Session progress · "+Math.round(studied/total*100)+"% reviewed";
       $("#flashcards-previous").disabled=activeFlashcardIndex===0;
-      $("#flashcards-next").disabled=activeFlashcardIndex===activeFlashcardCards.length-1;
+      $("#flashcards-next").disabled=activeFlashcardIndex===total-1;
     }
     function moveFlashcard(delta) {
       activeFlashcardIndex=Math.max(0,Math.min(activeFlashcardCards.length-1,activeFlashcardIndex+delta));
