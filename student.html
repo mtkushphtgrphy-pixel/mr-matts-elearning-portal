@@ -2452,6 +2452,42 @@
     .avatar-art{position:relative}
     .rkbot-unlock-note{border-color:#d9c28a!important;background:linear-gradient(145deg,#fff9e9,#f4eddb)!important}
     .rkbot-unlock-note strong{color:#8a6421!important}
+
+    /* Phase 5.7 — game-inspired character selection lives only in Customize. */
+    .character-select-panel{margin:0 0 22px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#101827,#1a2638);color:#f4f6fb;box-shadow:0 18px 42px rgba(8,15,28,.18)}
+    .character-select-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+    .character-select-heading h2{margin:0;color:#fff;font:800 24px "Plus Jakarta Sans",sans-serif;letter-spacing:-.7px}
+    .character-select-heading p:not(.eyebrow){max-width:620px;margin:7px 0 0;color:#aab6c8;font-size:12px;line-height:1.6}
+    .character-select-heading .eyebrow{color:#91a8c8}
+    .character-select-count{padding:9px 12px;border:1px solid #43516a;border-radius:11px;background:#202e43;color:#dbe6f7;font-size:11px;font-weight:800;white-space:nowrap}
+    .character-select-panel .avatar-tier-guide{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}
+    .character-select-panel .avatar-tier-guide span{padding:6px 8px;border:1px solid #34445d;border-radius:8px;background:#1b2a40;color:#c2cede;font-size:9px}
+    .character-select-panel .avatar-tier-guide b{color:#f0c879}
+    .character-select-panel .avatar-showcase{grid-template-columns:minmax(0,1fr);padding:0;border:0;background:transparent}
+    .character-select-panel .avatar-showcase-toolbar{padding:0 2px 10px}
+    .character-select-panel .avatar-showcase-toolbar strong{color:#fff;font-size:13px}
+    .character-select-panel .avatar-showcase-toolbar span{color:#9eacc0}
+    .character-select-panel .avatar-showcase-stage{height:clamp(280px,38vw,420px);min-height:280px;border:1px solid #34435a;background:radial-gradient(ellipse at 50% 38%,#34445d 0,#202d42 48%,#111a29 100%)}
+    .character-select-panel .avatar-showcase-status{color:#c4d0e0}
+    .character-select-panel .avatar-card{border-color:#39485e;background:#1b293d;color:#edf2fa}
+    .character-select-panel .avatar-card h3,.character-select-panel .avatar-card strong{color:#fff}
+    .character-select-panel .avatar-card p,.character-select-panel .avatar-field-label{color:#aab8cb}
+    .character-select-panel .avatar-card select,.character-select-panel .avatar-preview-button{border-color:#43536b;background:#25354c;color:#edf2fa}
+    .character-select-panel .avatar-lock-note{background:#26364b;color:#d2dbea}
+    .character-select-panel .progress-note{color:#aab8cb}
+    .character-select-panel .avatar-collection{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+    .character-select-panel .avatar-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .character-select-panel .avatar-card:hover{transform:translateY(-3px);border-color:#8398b8;box-shadow:0 12px 24px rgba(0,0,0,.18)}
+    .character-select-panel .avatar-card.selected,.character-select-panel .avatar-card.equipped{border-color:#e4bd6d;box-shadow:inset 0 0 0 1px #e4bd6d}
+    .character-select-panel .avatar-card.locked{opacity:.86}
+    .character-select-panel .avatar-art{background:radial-gradient(circle at 50% 30%,#445873,#26354b 70%)}
+    .character-select-panel .avatar-art.bronze{background:radial-gradient(circle at 50% 30%,#795a49,#302c36)}
+    .character-select-panel .avatar-art.silver{background:radial-gradient(circle at 50% 30%,#66778c,#2c3748)}
+    .character-select-panel .avatar-art.gold{background:radial-gradient(circle at 50% 30%,#88754b,#393447)}
+    .character-select-panel .avatar-art.elite{background:radial-gradient(circle at 50% 30%,#68568e,#302b49)}
+    .character-select-panel .avatar-card .btn-primary{background:#d7b46b;color:#172033;border-color:#d7b46b}
+    .character-select-panel .avatar-card .btn-secondary{background:#26364b;color:#eaf0f8;border-color:#43536b}
+    @media(max-width:650px){.character-select-panel{padding:14px;border-radius:16px}.character-select-heading{flex-direction:column}.character-select-heading h2{font-size:20px}.character-select-panel .avatar-collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.character-select-panel .avatar-card{padding:10px}.character-select-panel .avatar-showcase-stage{height:300px}}
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -2481,7 +2517,7 @@
         <button class="nav-button" data-page="exams" data-tooltip="Exam simulations" aria-label="Exam simulations">▧</button>
         <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress">◔</button>
         <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision">✎</button>
-        <button class="nav-button" data-page="achievements" data-tooltip="Achievements & avatars" aria-label="Achievements and avatars">★</button>
+        <button class="nav-button" data-page="achievements" data-tooltip="Achievement" aria-label="Achievement">★</button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library">▣</button>
         <button class="nav-button" data-page="flashcards" data-tooltip="Flashcards" aria-label="Flashcards">▤</button>
@@ -2888,20 +2924,8 @@
       <section id="page-achievements" class="page-view">
         <div class="page-heading">
           <p class="eyebrow">KEEP LEARNING · EARN REWARDS</p>
-          <h1>Achievements &amp; avatars</h1>
-          <p>Every practice question and completed exam helps you make progress. Earn badges and unlock character outfits as you learn.</p>
-        </div>
-        <div class="panel" style="margin-bottom:17px">
-          <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Choose your character</h2><p class="progress-note">Choose from the 17-character collection, select a male or female variant, and unlock characters as you progress.</p></div><span class="activity-label" id="avatar-unlock-count">Loading…</span></div>
-          <div class="avatar-tier-guide">
-            <span><b>BASIC</b> 0 XP</span><span><b>BRONZE</b> 7,500 XP</span><span><b>SILVER</b> 25,000 XP</span><span><b>GOLD</b> 50,000 XP</span><span><b>PLATINUM</b> 80,000 XP</span><span><b>DIAMOND</b> 110,000 XP</span><span><b>ELITE</b> 150,000 XP</span><span><b>MYTHICAL</b> 240,000 XP</span>
-          </div>
-          <div class="avatar-showcase" id="avatar-3d-showcase">
-            <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">3D character preview</strong><span>Interactive · Drag to rotate · Scroll to zoom</span></div>
-            <div class="avatar-showcase-stage" data-avatar-canvas><div class="avatar-showcase-status" data-avatar-status>3D preview loads when you open this collection.</div></div>
-          </div>
-          <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
-          <p class="progress-note">Outfit rewards follow the eight-rank system: Bronze at 7,500 XP, Silver at 25,000 XP, and Gold at 50,000 XP. Higher ranks are Platinum (80,000), Diamond (110,000), Elite (150,000), and Mythical (240,000 XP).</p>
+          <h1>Achievements</h1>
+          <p>Track your milestones, celebrate your progress, and see what you can unlock next.</p>
         </div>
         <div class="panel">
           <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore more than 500 milestones across revision, mastery, exams and consistency.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
@@ -3054,8 +3078,21 @@
       <section id="page-customize" class="page-view">
         <div class="page-heading">
           <p class="eyebrow">MAKE IT YOURS</p>
-          <h1>Customize your space</h1>
-          <p>Choose two colours to give your learning dashboard a look you love. Your changes are previewed instantly.</p>
+          <h1>Customize</h1>
+          <p>Choose your character, personalize its appearance, and make your learning space your own.</p>
+        </div>
+
+        <section class="character-select-panel" aria-labelledby="character-select-title">
+          <div class="character-select-heading"><div><p class="eyebrow">CHARACTER SELECT</p><h2 id="character-select-title">Choose your character</h2><p>Select a character, choose a variant, and equip your favourite. Locked characters show their achievement requirements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
+          <div class="avatar-tier-guide">
+            <span><b>BASIC</b> 0 XP</span><span><b>BRONZE</b> 7,500 XP</span><span><b>SILVER</b> 25,000 XP</span><span><b>GOLD</b> 50,000 XP</span><span><b>PLATINUM</b> 80,000 XP</span><span><b>DIAMOND</b> 110,000 XP</span><span><b>ELITE</b> 150,000 XP</span><span><b>MYTHICAL</b> 240,000 XP</span>
+          </section>
+          <div class="avatar-showcase" id="avatar-3d-showcase">
+            <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">Character preview</strong><span>Drag to rotate · Scroll to zoom</span></div>
+            <div class="avatar-showcase-stage" data-avatar-canvas><div class="avatar-showcase-status" data-avatar-status>3D preview loads when you open this collection.</div></div>
+          </div>
+          <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
+          <p class="progress-note">Outfit rewards follow the eight-rank system: Bronze at 7,500 XP, Silver at 25,000 XP, and Gold at 50,000 XP. Higher ranks are Platinum (80,000), Diamond (110,000), Elite (150,000), and Mythical (240,000 XP).</p>
         </div>
 
         <section class="panel customize-panel">
@@ -3799,7 +3836,7 @@
         exams: "Exam simulations",
         progress: "My progress",
         revision: "My revision",
-        achievements: "Achievements & avatars",
+        achievements: "Achievement",
         announcements: "Announcements",
         library: "Resource library",
         flashcards: "Flashcards",
@@ -3808,7 +3845,7 @@
 
       $("#breadcrumb-course").textContent = labels[page];
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (page === "achievements") showEquippedAvatarPreview();
+      if (page === "customize") showEquippedAvatarPreview();
     }
 
     async function createSignedUrl(resource, download = false) {
