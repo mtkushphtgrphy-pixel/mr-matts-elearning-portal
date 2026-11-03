@@ -5,6 +5,7 @@ function json(data, status = 200) {
   });
 }
 
+async function verifyStudent(request, env) {
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ")
     ? authorization.slice(7).trim()
