@@ -5548,11 +5548,20 @@
     function renderCharacterSelect(){
       const roster=$("#avatar-collection");
       if(!roster)return;
-      const selected=avatarCharacters.find(c=>c.slug===previewCharacterSlug)||avatarCharacters.find(c=>c.slug==="explorer")||avatarCharacters[0];
+      // The special milestone characters are gender-specific roster entries:
+      // *_f appears only in the Female roster and *_m only in the Male roster.
+      const visibleCharacters=avatarCharacters.filter(c=>{
+        const specialSlug=String(c.slug||"").match(/^character_?(18|19)_([fm])$/i);
+        return !specialSlug||specialSlug[2].toLowerCase()===(selectedAvatarGender==="female"?"f":"m");
+      });
+      const selected=visibleCharacters.find(c=>c.slug===previewCharacterSlug)||visibleCharacters.find(c=>c.slug==="explorer")||visibleCharacters[0];
       if(!selected){roster.innerHTML='<div class="empty-state">Character collection is not available.</div>';return;}
+      // If the previously previewed character belongs to the other gender,
+      // move the preview to a character in the currently selected roster.
+      if(previewCharacterSlug!==selected.slug)previewCharacterSlug=selected.slug;
       const ownedCount=avatarCharacters.filter(c=>unlockedCharacterSlugs.has(c.slug)||characterUnlockDetails(c).owned).length;
       $("#avatar-unlock-count").textContent=ownedCount+" / "+avatarCharacters.length+" unlocked";
-      roster.innerHTML=avatarCharacters.map(c=>{
+      roster.innerHTML=visibleCharacters.map(c=>{
         const rule=characterUnlockDetails(c),owned=unlockedCharacterSlugs.has(c.slug)||rule.owned;
         const variant=avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code==="male");
         return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
