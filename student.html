@@ -3270,7 +3270,7 @@
             <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
               <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">The Explorer</strong><span>CHARACTER PREVIEW</span></div>
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
-              <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Use this character</button></div>
+              <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Equip</button></div>
             </section>
           </div>
         </section>
@@ -5107,7 +5107,11 @@
         note.innerHTML='<strong>'+(owned?'CHARACTER UNLOCKED':'HOW TO UNLOCK')+'</strong><span>'+escapeHTML(rule.note)+'</span>'+progress;
       }
       const equip=$("#avatar-equip-button");
-      if(equip){equip.disabled=!owned;equip.textContent=!owned?"Locked":(selectedAvatar?.selected_character_slug===selected.slug?"Currently selected":"Use this character");}
+      const isExactVariantEquipped=selectedAvatar?.selected_character_slug===selected.slug&&selectedAvatar?.selected_variant_slug===variant?.slug;
+      if(equip){
+        equip.disabled=!owned||isExactVariantEquipped;
+        equip.textContent=!owned?"Locked":(isExactVariantEquipped?"Equipped":"Equip");
+      }
     }
 
     function openCustomizeView(view){
