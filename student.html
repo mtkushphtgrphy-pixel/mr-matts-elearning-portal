@@ -1850,6 +1850,7 @@
     .avatar-card.locked .avatar-unlock-progress span{background:#8993a4}
     .avatar-tier-guide{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
     .avatar-preview-mode-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #b99a45;border-radius:12px;background:#fff8df;color:#5e4a1c;font-size:11px}
+    .avatar-outfit-pending{position:absolute;left:12px;right:12px;bottom:12px;padding:9px 12px;border:1px solid rgba(130,105,45,.2);border-radius:10px;background:rgba(255,255,255,.9);color:#695321;font-size:10px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(35,43,56,.08)}
     .avatar-preview-mode-banner strong{font-size:10px;letter-spacing:.08em}
     .avatar-preview-mode-banner span{flex:1;min-width:200px}
     .avatar-preview-mode-banner a{color:#5e4a1c;font-weight:800;text-decoration:underline}
@@ -4920,6 +4921,9 @@
       const stage=$("#avatar-showcase-art");
       if(stage){
         stage.innerHTML=characterArt(characterSlug,variantSlug,gender,skin?.asset_path||null);
+        if(tier!=="base"&&!skin?.asset_path){
+          stage.insertAdjacentHTML("beforeend",'<span class="avatar-outfit-pending">'+tierLabel+' artwork is reserved for Step 6 outfit generation.</span>');
+        }
         stage.dataset.previewTier=tier;
         stage.setAttribute("aria-label",name+" "+tierLabel+" outfit preview");
       }
@@ -4941,7 +4945,7 @@
         supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug').eq('is_active',true).order('display_order'),
-        supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').order('display_order'),
+        supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('student_unlocked_skins').select('skin_slug').eq('student_id',uid),
         supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').order('display_order'),
