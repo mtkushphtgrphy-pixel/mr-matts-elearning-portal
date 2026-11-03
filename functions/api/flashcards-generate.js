@@ -109,39 +109,49 @@ export async function onRequestPost({ request, env }) {
       ? `Use ONLY the supplied lesson material for factual content. If the material does not contain enough information about the requested topic, make fewer cards rather than inventing facts. Lesson title: ${sourceTitle || "Uploaded lesson"}.`
       : "Use reliable, standard secondary-school subject knowledge. Keep the content appropriate to the student's grade.";
 
+    const curriculumInstruction = grade === 11 && subject === "chemistry"
+      ? "Target the International Baccalaureate Diploma Programme (IB DP) Chemistry standard. Use syllabus-level conceptual depth and IB command terms. Where relevant, include SL/HL distinctions only when supported by the lesson material; do not invent syllabus details."
+      : "Target a rigorous Grade 9 Biology standard comparable to strong IGCSE preparation. Use precise terminology, interpretation and application without introducing inappropriate Diploma-level content.";
+
     const prompt = `
-Create exactly ${count} useful study flashcards for a Grade ${grade} ${subject} student.
+Create exactly ${count} rigorous, exam-useful study flashcards for a Grade ${grade} ${subject} student.
+
+CURRICULUM STANDARD:
+${curriculumInstruction}
 
 STUDENT REQUEST / TOPIC:
 ${topic || "Identify the main examinable concepts in the lesson."}
 
 SOURCE RULE:
 ${sourceInstruction}
+- When lesson material is supplied, stay faithful to it. You may reframe its ideas into demanding questions, but never add unsupported facts, data, equations or syllabus content.
+- If the source is narrow, make fewer distinct conceptual variations rather than padding the deck with elementary recall or invented material.
 
 FLASHCARD DIFFICULTY:
 ${difficulty === "foundations"
-  ? "- FOUNDATIONS (Bloom: Remember/Understand): prioritise key definitions, terminology, identifying facts, recalling information, naming processes and stating basic principles. Keep answers concise."
+  ? "- FOUNDATIONS: still meet the relevant curriculum standard. Test precise definitions plus distinctions, explanations of mechanisms, structure-property relationships and interpretation of simple representations. Do not make this a vocabulary-only deck."
   : difficulty === "upper-level"
-    ? "- UPPER-LEVEL (Bloom: Understand/Apply/Analyse): prioritise explaining why/how, comparing ideas, interpreting information, applying principles to familiar examples, and reasoning through cause-and-effect. Avoid cards that only ask for a definition."
-    : "- MASTERY (Bloom: Analyse/Evaluate/Create): prioritise connecting ideas across chemistry topics, explaining interactions between concepts, analysing unfamiliar scenarios, predicting outcomes from multiple principles, and evaluating competing explanations. Require synthesis rather than simple recall."}
+    ? "- UPPER-LEVEL: use IB/IGCSE-style command terms such as explain, compare, distinguish, deduce, predict, calculate and determine. Prioritise application to new examples, cause-and-effect, interpreting data/representations and multi-step reasoning. At least 70% of cards must require application or analysis, not simple recall."
+    : "- MASTERY: target demanding IB DP-style analysis and synthesis. Connect concepts across the topic and, where justified, across related chemistry topics; analyse unfamiliar scenarios, predict outcomes from multiple principles, interpret experimental/data evidence, evaluate limitations and justify conclusions. Use HL-level depth only where the source supports it. At least 80% of cards must require application, analysis or evaluation."}
 
-FLASHCARD QUALITY:
-- Each card tests one clear fact, definition, relationship, property, process or comparison.
-- Use concise, self-contained prompts and answers.
-- Prefer active-recall questions over vague headings.
-- Avoid duplicate cards and unnecessary trivia.
-- Keep each front and back ideally under 100 characters; never exceed 300 characters.
-- Use correct scientific terminology and preserve important qualifiers.
-- Do not put multiple unrelated questions on one card.
+ASSESSMENT-QUALITY REQUIREMENTS:
+- Build a balanced deck of distinct, examinable prompts: conceptual explanation, compare/contrast, application to unfamiliar contexts, cause-and-effect, data or graph interpretation, experimental reasoning, and calculations where relevant.
+- For chemistry, test particle-level explanations, equations, trends, quantitative relationships, units, assumptions and links between macroscopic observations and microscopic models when relevant to the topic.
+- Include calculation cards only when the topic/source supports them. Give all necessary numerical data and units on the front; show a concise method, working and final unit on the back.
+- Use IB command terms accurately. A "why" question must require a causal explanation; "deduce" must require a conclusion from supplied evidence; "evaluate" must require a reasoned judgement with criteria or limitations.
+- Avoid questions answerable by repeating a single phrase when the concept can be tested through reasoning.
+- Each card tests one focused learning outcome. Avoid duplicate questions, trivia, vague prompts and multi-part essay questions.
+- Answers must be scientifically precise and sufficiently explanatory to earn marks, but compact enough for a flashcard (normally 1–3 sentences; include key reasoning, not just the final claim).
+- Keep each front and back ideally under 180 characters; never exceed 300 characters.
+- Preserve symbols, equations, significant figures, units and important qualifiers.
 - Do not include markdown, numbering or labels such as "Front:" and "Back:" inside the fields.
-- For equations, use readable plain text notation.
-- Return exactly ${count} cards.
+- Return exactly ${count} cards with a deliberate mix of question styles appropriate to the selected difficulty.
 
 Return valid JSON only:
 {
   "title": "Short descriptive deck title",
   "cards": [
-    { "front": "Question or term", "back": "Concise accurate answer" }
+    { "front": "Exam-style question or prompt", "back": "Accurate answer with essential reasoning" }
   ]
 }
 
@@ -150,7 +160,7 @@ ${sourceText ? `LESSON MATERIAL:\n${sourceText}` : ""}
 
     const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: "You are a careful science educator who creates accurate, grade-appropriate active-recall flashcards. Return valid JSON only." },
+        { role: "system", content: "You are an expert IB/IGCSE science educator and assessment writer. Create rigorous, accurate, curriculum-aligned flashcards that test understanding and transfer, not just memorisation. Follow the supplied difficulty and source constraints exactly. Return valid JSON only." },
         { role: "user", content: prompt }
       ],
       // JSON mode prevents natural-language preambles and markdown fences
