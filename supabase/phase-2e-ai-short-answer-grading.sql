@@ -29,8 +29,6 @@ declare
   v_subject text;
   v_topic text;
   v_inserted boolean := false;
-  v_upgraded boolean := false;
-  v_old_correct boolean;
   v_answer text := trim(coalesce(p_answer, ''));
   v_correct boolean := coalesce(p_is_correct, false);
   v_feedback text := nullif(trim(coalesce(p_feedback, '')), '');
@@ -80,25 +78,14 @@ begin
   v_subject := coalesce(v_quiz.subject, 'general');
   v_topic := nullif(trim(coalesce(v_question.topic, v_quiz.topic, '')), '');
 
+  -- Preserve the first submitted answer for first-attempt accuracy.
+  -- Later retries do not overwrite the initial result.
   insert into public.student_question_result_events
     (student_id, attempt_id, quiz_id, question_id, grade, subject, topic, is_correct)
   values
     (p_student_id, p_attempt_id, v_quiz.id, p_question_id, v_grade, v_subject, v_topic, v_correct)
   on conflict (attempt_id, question_id) do nothing;
   v_inserted := found;
-
-  if not v_inserted then
-    select is_correct into v_old_correct
-    from public.student_question_result_events
-    where attempt_id = p_attempt_id and question_id = p_question_id
-    for update;
-    if v_correct and not coalesce(v_old_correct, false) then
-      update public.student_question_result_events
-      set is_correct = true, updated_at = now()
-      where attempt_id = p_attempt_id and question_id = p_question_id;
-      v_upgraded := true;
-    end if;
-  end if;
 
   if v_inserted then
     insert into public.student_topic_mastery
@@ -122,15 +109,7 @@ begin
              / (public.student_topic_mastery.questions_attempted + 1) >= 0.8
         then coalesce(public.student_topic_mastery.mastered_at, now()) else null end,
       updated_at = now();
-  elsif v_upgraded then
-    update public.student_topic_mastery
-    set questions_correct = questions_correct + 1,
-        mastery_percent = round((questions_correct + 1)::numeric / questions_attempted * 100, 2),
-        mastered_at = case when (questions_correct + 1)::numeric / questions_attempted >= 0.8
-          then coalesce(mastered_at, now()) else null end,
-        last_practised_at = now(), updated_at = now()
-    where student_id = p_student_id and subject = v_subject
-      and topic = coalesce(v_topic, 'General');
+
   end if;
 
   if not v_correct then
