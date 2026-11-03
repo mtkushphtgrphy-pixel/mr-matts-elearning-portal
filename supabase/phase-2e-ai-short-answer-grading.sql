@@ -156,6 +156,37 @@ begin
     where student_id = p_student_id and question_id = p_question_id;
   end if;
 
+  -- Keep the quiz attempt's canonical answer snapshot in sync with the AI
+  -- verdict. finish_quiz_attempt reads quiz_attempts, while the mastery event
+  -- above is a separate analytics record.
+  update public.quiz_attempts
+  set answers = coalesce(v_attempt.answers, '{}'::jsonb) ||
+        jsonb_build_object(
+          p_question_id::text,
+          coalesce(v_attempt.answers -> p_question_id::text, '{}'::jsonb) ||
+          jsonb_build_object(
+            'answer', v_answer,
+            'correct', v_correct,
+            'attempts', coalesce(
+              (v_attempt.answers -> p_question_id::text ->> 'attempts')::integer,
+              0
+            ) + 1
+          )
+        ),
+      correct_count = (
+        select count(*)::integer
+        from jsonb_each(
+          coalesce(v_attempt.answers, '{}'::jsonb) ||
+          jsonb_build_object(
+            p_question_id::text,
+            coalesce(v_attempt.answers -> p_question_id::text, '{}'::jsonb) ||
+            jsonb_build_object('answer', v_answer, 'correct', v_correct)
+          )
+        ) as answer_entry(question_id, response)
+        where answer_entry.response ->> 'correct' = 'true'
+      )
+  where id = p_attempt_id and user_id = p_student_id;
+
   return jsonb_build_object(
     'correct', v_correct,
     'saved_to_mistakes', not v_correct,
