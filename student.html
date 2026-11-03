@@ -4924,17 +4924,6 @@
     }
 
 
-    async function ensureAvatar3DViewer() {
-      if (avatar3DViewer) return avatar3DViewer;
-      if (!avatar3DModulePromise) {
-        avatar3DModulePromise = import("./assets/js/avatar-3d.js").then(module => {
-          avatar3DViewer = new module.Avatar3DViewer($("#avatar-3d-showcase"));
-          return avatar3DViewer;
-        });
-      }
-      return avatar3DModulePromise;
-    }
-
     function showAvatarPreview(characterSlug,variantSlug=null){
       if(!characterSlug)return;
       const name=avatarCharacters.find(c=>c.slug===characterSlug)?.name||"Character preview";
@@ -4966,7 +4955,7 @@
       const issue = results.find(x=>x.error);
       if(issue){
         console.warn('Achievement system is not available:',issue.error.message);
-        $('#avatar-collection').innerHTML='<div class="empty-state">Achievement setup is not available yet. Please ask your teacher to run the Phase 2C database update.</div>';
+        $('#avatar-collection').innerHTML='<div class="empty-state">Character selection setup is not available yet. Please ask your teacher to run the Phase 5.8 character progression update.</div>';
         $('#achievement-list').innerHTML='<div class="empty-state">Your achievements will appear here once setup is complete.</div>';
         $('#avatar-unlock-count').textContent='Not ready';
         return;
