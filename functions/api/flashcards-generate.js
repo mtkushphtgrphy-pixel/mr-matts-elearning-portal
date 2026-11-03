@@ -47,11 +47,32 @@ async function verifyStudent(request, env) {
 }
 
 function parseJSON(value) {
-  const cleaned = String(value || "").replace(/```json/gi, "").replace(/```/g, "").trim();
+  if (value && typeof value === "object") return value;
+  const cleaned = String(value || "")
+    .replace(/<think>[\\s\\S]*?<\\/think>/gi, "")
+    .replace(/```(?:json)?/gi, "")
+    .trim();
   const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start < 0 || end < start) throw new Error("The AI returned an invalid response. Please try again.");
-  return JSON.parse(cleaned.slice(start, end + 1));
+  if (start < 0) throw new Error("The AI could not produce structured flashcards. Please try again.");
+  // Find the end of the first complete JSON object instead of assuming that
+  // the final character in the model response is the closing brace.
+  let depth = 0, inString = false, escaped = false;
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) {
+      try { return JSON.parse(cleaned.slice(start, i + 1)); }
+      catch { throw new Error("The AI returned malformed flashcard data. Please try again."); }
+    }
+  }
+  throw new Error("The AI response was incomplete. Please try again.");
 }
 
 export async function onRequestPost({ request, env }) {
@@ -122,11 +143,14 @@ ${sourceText ? `LESSON MATERIAL:\n${sourceText}` : ""}
         { role: "system", content: "You are a careful science educator who creates accurate, grade-appropriate active-recall flashcards. Return valid JSON only." },
         { role: "user", content: prompt }
       ],
-      max_tokens: 5000,
-      temperature: 0.25
+      // JSON mode prevents natural-language preambles and markdown fences
+      // from breaking the flashcard parser, especially for topic-only requests.
+      response_format: { type: "json_object" },
+      max_tokens: Math.min(7000, 250 + count * 220),
+      temperature: 0.2
     });
 
-    const parsed = parseJSON(result.response);
+    const parsed = parseJSON(result?.response ?? result);
     if (!Array.isArray(parsed.cards)) throw new Error("The AI did not return a valid flashcard list.");
     const cards = parsed.cards.slice(0, count).map(card => ({
       front: String(card?.front || "").trim().slice(0, 300),
