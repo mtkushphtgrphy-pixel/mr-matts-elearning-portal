@@ -16,6 +16,8 @@ create table if not exists public.student_daily_streak_claims (
 );
 alter table public.student_daily_streak_claims alter column xp_awarded set default 0;
 alter table public.student_daily_streak_claims drop constraint if exists student_daily_streak_claims_xp_awarded_check;
+-- Convert historical auto-reward records into zero-XP streak qualification markers.
+update public.student_daily_streak_claims set xp_awarded = 0 where xp_awarded <> 0;
 alter table public.student_daily_streak_claims add constraint student_daily_streak_claims_xp_awarded_check check (xp_awarded = 0);
 alter table public.student_daily_streak_claims enable row level security;
 revoke all on public.student_daily_streak_claims from anon, authenticated;
