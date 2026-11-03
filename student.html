@@ -5424,6 +5424,12 @@
       if(!stage)return;
       const nextMarkup=characterArt(characterSlug,variant?.slug||null,gender,null);
       const currentSlug=stage.dataset.characterSlug||"";
+      // Never create a pixel-teleport snapshot when either side of the transition
+      // is a locked silhouette: canvas snapshots bypass CSS silhouette filters
+      // and would briefly reveal the character's full-colour artwork.
+      const currentIsSilhouette=!!stage.querySelector(".character-image-frame.character-silhouette");
+      const nextIsSilhouette=nextMarkup.includes("character-silhouette");
+      const silhouetteTransition=currentIsSilhouette||nextIsSilhouette;
       const token=(Number(stage.dataset.transitionToken)||0)+1;
       stage.dataset.transitionToken=String(token);
       const update=()=>{
@@ -5436,7 +5442,7 @@
         if(image)image.classList.add("character-arrival");
         attachAvatarSpriteFallbacks(stage);
       };
-      if(!currentSlug||currentSlug===characterSlug){update();return;}
+      if(!currentSlug||currentSlug===characterSlug||silhouetteTransition){update();return;}
       const oldImage=stage.querySelector(".character-render-image");
       if(!oldImage||!oldImage.complete||!oldImage.naturalWidth){stage.classList.add("character-changing");setTimeout(update,180);return;}
       const bounds=stage.getBoundingClientRect();
