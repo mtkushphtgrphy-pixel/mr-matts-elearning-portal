@@ -5668,11 +5668,12 @@
         if(error) throw error;
         xpSummary=data||{total_xp:0,recent_awards:[]};
         const xpTotal=Number(xpSummary.total_xp||0);
-        const displayXpTotal=AVATAR_PREVIEW_MODE?Math.max(xpTotal,240000):xpTotal;
-        const topXp=$("#top-xp"); if(topXp) topXp.textContent=displayXpTotal.toLocaleString();
-        const rank=getXpRank(displayXpTotal);
+        currentStudentXp=xpTotal;
+        const topXp=$("#top-xp"); if(topXp) topXp.textContent=xpTotal.toLocaleString();
+        const rank=getXpRank(xpTotal);
         const topRank=$("#top-rank"); if(topRank) topRank.textContent=rank.name;
-        const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+displayXpTotal.toLocaleString()+" XP";
+        const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+xpTotal.toLocaleString()+" XP";
+        if(avatarCharacters.length)renderCharacterSelect();
         const recent=$("#student-xp-recent");
         if(recent) {
           const {data:awardRows,error:awardError}=await supabase.from("student_xp_ledger")
@@ -5990,52 +5991,18 @@
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
     document.querySelectorAll('[data-customize-home]').forEach(button=>button.addEventListener('click',returnCustomizeHome));
-    $('#avatar-carousel-prev').addEventListener('click',()=>moveAvatarCarousel(-1));
-    $('#avatar-carousel-next').addEventListener('click',()=>moveAvatarCarousel(1));
     document.querySelectorAll('[data-avatar-gender]').forEach(button=>button.addEventListener('click',()=>{
       selectedAvatarGender=button.dataset.avatarGender;
       updateAvatarGenderButtons();
-      document.querySelectorAll('#avatar-collection select[id^="avatar-variant-"]').forEach(select=>{
-        const slug=select.id.replace('avatar-variant-','');
-        const option=avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===selectedAvatarGender);
-        if(option)select.value=option.slug;
-      });
-      renderAchievements();
-      const current=avatarCharacters[activeAvatarCarouselIndex]||avatarCharacters[0];
-      const variant=avatarVariants.find(v=>v.character_slug===current?.slug&&v.variant_code===selectedAvatarGender);
-      if(current){const skin=avatarSkins.find(x=>x.slug===$("#avatar-skin-"+current.slug)?.value);showAvatarPreview(current.slug,skin?.tier||"base",variant?.slug||null,skin?.slug||null);}
+      renderCharacterSelect();
     }));
-    let avatarSwipeStartX=null;
-    $('#avatar-collection').addEventListener('pointerdown',event=>{avatarSwipeStartX=event.clientX;});
-    $('#avatar-collection').addEventListener('pointerup',event=>{if(avatarSwipeStartX===null)return;const delta=event.clientX-avatarSwipeStartX;if(Math.abs(delta)>55)moveAvatarCarousel(delta<0?1:-1);avatarSwipeStartX=null;});
-    $('#avatar-collection').addEventListener('pointercancel',()=>{avatarSwipeStartX=null;});
-    $('#avatar-collection').addEventListener('keydown',event=>{if(event.key==='ArrowLeft')moveAvatarCarousel(-1);if(event.key==='ArrowRight')moveAvatarCarousel(1);});
     $('#avatar-collection').addEventListener('click',event=>{
-      const preview = event.target.closest('[data-preview-character]');
-      const button=event.target.closest('[data-equip-character]');
-      if(preview){
-        const slug=preview.dataset.previewCharacter;
-        const variantSlug=$('#avatar-variant-'+slug)?.value||null;
-        const selected=$('#avatar-skin-'+slug)?.value;
-        const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base',variantSlug,skin?.slug||null);
-      }
-      if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect,button.dataset.variantSelect);
+      const button=event.target.closest('[data-select-character]');
+      if(!button)return;
+      previewCharacterSlug=button.dataset.selectCharacter;
+      renderCharacterSelect();
     });
-    $('#avatar-collection').addEventListener('change',event=>{
-      if(event.target.matches('select[id^="avatar-skin-"]')){
-        const slug=event.target.id.replace('avatar-skin-','');
-        const skin=avatarSkins.find(x=>x.slug===event.target.value);
-        const variantSlug=$('#avatar-variant-'+slug)?.value||null;
-        showAvatarPreview(slug,skin?.tier||'base',variantSlug,skin?.slug||null);
-      }
-      if(event.target.matches('select[id^="avatar-variant-"]')){
-        const slug=event.target.id.replace('avatar-variant-','');
-        const selected=$('#avatar-skin-'+slug)?.value;
-        const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base',event.target.value,skin?.slug||null);
-      }
-    });
+    $('#avatar-equip-button').addEventListener('click',()=>equipAvatar(previewCharacterSlug));
     $("#mistakes-list").addEventListener("click", event => {
       const button = event.target.closest("[data-mark-understood]");
       if (button) markMistakeUnderstood(button.dataset.markUnderstood);
