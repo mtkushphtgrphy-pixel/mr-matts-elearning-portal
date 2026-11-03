@@ -2604,6 +2604,46 @@
     @keyframes robot-breathe{50%{transform:translateY(-4px) scale(1.035)}}
     @media(prefers-reduced-motion:reduce){.avatar-signature-fx span,.character-select-panel .avatar-carousel .avatar-card{animation:none!important;transition:none!important}}
 
+
+    /* Learning-first character select: portrait roster + full-body preview. */
+    .character-select-panel{padding:22px;border-radius:20px}
+    .character-select-panel .avatar-gender-switch{justify-content:flex-end;margin:0 0 14px}
+    .character-select-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.6fr);gap:16px;align-items:stretch}
+    .character-roster-panel,.character-preview-panel{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px}
+    .character-roster-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}
+    .character-roster-heading strong{font-size:10px;letter-spacing:.1em}
+    .character-roster-heading span{font-size:10px;color:var(--muted)}
+    .character-roster{display:grid;gap:7px;max-height:610px;overflow-y:auto;padding-right:3px}
+    .character-roster-item{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:7px;border:1px solid transparent;border-radius:12px;background:var(--surface-soft);color:var(--text);cursor:pointer;min-width:0}
+    .character-roster-item:hover{border-color:var(--primary)}
+    .character-roster-item.selected{border-color:var(--primary);background:var(--primary-light);box-shadow:inset 0 0 0 1px var(--primary)}
+    .character-portrait{position:relative;display:block;flex:0 0 54px;width:54px;height:58px;border-radius:9px;overflow:hidden;background:linear-gradient(145deg,#e7edf5,#cbd6e5)}
+    .character-portrait .character-image-frame{width:100%;height:100%}
+    .character-portrait .character-image-frame img{object-fit:cover;object-position:top center}
+    .character-portrait .character-image-fallback svg{width:100%;height:100%}
+    .character-roster-item.locked .character-portrait{filter:grayscale(1);opacity:.72}
+    .character-portrait-lock{position:absolute;right:3px;bottom:3px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#202b3b;color:#fff;font-size:10px}
+    .character-roster-copy{display:grid;gap:4px;min-width:0}
+    .character-roster-copy strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .character-roster-copy small{font-size:8px;letter-spacing:.1em;font-weight:900;color:var(--muted)}
+    .character-roster-item.selected .character-roster-copy small{color:var(--primary)}
+    .character-preview-panel{display:flex;flex-direction:column;gap:12px}
+    .character-preview-panel .avatar-showcase-toolbar{padding:2px 3px}
+    .character-preview-panel .avatar-showcase-toolbar strong{font-size:14px}
+    .character-preview-panel .avatar-showcase-toolbar span{font-size:9px;letter-spacing:.1em;font-weight:800}
+    .character-preview-panel .avatar-showcase-stage{height:clamp(360px,42vw,560px);min-height:360px;max-height:560px;background:radial-gradient(circle at 50% 34%,#f9fbff 0,#e8edf5 63%,#dfe6f0 100%)}
+    .character-preview-panel .avatar-showcase-art{padding:10px}
+    .character-preview-panel .avatar-showcase-art img{max-width:100%;object-fit:contain}
+    .character-preview-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+    .character-unlock-note{display:grid;gap:5px;font-size:11px;line-height:1.5;color:var(--muted)}
+    .character-unlock-note strong{font-size:9px;letter-spacing:.12em;color:var(--text)}
+    .character-unlock-note small{font-size:10px;font-weight:800}
+    .character-unlock-progress{height:6px;border-radius:8px;background:var(--line);overflow:hidden}
+    .character-unlock-progress span{display:block;height:100%;border-radius:8px;background:var(--primary)}
+    #avatar-equip-button:disabled{opacity:.48;cursor:not-allowed}
+    .character-select-panel .avatar-tier-guide,.character-select-panel .avatar-carousel-controls,.character-select-panel .avatar-swipe-hint{display:none!important}
+    @media(max-width:760px){.character-select-layout{grid-template-columns:1fr}.character-roster{grid-template-columns:repeat(2,minmax(0,1fr));max-height:350px}.character-roster-item{gap:7px}.character-portrait{flex-basis:46px;width:46px;height:52px}.character-preview-panel .avatar-showcase-stage{height:380px;min-height:320px}.character-preview-footer{grid-template-columns:1fr}.character-select-panel .avatar-gender-switch{justify-content:flex-start}}
+    @media(max-width:420px){.character-roster{grid-template-columns:1fr}.character-select-panel{padding:12px}.character-preview-panel{padding:9px}}
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
