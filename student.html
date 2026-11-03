@@ -2463,7 +2463,7 @@
     .character-select-panel .avatar-tier-guide{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}
     .character-select-panel .avatar-tier-guide span{padding:6px 8px;border:1px solid #34445d;border-radius:8px;background:#1b2a40;color:#c2cede;font-size:9px}
     .character-select-panel .avatar-tier-guide b{color:#f0c879}
-    .character-select-panel .avatar-showcase{grid-template-columns:minmax(0,1fr);padding:0;border:0;background:transparent}
+    .character-select-panel .avatar-showcase{display:none!important}
     .character-select-panel .avatar-showcase-toolbar{padding:0 2px 10px}
     .character-select-panel .avatar-showcase-toolbar strong{color:#fff;font-size:13px}
     .character-select-panel .avatar-showcase-toolbar span{color:#9eacc0}
@@ -2518,6 +2518,7 @@
     .character-select-panel .avatar-carousel .avatar-card>p{font-size:11px}
     @keyframes avatar-card-enter{from{opacity:.3;transform:translateX(22px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
     .avatar-signature-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .signature-replay .avatar-signature-fx span{animation-duration:1.05s!important;filter:drop-shadow(0 0 10px #fff9)}
     .avatar-signature-fx span{position:absolute;display:block;filter:drop-shadow(0 2px 5px #0005)}
     .fx-scientist .flask{bottom:20%;font-size:34px;animation:flask-mix 2.8s ease-in-out infinite}
     .fx-scientist .flask.left{left:18%}.fx-scientist .flask.right{right:18%;animation-delay:.35s}
@@ -3966,7 +3967,7 @@
 
       $("#breadcrumb-course").textContent = labels[page];
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (page === "customize") showEquippedAvatarPreview();
+      // Avatar art is now previewed directly in the animated carousel.
     }
 
     async function createSignedUrl(resource, download = false) {
@@ -5065,10 +5066,7 @@
     function openCustomizeView(view){
       $('#customize-hub').hidden=true;
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=section.dataset.customizeView!==view);
-      if(view==='avatar'){
-        showEquippedAvatarPreview();
-        initialiseAvatarCarousel();
-      }
+      if(view==='avatar')initialiseAvatarCarousel();
     }
     function returnCustomizeHome(){
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=true);
@@ -5093,8 +5091,8 @@
       if(error){showToast(error.message||'Could not update your avatar.');return;}
       showToast('Your character and variant have been saved!');
       await Promise.all([loadAchievements(),loadXpSummary()]);
-      const selectedSkin=avatarSkins.find(x=>x.slug===skinSlug);
-      await showAvatarPreview(characterSlug,selectedSkin?.tier||'base',variantSlug);
+      activeAvatarCarouselIndex=avatarCharacters.findIndex(c=>c.slug===characterSlug);
+      initialiseAvatarCarousel();
     }
 
 
@@ -6013,7 +6011,7 @@
         const variantSlug=$('#'+preview.dataset.variantSelect)?.value||null;
         const selected=$('#avatar-skin-'+slug)?.value;
         const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base',variantSlug);
+        const art=preview.closest('.avatar-card')?.querySelector('.avatar-art');if(art){art.classList.remove('signature-replay');void art.offsetWidth;art.classList.add('signature-replay');}
       }
       if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect,button.dataset.variantSelect);
     });
