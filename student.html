@@ -2762,11 +2762,14 @@
       width:100%;height:100%;overflow:hidden;
     }
     #customize-avatar-view .character-portrait .character-image-frame img{
-      object-fit:cover;object-position:center 20%;
-      transform:scale(1.85);transform-origin:50% 22%;
+      object-fit:cover;object-position:center top;
+      /* Tight face crop: anchor the zoom near the top of the source artwork. */
+      transform:scale(2.8);transform-origin:50% 12%;
     }
     #customize-avatar-view .character-portrait .character-image-fallback svg{
-      width:100%;height:100%;transform:scale(1.65);transform-origin:50% 34%;
+      width:100%;height:100%;
+      /* Fallback SVG portraits place the face around the upper-middle of the viewBox. */
+      transform:scale(2.8);transform-origin:50% 42%;
     }
     #customize-avatar-view .character-roster-item.locked .character-portrait{
       opacity:.42;filter:grayscale(1);
