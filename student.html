@@ -5287,6 +5287,20 @@
 
     function characterUnlockDetails(character){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
+      // Special character milestones are tied to the numbered character assets.
+      // character_17_m/f is RkBot; the angel-themed student portal unlocks
+      // character_18_m/f at 500,000 XP and character_19_m/f at 1,000,000 XP.
+      const characterNumber=avatarCharacters.findIndex(c=>c.slug===character.slug)+1;
+      if(characterNumber===17){
+        const total=achievementDefinitions.length;
+        const done=studentAchievementRows.filter(x=>!!x.unlocked_at&&achievementDefinitions.some(a=>a.slug===x.achievement_slug)).length;
+        return {owned:total>0&&done===total,note:"Complete every achievement available to your grade to unlock RkBot.",progress:done,target:total};
+      }
+      if(characterNumber===18||characterNumber===19){
+        const target=characterNumber===18?500000:1000000;
+        const progress=Math.min(currentStudentXp,target);
+        return {owned:currentStudentXp>=target,note:currentStudentXp>=target?"Unlocked through your learning progress.":"Reach "+target.toLocaleString()+" XP to unlock this special character.",progress,target};
+      }
       if(character.slug==="explorer")return {owned:true,note:"Your starting character. Available to every student."};
       if(character.unlock_xp_threshold!==null&&character.unlock_xp_threshold!==undefined){
         const target=Number(character.unlock_xp_threshold),progress=Math.min(currentStudentXp,target);
@@ -5301,11 +5315,6 @@
         const achievement=achievementDefinitions.find(a=>a.slug===character.unlock_achievement_slug);
         const row=earned.get(character.unlock_achievement_slug),progress=Number(row?.progress||0),target=Number(achievement?.threshold||1),owned=!!row?.unlocked_at;
         return {owned,note:owned?"Achievement completed — character unlocked.":(achievement?.description||"Complete the required achievement to unlock this character."),progress:Math.min(progress,target),target};
-      }
-      if(character.slug==="rkbot"){
-        const total=achievementDefinitions.length;
-        const done=studentAchievementRows.filter(x=>!!x.unlocked_at&&achievementDefinitions.some(a=>a.slug===x.achievement_slug)).length;
-        return {owned:total>0&&done===total,note:"Complete every achievement available to your grade to unlock RkBot.",progress:done,target:total};
       }
       return {owned:unlockedCharacterSlugs.has(character.slug),note:"Complete the character's unlock requirement to claim it."};
     }
