@@ -5373,9 +5373,10 @@
       const slugMatch=String(slug||"").match(/character[_-]?(\d+)[_-]?[fm]?$/i);
       const characterIndex=slugMatch?Number(slugMatch[1]):avatarCharacters.findIndex(c=>c.slug===slug)+1;
       const character=avatarCharacters[characterIndex-1];
-      const isMilestoneCharacter=characterIndex===18||characterIndex===19;
+      // Every locked character is shown as a silhouette until its unlock requirement is met.
+      // This keeps the full roster intriguing without revealing unreleased character artwork.
       const isOwned=!!character&&(unlockedCharacterSlugs.has(slug)||characterUnlockDetails(character).owned);
-      const showSilhouette=isMilestoneCharacter&&!isOwned;
+      const showSilhouette=!!character&&!isOwned;
       if(showSilhouette){
         fallbackArt='<svg viewBox="0 0 160 160" role="img" aria-label="Locked character silhouette"><circle cx="80" cy="55" r="31" fill="#101827"/><path d="M22 151c3-39 24-61 58-61s55 22 58 61Z" fill="#101827"/></svg>';
       }
