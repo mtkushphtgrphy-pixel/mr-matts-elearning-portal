@@ -90,6 +90,9 @@ export async function onRequestPost({ request, env }) {
     const sourceText = String(body.sourceText || "").trim();
     const sourceTitle = String(body.sourceTitle || "").trim().slice(0, 180);
     const count = Math.min(30, Math.max(5, Number(body.count) || 10));
+    const difficulty = ["foundations","upper-level","mastery"].includes(String(body.difficulty || "").toLowerCase())
+      ? String(body.difficulty).toLowerCase()
+      : "foundations";
     const expectedSubject = accountGrade === 9 ? "biology" : "chemistry";
 
     if (grade !== accountGrade || subject !== expectedSubject) {
@@ -114,6 +117,13 @@ ${topic || "Identify the main examinable concepts in the lesson."}
 
 SOURCE RULE:
 ${sourceInstruction}
+
+FLASHCARD DIFFICULTY:
+${difficulty === "foundations"
+  ? "- FOUNDATIONS (Bloom: Remember/Understand): prioritise key definitions, terminology, identifying facts, recalling information, naming processes and stating basic principles. Keep answers concise."
+  : difficulty === "upper-level"
+    ? "- UPPER-LEVEL (Bloom: Understand/Apply/Analyse): prioritise explaining why/how, comparing ideas, interpreting information, applying principles to familiar examples, and reasoning through cause-and-effect. Avoid cards that only ask for a definition."
+    : "- MASTERY (Bloom: Analyse/Evaluate/Create): prioritise connecting ideas across chemistry topics, explaining interactions between concepts, analysing unfamiliar scenarios, predicting outcomes from multiple principles, and evaluating competing explanations. Require synthesis rather than simple recall."}
 
 FLASHCARD QUALITY:
 - Each card tests one clear fact, definition, relationship, property, process or comparison.
@@ -165,6 +175,7 @@ ${sourceText ? `LESSON MATERIAL:\n${sourceText}` : ""}
       success: true,
       title: String(parsed.title || topic || sourceTitle || "Study flashcards").trim().slice(0, 100),
       cards,
+      difficulty,
       generatedCount: cards.length,
       source: "cloudflare-workers-ai"
     });
