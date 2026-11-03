@@ -5772,12 +5772,21 @@
       const row = { user_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
       const { error } = await supabase.from('student_activity').insert(row);
       if (error) {
-        console.warn('Could not sync activity to Supabase:', error.message);
-        showToast('Quiz result saved, but the activity timeline could not sync.');
+        // Keep the actual Supabase response visible while diagnosing schema/RLS
+        // issues; a generic message concealed the reason the streak was not updated.
+        console.error('Could not sync activity to Supabase:', {
+          activityType,
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        });
+        const reason = error.message || error.code || 'Unknown database error';
+        showToast(`Activity sync failed: ${reason}`);
         return false;
       }
 
-      // Update the visible streak only after the shared database confirms the activity.
+      // The shared database remains the source of truth for streak dates.
       const today = localDateKey();
       if (!activityData.activityDays.includes(today)) {
         activityData.activityDays.push(today);
