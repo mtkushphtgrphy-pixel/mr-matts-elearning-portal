@@ -3587,6 +3587,15 @@
               </div>
             </div>
             <div class="flashcards-field">
+              <label for="flashcards-difficulty">Thinking level</label>
+              <select id="flashcards-difficulty">
+                <option value="foundations">Foundations · Definitions and recall</option>
+                <option value="upper-level">Upper-Level · Explain and apply</option>
+                <option value="mastery">Mastery · Connect and analyse</option>
+              </select>
+              <p class="flashcards-hint">Choose how deeply you want to engage with the material.</p>
+            </div>
+            <div class="flashcards-field">
               <label>Or upload lesson material</label>
               <div class="flashcards-file"><span aria-hidden="true">↥</span><input id="flashcards-file" type="file" accept=".pptx,.pdf,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.presentationml.presentation"><span id="flashcards-file-name">PPTX, PDF or TXT</span></div>
             </div>
@@ -6330,7 +6339,7 @@
     }
     async function loadFlashcardDecks() {
       const {data,error}=await supabase.from("student_flashcard_decks")
-        .select("id,title,topic,source_title,source_type,cards,created_at,updated_at")
+        .select("id,title,topic,source_title,source_type,difficulty,cards,created_at,updated_at")
         .eq("student_id",currentUser.id).order("updated_at",{ascending:false});
       if(error) throw error;
       flashcardDecks=data||[];
@@ -6343,14 +6352,14 @@
       if(!flashcardDecks.length){host.innerHTML='<div class="flashcards-empty" style="grid-column:1/-1">No decks yet. Generate your first deck from a lesson or create one manually.</div>';return;}
       host.innerHTML=flashcardDecks.map(deck=>{
         const cards=Array.isArray(deck.cards)?deck.cards:[];
-        return '<article class="flashcards-deck-card"><span class="deck-tag">'+escapeHTML(deck.source_type||"Manual")+'</span><h3>'+escapeHTML(deck.title)+'</h3><p>'+escapeHTML(deck.topic||deck.source_title||"Personal study deck")+'</p><footer><span>'+cards.length+' cards</span><button class="btn btn-primary btn-small" data-study-deck="'+escapeHTML(deck.id)+'">Study deck →</button></footer></article>';
+        return '<article class="flashcards-deck-card"><span class="deck-tag">'+escapeHTML(({foundations:"Foundations","upper-level":"Upper-Level",mastery:"Mastery"})[deck.difficulty]||deck.source_type||"Manual")+'</span><h3>'+escapeHTML(deck.title)+'</h3><p>'+escapeHTML(deck.topic||deck.source_title||"Personal study deck")+'</p><footer><span>'+cards.length+' cards</span><button class="btn btn-primary btn-small" data-study-deck="'+escapeHTML(deck.id)+'">Study deck →</button></footer></article>';
       }).join("");
     }
-    async function saveFlashcardDeck(title,topic,cards,sourceTitle="",sourceType="manual") {
+    async function saveFlashcardDeck(title,topic,cards,sourceTitle="",sourceType="manual",difficulty=null) {
       const cleanCards=cards.map(c=>({front:String(c.front||"").trim(),back:String(c.back||"").trim()})).filter(c=>c.front&&c.back);
       if(!cleanCards.length) throw new Error("Add at least one complete flashcard.");
       if(cleanCards.length>100) throw new Error("A deck can contain up to 100 cards.");
-      const payload={student_id:currentUser.id,grade:Number(profile.grade),subject:flashcardSubject(),title:title.trim().slice(0,100),topic:(topic||"").trim().slice(0,140)||null,source_title:sourceTitle||null,source_type:sourceType,cards:cleanCards};
+      const payload={student_id:currentUser.id,grade:Number(profile.grade),subject:flashcardSubject(),title:title.trim().slice(0,100),topic:(topic||"").trim().slice(0,140)||null,source_title:sourceTitle||null,source_type:sourceType,difficulty:difficulty||null,cards:cleanCards};
       const {data,error}=await supabase.from("student_flashcard_decks").insert(payload).select("id").single();
       if(error) throw error;
       await loadFlashcardDecks();
@@ -6386,7 +6395,7 @@
     }
     function renderActiveFlashcard() {
       const card=activeFlashcardCards[activeFlashcardIndex];if(!card)return;
-      // The database deduplicates each card and enforces the 50 XP/deck cap.
+      // The database deduplicates each card and enforces the per-deck reward limit.
       recordFlashcardViewXp(card);
       $("#flashcards-front").textContent=card.front;$("#flashcards-back").textContent=card.back;
       $("#flashcards-flip").classList.toggle("is-flipped",flashcardFlipped);
@@ -6438,7 +6447,7 @@
       throw new Error("Please use a PPTX, PDF or TXT file.");
     }
     async function generateFlashcards() {
-      const button=$("#flashcards-generate"),topic=$("#flashcards-topic").value.trim(),selectedId=$("#flashcards-resource").value,file=$("#flashcards-file").files[0];
+      const button=$("#flashcards-generate"),topic=$("#flashcards-topic").value.trim(),selectedId=$("#flashcards-resource").value,file=$("#flashcards-file").files[0],difficulty=$("#flashcards-difficulty").value;
       if(!topic&&!selectedId&&!file){setFlashcardStatus("flashcards-ai-status","Enter a topic, choose a lesson, or upload a file first.","error");return;}
       button.disabled=true;button.textContent="Generating…";setFlashcardStatus("flashcards-ai-status","Preparing lesson content for the AI…");
       try {
@@ -6458,7 +6467,7 @@
           token=refreshed.data?.session?.access_token||null;
         }
         if(!token) throw new Error("Your session has expired. Please sign in again.");
-        const requestBody=JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value)});
+        const requestBody=JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value),difficulty});
         const sendGenerationRequest=accessToken=>fetch("/api/flashcards-generate",{
           method:"POST",
           headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
@@ -6475,7 +6484,7 @@
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Flashcard generation failed.");
         const title=(topic||data.title||sourceTitle.replace(/\.[^.]+$/,"")||"Lesson flashcards").slice(0,100);
-        const deckId=await saveFlashcardDeck(data.title||title,topic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic");
+        const deckId=await saveFlashcardDeck(data.title||title,topic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic",difficulty);
         setFlashcardStatus("flashcards-ai-status","Created and saved "+data.cards.length+" flashcards. Your deck is ready below.","success");
         $("#flashcards-topic").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";$("#flashcards-resource").value="";
         openFlashcardDeck(deckId);
