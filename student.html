@@ -5773,7 +5773,7 @@
       const { error } = await supabase.from('student_activity').insert(row);
       if (error) {
         console.warn('Could not sync activity to Supabase:', error.message);
-        showToast('Your activity could not sync. Please check your connection.');
+        showToast('Quiz result saved, but the activity timeline could not sync.');
         return false;
       }
 
