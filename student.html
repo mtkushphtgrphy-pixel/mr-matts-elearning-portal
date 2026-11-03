@@ -5778,8 +5778,14 @@
     }
 
     async function logRemoteActivity(activityType, description, resourceId = null, quizId = null) {
-      const row = { student_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
-      const { error } = await supabase.from('student_activity').insert(row);
+      // Route writes through a SECURITY DEFINER RPC. Direct browser INSERTs
+      // are intentionally blocked by student_activity row-level security.
+      const { error } = await supabase.rpc('log_student_activity', {
+        p_activity_type: activityType,
+        p_description: description,
+        p_resource_id: resourceId,
+        p_quiz_id: quizId
+      });
       if (error) {
         // Keep the actual Supabase response visible while diagnosing schema/RLS
         // issues; a generic message concealed the reason the streak was not updated.
