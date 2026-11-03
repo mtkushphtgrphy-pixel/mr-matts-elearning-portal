@@ -1,9 +1,19 @@
-async function verifyStudent(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+  });
+}
+
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ")
+    ? authorization.slice(7).trim()
+    : authorization.trim();
   if (!token) throw new Error("Please sign in again.");
 
   // Support either Supabase's legacy anon key or its newer publishable key.
-  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/+$/, "");
+  let supabaseUrl = String(env.SUPABASE_URL || "");
+  while (supabaseUrl.endsWith("/")) supabaseUrl = supabaseUrl.slice(0, -1);
   const publicKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !publicKey) throw new Error("Supabase authentication is not configured.");
 
@@ -46,7 +56,7 @@ function parseJSON(value) {
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.AI) return json({ success: false, error: "Cloudflare Workers AI is not configured." }, 500);
-    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    if (!env.SUPABASE_URL || !(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY)) {
       return json({ success: false, error: "Supabase configuration is missing." }, 500);
     }
 
