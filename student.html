@@ -1880,6 +1880,10 @@
     #avatar-collection select[id^="avatar-variant-"],#avatar-collection label[for^="avatar-variant-"]{display:none}
     .character-image-frame{width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
     .character-image-frame img{width:100%;height:100%;object-fit:contain}
+    /* Characters 18 and 19 use their real future artwork as a silhouette until unlocked. */
+    .character-image-frame.character-silhouette img{filter:brightness(0) saturate(100%) opacity(.82)!important}
+    .character-image-frame.character-silhouette .character-image-fallback{display:grid}
+    .character-image-frame.character-silhouette .character-image-fallback svg{width:100%;height:100%;filter:none}
     .character-image-fallback{display:none;width:100%;height:100%;place-items:center}
     .character-image-fallback svg{width:150px;height:150px;filter:drop-shadow(0 10px 9px rgba(27,43,66,.18))}
     .avatar-showcase-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -5331,14 +5335,21 @@
         guardian:`<svg viewBox="0 0 160 160" role="img" aria-label="The Guardian, armoured knight with sword"><defs><linearGradient id="knight" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9f0f6"/><stop offset=".5" stop-color="#8194a8"/><stop offset="1" stop-color="#3f5268"/></linearGradient><linearGradient id="shield"><stop stop-color="#c94f49"/><stop offset="1" stop-color="#762b34"/></linearGradient></defs><ellipse cx="80" cy="146" rx="44" ry="8" fill="#26374c" opacity=".17"/><path d="M38 145 Q42 103 62 99 L98 99 Q119 105 123 145Z" fill="url(#knight)" stroke="#3e5065" stroke-width="3"/><path d="M80 103 L80 144 M58 119 L102 119" stroke="#dce6ef" stroke-width="3"/><rect x="68" y="84" width="24" height="23" rx="7" fill="#aab9c9"/><path d="M51 69 Q48 27 80 24 Q112 27 109 69 L99 87 61 87Z" fill="url(#knight)" stroke="#3c4f65" stroke-width="4"/><path d="M55 59 Q80 45 105 59 L103 72 Q80 65 57 72Z" fill="#34465c"/><path d="M67 66h26" stroke="#dce7f2" stroke-width="4"/><path d="M72 82h16" stroke="#28394d" stroke-width="4"/><path d="M116 79 L143 30" stroke="#d9e3ec" stroke-width="7" stroke-linecap="round"/><path d="M135 28 L149 13" stroke="#d9e3ec" stroke-width="5" stroke-linecap="round"/><path d="M109 85 L132 91 130 126 Q120 138 109 126Z" fill="url(#shield)" stroke="#612c36" stroke-width="3"/><path d="M119 94v31 M111 109h16" stroke="#f2d18a" stroke-width="4"/><path d="M62 106 L48 122" stroke="#9baabd" stroke-width="10" stroke-linecap="round"/></svg>`,
         enchanter:`<svg viewBox="0 0 160 160" role="img" aria-label="The Enchanter, wizard with wand"><defs><linearGradient id="wizrobe" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6955a5"/><stop offset="1" stop-color="#302653"/></linearGradient><linearGradient id="wizhat"><stop stop-color="#8c79c9"/><stop offset="1" stop-color="#40336e"/></linearGradient></defs><ellipse cx="80" cy="145" rx="43" ry="8" fill="#302653" opacity=".17"/><path d="M33 145 Q42 104 62 98 L98 98 Q120 106 127 145Z" fill="url(#wizrobe)" stroke="#302653" stroke-width="3"/><path d="M80 105 L80 144" stroke="#e7d38c" stroke-width="3"/><path d="M70 118h20" stroke="#e7d38c" stroke-width="3"/><rect x="69" y="83" width="22" height="24" rx="8" fill="#d8a47f"/><ellipse cx="80" cy="66" rx="29" ry="34" fill="#e7b58f"/><path d="M52 67 Q54 36 80 35 Q107 37 109 67 Q98 50 80 52 Q63 51 52 67" fill="#4a302e"/><path d="M48 48 L80 4 113 48 Q81 38 48 48Z" fill="url(#wizhat)" stroke="#302653" stroke-width="3"/><path d="M48 48 Q80 40 113 48 L111 57 Q80 50 50 57Z" fill="#c3a7ed"/><path d="M68 67h3 M91 67h3" stroke="#392c35" stroke-width="4" stroke-linecap="round"/><path d="M71 83 Q80 88 89 83" stroke="#75473b" stroke-width="3" fill="none"/><path d="M120 112 L139 65" stroke="#80552f" stroke-width="5" stroke-linecap="round"/><path d="M138 61 L143 50 148 61 159 65 148 70 143 82 138 70 127 65Z" fill="#f6df88" stroke="#b38b38" stroke-width="2"/><circle cx="142" cy="65" r="4" fill="#fff8d4"/></svg>`
       };
-      const fallbackArt=miniFallback||art[slug]||'<svg viewBox="0 0 160 160" role="img" aria-label="Character model preview pending"><circle cx="80" cy="80" r="74" fill="#e9edf4"/><circle cx="80" cy="58" r="27" fill="#b8c2d2"/><path d="M31 137c3-32 21-48 49-48s46 16 49 48" fill="#b8c2d2"/><path d="M53 56c0-18 12-31 27-31s27 13 27 31" fill="none" stroke="#8c9bb0" stroke-width="5" stroke-linecap="round"/></svg>';
+      let fallbackArt=miniFallback||art[slug]||'<svg viewBox="0 0 160 160" role="img" aria-label="Character model preview pending"><circle cx="80" cy="80" r="74" fill="#e9edf4"/><circle cx="80" cy="58" r="27" fill="#b8c2d2"/><path d="M31 137c3-32 21-48 49-48s46 16 49 48" fill="#b8c2d2"/><path d="M53 56c0-18 12-31 27-31s27 13 27 31" fill="none" stroke="#8c9bb0" stroke-width="5" stroke-linecap="round"/></svg>';
       const characterIndex=avatarCharacters.findIndex(c=>c.slug===slug)+1;
+      const character=avatarCharacters[characterIndex-1];
+      const isMilestoneCharacter=characterIndex===18||characterIndex===19;
+      const isOwned=!!character&&(unlockedCharacterSlugs.has(slug)||characterUnlockDetails(character).owned);
+      const showSilhouette=isMilestoneCharacter&&!isOwned;
+      if(showSilhouette){
+        fallbackArt='<svg viewBox="0 0 160 160" role="img" aria-label="Locked character silhouette"><circle cx="80" cy="55" r="31" fill="#101827"/><path d="M22 151c3-39 24-61 58-61s55 22 58 61Z" fill="#101827"/></svg>';
+      }
       const variant=avatarVariants.find(v=>v.slug===variantSlug);
       const gender=genderOverride||variant?.variant_code||selectedAvatarGender;
       const suffix=gender==="female"?"f":"m";
       const imagePath=assetPath||("/assets/characters/character_"+characterIndex+"_"+suffix+".webp");
       const label=avatarCharacters.find(c=>c.slug===slug)?.name||"Student character";
-      return '<div class="character-image-frame" role="img" aria-label="'+escapeHTML(label)+'"><img class="character-render-image" src="'+imagePath+'" alt="'+escapeHTML(label)+'" loading="lazy"><div class="character-image-fallback">'+fallbackArt+'</div></div>';
+      return '<div class="character-image-frame'+(showSilhouette?' character-silhouette':'')+'" role="img" aria-label="'+escapeHTML(showSilhouette?label+' locked silhouette':label)+'"><img class="character-render-image" src="'+imagePath+'" alt="'+escapeHTML(showSilhouette?label+' silhouette':label)+'" loading="lazy"><div class="character-image-fallback">'+fallbackArt+'</div></div>';
     }
 
 
