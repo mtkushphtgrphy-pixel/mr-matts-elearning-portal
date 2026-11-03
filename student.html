@@ -2653,6 +2653,210 @@
     @media(prefers-reduced-motion:reduce){.character-teleport-snapshot,.character-arrival{animation:none!important}}
     @media(max-width:760px){.character-select-layout{grid-template-columns:1fr}.character-roster{grid-template-columns:repeat(4,minmax(0,1fr));max-height:300px}.character-roster-item{min-height:102px}.character-portrait{height:66px;flex-basis:66px}.character-preview-panel .avatar-showcase-stage{height:380px;min-height:320px}.character-preview-footer{grid-template-columns:1fr}.character-select-panel .avatar-gender-switch{justify-content:flex-start}}
     @media(max-width:480px){.character-roster{grid-template-columns:repeat(3,minmax(0,1fr))}.character-select-panel{padding:12px}.character-preview-panel{padding:9px}.character-preview-panel .avatar-showcase-stage{height:340px;min-height:300px}.character-preview-panel .avatar-showcase-toolbar strong{font-size:17px}}
+
+    /* Phase 5.8 — full-bleed hero selection environment.
+       Presentation-only: all existing controls and unlock logic remain unchanged. */
+    #customize-avatar-view.character-select-panel{
+      position:relative;isolation:isolate;overflow:hidden;
+      width:100%;margin:0 0 24px;padding:clamp(18px,3vw,38px);
+      border:0;border-radius:0;box-shadow:none;color:#f5f3ed;
+      background:
+        radial-gradient(ellipse at 76% 48%,rgba(87,104,155,.24),transparent 38%),
+        radial-gradient(ellipse at 18% 80%,rgba(151,105,67,.13),transparent 36%),
+        linear-gradient(125deg,#080d19 0%,#101a2b 48%,#111a2b 100%);
+    }
+    #customize-avatar-view.character-select-panel:before{
+      content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.42;
+      background:
+        linear-gradient(115deg,transparent 0 49.8%,rgba(196,170,119,.12) 50%,transparent 50.2%),
+        repeating-linear-gradient(0deg,transparent 0 54px,rgba(175,190,213,.035) 55px,transparent 56px),
+        repeating-linear-gradient(90deg,transparent 0 54px,rgba(175,190,213,.035) 55px,transparent 56px);
+      mask-image:linear-gradient(90deg,#000,transparent 88%);
+    }
+    #customize-avatar-view.character-select-panel:after{
+      content:"";position:absolute;z-index:-1;pointer-events:none;
+      width:min(58vw,760px);aspect-ratio:1;right:-13%;top:4%;
+      border:1px solid rgba(220,194,143,.12);border-radius:50%;
+      box-shadow:0 0 0 34px rgba(220,194,143,.025),0 0 0 78px rgba(220,194,143,.02),0 0 100px rgba(101,132,190,.12);
+    }
+    #customize-avatar-view .customize-back-button{
+      margin-bottom:clamp(22px,4vw,42px);padding:8px 0;border:0;border-radius:0;
+      background:transparent;color:#aab7ca;font-size:11px;letter-spacing:.04em;
+    }
+    #customize-avatar-view .customize-back-button:hover{color:#f1c879}
+    #customize-avatar-view .character-select-heading{
+      align-items:flex-end;margin-bottom:22px;gap:20px;
+    }
+    #customize-avatar-view .character-select-heading h2{
+      font-size:clamp(30px,4vw,54px);line-height:1.03;letter-spacing:-.055em;
+      text-transform:uppercase;font-weight:800;
+    }
+    #customize-avatar-view .character-select-heading p:not(.eyebrow){
+      max-width:540px;color:#a9b5c7;font-size:12px;line-height:1.75;
+    }
+    #customize-avatar-view .character-select-heading .eyebrow{
+      color:#d6b777;font-size:9px;letter-spacing:.24em;margin-bottom:12px;
+    }
+    #customize-avatar-view .character-select-count{
+      flex:0 0 auto;padding:0 0 7px;border:0;border-bottom:1px solid rgba(215,183,119,.48);
+      border-radius:0;background:transparent;color:#e7d2a7;font-size:10px;
+      letter-spacing:.1em;text-transform:uppercase;
+    }
+    #customize-avatar-view .avatar-gender-switch{
+      justify-content:flex-end;gap:0;margin:0 0 13px;
+    }
+    #customize-avatar-view .avatar-gender-button{
+      min-width:84px;padding:8px 15px;border:0;border-bottom:1px solid #3b4960;
+      border-radius:0;background:transparent;color:#8796ac;font-size:10px;
+      letter-spacing:.12em;text-transform:uppercase;box-shadow:none;
+    }
+    #customize-avatar-view .avatar-gender-button.active{
+      color:#f1d18e;border-bottom:2px solid #d6b777;background:transparent;
+      box-shadow:none;
+    }
+    #customize-avatar-view .character-select-layout{
+      grid-template-columns:minmax(205px,.68fr) minmax(0,2fr);
+      gap:clamp(18px,3vw,42px);align-items:stretch;
+    }
+    #customize-avatar-view .character-roster-panel,
+    #customize-avatar-view .character-preview-panel{
+      min-width:0;padding:0;border:0;border-radius:0;background:transparent;
+      box-shadow:none;color:#edf2fa;
+    }
+    #customize-avatar-view .character-roster-panel{padding-top:7px}
+    #customize-avatar-view .character-roster-heading{
+      align-items:baseline;margin:0 0 16px;padding:0 0 12px;
+      border-bottom:1px solid rgba(161,178,202,.2);
+    }
+    #customize-avatar-view .character-roster-heading strong{
+      color:#d6b777;font-size:9px;letter-spacing:.2em;
+    }
+    #customize-avatar-view .character-roster-heading span{
+      color:#7f90a9;font-size:9px;
+    }
+    #customize-avatar-view .character-roster{
+      grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+      max-height:590px;padding:2px 5px 8px 0;
+      scrollbar-color:#52617a transparent;
+    }
+    #customize-avatar-view .character-roster-item{
+      min-height:0;gap:7px;padding:0 0 8px;border:0;border-bottom:1px solid transparent;
+      border-radius:0;background:transparent;color:#eef2f8;
+      transition:opacity .2s,border-color .2s,transform .2s;
+    }
+    #customize-avatar-view .character-roster-item:hover{
+      transform:translateY(-2px);border-color:rgba(214,183,119,.45);background:transparent;
+    }
+    #customize-avatar-view .character-roster-item.selected{
+      padding:0 0 8px;border:0;border-bottom:2px solid #e0bd75;
+      border-radius:0;background:transparent;box-shadow:none;
+    }
+    #customize-avatar-view .character-portrait{
+      height:auto;aspect-ratio:4/5;flex:0 0 auto;border-radius:2px;
+      background:linear-gradient(145deg,#263750,#111b2c);
+      box-shadow:inset 0 0 0 1px rgba(180,197,220,.1);
+    }
+    #customize-avatar-view .character-portrait .character-image-frame img{
+      object-fit:contain;object-position:center bottom;
+    }
+    #customize-avatar-view .character-roster-item.locked .character-portrait{
+      opacity:.42;filter:grayscale(1);
+    }
+    #customize-avatar-view .character-portrait-lock{
+      right:5px;bottom:5px;width:19px;height:19px;
+      border:1px solid rgba(255,255,255,.2);background:#111b2c;font-size:9px;
+    }
+    #customize-avatar-view .character-roster-copy{gap:4px;padding:0 3px}
+    #customize-avatar-view .character-roster-copy strong{
+      color:#e9edf4;font-size:9px;font-weight:700;letter-spacing:.015em;
+    }
+    #customize-avatar-view .character-roster-copy small{
+      color:#7f91a9;font-size:7px;letter-spacing:.15em;
+    }
+    #customize-avatar-view .character-roster-item.selected .character-roster-copy small{color:#e5c47e}
+    #customize-avatar-view .character-preview-panel{gap:12px}
+    #customize-avatar-view .character-preview-panel .avatar-showcase-toolbar{
+      min-height:36px;padding:0 2px 10px;border-bottom:1px solid rgba(161,178,202,.2);
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-toolbar strong{
+      color:#fff;font-size:clamp(18px,2.2vw,27px);font-weight:800;letter-spacing:-.045em;
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-toolbar span{
+      color:#d6b777;font-size:8px;letter-spacing:.2em;font-weight:900;
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-stage{
+      position:relative;height:clamp(430px,49vw,650px);min-height:400px;max-height:650px;
+      border:0;border-radius:0;overflow:hidden;isolation:isolate;
+      background:
+        radial-gradient(ellipse at 50% 40%,rgba(126,147,181,.48) 0%,rgba(63,83,117,.25) 30%,transparent 65%),
+        linear-gradient(180deg,rgba(23,37,59,.1),rgba(5,11,21,.28));
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-stage:before{
+      content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+      background:
+        linear-gradient(90deg,transparent 49.85%,rgba(222,199,153,.13) 50%,transparent 50.15%),
+        linear-gradient(0deg,rgba(5,10,19,.68),transparent 38%),
+        radial-gradient(ellipse at 50% 100%,rgba(214,183,119,.12),transparent 48%);
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-stage:after{
+      content:"";position:absolute;z-index:0;pointer-events:none;
+      left:15%;right:15%;bottom:8%;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(218,190,135,.48),transparent);
+      box-shadow:0 0 32px 8px rgba(121,145,181,.12);
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-art{
+      position:relative;z-index:1;height:100%;padding:4px 10px 0;
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-art img{
+      width:100%;height:100%;max-width:560px;object-fit:contain;object-position:center bottom;
+      filter:drop-shadow(0 24px 24px rgba(0,0,0,.5));
+    }
+    #customize-avatar-view .character-preview-panel .avatar-showcase-art svg{
+      max-width:100%;filter:drop-shadow(0 24px 24px rgba(0,0,0,.5));
+    }
+    #customize-avatar-view .character-preview-footer{
+      grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;
+      padding:15px 2px 0;border:0;border-top:1px solid rgba(161,178,202,.2);
+      border-radius:0;background:transparent;
+    }
+    #customize-avatar-view .character-unlock-note{
+      color:#aab8ca;font-size:11px;line-height:1.65;
+    }
+    #customize-avatar-view .character-unlock-note strong{
+      color:#e3c17d;font-size:9px;letter-spacing:.16em;
+    }
+    #customize-avatar-view #avatar-equip-button{
+      min-width:148px;padding:13px 24px;border:1px solid #e1c17f;border-radius:2px;
+      background:linear-gradient(135deg,#f0d59b,#c89c55);color:#172033;
+      font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;
+      box-shadow:0 8px 28px rgba(205,166,98,.16);
+    }
+    #customize-avatar-view #avatar-equip-button:hover:not(:disabled){
+      transform:translateY(-2px);box-shadow:0 12px 32px rgba(205,166,98,.25);
+    }
+    #customize-avatar-view #avatar-equip-button:disabled{
+      opacity:.55;filter:saturate(.55);cursor:not-allowed;
+    }
+    @media(max-width:760px){
+      #customize-avatar-view.character-select-panel{padding:18px 14px}
+      #customize-avatar-view .character-select-heading{align-items:flex-start;flex-direction:column}
+      #customize-avatar-view .character-select-count{align-self:flex-start}
+      #customize-avatar-view .character-select-layout{grid-template-columns:1fr;gap:20px}
+      #customize-avatar-view .avatar-gender-switch{justify-content:flex-start}
+      #customize-avatar-view .character-roster{grid-template-columns:repeat(4,minmax(0,1fr));max-height:280px;gap:9px}
+      #customize-avatar-view .character-preview-panel .avatar-showcase-stage{height:440px;min-height:340px}
+      #customize-avatar-view .character-preview-footer{grid-template-columns:1fr}
+      #customize-avatar-view #avatar-equip-button{width:100%}
+    }
+    @media(max-width:420px){
+      #customize-avatar-view .character-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #customize-avatar-view .character-preview-panel .avatar-showcase-stage{height:360px;min-height:320px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #customize-avatar-view .character-roster-item,
+      #customize-avatar-view #avatar-equip-button{transition:none}
+    }
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3260,15 +3464,15 @@
 
         <section id="customize-avatar-view" class="character-select-panel customize-subview" data-customize-view="avatar" aria-labelledby="character-select-title" hidden>
           <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
-          <div class="character-select-heading"><div><p class="eyebrow">YOUR LEARNING IDENTITY</p><h2 id="character-select-title">Choose your character</h2><p>Unlock new characters by learning, practising and completing achievements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
+          <div class="character-select-heading"><div><p class="eyebrow">YOUR IDENTITY · HERO SELECTION</p><h2 id="character-select-title">Choose your character</h2><p>Every journey has a hero. Choose yours, then unlock the rest through learning, practice and achievements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
           <div class="avatar-gender-switch" role="group" aria-label="Choose character gender">
             <button type="button" class="avatar-gender-button active" data-avatar-gender="male" aria-pressed="true">Male</button>
             <button type="button" class="avatar-gender-button" data-avatar-gender="female" aria-pressed="false">Female</button>
           </div>
           <div class="character-select-layout">
-            <aside class="character-roster-panel"><div class="character-roster-heading"><strong>CHARACTER ROSTER</strong><span>Choose a character</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
+            <aside class="character-roster-panel"><div class="character-roster-heading"><strong>THE ROSTER</strong><span>17 heroes to discover</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
             <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
-              <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">The Explorer</strong><span>CHARACTER PREVIEW</span></div>
+              <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">The Explorer</strong><span>HERO PREVIEW</span></div>
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
               <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Equip</button></div>
             </section>
