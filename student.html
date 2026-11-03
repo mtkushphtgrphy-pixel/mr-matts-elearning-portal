@@ -4859,11 +4859,13 @@
     let avatar3DModulePromise = null;
     let avatar3DLastRequest = null;
     let selectedAvatarGender = "male";
+    // URL-only preview mode simulates max progression without writing to Supabase.
+    const AVATAR_PREVIEW_MODE = new URLSearchParams(window.location.search).get("avatarPreview") === "1";
 
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
     // Achievement-unlocked mini avatars use original inline SVG artwork and need no 3D files.
-    function characterArt(slug,variantSlug=null,genderOverride=null){
+    function characterArt(slug,variantSlug=null,genderOverride=null,assetPath=null){
       const miniAvatars = {
         botanist: '<svg viewBox="0 0 160 160" role="img" aria-label="The Botanist"><circle cx="80" cy="80" r="76" fill="#e5f3df"/><path d="M80 125V65" stroke="#477c45" stroke-width="9" stroke-linecap="round"/><path d="M78 91C35 91 30 54 38 34c35 1 52 20 40 57Z" fill="#75ad68" stroke="#477c45" stroke-width="4"/><path d="M82 78c3-37 31-52 55-45 2 32-18 53-55 45Z" fill="#a2c97b" stroke="#477c45" stroke-width="4"/><circle cx="80" cy="132" r="9" fill="#b78355"/></svg>',
         astronaut: '<svg viewBox="0 0 160 160" role="img" aria-label="The Astronaut"><circle cx="80" cy="80" r="76" fill="#e8eafa"/><path d="M37 130Q40 99 80 96Q120 99 123 130Z" fill="#f7f8ff" stroke="#7784b7" stroke-width="5"/><circle cx="80" cy="62" r="43" fill="#f7f8ff" stroke="#7784b7" stroke-width="6"/><rect x="47" y="43" width="66" height="39" rx="19" fill="#344b78"/><path d="M55 55Q80 35 105 55" fill="none" stroke="#9ed9ed" stroke-width="5"/><circle cx="80" cy="62" r="5" fill="#d7f4ff"/><path d="M35 111l-12 9m102-9 12 9" stroke="#7784b7" stroke-width="7" stroke-linecap="round"/><circle cx="124" cy="35" r="5" fill="#e6bb55"/></svg>',
@@ -4881,7 +4883,7 @@
       const variant=avatarVariants.find(v=>v.slug===variantSlug);
       const gender=genderOverride||variant?.variant_code||selectedAvatarGender;
       const suffix=gender==="female"?"f":"m";
-      const imagePath="/assets/characters/character_"+characterIndex+"_"+suffix+".webp";
+      const imagePath=assetPath||("/assets/characters/character_"+characterIndex+"_"+suffix+".webp");
       const label=avatarCharacters.find(c=>c.slug===slug)?.name||"Student character";
       return '<div class="character-image-frame" role="img" aria-label="'+escapeHTML(label)+'"><img class="character-render-image" src="'+imagePath+'" alt="'+escapeHTML(label)+'" loading="lazy"><div class="character-image-fallback">'+fallbackArt+'</div></div>';
     }
@@ -4944,6 +4946,12 @@
       unlockedSkinSlugs=new Set((results[5].data||[]).map(x=>x.skin_slug));
       avatarVariants=results[6].data||[];
       selectedAvatar=results[7].data||null;
+      if(AVATAR_PREVIEW_MODE){
+        unlockedCharacterSlugs=new Set(avatarCharacters.map(x=>x.slug));
+        unlockedSkinSlugs=new Set(avatarSkins.map(x=>x.slug));
+        const now=new Date().toISOString();
+        studentAchievementRows=achievementDefinitions.map(a=>({achievement_slug:a.slug,progress:Number(a.threshold||1),unlocked_at:now}));
+      }
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
       updateAvatarGenderButtons();
       renderAchievements();
@@ -5697,10 +5705,11 @@
         if(error) throw error;
         xpSummary=data||{total_xp:0,recent_awards:[]};
         const xpTotal=Number(xpSummary.total_xp||0);
-        const topXp=$("#top-xp"); if(topXp) topXp.textContent=xpTotal.toLocaleString();
-        const rank=getXpRank(xpTotal);
+        const displayXpTotal=AVATAR_PREVIEW_MODE?Math.max(xpTotal,240000):xpTotal;
+        const topXp=$("#top-xp"); if(topXp) topXp.textContent=displayXpTotal.toLocaleString();
+        const rank=getXpRank(displayXpTotal);
         const topRank=$("#top-rank"); if(topRank) topRank.textContent=rank.name;
-        const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+xpTotal.toLocaleString()+" XP";
+        const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+displayXpTotal.toLocaleString()+" XP";
         const recent=$("#student-xp-recent");
         if(recent) {
           const {data:awardRows,error:awardError}=await supabase.from("student_xp_ledger")
