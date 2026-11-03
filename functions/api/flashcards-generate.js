@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env }) {
 
     const curriculumInstruction = grade === 11 && subject === "chemistry"
       ? "Target the International Baccalaureate Diploma Programme (IB DP) Chemistry standard. Use syllabus-level conceptual depth and IB command terms. Where relevant, include SL/HL distinctions only when supported by the lesson material; do not invent syllabus details."
-      : "Target a rigorous Grade 9 Biology standard comparable to strong IGCSE preparation. Use precise terminology, interpretation and application without introducing inappropriate Diploma-level content.";
+      : "Target Cambridge IGCSE Biology (0610) standard for Grade 9, not generic lower-secondary biology. Use the precision, scope, command terms and structured-response expectations of IGCSE Biology. Test understanding of biological processes, application to unfamiliar organisms or situations, interpretation of tables/graphs/experimental results, variables and experimental design, and explanation using accurate biological terminology. Keep strictly within IGCSE-level content; do not drift into IB Diploma or A-level depth.";
 
     const prompt = `
 Create exactly ${count} rigorous, exam-useful study flashcards for a Grade ${grade} ${subject} student.
@@ -129,7 +129,9 @@ ${sourceInstruction}
 
 FLASHCARD DIFFICULTY:
 ${difficulty === "foundations"
-  ? "- FOUNDATIONS: still meet the relevant curriculum standard. Test precise definitions plus distinctions, explanations of mechanisms, structure-property relationships and interpretation of simple representations. Do not make this a vocabulary-only deck."
+  ? (grade === 9
+    ? "- FOUNDATIONS: remain at full Cambridge IGCSE Biology standard. Definitions may appear, but embed them in explanation, comparison, application or interpretation. At least 70% of cards must require IGCSE-style application, analysis or interpretation of biological evidence; include experimental variables, graph/table interpretation and unfamiliar contexts where the topic supports them. Never reduce the deck to simple vocabulary recall."
+    : "- FOUNDATIONS: still meet the relevant IB DP Chemistry standard. Test precise definitions in context, distinctions, explanations of mechanisms, structure-property relationships and interpretation of representations. Do not make this a vocabulary-only deck.")
   : difficulty === "upper-level"
     ? "- UPPER-LEVEL: use IB/IGCSE-style command terms such as explain, compare, distinguish, deduce, predict, calculate and determine. Prioritise application to new examples, cause-and-effect, interpreting data/representations and multi-step reasoning. At least 70% of cards must require application or analysis, not simple recall."
     : "- MASTERY: target demanding IB DP-style analysis and synthesis. Connect concepts across the topic and, where justified, across related chemistry topics; analyse unfamiliar scenarios, predict outcomes from multiple principles, interpret experimental/data evidence, evaluate limitations and justify conclusions. Use HL-level depth only where the source supports it. At least 80% of cards must require application, analysis or evaluation."}
