@@ -18,7 +18,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const URL = env.SUPABASE_URL?.replace(/\/+$/, "");
+    let URL = env.SUPABASE_URL || "";
+    while (URL.endsWith("/")) URL = URL.slice(0, -1);
     const ANON = env.SUPABASE_ANON_KEY;
     const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
 
