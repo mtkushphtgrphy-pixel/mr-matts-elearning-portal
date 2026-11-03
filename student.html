@@ -5090,7 +5090,8 @@
     }
 
     async function equipAvatar(characterSlug){
-      if(!characterSlug||!unlockedCharacterSlugs.has(characterSlug)){showToast("Unlock this character before selecting it.");return;}
+      const character=avatarCharacters.find(c=>c.slug===characterSlug);
+      if(!character||(!unlockedCharacterSlugs.has(characterSlug)&&!characterUnlockDetails(character).owned)){showToast("Unlock this character before selecting it.");return;}
       const variant=avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code==="male");
       if(!variant){showToast("This character design is not available yet.");return;}
       const {error}=await supabase.rpc("set_my_character",{p_character_slug:characterSlug,p_variant_slug:variant.slug});
