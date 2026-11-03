@@ -1849,6 +1849,15 @@
     .avatar-unlock-progress span{display:block;height:100%;border-radius:10px;background:var(--primary);transition:width .25s ease}
     .avatar-card.locked .avatar-unlock-progress span{background:#8993a4}
     .avatar-tier-guide{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+    .avatar-preview-mode-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #b99a45;border-radius:12px;background:#fff8df;color:#5e4a1c;font-size:11px}
+    .avatar-preview-mode-banner strong{font-size:10px;letter-spacing:.08em}
+    .avatar-preview-mode-banner span{flex:1;min-width:200px}
+    .avatar-preview-mode-banner a{color:#5e4a1c;font-weight:800;text-decoration:underline}
+    .avatar-showcase-art[data-preview-tier="gold"]{background:linear-gradient(145deg,#fff8df,#f1dfaa)}
+    .avatar-showcase-art[data-preview-tier="platinum"],.avatar-showcase-art[data-preview-tier="silver"]{background:linear-gradient(145deg,#f6f8fc,#dfe5ef)}
+    .avatar-showcase-art[data-preview-tier="diamond"]{background:linear-gradient(145deg,#eaf8ff,#c9e7f5)}
+    .avatar-showcase-art[data-preview-tier="elite"]{background:linear-gradient(145deg,#f0eaff,#d9ccfa)}
+    .avatar-showcase-art[data-preview-tier="mythical"]{background:linear-gradient(145deg,#f9e9ff,#d8c4f1)}
     .avatar-tier-guide span{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--muted)}
     .avatar-tier-guide b{color:var(--text);margin-right:5px}
     .avatar-art{height:154px;border-radius:14px;background:linear-gradient(145deg,#e9f0fa,#f8f5ee);display:grid;place-items:center;margin-bottom:13px;overflow:hidden}
@@ -5047,7 +5056,7 @@
             ${variants.map(v=>'<option value="'+escapeHTML(v.slug)+'" '+(v.slug===selectedVariant?.slug?'selected':'')+'>'+escapeHTML(v.display_name)+'</option>').join('')}
           </select>
           <button class="avatar-preview-button" type="button" data-preview-character="${escapeHTML(c.slug)}" data-variant-select="${variantSelectId}" ${owned?'':'disabled'}>Preview character</button>
-          ${owned&&ownedSkins.length?'<label class="avatar-field-label" for="'+selectId+'">Outfit</label><select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]||0)-(tierOrder[b.tier]||0)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select><button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'" data-variant-select="'+variantSelectId+'">'+(active?'Save character':'Equip character')+'</button>':(owned?'<p class="avatar-lock-note">No outfit is available yet. Ask your teacher to add the starter outfit.</p>':'')}
+          ${owned&&ownedSkins.length?'<label class="avatar-field-label" for="'+selectId+'">Outfit</label><select id="'+selectId+'" aria-label="Choose outfit for '+escapeHTML(c.name)+'">'+ownedSkins.sort((a,b)=>(tierOrder[a.tier]??99)-(tierOrder[b.tier]??99)).map(sk=>'<option value="'+escapeHTML(sk.slug)+'" '+(sk.slug===selectedSkin?'selected':'')+'>'+escapeHTML(sk.name)+' · '+tierLabel(sk.tier)+'</option>').join('')+'</select>'+(AVATAR_PREVIEW_MODE?'<button class="btn btn-primary" type="button" disabled>Preview mode · changes are not saved</button>':'<button class="btn btn-primary" data-equip-character="'+escapeHTML(c.slug)+'" data-skin-select="'+selectId+'" data-variant-select="'+variantSelectId+'">'+(active?'Save character':'Equip character')+'</button>'):(owned?'<p class="avatar-lock-note">No outfit is available yet. Ask your teacher to add the starter outfit.</p>':'' )}
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
       attachAvatarSpriteFallbacks($('#avatar-collection'));
@@ -5078,6 +5087,13 @@
       $('#customize-hub').hidden=true;
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=section.dataset.customizeView!==view);
       if(view==='avatar'){
+        if(AVATAR_PREVIEW_MODE&&!$('#avatar-preview-mode-banner')){
+          const banner=document.createElement('div');
+          banner.id='avatar-preview-mode-banner';
+          banner.className='avatar-preview-mode-banner';
+          banner.innerHTML='<strong>MAX-UNLOCK PREVIEW</strong><span>240,000 XP · Mythical rank · all characters and catalogued outfits unlocked for testing. Nothing is saved.</span><a href="student.html">Exit preview</a>';
+          $('#customize-avatar-view').prepend(banner);
+        }
         initialiseAvatarCarousel();
         const slug=selectedAvatar?.selected_character_slug||avatarCharacters[0]?.slug;
         const variant=avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===selectedAvatarGender);
