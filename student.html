@@ -5360,10 +5360,10 @@
     function characterDisplayMeta(character){
       if(!character)return null;
       const slug=String(character.slug||"").toLowerCase();
-      if(/character[_-]?18[_-]?f$/.test(slug))return {name:"Nyxara",epithet:"The Umbral Flame",description:"A mysterious dark knight wielding forbidden violet fire. Elegant, intimidating and dangerous."};
-      if(/character[_-]?18[_-]?m$/.test(slug))return {name:"Fenrik",epithet:"The Wolfbound",description:"An ancient warrior whose reputation was forged through countless battles. His wolf is his companion."};
-      if(/character[_-]?19[_-]?f$/.test(slug))return {name:"Aurelia",epithet:"The Celestial Sovereign",description:"A regal, almost divine figure. Her presence represents the highest level of achievement."};
-      if(/character[_-]?19[_-]?m$/.test(slug))return {name:"Aurelian",epithet:"The Eternal Sovereign",description:"A legendary ruler and symbol of ultimate mastery."};
+      if(/character[_-]?18[_-]?f$/.test(slug))return {name:"Nyxara",epithet:"The Umbral Flame"};
+      if(/character[_-]?18[_-]?m$/.test(slug))return {name:"Fenrik",epithet:"The Wolfbound"};
+      if(/character[_-]?19[_-]?f$/.test(slug))return {name:"Aurelia",epithet:"The Celestial Sovereign"};
+      if(/character[_-]?19[_-]?m$/.test(slug))return {name:"Aurelian",epithet:"The Eternal Sovereign"};
       return null;
     }
 
@@ -5373,7 +5373,7 @@
       const characterMeta=characterDisplayMeta(character);
       const name=characterMeta?.name||character?.name||"Character preview";
       const subtitle=$("#avatar-3d-subtitle");
-      if(subtitle)subtitle.textContent=characterMeta?.epithet||character?.description||"";
+      if(subtitle)subtitle.textContent=characterMeta?.epithet||"";
       const variant=avatarVariants.find(v=>v.slug===variantSlug)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender);
       const gender=variant?.variant_code||selectedAvatarGender;
       const title=$("#avatar-3d-name");
