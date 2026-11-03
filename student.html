@@ -5526,8 +5526,10 @@
         .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
       if (error) throw error;
       const remote = data || [];
+      // Supabase is the single source of truth for streak dates. Never merge
+      // browser-local activityDays, which differ between Chrome, Firefox, etc.
       const remoteDays = remote.map(row => localDateKey(new Date(row.created_at)));
-      activityData.activityDays = [...new Set([...activityData.activityDays, ...remoteDays])].sort();
+      activityData.activityDays = [...new Set(remoteDays)].sort();
       const existing = new Set(activityData.history.map(h => `${h.type}|${h.title}|${h.time || h.date}`));
       for (const row of remote) {
         const type = row.activity_type === 'presentation_opened' ? 'presentation' : row.activity_type === 'quiz_completed' ? 'quiz' : 'activity';
@@ -5541,10 +5543,23 @@
     }
 
     async function logRemoteActivity(activityType, description, resourceId = null, quizId = null) {
-      addActivityDay();
       const row = { user_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
       const { error } = await supabase.from('student_activity').insert(row);
-      if (error) console.warn('Could not sync activity to Supabase:', error.message);
+      if (error) {
+        console.warn('Could not sync activity to Supabase:', error.message);
+        showToast('Your activity could not sync. Please check your connection.');
+        return false;
+      }
+
+      // Update the visible streak only after the shared database confirms the activity.
+      const today = localDateKey();
+      if (!activityData.activityDays.includes(today)) {
+        activityData.activityDays.push(today);
+        activityData.activityDays.sort();
+      }
+      renderStreak();
+      saveActivity();
+      return true;
     }
 
     function renderQuizzes() {
