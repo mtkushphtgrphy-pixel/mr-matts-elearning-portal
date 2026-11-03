@@ -2029,7 +2029,7 @@
   async function deleteStudent(student, button) {
     const studentName = student.display_name || student.username || "this student";
     const confirmed = confirm(
-      `Permanently delete ${studentName}'s student account?\\n\\nThis removes their ability to sign in. This action cannot be undone.`
+      `Permanently delete ${studentName}'s student account?\n\nThis removes their ability to sign in. This action cannot be undone.`
     );
     if (!confirmed) return;
 
