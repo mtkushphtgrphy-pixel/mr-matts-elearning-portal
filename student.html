@@ -5749,7 +5749,7 @@
     async function loadRemoteActivity() {
       const { data, error } = await supabase.from('student_activity')
         .select('id,activity_type,description,resource_id,quiz_id,created_at')
-        .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
+        .eq('student_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
       if (error) throw error;
       const remote = data || [];
       // Supabase is the single source of truth for streak dates. Never merge
@@ -5769,7 +5769,7 @@
     }
 
     async function logRemoteActivity(activityType, description, resourceId = null, quizId = null) {
-      const row = { user_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
+      const row = { student_id: currentUser.id, activity_type: activityType, description, resource_id: resourceId, quiz_id: quizId };
       const { error } = await supabase.from('student_activity').insert(row);
       if (error) {
         // Keep the actual Supabase response visible while diagnosing schema/RLS
