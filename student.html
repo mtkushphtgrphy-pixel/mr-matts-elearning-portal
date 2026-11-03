@@ -3976,25 +3976,24 @@
 
     async function claimDailyStreakReward() {
       try {
-        const { data, error } = await supabase.rpc("claim_daily_streak_reward", {
-          p_timezone: TIMEZONE
-        });
+        const { data, error } = await supabase.rpc("claim_daily_streak_reward", { p_timezone: TIMEZONE });
         if (error) throw error;
         dailyStreakState = {
           current_streak: Number(data?.current_streak || 0),
           claimed_dates: Array.isArray(data?.claimed_dates) ? data.claimed_dates : [],
           local_date: data?.local_date || localDateKey(),
+          daily_xp: Number(data?.daily_xp || 0),
+          target_xp: Number(data?.target_xp || 200),
           status: data?.status || "unknown"
         };
         renderStreak();
-        if (data?.status === "claimed") {
-          showToast("Daily reward claimed: +200 XP · Your streak increased to " + dailyStreakState.current_streak + " days!");
-        }
+        if (Number(data?.login_xp_awarded || 0) > 0) showToast("Welcome back! +50 XP daily login bonus.");
+        if (data?.status === "streak_claimed") showToast("Daily goal reached! Your streak is now " + dailyStreakState.current_streak + " days!");
         return data;
       } catch (error) {
-        console.error("Could not claim the daily streak reward:", error);
+        console.error("Could not sync daily streak progress:", error);
         dailyStreakState.status = "unavailable";
-        showToast("Daily streak reward could not sync: " + (error.message || "Please try again."));
+        showToast("Daily streak could not sync: " + (error.message || "Please try again."));
         renderStreak();
         return null;
       }
@@ -4008,11 +4007,14 @@
       $("#streak-large").textContent = streak;
       $("#progress-streak").textContent = `${streak} 🔥`;
 
-      $("#streak-caption").textContent = dailyStreakState.status === "claimed" || dailyStreakState.status === "already_claimed"
-        ? "Today's +200 XP reward is secured. Come back tomorrow to continue your streak."
-        : streak > 0
-          ? "Earn +200 daily XP to keep your streak alive."
-          : "Claim your first +200 XP daily reward to start your streak.";
+      const dailyXp = Number(dailyStreakState.daily_xp || 0);
+      const targetXp = Number(dailyStreakState.target_xp || 200);
+      const remainingXp = Math.max(0, targetXp - dailyXp);
+      $("#streak-caption").textContent = dailyStreakState.status === "streak_claimed" || dailyStreakState.status === "already_claimed"
+        ? "Today's 200 XP goal is secured. Come back tomorrow to continue your streak."
+        : dailyStreakState.status === "unavailable"
+          ? "Your daily progress could not sync. Please refresh to try again."
+          : "Earn " + remainingXp + " more XP today to reach your 200 XP streak goal.";
 
       renderStreakWeek();
     }
@@ -6189,8 +6191,7 @@
         $('#student-grade').textContent = `Grade ${profile.grade}`;
         applyTheme(profile.grade);
         loadActivity();
-        // A successful daily claim is the only event that advances the streak.
-        // Run it before loading the XP summary so today's +200 XP appears immediately.
+        // Award the once-daily +50 XP login bonus and initialize today's progress.
         await claimDailyStreakReward();
 
         // Independent reads run concurrently rather than serially.
@@ -6295,7 +6296,7 @@
             const {data:definitions,error:definitionError}=await supabase.from("achievement_definitions").select("slug,name").in("slug",achievementSlugs);
             if(!definitionError)(definitions||[]).forEach(item=>achievementNames.set(item.slug,item.name));
           }
-          const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",teacher_adjustment:"Teacher reward",daily_streak:"Daily streak reward"};
+          const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",teacher_adjustment:"Teacher reward",daily_streak:"Daily streak",daily_login:"Daily login bonus"};
           recent.innerHTML=rows.length?rows.map(item=>{
             const label=item.source_type==="achievement"
               ?"Achievement: "+(achievementNames.get(item.source_key)||String(item.source_key||"Completed milestone").replace(/[_-]+/g," "))
@@ -6304,6 +6305,8 @@
           }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
         }
         xpSummaryWarningShown=false;
+        // Recheck the daily target after XP refreshes; the server RPC is idempotent.
+        await claimDailyStreakReward();
         return xpSummary;
       } catch(error) {
         if(!xpSummaryWarningShown) console.warn("XP summary unavailable. Confirm Phase 2.1 is installed:",error.message);
