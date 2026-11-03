@@ -49,7 +49,7 @@ async function verifyStudent(request, env) {
 function parseJSON(value) {
   if (value && typeof value === "object") return value;
   const cleaned = String(value || "")
-    .replace(/<think>[\\s\\S]*?<\\/think>/gi, "")
+    .replace(/<think>[\s\S]*?<\x2fthink>/gi, "")
     .replace(/```(?:json)?/gi, "")
     .trim();
   const start = cleaned.indexOf("{");
@@ -61,7 +61,7 @@ function parseJSON(value) {
     const ch = cleaned[i];
     if (inString) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === '"') inString = false;
       continue;
     }
