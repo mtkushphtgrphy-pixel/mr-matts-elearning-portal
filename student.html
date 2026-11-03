@@ -2632,6 +2632,9 @@
     .character-preview-panel{display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#1b2d46,#142238)}
     .character-preview-panel .avatar-showcase-toolbar{padding:2px 3px 9px;border-bottom:1px solid #344762}
     .character-preview-panel .avatar-showcase-toolbar strong{font-size:20px;letter-spacing:-.04em;color:#fff}
+    .character-preview-panel .avatar-showcase-title{display:grid;gap:4px;min-width:0}
+    .character-preview-panel .avatar-showcase-title small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#f0bd5a}
+    .character-roster-copy small:empty{display:none}
     .character-preview-panel .avatar-showcase-toolbar span{font-size:9px;letter-spacing:.13em;font-weight:900;color:#f0bd5a}
     .character-preview-panel .avatar-showcase-stage{height:clamp(360px,42vw,560px);min-height:360px;max-height:560px;border:1px solid #3a506d;border-radius:11px;background:radial-gradient(ellipse at 50% 34%,#536a83 0,#304760 36%,#1a2b42 74%,#142238 100%);isolation:isolate}
     .character-preview-panel .avatar-showcase-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.035) 50%,transparent 50.2%),linear-gradient(0deg,rgba(8,17,30,.52),transparent 32%);pointer-events:none;z-index:0}
@@ -3679,7 +3682,7 @@
           <div class="character-select-layout">
             <aside class="character-roster-panel"><div class="character-roster-heading"><strong>THE ROSTER</strong><span>17 heroes to discover</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
             <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
-              <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">The Explorer</strong><span>HERO PREVIEW</span></div>
+              <div class="avatar-showcase-toolbar"><div class="avatar-showcase-title"><strong id="avatar-3d-name">The Explorer</strong><small id="avatar-3d-subtitle"></small></div><span>HERO PREVIEW</span></div>
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
               <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Equip</button></div>
             </section>
@@ -5352,9 +5355,25 @@
     }
 
 
+    // Special character names and lore are presentation metadata; unlock rules and
+    // asset/variant slugs remain managed by the existing database records.
+    function characterDisplayMeta(character){
+      if(!character)return null;
+      const slug=String(character.slug||"").toLowerCase();
+      if(/character[_-]?18[_-]?f$/.test(slug))return {name:"Nyxara",epithet:"The Umbral Flame",description:"A mysterious dark knight wielding forbidden violet fire. Elegant, intimidating and dangerous."};
+      if(/character[_-]?18[_-]?m$/.test(slug))return {name:"Fenrik",epithet:"The Wolfbound",description:"An ancient warrior whose reputation was forged through countless battles. His wolf is his companion."};
+      if(/character[_-]?19[_-]?f$/.test(slug))return {name:"Aurelia",epithet:"The Celestial Sovereign",description:"A regal, almost divine figure. Her presence represents the highest level of achievement."};
+      if(/character[_-]?19[_-]?m$/.test(slug))return {name:"Aurelian",epithet:"The Eternal Sovereign",description:"A legendary ruler and symbol of ultimate mastery."};
+      return null;
+    }
+
     function showAvatarPreview(characterSlug,variantSlug=null){
       if(!characterSlug)return;
-      const name=avatarCharacters.find(c=>c.slug===characterSlug)?.name||"Character preview";
+      const character=avatarCharacters.find(c=>c.slug===characterSlug);
+      const characterMeta=characterDisplayMeta(character);
+      const name=characterMeta?.name||character?.name||"Character preview";
+      const subtitle=$("#avatar-3d-subtitle");
+      if(subtitle)subtitle.textContent=characterMeta?.epithet||character?.description||"";
       const variant=avatarVariants.find(v=>v.slug===variantSlug)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender);
       const gender=variant?.variant_code||selectedAvatarGender;
       const title=$("#avatar-3d-name");
@@ -5523,7 +5542,7 @@
         const variant=avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code==="male");
         return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
           '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
-          '<span class="character-roster-copy"><strong>'+escapeHTML(c.name.replace(/^The /,''))+'</strong><small>'+(owned?(c.slug==="explorer"?"STARTER":"UNLOCKED"):"LOCKED")+'</small></span></button>';
+          '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"UNLOCKED"):"LOCKED")+'</small></span></button>';
       }).join('');
       attachAvatarSpriteFallbacks(roster);
       const variant=avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code==="male");
