@@ -76,8 +76,8 @@ set name=excluded.name,
     display_order=excluded.display_order,
     is_active=true,
     asset_path=case
-      when coalesce(public.avatar_skins.asset_path,'')='' then excluded.asset_path
-      else public.avatar_skins.asset_path
+      when coalesce(avatar_skins.asset_path,'')='' then excluded.asset_path
+      else avatar_skins.asset_path
     end;
 
 -- Grant each rank's outfit to students who own the corresponding character and
