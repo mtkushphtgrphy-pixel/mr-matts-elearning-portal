@@ -1,12 +1,12 @@
 # Phase 5.7 — Chibi character roster atlas
 
-The student character collection uses one transparent WebP atlas for the Meshy-inspired chibi roster.
+The student character collection uses one transparent PNG atlas for the Meshy-inspired chibi roster.
 
 ## Required asset
 
 Place the generated atlas at:
 
-`assets/avatars/roster/character-roster.webp`
+`assets/avatars/roster/character-roster.png`
 
 Expected dimensions: **384 × 600 px**, transparent WebP.
 
