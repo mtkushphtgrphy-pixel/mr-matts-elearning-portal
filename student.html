@@ -2893,6 +2893,113 @@
     }
 
 
+
+    /* DESKTOP NAVIGATION POLISH — keep mobile drawer styling independent */
+    @media (min-width:761px) {
+      .sidebar {
+        width:238px;
+        flex:0 0 238px;
+        align-items:stretch;
+        padding:22px 15px 16px;
+        gap:10px;
+        border-radius:22px;
+      }
+      .brand-mark {
+        height:54px;
+        flex:0 0 54px;
+        margin:0 0 14px;
+        padding:0 14px;
+        border-radius:15px;
+        box-shadow:0 7px 16px rgba(41,75,121,.13);
+      }
+      .side-nav {
+        align-items:stretch;
+        gap:5px;
+        padding:2px 0 12px;
+      }
+      .nav-button {
+        width:100%;
+        min-width:0;
+        height:46px;
+        min-height:46px;
+        flex:0 0 46px;
+        display:flex;
+        align-items:center;
+        justify-content:flex-start;
+        gap:12px;
+        padding:0 11px;
+        border-radius:13px;
+        color:var(--muted);
+        font-size:13px;
+        font-weight:650;
+        letter-spacing:-.01em;
+        text-align:left;
+        box-shadow:none;
+      }
+      .nav-button::before,
+      .nav-button::after {
+        display:none !important;
+        content:none !important;
+      }
+      .nav-button .nav-icon {
+        width:30px;
+        height:30px;
+        flex:0 0 30px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:10px;
+        background:var(--surface-soft);
+        color:var(--muted);
+        font-size:17px;
+        line-height:1;
+        transition:background .18s ease,color .18s ease;
+      }
+      .nav-button .nav-text {
+        display:block;
+        min-width:0;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+        font-size:13px;
+        font-weight:650;
+      }
+      .nav-button:hover {
+        color:var(--primary);
+        background:var(--surface-soft);
+      }
+      .nav-button:hover .nav-icon {
+        color:var(--primary);
+        background:var(--primary-light);
+      }
+      .nav-button.active {
+        color:var(--primary);
+        background:var(--primary-light);
+        box-shadow:inset 3px 0 0 var(--primary);
+      }
+      .nav-button.active .nav-icon {
+        color:var(--primary);
+        background:var(--surface);
+      }
+      .sidebar-bottom {
+        gap:6px;
+        margin-top:10px;
+        padding:12px 0 0;
+        border-top:1px solid var(--line);
+      }
+      .sidebar-bottom .nav-button {
+        color:var(--muted);
+        font-size:13px;
+      }
+      .sidebar-bottom .nav-button .nav-icon {
+        background:transparent;
+      }
+      .sidebar-bottom .nav-button:hover {
+        color:var(--danger, #c45b5b);
+        background:rgba(196,91,91,.08);
+      }
+    }
+
     /* MOBILE NAVIGATION — accessible drawer, matching teacher portal */
     .mobile-menu { display:none; }
     .mobile-nav-backdrop { display:none; }
