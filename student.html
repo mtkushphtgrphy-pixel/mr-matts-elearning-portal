@@ -4961,8 +4961,7 @@
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').eq('is_active',true).order('display_order'),
-        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle(),
-        supabase.from('student_xp_accounts').select('total_xp').eq('student_id',uid).maybeSingle()
+        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle()
       ]);
       const issue = results.find(x=>x.error);
       if(issue){
@@ -4978,7 +4977,7 @@
       unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
       avatarVariants=results[4].data||[];
       selectedAvatar=results[5].data||null;
-      currentStudentXp=Number(results[6].data?.total_xp||0);
+      currentStudentXp=Number(xpSummary?.total_xp||0);
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
       previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
       updateAvatarGenderButtons();
