@@ -3199,7 +3199,7 @@
         <div class="customize-hub" id="customize-hub">
           <button type="button" class="customize-choice customize-choice-avatar" data-customize-open="avatar">
             <span class="customize-choice-art"><span>✦</span><span>⚔</span><span>✧</span></span>
-            <span class="customize-choice-copy"><small>YOUR IDENTITY</small><strong>Customize Avatar</strong><span>Choose your character, switch between male and female designs, and equip your look.</span></span>
+            <span class="customize-choice-copy"><small>YOUR IDENTITY</small><strong>Choose Character</strong><span>Choose the character that represents you as you learn.</span></span>
             <span class="customize-choice-arrow">→</span>
           </button>
           <button type="button" class="customize-choice customize-choice-ui" data-customize-open="ui">
@@ -3211,30 +3211,20 @@
 
         <section id="customize-avatar-view" class="character-select-panel customize-subview" data-customize-view="avatar" aria-labelledby="character-select-title" hidden>
           <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
-          <div class="character-select-heading"><div><p class="eyebrow">CHARACTER SELECT</p><h2 id="character-select-title">Choose your character</h2><p>Select a character, choose a variant, and equip your favourite. Locked characters show their achievement requirements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
-          <div class="avatar-tier-guide" aria-label="Character outfit ranks">
-            <span><b>BASIC</b></span><span><b>BRONZE</b></span><span><b>SILVER</b></span><span><b>GOLD</b></span><span><b>PLATINUM</b></span><span><b>DIAMOND</b></span><span><b>ELITE</b></span><span><b>MYTHICAL</b></span>
-          </div>
+          <div class="character-select-heading"><div><p class="eyebrow">YOUR LEARNING IDENTITY</p><h2 id="character-select-title">Choose your character</h2><p>Unlock new characters by learning, practising and completing achievements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
           <div class="avatar-gender-switch" role="group" aria-label="Choose character gender">
             <button type="button" class="avatar-gender-button active" data-avatar-gender="male" aria-pressed="true">Male</button>
             <button type="button" class="avatar-gender-button" data-avatar-gender="female" aria-pressed="false">Female</button>
           </div>
-          <div class="avatar-showcase" id="avatar-3d-showcase">
-            <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">Character preview</strong><span>Character artwork preview</span></div>
-            <div class="avatar-showcase-stage" id="avatar-showcase-stage">
-              <div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div>
-            </div>
+          <div class="character-select-layout">
+            <aside class="character-roster-panel"><div class="character-roster-heading"><strong>CHARACTER ROSTER</strong><span>Choose a character</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
+            <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
+              <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">The Explorer</strong><span>CHARACTER PREVIEW</span></div>
+              <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
+              <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Use this character</button></div>
+            </section>
           </div>
-          <div class="avatar-carousel-controls">
-            <button type="button" class="avatar-carousel-arrow" id="avatar-carousel-prev" aria-label="Previous character">←</button>
-            <span id="avatar-carousel-position">1 / 17</span>
-            <button type="button" class="avatar-carousel-arrow" id="avatar-carousel-next" aria-label="Next character">→</button>
-          </div>
-          <p class="avatar-swipe-hint">Swipe or use the arrows to explore characters</p>
-          <div id="avatar-collection" class="avatar-collection avatar-carousel" aria-live="polite"><div class="empty-state">Loading your characters…</div></div>
-          <p class="progress-note">Your rank determines which outfit tiers you can unlock. Higher ranks reveal additional character looks.</p>
         </section>
-
         <section id="customize-ui-view" class="panel customize-panel customize-subview" data-customize-view="ui" hidden>
           <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
           <div class="section-heading">
@@ -4860,17 +4850,12 @@
     let achievementDefinitions = [];
     let studentAchievementRows = [];
     let avatarCharacters = [];
-    let avatarSkins = [];
     let avatarVariants = [];
     let unlockedCharacterSlugs = new Set();
-    let unlockedSkinSlugs = new Set();
     let selectedAvatar = null;
-    let avatar3DViewer = null;
-    let avatar3DModulePromise = null;
-    let avatar3DLastRequest = null;
     let selectedAvatarGender = "male";
-    // URL-only preview mode simulates max progression without writing to Supabase.
-    const AVATAR_PREVIEW_MODE = new URLSearchParams(window.location.search).get("avatarPreview") === "1";
+    let currentStudentXp = 0;
+    let previewCharacterSlug = "explorer";
 
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
@@ -4910,33 +4895,22 @@
       return avatar3DModulePromise;
     }
 
-    async function showAvatarPreview(characterSlug,tier="base",variantSlug=null,skinSlug=null) {
+    function showAvatarPreview(characterSlug,variantSlug=null){
       if(!characterSlug)return;
-      const variant=avatarVariants.find(v=>v.slug===variantSlug);
-      const skin=avatarSkins.find(x=>x.slug===skinSlug)||avatarSkins.find(x=>x.character_slug===characterSlug&&x.tier===tier);
       const name=avatarCharacters.find(c=>c.slug===characterSlug)?.name||"Character preview";
+      const variant=avatarVariants.find(v=>v.slug===variantSlug)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender);
       const gender=variant?.variant_code||selectedAvatarGender;
-      const tierLabel=tier==="base"?"Basic":tier.charAt(0).toUpperCase()+tier.slice(1);
-      $("#avatar-3d-name").textContent=name+" · "+(gender==="male"?"Male":"Female")+" · "+tierLabel;
+      const title=$("#avatar-3d-name");
+      if(title)title.textContent=name;
       const stage=$("#avatar-showcase-art");
-      if(stage){
-        stage.innerHTML=characterArt(characterSlug,variantSlug,gender,skin?.asset_path||null);
-        if(tier!=="base"&&!skin?.asset_path){
-          stage.insertAdjacentHTML("beforeend",'<span class="avatar-outfit-pending">'+tierLabel+' artwork is reserved for Step 6 outfit generation.</span>');
-        }
-        stage.dataset.previewTier=tier;
-        stage.setAttribute("aria-label",name+" "+tierLabel+" outfit preview");
-      }
+      if(stage){stage.innerHTML=characterArt(characterSlug,variant?.slug||null,gender,null);stage.setAttribute("aria-label",name+" full-body character preview");}
       attachAvatarSpriteFallbacks(stage);
-      const showcase=$("#avatar-3d-showcase");
-      if(showcase&&document.visibilityState!=="hidden")showcase.scrollIntoView({behavior:"smooth",block:"center"});
     }
 
-    function showEquippedAvatarPreview() {
-      const equippedSlug = selectedAvatar?.selected_character_slug || avatarCharacters.find(c => c.is_default)?.slug || avatarCharacters[0]?.slug;
-      const equippedSkin = selectedAvatar?.selected_skin_slug;
-      const skin = avatarSkins.find(x => x.slug === equippedSkin);
-      showAvatarPreview(equippedSlug, skin?.tier || "base", selectedAvatar?.selected_variant_slug || null, skin?.slug || null);
+    function showEquippedAvatarPreview(){
+      const slug=selectedAvatar?.selected_character_slug||"explorer";
+      const variant=avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===slug&&v.variant_code==="male");
+      previewCharacterSlug=slug;showAvatarPreview(slug,variant?.slug||null);
     }
 
     async function loadAchievements() {
@@ -4944,12 +4918,11 @@
       const results = await Promise.all([
         supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
-        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug').eq('is_active',true).order('display_order'),
-        supabase.from('avatar_skins').select('slug,character_slug,name,tier,description,asset_path,display_order').eq('is_active',true).order('display_order'),
+        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
-        supabase.from('student_unlocked_skins').select('skin_slug').eq('student_id',uid),
-        supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').order('display_order'),
-        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_skin_slug,selected_variant_slug').eq('student_id',uid).maybeSingle()
+        supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').eq('is_active',true).order('display_order'),
+        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle(),
+        supabase.from('student_xp_accounts').select('total_xp').eq('student_id',uid).maybeSingle()
       ]);
       const issue = results.find(x=>x.error);
       if(issue){
@@ -4962,20 +4935,14 @@
       achievementDefinitions=results[0].data||[];
       studentAchievementRows=results[1].data||[];
       avatarCharacters=results[2].data||[];
-      avatarSkins=results[3].data||[];
-      unlockedCharacterSlugs=new Set((results[4].data||[]).map(x=>x.character_slug));
-      unlockedSkinSlugs=new Set((results[5].data||[]).map(x=>x.skin_slug));
-      avatarVariants=results[6].data||[];
-      selectedAvatar=results[7].data||null;
-      if(AVATAR_PREVIEW_MODE){
-        unlockedCharacterSlugs=new Set(avatarCharacters.map(x=>x.slug));
-        unlockedSkinSlugs=new Set(avatarSkins.map(x=>x.slug));
-        const now=new Date().toISOString();
-        studentAchievementRows=achievementDefinitions.map(a=>({achievement_slug:a.slug,progress:Number(a.threshold||1),unlocked_at:now}));
-      }
+      unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
+      avatarVariants=results[4].data||[];
+      selectedAvatar=results[5].data||null;
+      currentStudentXp=Number(results[6].data?.total_xp||0);
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
+      previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
       updateAvatarGenderButtons();
-      renderAchievements();
+      renderAchievements();      renderAchievements();
     }
 
     function renderAchievements(){
