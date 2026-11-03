@@ -4758,7 +4758,7 @@
       const position=spritePositions[spriteKey];
       if(!position)return fallbackArt;
       const [column,row]=position;
-      return '<div class="avatar-sprite-frame" role="img" aria-label="'+escapeHTML(avatarCharacters.find(c=>c.slug===slug)?.name||'Student character')+'"><img alt="" src="/assets/avatars/roster/character-roster.webp" style="left:-'+(column*100)+'%;top:-'+(row*100)+'%"><div class="avatar-sprite-fallback">'+fallbackArt+'</div></div>';
+      return '<div class="avatar-sprite-frame" role="img" aria-label="'+escapeHTML(avatarCharacters.find(c=>c.slug===slug)?.name||'Student character')+'"><img alt="" src="/assets/avatars/roster/character-roster.png" style="left:-'+(column*100)+'%;top:-'+(row*100)+'%"><div class="avatar-sprite-fallback">'+fallbackArt+'</div></div>';
     }
 
 
