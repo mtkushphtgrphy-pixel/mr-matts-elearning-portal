@@ -1,24 +1,28 @@
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
-  });
-}
-
 async function verifyStudent(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
   if (!token) throw new Error("Please sign in again.");
 
+  // Support either Supabase's legacy anon key or its newer publishable key.
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/+$/, "");
+  const publicKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !publicKey) throw new Error("Supabase authentication is not configured.");
+
   const headers = {
-    apikey: env.SUPABASE_ANON_KEY,
+    apikey: publicKey,
     Authorization: `Bearer ${token}`
   };
-  const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers });
-  if (!userResponse.ok) throw new Error("Your session is invalid or expired.");
+  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, { headers });
+  if (!userResponse.ok) {
+    const authError = await userResponse.json().catch(() => ({}));
+    console.warn("Flashcard auth verification rejected the supplied token:", userResponse.status, authError.code || authError.error);
+    throw new Error(userResponse.status === 401
+      ? "Your sign-in session is invalid or expired. Please refresh the page and sign in again."
+      : "Unable to verify your sign-in session. Please try again.");
+  }
   const user = await userResponse.json();
 
   const profileResponse = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role,grade`,
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role,grade`,
     { headers }
   );
   if (!profileResponse.ok) throw new Error("Unable to verify your student profile.");
