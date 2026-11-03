@@ -2557,6 +2557,35 @@
     .fx-rkbot .fx-main{right:12%;top:20%;font-size:39px;animation:robot-charge 2.4s ease-in-out infinite}
     @keyframes robot-charge{50%{transform:scale(1.2);filter:drop-shadow(0 0 15px #5fe7ff)}}
     @media(max-width:700px){.customize-hub{grid-template-columns:1fr}.customize-choice{min-height:145px;padding:16px}.customize-choice-art{width:72px;height:92px;flex-basis:72px}.character-select-panel .avatar-carousel .avatar-card{padding:13px}.character-select-panel .avatar-carousel .avatar-art{height:285px}}
+    .avatar-art:has(.fx-explorer) .avatar-sprite-frame{animation:idle-bob 2.6s ease-in-out infinite}
+    .avatar-art:has(.fx-scientist) .avatar-sprite-frame{animation:scientist-lean 2.8s ease-in-out infinite}
+    .avatar-art:has(.fx-guardian) .avatar-sprite-frame{animation:guardian-stance 3.2s ease-in-out infinite}
+    .avatar-art:has(.fx-enchanter) .avatar-sprite-frame{animation:mage-float 3s ease-in-out infinite}
+    .avatar-art:has(.fx-alchemist) .avatar-sprite-frame{animation:idle-bob 2.2s ease-in-out infinite}
+    .avatar-art:has(.fx-cartographer) .avatar-sprite-frame{animation:map-study 3.2s ease-in-out infinite}
+    .avatar-art:has(.fx-botanist) .avatar-sprite-frame{animation:botanist-sway 3s ease-in-out infinite}
+    .avatar-art:has(.fx-astronomer) .avatar-sprite-frame{animation:mage-float 3.4s ease-in-out infinite}
+    .avatar-art:has(.fx-engineer) .avatar-sprite-frame{animation:engineer-bounce 2.5s ease-in-out infinite}
+    .avatar-art:has(.fx-historian) .avatar-sprite-frame{animation:idle-bob 3s ease-in-out infinite}
+    .avatar-art:has(.fx-detective) .avatar-sprite-frame{animation:detective-lean 2.8s ease-in-out infinite}
+    .avatar-art:has(.fx-ranger) .avatar-sprite-frame{animation:ranger-ready 2.7s ease-in-out infinite}
+    .avatar-art:has(.fx-chronomancer) .avatar-sprite-frame{animation:mage-float 2.8s ease-in-out infinite}
+    .avatar-art:has(.fx-elementalist) .avatar-sprite-frame{animation:elemental-power 2.5s ease-in-out infinite}
+    .avatar-art:has(.fx-archivist) .avatar-sprite-frame{animation:idle-bob 2.9s ease-in-out infinite}
+    .avatar-art:has(.fx-phoenix_scholar) .avatar-sprite-frame{animation:phoenix-rise 2.8s ease-in-out infinite}
+    .avatar-art:has(.fx-rkbot) .avatar-sprite-frame{animation:robot-breathe 2s ease-in-out infinite}
+    @keyframes idle-bob{50%{transform:translateY(-7px)}}
+    @keyframes scientist-lean{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+    @keyframes guardian-stance{50%{transform:translateY(-3px) scale(1.025)}}
+    @keyframes mage-float{50%{transform:translateY(-10px)}}
+    @keyframes map-study{50%{transform:translateY(-4px) rotate(-2deg)}}
+    @keyframes botanist-sway{50%{transform:translateY(-5px) rotate(2deg)}}
+    @keyframes engineer-bounce{50%{transform:translateY(-6px) scale(1.015)}}
+    @keyframes detective-lean{50%{transform:translateX(4px) rotate(-2deg)}}
+    @keyframes ranger-ready{50%{transform:translateY(-3px) rotate(1deg)}}
+    @keyframes elemental-power{50%{transform:translateY(-7px) scale(1.04)}}
+    @keyframes phoenix-rise{50%{transform:translateY(-9px)}}
+    @keyframes robot-breathe{50%{transform:translateY(-4px) scale(1.035)}}
     @media(prefers-reduced-motion:reduce){.avatar-signature-fx span,.character-select-panel .avatar-carousel .avatar-card{animation:none!important;transition:none!important}}
 
 </style>
@@ -5972,8 +6001,10 @@
     $('#avatar-carousel-prev').addEventListener('click',()=>moveAvatarCarousel(-1));
     $('#avatar-carousel-next').addEventListener('click',()=>moveAvatarCarousel(1));
     let avatarSwipeStartX=null;
-    $('#avatar-collection').addEventListener('touchstart',event=>{avatarSwipeStartX=event.changedTouches[0].clientX;},{passive:true});
-    $('#avatar-collection').addEventListener('touchend',event=>{if(avatarSwipeStartX===null)return;const delta=event.changedTouches[0].clientX-avatarSwipeStartX;if(Math.abs(delta)>45)moveAvatarCarousel(delta<0?1:-1);avatarSwipeStartX=null;},{passive:true});
+    $('#avatar-collection').addEventListener('pointerdown',event=>{avatarSwipeStartX=event.clientX;});
+    $('#avatar-collection').addEventListener('pointerup',event=>{if(avatarSwipeStartX===null)return;const delta=event.clientX-avatarSwipeStartX;if(Math.abs(delta)>55)moveAvatarCarousel(delta<0?1:-1);avatarSwipeStartX=null;});
+    $('#avatar-collection').addEventListener('pointercancel',()=>{avatarSwipeStartX=null;});
+    $('#avatar-collection').addEventListener('keydown',event=>{if(event.key==='ArrowLeft')moveAvatarCarousel(-1);if(event.key==='ArrowRight')moveAvatarCarousel(1);});
     $('#avatar-collection').addEventListener('click',event=>{
       const preview = event.target.closest('[data-preview-character]');
       const button=event.target.closest('[data-equip-character]');
