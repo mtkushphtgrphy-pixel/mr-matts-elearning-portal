@@ -2488,6 +2488,77 @@
     .character-select-panel .avatar-card .btn-primary{background:#d7b46b;color:#172033;border-color:#d7b46b}
     .character-select-panel .avatar-card .btn-secondary{background:#26364b;color:#eaf0f8;border-color:#43536b}
     @media(max-width:650px){.character-select-panel{padding:14px;border-radius:16px}.character-select-heading{flex-direction:column}.character-select-heading h2{font-size:20px}.character-select-panel .avatar-collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.character-select-panel .avatar-card{padding:10px}.character-select-panel .avatar-showcase-stage{height:300px}}
+ 
+    /* Customize hub and focused avatar carousel */
+    .customize-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px}
+    .customize-choice{position:relative;display:flex;align-items:center;gap:18px;min-height:176px;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--text);text-align:left;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+    .customize-choice:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:var(--shadow-hover)}
+    .customize-choice-art{width:92px;height:112px;flex:0 0 92px;display:grid;place-items:center;position:relative;border-radius:18px;background:linear-gradient(145deg,#1c2a40,#3b4e6b);color:#f5d58f;font-size:29px}
+    .customize-choice-art span:nth-child(1){transform:translate(-17px,9px) rotate(-18deg)}
+    .customize-choice-art span:nth-child(2){position:absolute;font-size:43px;transform:translate(6px,-2px)}
+    .customize-choice-art span:nth-child(3){position:absolute;transform:translate(29px,-36px);color:#fff}
+    .customize-choice-ui .customize-choice-art{background:linear-gradient(145deg,#e9edfa,#c9d6ef);color:#455c91}
+    .customize-choice-copy{display:grid;gap:7px;min-width:0}
+    .customize-choice-copy small{font-size:9px;font-weight:900;letter-spacing:.14em;color:var(--muted)}
+    .customize-choice-copy strong{font:800 19px "Plus Jakarta Sans",sans-serif}
+    .customize-choice-copy>span{font-size:11px;line-height:1.6;color:var(--muted)}
+    .customize-choice-arrow{margin-left:auto;font-size:24px;color:var(--primary)}
+    .customize-subview[hidden]{display:none!important}
+    .customize-back-button{border:1px solid #43536b;border-radius:10px;background:#26364b;color:#edf2fa;padding:9px 12px;font-size:11px;font-weight:800;margin:0 0 18px}
+    .avatar-carousel-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 5px;color:#c7d2e2;font-size:11px;font-weight:800}
+    .avatar-carousel-arrow{width:38px;height:38px;border:1px solid #52617a;border-radius:50%;background:#25364d;color:#fff;font-size:20px;display:grid;place-items:center}
+    .avatar-carousel-arrow:hover{background:#d7b46b;color:#172033;border-color:#d7b46b}
+    .avatar-swipe-hint{text-align:center;color:#9eacc0;font-size:10px;margin:0 0 12px}
+    .character-select-panel .avatar-collection.avatar-carousel{display:block;position:relative;touch-action:pan-y;user-select:none}
+    .character-select-panel .avatar-carousel .avatar-card{display:none;width:min(100%,620px);min-height:0;margin:0 auto;padding:20px;animation:avatar-card-enter .35s ease both}
+    .character-select-panel .avatar-carousel .avatar-card.carousel-active{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    .character-select-panel .avatar-carousel .avatar-art{height:clamp(250px,35vw,360px);display:grid;place-items:center;overflow:hidden;position:relative;border-radius:18px}
+    .character-select-panel .avatar-carousel .avatar-sprite-frame{height:94%;width:auto;aspect-ratio:4/5}
+    .character-select-panel .avatar-carousel .avatar-card-head h3{font-size:20px}
+    .character-select-panel .avatar-carousel .avatar-card>p{font-size:11px}
+    @keyframes avatar-card-enter{from{opacity:.3;transform:translateX(22px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
+    .avatar-signature-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .avatar-signature-fx span{position:absolute;display:block;filter:drop-shadow(0 2px 5px #0005)}
+    .fx-scientist .flask{bottom:20%;font-size:34px;animation:flask-mix 2.8s ease-in-out infinite}
+    .fx-scientist .flask.left{left:18%}.fx-scientist .flask.right{right:18%;animation-delay:.35s}
+    .fx-scientist .blast{left:50%;top:48%;font-size:42px;opacity:0;transform:translate(-50%,-50%) scale(.2);animation:mini-blast 2.8s ease-out infinite;animation-delay:1.1s}
+    @keyframes flask-mix{0%,20%{transform:translateY(0) rotate(-12deg)}45%,65%{transform:translate(22px,-18px) rotate(15deg)}85%,100%{transform:translateY(0) rotate(-12deg)}}
+    @keyframes mini-blast{0%,35%{opacity:0;transform:translate(-50%,-50%) scale(.2)}48%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}70%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+    .fx-explorer .fx-main{right:15%;top:22%;font-size:34px;animation:compass-pulse 2.4s ease-in-out infinite}
+    @keyframes compass-pulse{50%{transform:rotate(35deg) scale(1.2)}}
+    .fx-guardian .fx-main{right:13%;bottom:23%;font-size:43px;animation:shield-glint 2.2s ease-in-out infinite}
+    @keyframes shield-glint{50%{filter:drop-shadow(0 0 13px #8ed9ff);transform:scale(1.08)}}
+    .fx-enchanter .fx-main{inset:15% auto auto 50%;font-size:30px;animation:rune-orbit 4s linear infinite}
+    @keyframes rune-orbit{to{transform:rotate(360deg) translateX(48px) rotate(-360deg)}}
+    .fx-alchemist .fx-main{right:18%;top:18%;font-size:30px;animation:bubble-rise 2s ease-in-out infinite}
+    @keyframes bubble-rise{50%{transform:translateY(-24px) scale(1.2);opacity:.5}}
+    .fx-cartographer .fx-main{right:12%;bottom:20%;font-size:37px;animation:map-unfurl 2.8s ease-in-out infinite}
+    @keyframes map-unfurl{50%{transform:rotate(-16deg) scale(1.2)}}
+    .fx-botanist .fx-main{right:17%;top:22%;font-size:38px;animation:leaf-sway 2.2s ease-in-out infinite}
+    @keyframes leaf-sway{50%{transform:rotate(25deg) translateY(-5px)}}
+    .fx-astronomer .fx-main{inset:15% 12% auto auto;font-size:36px;animation:star-twinkle 1.8s ease-in-out infinite}
+    @keyframes star-twinkle{50%{opacity:.3;transform:scale(.55) rotate(45deg)}}
+    .fx-engineer .fx-main{right:12%;top:18%;font-size:38px;animation:blueprint-pulse 2s ease-in-out infinite}
+    @keyframes blueprint-pulse{50%{filter:drop-shadow(0 0 14px #56c9ff);transform:scale(1.12)}}
+    .fx-historian .fx-main{right:15%;top:17%;font-size:34px;animation:clock-tick 1s steps(2) infinite}
+    @keyframes clock-tick{50%{transform:rotate(18deg)}}
+    .fx-detective .fx-main{right:16%;top:25%;font-size:37px;animation:magnify-sweep 2.5s ease-in-out infinite}
+    @keyframes magnify-sweep{50%{transform:translate(-18px,12px) rotate(-25deg)}}
+    .fx-ranger .fx-main{right:12%;top:28%;font-size:36px;animation:arrow-draw 2.3s ease-in-out infinite}
+    @keyframes arrow-draw{50%{transform:translateX(-15px) scale(1.08)}}
+    .fx-chronomancer .fx-main{right:13%;top:18%;font-size:40px;animation:time-spin 3s linear infinite}
+    @keyframes time-spin{to{transform:rotate(360deg)}}
+    .fx-elementalist .fx-main{right:13%;top:20%;font-size:38px;animation:element-dance 2.6s ease-in-out infinite}
+    @keyframes element-dance{50%{transform:translateY(-20px) rotate(20deg)}}
+    .fx-archivist .fx-main{right:12%;top:25%;font-size:36px;animation:pages-flutter 1.6s ease-in-out infinite}
+    @keyframes pages-flutter{50%{transform:rotate(-18deg) scale(1.1)}}
+    .fx-phoenix_scholar .fx-main{right:13%;top:18%;font-size:38px;animation:ember-rise 2s ease-in-out infinite}
+    @keyframes ember-rise{50%{transform:translateY(-24px);filter:drop-shadow(0 0 12px #ff8b42)}}
+    .fx-rkbot .fx-main{right:12%;top:20%;font-size:39px;animation:robot-charge 2.4s ease-in-out infinite}
+    @keyframes robot-charge{50%{transform:scale(1.2);filter:drop-shadow(0 0 15px #5fe7ff)}}
+    @media(max-width:700px){.customize-hub{grid-template-columns:1fr}.customize-choice{min-height:145px;padding:16px}.customize-choice-art{width:72px;height:92px;flex-basis:72px}.character-select-panel .avatar-carousel .avatar-card{padding:13px}.character-select-panel .avatar-carousel .avatar-art{height:285px}}
+    @media(prefers-reduced-motion:reduce){.avatar-signature-fx span,.character-select-panel .avatar-carousel .avatar-card{animation:none!important;transition:none!important}}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3079,10 +3150,24 @@
         <div class="page-heading">
           <p class="eyebrow">MAKE IT YOURS</p>
           <h1>Customize</h1>
-          <p>Choose your character, personalize its appearance, and make your learning space your own.</p>
+          <p>Choose what you would like to personalize.</p>
         </div>
 
-        <section class="character-select-panel" aria-labelledby="character-select-title">
+        <div class="customize-hub" id="customize-hub">
+          <button type="button" class="customize-choice customize-choice-avatar" data-customize-open="avatar">
+            <span class="customize-choice-art"><span>✦</span><span>⚔</span><span>✧</span></span>
+            <span class="customize-choice-copy"><small>YOUR IDENTITY</small><strong>Customize Avatar</strong><span>Choose your character, explore its signature animation, and equip your look.</span></span>
+            <span class="customize-choice-arrow">→</span>
+          </button>
+          <button type="button" class="customize-choice customize-choice-ui" data-customize-open="ui">
+            <span class="customize-choice-art"><span>◐</span><span>▧</span><span>✧</span></span>
+            <span class="customize-choice-copy"><small>YOUR WORKSPACE</small><strong>Customize UI</strong><span>Personalize your dashboard colours, surfaces, and light or dark appearance.</span></span>
+            <span class="customize-choice-arrow">→</span>
+          </button>
+        </div>
+
+        <section id="customize-avatar-view" class="character-select-panel customize-subview" data-customize-view="avatar" aria-labelledby="character-select-title" hidden>
+          <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
           <div class="character-select-heading"><div><p class="eyebrow">CHARACTER SELECT</p><h2 id="character-select-title">Choose your character</h2><p>Select a character, choose a variant, and equip your favourite. Locked characters show their achievement requirements.</p></div><span class="character-select-count" id="avatar-unlock-count">Loading…</span></div>
           <div class="avatar-tier-guide">
             <span><b>BASIC</b> 0 XP</span><span><b>BRONZE</b> 7,500 XP</span><span><b>SILVER</b> 25,000 XP</span><span><b>GOLD</b> 50,000 XP</span><span><b>PLATINUM</b> 80,000 XP</span><span><b>DIAMOND</b> 110,000 XP</span><span><b>ELITE</b> 150,000 XP</span><span><b>MYTHICAL</b> 240,000 XP</span>
@@ -3091,11 +3176,18 @@
             <div class="avatar-showcase-toolbar"><strong id="avatar-3d-name">Character preview</strong><span>Drag to rotate · Scroll to zoom</span></div>
             <div class="avatar-showcase-stage" data-avatar-canvas><div class="avatar-showcase-status" data-avatar-status>3D preview loads when you open this collection.</div></div>
           </div>
-          <div id="avatar-collection" class="avatar-collection"><div class="empty-state">Loading your characters…</div></div>
+          <div class="avatar-carousel-controls">
+            <button type="button" class="avatar-carousel-arrow" id="avatar-carousel-prev" aria-label="Previous character">←</button>
+            <span id="avatar-carousel-position">1 / 17</span>
+            <button type="button" class="avatar-carousel-arrow" id="avatar-carousel-next" aria-label="Next character">→</button>
+          </div>
+          <p class="avatar-swipe-hint">Swipe or use the arrows to explore characters</p>
+          <div id="avatar-collection" class="avatar-collection avatar-carousel" aria-live="polite"><div class="empty-state">Loading your characters…</div></div>
           <p class="progress-note">Outfit rewards follow the eight-rank system: Bronze at 7,500 XP, Silver at 25,000 XP, and Gold at 50,000 XP. Higher ranks are Platinum (80,000), Diamond (110,000), Elite (150,000), and Mythical (240,000 XP).</p>
         </section>
 
-        <section class="panel customize-panel">
+        <section id="customize-ui-view" class="panel customize-panel customize-subview" data-customize-view="ui" hidden>
+          <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
           <div class="section-heading">
             <div>
               <h2>Your colour palette</h2>
@@ -4904,8 +4996,8 @@
         }else if(!owned){
           claimNote='<div class="avatar-lock-note"><strong>🔒 Character locked</strong><span>This character is not currently available. Ask your teacher if you think this is an error.</span></div>';
         }
-        return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}">
-          <div class="avatar-art ${selectedTier}">${characterArt(c.slug,selectedVariant?.slug)}${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
+        return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}" data-carousel-index="${avatarCharacters.indexOf(c)}">
+          <div class="avatar-art ${selectedTier}">${characterArt(c.slug,selectedVariant?.slug)}<div class="avatar-signature-fx fx-${c.slug}">${c.slug==='scientist'?'<span class="flask left">🧪</span><span class="flask right">⚗️</span><span class="blast">💥</span>':'<span class="fx-main">${({explorer:'🧭',guardian:'🛡️',enchanter:'✧',alchemist:'🫧',cartographer:'🗺️',botanist:'🍃',astronomer:'🌟',engineer:'⚙️',historian:'🕰️',detective:'🔎',ranger:'🏹',chronomancer:'⏳',elementalist:'🔥',archivist:'📜',phoenix_scholar:'🔥',rkbot:'⚡'})[c.slug]||'✦'}</span>'}</div>${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
           <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description||'Choose your character variant.')}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
           <p>${owned?(c.slug==='rkbot'?'Special reward unlocked':(!c.unlock_achievement_slug?'Available from the beginning · '+ownedSkins.length+' outfit(s) unlocked':ownedSkins.length+' outfit(s) unlocked')):(unlockAchievement?'Achievement required':(c.slug==='rkbot'?'Complete every applicable achievement':'Locked character'))}</p>
           ${claimNote}
@@ -4918,6 +5010,40 @@
         </article>`;
       }).join('')||'<div class="empty-state">Character collection is not available.</div>';
       attachAvatarSpriteFallbacks($('#avatar-collection'));
+      initialiseAvatarCarousel();
+    }
+
+    let activeAvatarCarouselIndex=0;
+    function initialiseAvatarCarousel(){
+      const cards=[...$('#avatar-collection').querySelectorAll('.avatar-card')];
+      if(!cards.length)return;
+      const equippedIndex=avatarCharacters.findIndex(c=>c.slug===selectedAvatar?.selected_character_slug);
+      if(equippedIndex>=0)activeAvatarCarouselIndex=equippedIndex;
+      activeAvatarCarouselIndex=Math.min(activeAvatarCarouselIndex,cards.length-1);
+      cards.forEach((card,index)=>card.classList.toggle('carousel-active',index===activeAvatarCarouselIndex));
+      const position=$('#avatar-carousel-position');
+      if(position)position.textContent=(activeAvatarCarouselIndex+1)+' / '+cards.length;
+    }
+    function moveAvatarCarousel(direction){
+      const cards=[...$('#avatar-collection').querySelectorAll('.avatar-card')];
+      if(!cards.length)return;
+      activeAvatarCarouselIndex=(activeAvatarCarouselIndex+direction+cards.length)%cards.length;
+      cards.forEach((card,index)=>card.classList.toggle('carousel-active',index===activeAvatarCarouselIndex));
+      const position=$('#avatar-carousel-position');
+      if(position)position.textContent=(activeAvatarCarouselIndex+1)+' / '+cards.length;
+    }
+
+    function openCustomizeView(view){
+      $('#customize-hub').hidden=true;
+      document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=section.dataset.customizeView!==view);
+      if(view==='avatar'){
+        showEquippedAvatarPreview();
+        initialiseAvatarCarousel();
+      }
+    }
+    function returnCustomizeHome(){
+      document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=true);
+      $('#customize-hub').hidden=false;
     }
 
     function attachAvatarSpriteFallbacks(root){
@@ -5841,6 +5967,13 @@
     $("#revision-refresh").addEventListener("click", loadRevisionData);
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
+    $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
+    document.querySelectorAll('[data-customize-home]').forEach(button=>button.addEventListener('click',returnCustomizeHome));
+    $('#avatar-carousel-prev').addEventListener('click',()=>moveAvatarCarousel(-1));
+    $('#avatar-carousel-next').addEventListener('click',()=>moveAvatarCarousel(1));
+    let avatarSwipeStartX=null;
+    $('#avatar-collection').addEventListener('touchstart',event=>{avatarSwipeStartX=event.changedTouches[0].clientX;},{passive:true});
+    $('#avatar-collection').addEventListener('touchend',event=>{if(avatarSwipeStartX===null)return;const delta=event.changedTouches[0].clientX-avatarSwipeStartX;if(Math.abs(delta)>45)moveAvatarCarousel(delta<0?1:-1);avatarSwipeStartX=null;},{passive:true});
     $('#avatar-collection').addEventListener('click',event=>{
       const preview = event.target.closest('[data-preview-character]');
       const button=event.target.closest('[data-equip-character]');
