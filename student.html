@@ -2857,6 +2857,29 @@
       #customize-avatar-view #avatar-equip-button{transition:none}
     }
 
+
+    /* Top-right identity badge: show a face portrait, never the full-body hero render. */
+    #avatar.avatar-base{
+      position:relative;isolation:isolate;border-radius:50%;overflow:hidden;
+      background:#17243a;
+    }
+    #avatar.avatar-base .character-image-frame{
+      position:absolute;left:0;top:0;width:100%;height:250%;
+      display:block;overflow:hidden;
+    }
+    #avatar.avatar-base .character-image-frame img{
+      display:block;width:100%;height:100%;object-fit:cover;
+      object-position:center top;
+    }
+    #avatar.avatar-base .character-image-fallback{
+      position:absolute;left:0;top:0;width:100%;height:250%;
+      display:none;place-items:start center;overflow:hidden;
+    }
+    #avatar.avatar-base .character-image-fallback svg{
+      display:block;width:100%;height:100%;max-width:none;
+      object-fit:cover;filter:none;
+    }
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
