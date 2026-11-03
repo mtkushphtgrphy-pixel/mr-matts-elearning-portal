@@ -136,6 +136,39 @@ $phase57$;
 
 revoke all on function public.sync_student_xp_avatar_rewards(uuid) from public,anon,authenticated;
 
+-- If a character is unlocked after a student has already reached higher XP ranks,
+-- grant that character's already-earned rank outfits immediately as well.
+create or replace function public.grant_character_rank_skins()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $phase57_grant$
+begin
+  insert into public.student_unlocked_skins
+    (student_id,skin_slug,source_achievement_slug)
+  select new.student_id,s.slug,d.slug
+  from public.avatar_skins s
+  join public.achievement_definitions d
+    on d.reward_skin_tier=s.tier and d.condition_type='xp_total'
+  join public.student_achievements a
+    on a.student_id=new.student_id
+   and a.achievement_slug=d.slug
+   and a.unlocked_at is not null
+  where s.character_slug=new.character_slug
+    and s.is_active=true
+    and s.tier in ('bronze','silver','gold','platinum','diamond','elite','mythical')
+  on conflict (student_id,skin_slug) do nothing;
+  return new;
+end;
+$phase57_grant$;
+
+revoke all on function public.grant_character_rank_skins() from public,anon,authenticated;
+drop trigger if exists trg_grant_character_rank_skins on public.student_unlocked_characters;
+create trigger trg_grant_character_rank_skins
+after insert on public.student_unlocked_characters
+for each row execute function public.grant_character_rank_skins();
+
 -- Backfill existing students without changing their XP totals or removing ownership.
 do $phase57_backfill$
 declare r record;
