@@ -69,9 +69,7 @@ declare
   v_explanation text;
   v_answer text := trim(coalesce(p_answer, ''));
   v_is_correct boolean := false;
-  v_old_correct boolean;
   v_event_inserted boolean := false;
-  v_event_upgraded boolean := false;
   v_grade smallint;
   v_subject text;
   v_topic text;
@@ -170,7 +168,8 @@ begin
     limit 1;
   end if;
 
-  -- Record exactly one mastery event per question per attempt.
+  -- Preserve the first submitted answer for first-attempt accuracy.
+  -- A later retry must not erase an earlier incorrect result.
   insert into public.student_question_result_events
     (student_id, attempt_id, quiz_id, question_id, grade, subject, topic, is_correct)
   values
@@ -178,25 +177,6 @@ begin
   on conflict (attempt_id, question_id) do nothing;
 
   v_event_inserted := found;
-
-  if not v_event_inserted then
-    select is_correct into v_old_correct
-    from public.student_question_result_events
-    where attempt_id = p_attempt_id and question_id = p_question_id
-    for update;
-
-    -- A wrong answer may be corrected on a later retry. Upgrade the existing
-    -- event once, without increasing attempted-question count again.
-    if v_is_correct and not coalesce(v_old_correct, false) then
-      update public.student_question_result_events
-      set is_correct = true, updated_at = now()
-      where attempt_id = p_attempt_id and question_id = p_question_id;
-      v_old_correct := false;
-      v_event_upgraded := true;
-    else
-      v_event_inserted := false;
-    end if;
-  end if;
 
   if v_event_inserted then
     insert into public.student_topic_mastery
@@ -222,18 +202,7 @@ begin
         else null
       end,
       updated_at = now();
-  elsif v_event_upgraded then
-    -- Upgrade an earlier incorrect event to correct without changing attempts.
-    update public.student_topic_mastery
-    set questions_correct = questions_correct + 1,
-        mastery_percent = round((questions_correct + 1)::numeric / questions_attempted * 100, 2),
-        mastered_at = case
-          when (questions_correct + 1)::numeric / questions_attempted >= 0.8
-          then coalesce(mastered_at, now()) else null end,
-        last_practised_at = now(),
-        updated_at = now()
-    where student_id = v_uid and subject = coalesce(v_subject, 'general')
-      and topic = coalesce(v_topic, 'General');
+
   end if;
 
   if not v_is_correct then
