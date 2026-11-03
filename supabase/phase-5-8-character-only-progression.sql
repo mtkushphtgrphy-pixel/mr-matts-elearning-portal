@@ -26,7 +26,7 @@ set is_default=(slug='explorer'),
       when 'engineer' then 100
       when 'historian' then 200
       when 'detective' then 300
-      when 'ranger' then 500
+      when 'ranger' then 350
       else null end,
     unlock_achievement_slug=case
       when slug in ('chronomancer','elementalist','archivist','phoenix_scholar') then unlock_achievement_slug
