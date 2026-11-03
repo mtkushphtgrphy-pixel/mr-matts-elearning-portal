@@ -4900,22 +4900,30 @@
       return avatar3DModulePromise;
     }
 
-    async function showAvatarPreview(characterSlug,tier="base",variantSlug=null) {
+    async function showAvatarPreview(characterSlug,tier="base",variantSlug=null,skinSlug=null) {
       if(!characterSlug)return;
       const variant=avatarVariants.find(v=>v.slug===variantSlug);
+      const skin=avatarSkins.find(x=>x.slug===skinSlug)||avatarSkins.find(x=>x.character_slug===characterSlug&&x.tier===tier);
       const name=avatarCharacters.find(c=>c.slug===characterSlug)?.name||"Character preview";
       const gender=variant?.variant_code||selectedAvatarGender;
-      $("#avatar-3d-name").textContent=name+" · "+(gender==="male"?"Male":"Female")+" · "+(tier==="base"?"Starter":tier.charAt(0).toUpperCase()+tier.slice(1));
+      const tierLabel=tier==="base"?"Basic":tier.charAt(0).toUpperCase()+tier.slice(1);
+      $("#avatar-3d-name").textContent=name+" · "+(gender==="male"?"Male":"Female")+" · "+tierLabel;
       const stage=$("#avatar-showcase-art");
-      if(stage)stage.innerHTML=characterArt(characterSlug,variantSlug,gender);
+      if(stage){
+        stage.innerHTML=characterArt(characterSlug,variantSlug,gender,skin?.asset_path||null);
+        stage.dataset.previewTier=tier;
+        stage.setAttribute("aria-label",name+" "+tierLabel+" outfit preview");
+      }
       attachAvatarSpriteFallbacks(stage);
+      const showcase=$("#avatar-3d-showcase");
+      if(showcase&&document.visibilityState!=="hidden")showcase.scrollIntoView({behavior:"smooth",block:"center"});
     }
 
     function showEquippedAvatarPreview() {
       const equippedSlug = selectedAvatar?.selected_character_slug || avatarCharacters.find(c => c.is_default)?.slug || avatarCharacters[0]?.slug;
       const equippedSkin = selectedAvatar?.selected_skin_slug;
       const skin = avatarSkins.find(x => x.slug === equippedSkin);
-      showAvatarPreview(equippedSlug, skin?.tier || "base", selectedAvatar?.selected_variant_slug || null);
+      showAvatarPreview(equippedSlug, skin?.tier || "base", selectedAvatar?.selected_variant_slug || null, skin?.slug || null);
     }
 
     async function loadAchievements() {
@@ -4963,7 +4971,7 @@
       const headerCharacterSlug=selectedAvatar?.selected_character_slug||avatarCharacters.find(x=>x.is_default)?.slug||avatarCharacters[0]?.slug;
       if(headerCharacterSlug){
         const equippedSkin=avatarSkins.find(x=>x.slug===selectedAvatar?.selected_skin_slug);
-        $('#avatar').innerHTML=characterArt(headerCharacterSlug,selectedAvatar?.selected_variant_slug||null);
+        $('#avatar').innerHTML=characterArt(headerCharacterSlug,selectedAvatar?.selected_variant_slug||null,null,equippedSkin?.asset_path||null);
         attachAvatarSpriteFallbacks($('#avatar'));
         $('#avatar').className='avatar avatar-'+(equippedSkin?.tier||'base');
         $('#avatar').setAttribute('aria-label','Equipped avatar: '+(avatarCharacters.find(x=>x.slug===headerCharacterSlug)?.name||'Student avatar'));
@@ -5005,8 +5013,8 @@
         const variantSelectId='avatar-variant-'+c.slug;
         const variants=avatarVariants.filter(v=>v.character_slug===c.slug);
         const selectedVariant=variants.find(v=>v.variant_code===selectedAvatarGender)||variants[0];
-        const tierOrder={base:0,bronze:1,silver:2,gold:3,elite:4,special:5};
-        const tierLabel=t=>t==='base'?'Starter':t.charAt(0).toUpperCase()+t.slice(1);
+        const tierOrder={base:0,bronze:1,silver:2,gold:3,platinum:4,diamond:5,elite:6,mythical:7,special:8};
+        const tierLabel=t=>t==='base'?'Basic':t.charAt(0).toUpperCase()+t.slice(1);
         const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
         const unlockAchievement=c.unlock_achievement_slug
           ? achievementDefinitions.find(a=>a.slug===c.unlock_achievement_slug)
@@ -5030,8 +5038,8 @@
           claimNote='<div class="avatar-lock-note"><strong>🔒 Character locked</strong><span>This character is not currently available. Ask your teacher if you think this is an error.</span></div>';
         }
         return `<article class="avatar-card ${active?'selected':''} ${owned?'':'locked'}" data-carousel-index="${avatarCharacters.indexOf(c)}">
-          <div class="avatar-art ${selectedTier}">${characterArt(c.slug,selectedVariant?.slug)}${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
-          <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><p>${escapeHTML(c.description||'Choose your character variant.')}</p><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
+          <div class="avatar-art ${selectedTier}">${characterArt(c.slug,selectedVariant?.slug,null,selectedSkinRow?.asset_path||null)}${owned?'':'<span class="avatar-lock-overlay">🔒 LOCKED</span>'}</div>
+          <div class="avatar-card-head"><div><h3>${escapeHTML(c.name)} ${active?'· Equipped':''}</h3><span class="avatar-tier ${selectedTier}">${tierLabel(selectedTier)} outfit</span></div></div>
           <p>${owned?(c.slug==='rkbot'?'Special reward unlocked':(!c.unlock_achievement_slug?'Available from the beginning · '+ownedSkins.length+' outfit(s) unlocked':ownedSkins.length+' outfit(s) unlocked')):(unlockAchievement?'Achievement required':(c.slug==='rkbot'?'Complete every applicable achievement':'Locked character'))}</p>
           ${claimNote}
           <label class="avatar-field-label" for="${variantSelectId}">Character variant</label>
@@ -5073,7 +5081,7 @@
         initialiseAvatarCarousel();
         const slug=selectedAvatar?.selected_character_slug||avatarCharacters[0]?.slug;
         const variant=avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===selectedAvatarGender);
-        if(slug)showAvatarPreview(slug,avatarSkins.find(x=>x.slug===selectedAvatar?.selected_skin_slug)?.tier||"base",variant?.slug||null);
+        if(slug){const skin=avatarSkins.find(x=>x.slug===selectedAvatar?.selected_skin_slug);showAvatarPreview(slug,skin?.tier||"base",variant?.slug||null,skin?.slug||null);}
       }
     }
     function returnCustomizeHome(){
@@ -6040,7 +6048,7 @@
       renderAchievements();
       const current=avatarCharacters[activeAvatarCarouselIndex]||avatarCharacters[0];
       const variant=avatarVariants.find(v=>v.character_slug===current?.slug&&v.variant_code===selectedAvatarGender);
-      if(current)showAvatarPreview(current.slug,"base",variant?.slug||null);
+      if(current){const skin=avatarSkins.find(x=>x.slug===$("#avatar-skin-"+current.slug)?.value);showAvatarPreview(current.slug,skin?.tier||"base",variant?.slug||null,skin?.slug||null);}
     }));
     let avatarSwipeStartX=null;
     $('#avatar-collection').addEventListener('pointerdown',event=>{avatarSwipeStartX=event.clientX;});
@@ -6055,7 +6063,7 @@
         const variantSlug=$('#avatar-variant-'+slug)?.value||null;
         const selected=$('#avatar-skin-'+slug)?.value;
         const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base',variantSlug);
+        showAvatarPreview(slug,skin?.tier||'base',variantSlug,skin?.slug||null);
       }
       if(button)equipAvatar(button.dataset.equipCharacter,button.dataset.skinSelect,button.dataset.variantSelect);
     });
@@ -6064,13 +6072,13 @@
         const slug=event.target.id.replace('avatar-skin-','');
         const skin=avatarSkins.find(x=>x.slug===event.target.value);
         const variantSlug=$('#avatar-variant-'+slug)?.value||null;
-        showAvatarPreview(slug,skin?.tier||'base',variantSlug);
+        showAvatarPreview(slug,skin?.tier||'base',variantSlug,skin?.slug||null);
       }
       if(event.target.matches('select[id^="avatar-variant-"]')){
         const slug=event.target.id.replace('avatar-variant-','');
         const selected=$('#avatar-skin-'+slug)?.value;
         const skin=avatarSkins.find(x=>x.slug===selected);
-        showAvatarPreview(slug,skin?.tier||'base',event.target.value);
+        showAvatarPreview(slug,skin?.tier||'base',event.target.value,skin?.slug||null);
       }
     });
     $("#mistakes-list").addEventListener("click", event => {
