@@ -6166,9 +6166,33 @@
         else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceExt=getFileExtension(resource);const sourceName=resource.file_name||((resource.title||'lesson')+'.'+sourceExt);const sourceFile=new File([blob],sourceName);sourceText=await extractFlashcardSource(sourceFile);}
         if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
         if(sourceText.length>55000)sourceText=sourceText.slice(0,55000);
-        const {data:sessionData}=await supabase.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");
-        const response=await fetch("/api/flashcards-generate",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value)})});
-        const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Flashcard generation failed.");
+        // Obtain a usable access token immediately before calling the protected
+        // Pages Function. If the cached token is missing/expired, refresh it once.
+        let {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+        if(sessionError) console.warn("Flashcard session lookup:",sessionError.message);
+        let token=sessionData?.session?.access_token||null;
+        if(!token||sessionError){
+          const refreshed=await supabase.auth.refreshSession();
+          if(refreshed.error) throw new Error("Your sign-in session could not be refreshed. Please sign out and sign in again.");
+          token=refreshed.data?.session?.access_token||null;
+        }
+        if(!token) throw new Error("Your session has expired. Please sign in again.");
+        const requestBody=JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value)});
+        const sendGenerationRequest=accessToken=>fetch("/api/flashcards-generate",{
+          method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+          body:requestBody
+        });
+        let response=await sendGenerationRequest(token);
+        // A token can expire between retrieval and request. Refresh and retry once.
+        if(response.status===401){
+          const refreshed=await supabase.auth.refreshSession();
+          const freshToken=refreshed.data?.session?.access_token;
+          if(refreshed.error||!freshToken) throw new Error("Your sign-in session has expired. Please sign out and sign in again.");
+          response=await sendGenerationRequest(freshToken);
+        }
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||!data.success)throw new Error(data.error||"Flashcard generation failed.");
         const title=(topic||data.title||sourceTitle.replace(/\.[^.]+$/,"")||"Lesson flashcards").slice(0,100);
         const deckId=await saveFlashcardDeck(data.title||title,topic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic");
         setFlashcardStatus("flashcards-ai-status","Created and saved "+data.cards.length+" flashcards. Your deck is ready below.","success");
