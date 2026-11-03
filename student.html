@@ -2880,6 +2880,66 @@
       object-fit:cover;filter:none;
     }
 
+
+    /* MOBILE NAVIGATION — accessible drawer, matching teacher portal */
+    .mobile-menu { display:none; }
+    .mobile-nav-backdrop { display:none; }
+    @media (max-width:760px) {
+      .app-shell { padding-bottom:20px !important; }
+      .sidebar {
+        position:fixed !important; inset:0 auto 0 0 !important;
+        width:min(310px,86vw) !important; height:100dvh !important;
+        min-height:0 !important; max-height:100dvh;
+        padding:20px 16px !important; margin:0 !important;
+        border-radius:0 22px 22px 0 !important;
+        display:flex !important; flex-direction:column !important;
+        align-items:stretch !important; justify-content:flex-start !important;
+        overflow:hidden !important; z-index:120 !important;
+        transform:translateX(-105%); transition:transform .25s ease;
+        box-shadow:0 12px 40px rgba(15,25,40,.22);
+      }
+      .sidebar.open { transform:translateX(0); }
+      .brand-mark {
+        display:grid !important; width:46px !important; height:46px !important;
+        flex:0 0 46px !important; margin:0 0 18px !important;
+      }
+      .side-nav {
+        display:flex !important; flex:1 1 auto !important; min-height:0 !important;
+        width:100% !important; flex-direction:column !important;
+        align-items:stretch !important; justify-content:flex-start !important;
+        gap:6px !important; overflow-y:auto !important; overflow-x:hidden !important;
+        padding:2px 0 12px !important;
+      }
+      .nav-button {
+        display:flex !important; align-items:center !important; justify-content:flex-start !important;
+        gap:13px !important; flex:0 0 46px !important;
+        width:100% !important; min-width:0 !important; height:46px !important;
+        padding:0 13px !important; border-radius:12px !important;
+        font-size:14px !important; text-align:left;
+      }
+      .nav-button .nav-icon { display:inline-flex; width:22px; flex:0 0 22px; justify-content:center; font-size:19px; }
+      .nav-button .nav-text { display:inline; font-size:13px; font-weight:750; white-space:nowrap; }
+      .nav-button[data-tooltip]:hover::after { display:none !important; }
+      .sidebar-bottom {
+        display:flex !important; flex:0 0 auto; margin-top:12px !important;
+        padding-top:12px; border-top:1px solid var(--line);
+      }
+      .sidebar-bottom .nav-button { width:100% !important; }
+      .topbar { align-items:center !important; flex-direction:row !important; }
+      .topbar-left { display:flex !important; flex-direction:row !important; align-items:center; gap:10px; min-width:0; }
+      .mobile-menu {
+        display:inline-flex !important; align-items:center; justify-content:center;
+        width:40px; height:40px; flex:0 0 40px; border:1px solid var(--line);
+        border-radius:12px; background:var(--surface); color:var(--text);
+        box-shadow:var(--shadow); font-size:18px; cursor:pointer;
+      }
+      .breadcrumb { font-size:10px; }
+      .mobile-nav-backdrop:not([hidden]) {
+        display:block; position:fixed; inset:0; z-index:110;
+        border:0; padding:0; background:rgba(12,20,32,.42);
+      }
+    }
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -2899,31 +2959,33 @@
 
   <div id="portal" class="app-shell hidden">
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="student-sidebar">
       <div class="brand-mark" aria-label="Mr Matt">MM</div>
 
       <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-button active" data-page="dashboard" data-tooltip="Dashboard" aria-label="Dashboard">⌂</button>
-        <button class="nav-button" data-page="subjects" data-tooltip="Subject" aria-label="Subject">▦</button>
-        <button class="nav-button" data-page="quizzes" data-tooltip="Quizzes" aria-label="Quizzes">▤</button>
-        <button class="nav-button" data-page="exams" data-tooltip="Exam simulations" aria-label="Exam simulations">▧</button>
-        <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress">◔</button>
-        <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision">✎</button>
-        <button class="nav-button" data-page="achievements" data-tooltip="Achievement" aria-label="Achievement">★</button>
-        <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements">♢</button>
-        <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library">▣</button>
-        <button class="nav-button" data-page="flashcards" data-tooltip="Flashcards" aria-label="Flashcards">▤</button>
-        <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize colours">◉</button>
+        <button class="nav-button active" data-page="dashboard" data-tooltip="Dashboard" aria-label="Dashboard"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Dashboard</span></button>
+        <button class="nav-button" data-page="subjects" data-tooltip="Subject" aria-label="Subject"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-text">My subject</span></button>
+        <button class="nav-button" data-page="quizzes" data-tooltip="Quizzes" aria-label="Quizzes"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Quizzes</span></button>
+        <button class="nav-button" data-page="exams" data-tooltip="Exam simulations" aria-label="Exam simulations"><span class="nav-icon" aria-hidden="true">▧</span><span class="nav-text">Exam simulations</span></button>
+        <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">My progress</span></button>
+        <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-text">My revision</span></button>
+        <button class="nav-button" data-page="achievements" data-tooltip="Achievement" aria-label="Achievement"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
+        <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">♢</span><span class="nav-text">Announcements</span></button>
+        <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Resource library</span></button>
+        <button class="nav-button" data-page="flashcards" data-tooltip="Flashcards" aria-label="Flashcards"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Flashcards</span></button>
+        <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize colours"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-text">Customize</span></button>
       </nav>
 
       <div class="sidebar-bottom">
-        <button class="nav-button" id="sign-out" data-tooltip="Sign out" aria-label="Sign out">↪</button>
+        <button class="nav-button" id="sign-out" data-tooltip="Sign out" aria-label="Sign out"><span class="nav-icon" aria-hidden="true">↪</span><span class="nav-text">Sign out</span></button>
       </div>
     </aside>
+    <button class="mobile-nav-backdrop" id="studentNavBackdrop" type="button" aria-label="Close navigation menu" hidden></button>
 
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
+          <button class="mobile-menu" id="studentMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
           <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
         </div>
 
@@ -4251,6 +4313,7 @@
       };
 
       $("#breadcrumb-course").textContent = labels[page];
+      closeStudentMobileNav();
       window.scrollTo({ top: 0, behavior: "smooth" });
       // Avatar art is now previewed directly in the animated carousel.
     }
@@ -6255,6 +6318,27 @@
     });
     }
     bindFlashcardEvents();
+
+    // MOBILE NAVIGATION
+    const studentSidebar = $("#student-sidebar");
+    const studentNavBackdrop = $("#studentNavBackdrop");
+    const studentMobileMenuBtn = $("#studentMobileMenuBtn");
+    function closeStudentMobileNav() {
+      studentSidebar?.classList.remove("open");
+      if (studentNavBackdrop) studentNavBackdrop.hidden = true;
+      studentMobileMenuBtn?.setAttribute("aria-expanded", "false");
+      studentMobileMenuBtn?.setAttribute("aria-label", "Open navigation menu");
+    }
+    studentMobileMenuBtn?.addEventListener("click", () => {
+      const isOpen = studentSidebar.classList.toggle("open");
+      studentNavBackdrop.hidden = !isOpen;
+      studentMobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      studentMobileMenuBtn.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+    });
+    studentNavBackdrop?.addEventListener("click", closeStudentMobileNav);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeStudentMobileNav();
+    });
 
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
