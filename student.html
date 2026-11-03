@@ -5813,7 +5813,9 @@
       const { error } = await supabase.rpc('log_student_activity', {
         p_activity_type: activityType,
         p_description: description,
-        p_resource_id: resourceId,
+        // resource_id is intentionally omitted by the server migration because
+        // the portal's content UUIDs are not guaranteed to match that FK target.
+        p_resource_id: null,
         p_quiz_id: quizId
       });
       if (error) {
