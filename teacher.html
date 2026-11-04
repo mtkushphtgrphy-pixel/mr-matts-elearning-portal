@@ -1097,11 +1097,11 @@
                 <div class="drop-zone" id="dropZone">
                   <i class="fa-solid fa-cloud-arrow-up"></i>
                   <strong>Click to choose a file or drag it here</strong>
-                  <small>Maximum 50 MB. PPT, PPTX, HTML, PDF, DOCX, XLSX, TXT and images.</small>
+                  <small>Maximum 50 MB. MP4 videos, PPT/PPTX, HTML, PDF, DOCX, XLSX, TXT and images.</small>
                   <div class="file-name" id="selectedFileName">No file selected</div>
                 </div>
-                <input type="file" id="resourceFile" hidden required>
-                <p class="hint">Supported: PPT/PPTX, HTML/HTM, PDF, DOC/DOCX, XLS/XLSX, TXT, PNG, JPG, JPEG and WEBP.</p>
+                <input type="file" id="resourceFile" accept=".mp4,video/mp4,.ppt,.pptx,.html,.htm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" hidden required>
+                <p class="hint">Supported: MP4 video, PPT/PPTX, HTML/HTM, PDF, DOC/DOCX, XLS/XLSX, TXT, PNG, JPG, JPEG and WEBP.</p>
               </div>
             </div>
 
@@ -1550,12 +1550,13 @@
   const ALLOWED_GRADES = ["9", "11"];
 
   const ALLOWED_EXTENSIONS = [
-    "ppt", "pptx", "html", "htm", "pdf",
+    "mp4", "ppt", "pptx", "html", "htm", "pdf",
     "doc", "docx", "xls", "xlsx", "txt",
     "png", "jpg", "jpeg", "webp"
   ];
 
   const MIME_TYPES = {
+    mp4: "video/mp4",
     ppt: "application/vnd.ms-powerpoint",
     pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     html: "text/html",
@@ -1628,6 +1629,7 @@
 
   function getFileIcon(filename = "") {
     const ext = extensionOf(filename);
+    if (ext === "mp4") return "fa-file-video";
     if (["ppt", "pptx"].includes(ext)) return "fa-file-powerpoint";
     if (["doc", "docx"].includes(ext)) return "fa-file-word";
     if (["xls", "xlsx"].includes(ext)) return "fa-file-excel";
@@ -2167,6 +2169,7 @@
   function validateResourceFile(file) {
     if (!file) throw new Error("Please select a file.");
     if (file.size > MAX_FILE_SIZE) throw new Error("The file exceeds the 50 MB upload limit.");
+    if (ext === "mp4" && file.type && file.type !== "video/mp4") throw new Error("Please select a valid MP4 video file.");
 
     const ext = extensionOf(file.name);
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
@@ -2391,6 +2394,8 @@
 
       if (["png", "jpg", "jpeg", "webp"].includes(ext)) {
         $("previewContent").innerHTML = `<img src="${url}" alt="Resource preview" style="max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:12px">`;
+      } else if (ext === "mp4") {
+        $("previewContent").innerHTML = `<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;border-radius:12px;background:#111" src="${url}">Your browser does not support MP4 video playback.</video>`;
       } else if (ext === "pdf") {
         $("previewContent").innerHTML = `<iframe class="preview-frame" title="PDF preview" src="${url}"></iframe>`;
       } else if (["html", "htm"].includes(ext)) {
