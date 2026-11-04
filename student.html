@@ -3879,7 +3879,7 @@
             <button type="button" class="avatar-gender-button" data-avatar-gender="female" aria-pressed="false">Female</button>
           </div>
           <div class="character-select-layout">
-            <aside class="character-roster-panel"><div class="character-roster-heading"><strong>THE ROSTER</strong><span>17 heroes to discover</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
+            <aside class="character-roster-panel"><div class="character-roster-heading"><strong>THE ROSTER</strong><span>19 collectible heroes + RkBot</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
             <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
               <div class="avatar-showcase-toolbar"><div class="avatar-showcase-title"><strong id="avatar-3d-name">The Explorer</strong><small id="avatar-3d-subtitle"></small></div><span>HERO PREVIEW</span></div>
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
@@ -5604,7 +5604,7 @@
       const variant=avatarVariants.find(v=>v.slug===variantSlug);
       const gender=genderOverride||variant?.variant_code||selectedAvatarGender;
       const suffix=gender==="female"?"f":"m";
-      const imagePath=assetPath||("/assets/characters/character_"+characterIndex+"_"+suffix+".webp");
+      const imagePath=assetPath||(slug==="rkbot"?"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect x='25' y='38' width='110' height='95' rx='25' fill='%2389a9c7' stroke='%23374b66' stroke-width='8'/%3E%3Crect x='42' y='61' width='76' height='37' rx='12' fill='%231a2b43'/%3E%3Ccircle cx='62' cy='80' r='8' fill='%237fffd4'/%3E%3Ccircle cx='98' cy='80' r='8' fill='%237fffd4'/%3E%3Cpath d='M80 38V19m-12 0h24M43 132l-9 15m83-15 9 15' stroke='%23d6b66a' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E":"/assets/characters/character_"+characterIndex+"_"+suffix+".webp");
       const label=avatarCharacters.find(c=>c.slug===slug)?.name||"Student character";
       return '<div class="character-image-frame'+(showSilhouette?' character-silhouette':'')+'" role="img" aria-label="'+escapeHTML(showSilhouette?label+' locked silhouette':label)+'"><img class="character-render-image" src="'+imagePath+'" alt="'+escapeHTML(showSilhouette?label+' silhouette':label)+'" loading="lazy"><div class="character-image-fallback">'+fallbackArt+'</div></div>';
     }
@@ -5710,10 +5710,7 @@
       achievementDefinitions=results[0].data||[];
       studentAchievementRows=results[1].data||[];
       avatarCharacters=results[2].data||[];
-      // Keep the four special milestone characters visible even if their database
-      // rows have not been seeded yet. Append them immediately after the existing roster.
-      
-      unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
+            unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
       avatarVariants=results[4].data||[];
       selectedAvatar=results[5].data||null;
       unlockedVariantSlugs=new Set((results[6].data||[]).map(x=>x.variant_slug));
@@ -5763,38 +5760,16 @@
     }
 
     function characterUnlockDetails(character){
-      const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
-      // Special character milestones are tied to the numbered character assets.
-      // character_17_m/f is RkBot; the angel-themed student portal unlocks
-      // character_18_m/f at 500,000 XP and character_19_m/f at 1,000,000 XP.
-      const slugMatch=String(character.slug||"").match(/character[_-]?(\d+)[_-]?[fm]?$/i);
-      const characterNumber=slugMatch?Number(slugMatch[1]):avatarCharacters.findIndex(c=>c.slug===character.slug)+1;
-      if(characterNumber===17){
+      if(!character)return {owned:false,note:"Character unavailable."};
+      if(character.slug==="explorer")return {owned:true,note:"Your starting character."};
+      if(character.slug==="rkbot"){
         const total=achievementDefinitions.length;
         const done=studentAchievementRows.filter(x=>!!x.unlocked_at&&achievementDefinitions.some(a=>a.slug===x.achievement_slug)).length;
         return {owned:total>0&&done===total,note:"Complete every achievement available to your grade to unlock RkBot.",progress:done,target:total};
       }
-      if(characterNumber===18||characterNumber===19){
-        const target=characterNumber===18?500000:1000000;
-        const progress=Math.min(currentStudentXp,target);
-        return {owned:currentStudentXp>=target,note:currentStudentXp>=target?"Unlocked through your learning progress.":"Reach "+target.toLocaleString()+" XP to unlock this special character.",progress,target};
-      }
-      if(character.slug==="explorer")return {owned:true,note:"Your starting character. Available to every student."};
-      if(character.unlock_xp_threshold!==null&&character.unlock_xp_threshold!==undefined){
-        const target=Number(character.unlock_xp_threshold),progress=Math.min(currentStudentXp,target);
-        return {owned:currentStudentXp>=target,note:currentStudentXp>=target?"Unlocked through your learning progress.":"Reach "+target.toLocaleString()+" XP to unlock this character.",progress,target};
-      }
-      if(character.unlock_achievement_count!==null&&character.unlock_achievement_count!==undefined){
-        const target=Number(character.unlock_achievement_count);
-        const progress=studentAchievementRows.filter(x=>!!x.unlocked_at&&achievementDefinitions.some(a=>a.slug===x.achievement_slug)).length;
-        return {owned:progress>=target,note:progress>=target?"Achievement milestone completed.":"Unlock "+target.toLocaleString()+" achievements to claim this character.",progress:Math.min(progress,target),target};
-      }
-      if(character.unlock_achievement_slug){
-        const achievement=achievementDefinitions.find(a=>a.slug===character.unlock_achievement_slug);
-        const row=earned.get(character.unlock_achievement_slug),progress=Number(row?.progress||0),target=Number(achievement?.threshold||1),owned=!!row?.unlocked_at;
-        return {owned,note:owned?"Achievement completed — character unlocked.":(achievement?.description||"Complete the required achievement to unlock this character."),progress:Math.min(progress,target),target};
-      }
-      return {owned:unlockedCharacterSlugs.has(character.slug),note:"Complete the character's unlock requirement to claim it."};
+      const variant=avatarVariants.find(v=>v.character_slug===character.slug&&v.variant_code===selectedAvatarGender);
+      const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
+      return {owned,note:owned?"This individual variant is collected.":"Collect this exact variant from a lootbox."};
     }
 
     function renderCharacterSelect(){
@@ -5802,7 +5777,7 @@
       if(!roster)return;
       // The special milestone characters are gender-specific roster entries:
       // *_f appears only in the Female roster and *_m only in the Male roster.
-      const visibleCharacters=avatarCharacters.filter(c=>c.slug!=='rkbot'||unlockedCharacterSlugs.has('rkbot')||true);
+      const visibleCharacters=avatarCharacters;
       const selected=visibleCharacters.find(c=>c.slug===previewCharacterSlug)||visibleCharacters.find(c=>c.slug==="explorer")||visibleCharacters[0];
       if(!selected){roster.innerHTML='<div class="empty-state">Character collection is not available.</div>';return;}
       // If the previously previewed character belongs to the other gender,
@@ -5932,7 +5907,7 @@
       const character=avatarCharacters.find(c=>c.slug===characterSlug);
       const variant=avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code==="male");
       if(!character||!variant||!unlockedVariantSlugs.has(variant.slug)){showToast("Collect this individual character variant before equipping it.");return;}
-      if(!variant){showToast("This character design is not available yet.");return;}
+      
       const {error}=await supabase.rpc("set_my_character",{p_character_slug:characterSlug,p_variant_slug:variant.slug});
       if(error){showToast(error.message||"Could not update your character.");return;}
       selectedAvatar={...(selectedAvatar||{}),selected_character_slug:characterSlug,selected_variant_slug:variant.slug};
