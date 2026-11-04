@@ -3294,7 +3294,7 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
 .xp-coin svg circle{fill:none;stroke:#fff0a1;stroke-width:1.3}
 .xp-coin svg .coin-inner{stroke:#a95e0b;stroke-width:1}
 .xp-coin svg .coin-star{fill:#fff0a1;stroke:#a65b08;stroke-width:.7;stroke-linejoin:round}
-.xp-coin-small{width:19px;height:19px;font-size:11px;margin-right:6px}
+.xp-coin-small{width:19px;height:19px;font-size:11px;margin-right:6px}.xp-coin-large{width:92px;height:92px;font-size:50px;box-shadow:0 0 35px #ffc64d99,inset 0 0 0 5px #f8d879,inset 0 0 0 10px #9c5b13}.lootbox-xp-prize-art{display:grid;place-items:center;min-height:112px}
 .xp-pill .xp-spark{display:none}
 .lootbox-page{background:linear-gradient(145deg,#0c1029,#171039 55%,#0a0e25)!important;border:1px solid #60469b!important;border-radius:22px!important;padding:22px!important;box-shadow:0 0 35px #7c3dff20,inset 0 1px #ffffff16}
 .lootbox-heading h1{font-size:clamp(26px,3vw,38px)!important;color:#fff!important;text-shadow:0 0 20px #a35cff70}
@@ -3305,7 +3305,7 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
 .lootbox-card:hover{border-color:#d4a3ff!important;box-shadow:0 0 22px #9b4cff55!important}
 .lootbox-card h3{color:#fff!important}
 .lootbox-card .lootbox-price{display:flex;align-items:center;gap:6px;color:#ffe49a!important}
-.lootbox-card .lootbox-price:before{content:"";width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff5b9,#ffc83e 42%,#a95b08 85%);border:1px solid #fff0a0;box-shadow:0 0 8px #ffc13a99}
+.lootbox-card .lootbox-price:before{content:none}
 .lootbox-open-button{background:linear-gradient(100deg,#9d3df5,#6138dc)!important;border:1px solid #c996ff!important;color:white!important;box-shadow:0 0 14px #8d4aff55!important}
 .lootbox-info-panel{background:#111633!important;border:1px solid #5c4b93!important;color:#e9e8ff!important}
 .lootbox-opening{background:radial-gradient(ellipse at 50% 20%,#34215f,#10132e 62%,#090c20)!important;border:1px solid #7651ad!important;border-radius:22px!important}
@@ -5958,7 +5958,7 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
     function renderLootboxes(){
       $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
         const disabled=(chest.free&&lootboxStatus.free_claimed)||Number(lootboxStatus.xp_balance||0)<chest.cost;
-        const label=chest.free?(lootboxStatus.free_claimed?'Claimed':'Free · once'):(chest.cost.toLocaleString()+' XP');
+        const label=chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
         return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Claimed':chest.free?'Claim free':'Open')+'</button></div></article>';
       }).join('');
     }
@@ -5997,7 +5997,7 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
         overlay.classList.remove('is-shaking');
         let rewardMarkup='';
         if(data.reward_type==='xp'){
-          rewardMarkup='<small>XP REWARD</small><div class="lootbox-xp-prize-art">✦</div><strong>+'+Number(data.xp_prize||0).toLocaleString()+' XP</strong><span class="lootbox-reward-caption">Added to your XP balance</span>';
+          rewardMarkup='<small>XP REWARD</small><div class="lootbox-xp-prize-art"><span class="xp-coin xp-coin-large" aria-hidden="true">✦</span></div><strong>+'+Number(data.xp_prize||0).toLocaleString()+' XP</strong><span class="lootbox-reward-caption">Added to your XP balance</span>';
         }else{
           const rarity=String(data.rarity||'bronze').toUpperCase();
           const image=data.asset_path?('/'+String(data.asset_path).replace(/^\//,'')):'';
@@ -6778,14 +6778,14 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
               <p class="player-profile-eyebrow">${viewed?.is_self?"YOUR PLAYER CARD":"CLASSMATE PLAYER CARD"}</p>
               <h1 class="player-profile-name"><span>${escapeHTML(displayName)}</span></h1>
               <div class="player-profile-quickstats">
-                <div class="player-quickstat"><span class="quickstat-icon">✦</span><div><small>XP ON ACCOUNT</small><strong>${viewedXp.toLocaleString()} <em>XP</em></strong></div></div>
+                <div class="player-quickstat"><span class="quickstat-icon"><span class="xp-coin" aria-hidden="true">✦</span></span><div><small>XP ON ACCOUNT</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>${viewedXp.toLocaleString()} <em>XP</em></strong></div></div>
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
               </div>
               <div class="player-profile-rankcard">
                 <img class="player-rank-icon" data-rank-icon src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
                 <div><small>CURRENT RANK TIER</small><strong>${escapeHTML(rankName)}</strong><span>${rankProgress.next?"Next: "+escapeHTML(rankProgress.next.name):"Highest rank achieved"}</span></div>
               </div>
-              <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
+              <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?'<span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>'+rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
               <div class="player-profile-progress-track"><span style="width:${rankProgress.progress}%"></span></div>
               <p class="player-profile-progress-caption">${rankProgress.progress}% progress through ${escapeHTML(rankName)} rank</p>
             </section>
@@ -6883,7 +6883,7 @@ input,select,textarea{background:#0d1230!important;color:#f4f2ff!important;borde
             const label=item.source_type==="achievement"
               ?"Achievement: "+(achievementNames.get(item.source_key)||String(item.source_key||"Completed milestone").replace(/[_-]+/g," "))
               :(sourceLabels[item.source_type]||"Learning reward");
-            return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
+            return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
           }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
         }
         xpSummaryWarningShown=false;
