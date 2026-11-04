@@ -34,16 +34,19 @@ on conflict(student_id,variant_slug) do nothing;
 -- Characters 18 and 19 are independent canonical characters with separate gender variants.
 insert into public.avatar_characters(slug,name,description,display_order,is_default,is_active)
 values
+ ('character_17','Character 17','Elite character 17.',17,false,true),
  ('character_18','Character 18','Mythical character 18.',18,false,true),
  ('character_19','Character 19','Mythical character 19.',19,false,true)
 on conflict(slug) do update set display_order=excluded.display_order,is_active=true;
 
 insert into public.avatar_character_variants(slug,character_slug,variant_code,display_name,description,asset_path,display_order,is_active)
 values
- ('character_18_m','character_18','male','Character 18 — Male','Male variant of character 18.','assets/character_18_m.png',1,true),
- ('character_18_f','character_18','female','Character 18 — Female','Female variant of character 18.','assets/character_18_f.png',2,true),
- ('character_19_m','character_19','male','Character 19 — Male','Male variant of character 19.','assets/character_19_m.png',1,true),
- ('character_19_f','character_19','female','Character 19 — Female','Female variant of character 19.','assets/character_19_f.png',2,true)
+ ('character_17_m','character_17','male','Character 17 — Male','Male variant of character 17.','assets/characters/character_17_m.webp',1,true),
+ ('character_17_f','character_17','female','Character 17 — Female','Female variant of character 17.','assets/characters/character_17_f.webp',2,true),
+ ('character_18_m','character_18','male','Fenrik','The Wolfbound.','assets/characters/character_18_m.webp',1,true),
+ ('character_18_f','character_18','female','Nyxara','The Umbral Flame.','assets/characters/character_18_f.webp',2,true),
+ ('character_19_m','character_19','male','Aurelian','The Eternal Sovereign.','assets/characters/character_19_m.webp',1,true),
+ ('character_19_f','character_19','female','Aurelia','The Celestial Sovereign.','assets/characters/character_19_f.webp',2,true)
 on conflict(slug) do update set character_slug=excluded.character_slug,variant_code=excluded.variant_code,
  display_name=excluded.display_name,asset_path=excluded.asset_path,is_active=true;
 
@@ -183,6 +186,8 @@ begin
  if not v_duplicate then
    insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
    values(v_uid,v_variant.slug,'lootbox') on conflict do nothing;
+   insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
+   values(v_uid,v_variant.character_slug,null) on conflict do nothing;
  end if;
 
  if random()*100<c.bonus_xp_chance then v_bonus:=floor(100+random()*9901)::integer; end if;
@@ -207,6 +212,29 @@ begin
 end; $$;
 revoke all on function public.open_my_lootbox(text) from public,anon;
 grant execute on function public.open_my_lootbox(text) to authenticated;
+
+
+create or replace function public.set_my_character(p_character_slug text,p_variant_slug text)
+returns boolean language plpgsql security definer set search_path=public as $equip$
+declare v_uid uuid:=auth.uid();
+begin
+ if v_uid is null then raise exception 'Authentication required'; end if;
+ if not exists(select 1 from public.student_unlocked_character_variants
+   where student_id=v_uid and variant_slug=p_variant_slug) then
+   raise exception 'That individual character variant has not been collected yet';
+ end if;
+ if not exists(select 1 from public.avatar_character_variants
+   where slug=p_variant_slug and character_slug=p_character_slug and is_active=true) then
+   raise exception 'That character variant is unavailable';
+ end if;
+ insert into public.student_avatar_profiles(student_id,selected_character_slug,selected_skin_slug,selected_variant_slug,updated_at)
+ values(v_uid,p_character_slug,p_character_slug||'_base',p_variant_slug,now())
+ on conflict(student_id) do update set selected_character_slug=excluded.selected_character_slug,
+ selected_skin_slug=excluded.selected_skin_slug,selected_variant_slug=excluded.selected_variant_slug,updated_at=now();
+ return true;
+end; $equip$;
+revoke all on function public.set_my_character(text,text) from public,anon;
+grant execute on function public.set_my_character(text,text) to authenticated;
 
 -- Keep the old unlock refresh from granting numbered characters through XP or achievements.
 create or replace function public.refresh_student_avatar_unlocks(p_student_id uuid)
