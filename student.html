@@ -2607,6 +2607,51 @@
     .character-select-panel .avatar-card .btn-secondary{background:#26364b;color:#eaf0f8;border-color:#43536b}
     @media(max-width:650px){.character-select-panel{padding:14px;border-radius:16px}.character-select-heading{flex-direction:column}.character-select-heading h2{font-size:20px}.character-select-panel .avatar-collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.character-select-panel .avatar-card{padding:10px}.character-select-panel .avatar-showcase-stage{height:300px}}
  
+    /* Avatar lootbox vault */
+    .lootbox-page{margin:0 0 22px;padding:24px;border:1px solid #34435a;border-radius:22px;background:radial-gradient(ellipse at 50% -20%,#354761 0,#172338 52%,#101827 100%);color:#f5f7fc;box-shadow:0 20px 50px rgba(8,15,28,.2)}
+    .lootbox-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}
+    .lootbox-heading h2{margin:0;color:#fff;font:800 27px "Plus Jakarta Sans",sans-serif;letter-spacing:-.8px}
+    .lootbox-heading p:not(.eyebrow){max-width:560px;color:#b4c0d1;font-size:12px;line-height:1.6}
+    .lootbox-wallet{display:flex;gap:8px;flex-wrap:wrap}
+    .lootbox-wallet>div{min-width:125px;padding:11px 14px;border:1px solid #52617a;border-radius:13px;background:#202f45}
+    .lootbox-wallet small{display:block;color:#aebbd0;font-size:9px;font-weight:900;letter-spacing:.12em}
+    .lootbox-wallet strong{display:block;margin-top:5px;color:#f8d990;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+    .lootbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+    .lootbox-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 13px;border:1px solid #465671;border-radius:17px;background:linear-gradient(155deg,#253650,#182438 72%);box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 25px rgba(0,0,0,.16);transition:transform .2s,border-color .2s}
+    .lootbox-card:hover{transform:translateY(-4px);border-color:#d8bb78}
+    .lootbox-card h3{margin:10px 0 3px;color:#fff;font-size:15px}
+    .lootbox-card .lootbox-price{color:#f4d58d;font-weight:900;font-size:13px}
+    .lootbox-chest-art{width:112px;height:104px;display:grid;place-items:center;position:relative;border-radius:18px;background:radial-gradient(circle,#65758d 0,#34465f 55%,#26364d 100%);font-size:66px;filter:drop-shadow(0 12px 9px rgba(0,0,0,.35))}
+    .lootbox-chest-art:after{content:"";position:absolute;inset:auto 15px 7px;height:8px;border-radius:50%;background:#080e19;filter:blur(5px);opacity:.7}
+    .lootbox-card[data-chest="gold"] .lootbox-chest-art{background:radial-gradient(circle,#9d8751,#3f3b35)}
+    .lootbox-card[data-chest="royal"] .lootbox-chest-art{background:radial-gradient(circle,#7865a0,#302a49)}
+    .lootbox-card[data-chest="legendary"] .lootbox-chest-art{background:radial-gradient(circle,#9a684f,#3b2b35)}
+    .lootbox-card[data-chest="prestige"] .lootbox-chest-art{background:radial-gradient(circle,#9a7a48,#353044);box-shadow:0 0 25px #d6b66a44}
+    .lootbox-card-actions{display:flex;gap:7px;width:100%;margin-top:13px}
+    .lootbox-card-actions button{flex:1;min-width:0;padding:9px 7px;border:1px solid #61718b;border-radius:10px;background:#2c3d56;color:#fff;font:800 10px inherit;cursor:pointer}
+    .lootbox-card-actions .lootbox-open-button{background:linear-gradient(135deg,#f0d28b,#b68b49);border-color:#e5c77f;color:#1c2636}
+    .lootbox-card-actions button:disabled{opacity:.4;cursor:not-allowed}
+    .lootbox-info-panel{margin-top:16px;padding:17px;border:1px solid #53647f;border-radius:15px;background:#202f45}
+    .lootbox-info-panel h3{margin:0 0 10px;color:#fff}
+    .lootbox-odds-table{width:100%;border-collapse:collapse;font-size:11px}
+    .lootbox-odds-table td{padding:7px 4px;border-bottom:1px solid #40516b;color:#dbe3ef}
+    .lootbox-odds-table td:last-child{text-align:right;color:#f5d58e;font-weight:800;font-variant-numeric:tabular-nums}
+    .lootbox-opening{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:20px;background:rgba(5,10,20,.88);backdrop-filter:blur(9px)}
+    .lootbox-opening-stage{position:relative;width:min(390px,90vw);height:390px;display:grid;place-items:center;perspective:1100px}
+    .lootbox-opening-chest{font-size:145px;filter:drop-shadow(0 20px 20px #0009);animation:lootboxFloat 1.6s ease-in-out infinite}
+    .lootbox-opening.is-shaking .lootbox-opening-chest{animation:lootboxShake .12s linear infinite}
+    .lootbox-reveal-card{position:absolute;width:230px;height:315px;opacity:0;transform:translateY(90px) rotateY(180deg) scale(.7);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .35s}
+    .lootbox-opening.is-revealed .lootbox-opening-chest{opacity:0;transform:scale(.3);transition:opacity .3s,transform .4s}
+    .lootbox-opening.is-revealed .lootbox-reveal-card{opacity:1;transform:translateY(0) rotateY(0) scale(1)}
+    .lootbox-reveal-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;border:2px solid #d6b66a;border-radius:18px;background:linear-gradient(155deg,#31425c,#111c2e);box-shadow:0 0 35px #d8b66a55;color:#fff;text-align:center;backface-visibility:hidden}
+    .lootbox-reveal-inner img{width:145px;height:185px;object-fit:contain;filter:drop-shadow(0 10px 12px #0008)}
+    .lootbox-reveal-inner strong{font-size:16px}
+    .lootbox-reveal-inner small{color:#e8cb8d;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .lootbox-opening-status{margin:0;color:#fff;font-size:14px;font-weight:800;text-align:center}
+    .lootbox-opening .btn{margin-top:8px}
+    @keyframes lootboxShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,2px) rotate(-5deg)}50%{transform:translate(5px,-3px) rotate(4deg)}75%{transform:translate(-4px,-2px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}
+    @keyframes lootboxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+    @media(max-width:680px){.lootbox-page{padding:14px}.lootbox-heading{flex-direction:column}.lootbox-wallet{width:100%}.lootbox-wallet>div{flex:1;min-width:0}.lootbox-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lootbox-card{padding:11px 8px}.lootbox-chest-art{width:90px;height:86px;font-size:55px}}
     /* Customize hub and focused avatar carousel */
     .customize-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px}
     .customize-choice{position:relative;display:flex;align-items:center;gap:18px;min-height:176px;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--text);text-align:left;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
@@ -3814,6 +3859,11 @@
             <span class="customize-choice-copy"><small>YOUR IDENTITY</small><strong>Choose Character</strong><span>Choose the character that represents you as you learn.</span></span>
             <span class="customize-choice-arrow">→</span>
           </button>
+          <button type="button" class="customize-choice customize-choice-loot" data-customize-open="lootbox">
+            <span class="customize-choice-art"><span>✦</span><span>🎁</span><span>✧</span></span>
+            <span class="customize-choice-copy"><small>COLLECT THE ROSTER</small><strong>Avatar Lootboxes</strong><span>Spend XP to discover individual character variants, earn bonus XP and build your collection.</span></span>
+            <span class="customize-choice-arrow">→</span>
+          </button>
           <button type="button" class="customize-choice customize-choice-ui" data-customize-open="ui">
             <span class="customize-choice-art"><span>◐</span><span>▧</span><span>✧</span></span>
             <span class="customize-choice-copy"><small>YOUR WORKSPACE</small><strong>Customize UI</strong><span>Personalize your dashboard colours, surfaces, and light or dark appearance.</span></span>
@@ -3835,6 +3885,22 @@
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
               <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Equip</button></div>
             </section>
+          </div>
+        </section>
+        <section id="customize-lootbox-view" class="lootbox-page customize-subview" data-customize-view="lootbox" hidden>
+          <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
+          <div class="lootbox-heading">
+            <div><p class="eyebrow">THE COLLECTION VAULT</p><h2>Avatar Lootboxes</h2><p>Every chest contains one individual avatar variant. Duplicate pulls return 60% of the chest price to your spendable XP balance.</p></div>
+            <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong id="lootbox-xp-balance">0</strong></div><div><small>XP TOTAL</small><strong id="lootbox-xp-total">0</strong></div></div>
+          </div>
+          <div class="lootbox-grid" id="lootbox-grid">
+            <div class="lootbox-loading">Preparing the vault…</div>
+          </div>
+          <div class="lootbox-info-panel" id="lootbox-info-panel" hidden></div>
+          <div class="lootbox-opening" id="lootbox-opening" hidden aria-live="polite">
+            <div class="lootbox-opening-stage"><div class="lootbox-opening-chest" id="lootbox-opening-chest">🎁</div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
+            <p class="lootbox-opening-status" id="lootbox-opening-status">The chest is opening…</p>
+            <button type="button" class="btn btn-primary" id="lootbox-opening-close" hidden>Continue</button>
           </div>
         </section>
         <section id="customize-ui-view" class="panel customize-panel customize-subview" data-customize-view="ui" hidden>
@@ -5504,6 +5570,8 @@
     let selectedAvatar = null;
     let selectedAvatarGender = "male";
     let currentStudentXp = 0;
+    let unlockedVariantSlugs = new Set();
+    let lootboxStatus = {xp_balance:0,xp_total:0,owned_variants:[]};
     let previewCharacterSlug = "explorer";
 
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
@@ -5528,7 +5596,7 @@
       const character=avatarCharacters[characterIndex-1];
       // Every locked character is shown as a silhouette until its unlock requirement is met.
       // This keeps the full roster intriguing without revealing unreleased character artwork.
-      const isOwned=!!character&&(unlockedCharacterSlugs.has(slug)||characterUnlockDetails(character).owned);
+      const isOwned=!!character&&(slug==='rkbot'?unlockedCharacterSlugs.has(slug):unlockedVariantSlugs.has(variantSlug||((avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===(genderOverride||selectedAvatarGender))||{}).slug)));
       const showSilhouette=!!character&&!isOwned;
       if(showSilhouette){
         fallbackArt='<svg viewBox="0 0 160 160" role="img" aria-label="Locked character silhouette"><circle cx="80" cy="55" r="31" fill="#101827"/><path d="M22 151c3-39 24-61 58-61s55 22 58 61Z" fill="#101827"/></svg>';
@@ -5628,7 +5696,8 @@
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').eq('is_active',true).order('display_order'),
-        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle()
+        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle(),
+        supabase.from('student_unlocked_character_variants').select('variant_slug').eq('student_id',uid)
       ]);
       const issue = results.find(x=>x.error);
       if(issue){
@@ -5643,20 +5712,11 @@
       avatarCharacters=results[2].data||[];
       // Keep the four special milestone characters visible even if their database
       // rows have not been seeded yet. Append them immediately after the existing roster.
-      const specialCharacters=[
-        {slug:"character_18_f",name:"Nyxara",display_order:18,is_active:true},
-        {slug:"character_18_m",name:"Fenrik",display_order:19,is_active:true},
-        {slug:"character_19_f",name:"Aurelia",display_order:20,is_active:true},
-        {slug:"character_19_m",name:"Aurelian",display_order:21,is_active:true}
-      ];
-      specialCharacters.forEach((special,index)=>{
-        if(!avatarCharacters.some(c=>String(c.slug||"").toLowerCase()===special.slug)){
-          avatarCharacters.push(special);
-        }
-      });
+      
       unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
       avatarVariants=results[4].data||[];
       selectedAvatar=results[5].data||null;
+      unlockedVariantSlugs=new Set((results[6].data||[]).map(x=>x.variant_slug));
       currentStudentXp=Number(xpSummary?.total_xp||0);
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
       previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
@@ -5742,41 +5802,99 @@
       if(!roster)return;
       // The special milestone characters are gender-specific roster entries:
       // *_f appears only in the Female roster and *_m only in the Male roster.
-      const visibleCharacters=avatarCharacters.filter(c=>{
-        const specialSlug=String(c.slug||"").match(/^character_?(18|19)_([fm])$/i);
-        return !specialSlug||specialSlug[2].toLowerCase()===(selectedAvatarGender==="female"?"f":"m");
-      });
+      const visibleCharacters=avatarCharacters.filter(c=>c.slug!=='rkbot'||unlockedCharacterSlugs.has('rkbot')||true);
       const selected=visibleCharacters.find(c=>c.slug===previewCharacterSlug)||visibleCharacters.find(c=>c.slug==="explorer")||visibleCharacters[0];
       if(!selected){roster.innerHTML='<div class="empty-state">Character collection is not available.</div>';return;}
       // If the previously previewed character belongs to the other gender,
       // move the preview to a character in the currently selected roster.
       if(previewCharacterSlug!==selected.slug)previewCharacterSlug=selected.slug;
-      const ownedCount=avatarCharacters.filter(c=>unlockedCharacterSlugs.has(c.slug)||characterUnlockDetails(c).owned).length;
-      $("#avatar-unlock-count").textContent=ownedCount+" / "+avatarCharacters.length+" unlocked";
+      const ownedCount=unlockedVariantSlugs.size;
+      $("#avatar-unlock-count").textContent=ownedCount+" / "+(avatarVariants.length||38)+" variants collected";
       roster.innerHTML=visibleCharacters.map(c=>{
-        const rule=characterUnlockDetails(c),owned=unlockedCharacterSlugs.has(c.slug)||rule.owned;
+        const rule=characterUnlockDetails(c);
         const variant=avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code==="male");
+        const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
         return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
           '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
-          '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"UNLOCKED"):"LOCKED")+'</small></span></button>';
+          '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"COLLECTED"):"NOT COLLECTED")+'</small></span></button>';
       }).join('');
       attachAvatarSpriteFallbacks(roster);
       const variant=avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code==="male");
       showAvatarPreview(selected.slug,variant?.slug||null);
-      const rule=characterUnlockDetails(selected),owned=unlockedCharacterSlugs.has(selected.slug)||rule.owned;
+      const rule=characterUnlockDetails(selected);
+      const ownedVariant=avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code===selectedAvatarGender);
+      const owned=!!ownedVariant&&unlockedVariantSlugs.has(ownedVariant.slug);
       const note=$("#avatar-unlock-note");
       if(note){
         const progress=rule.target?'<div class="character-unlock-progress"><span style="width:'+Math.round((rule.progress||0)/rule.target*100)+'%"></span></div><small>'+Number(rule.progress||0).toLocaleString()+' / '+Number(rule.target).toLocaleString()+'</small>':'';
-        note.innerHTML='<strong>'+(owned?'CHARACTER UNLOCKED':'HOW TO UNLOCK')+'</strong><span>'+escapeHTML(rule.note)+'</span>'+progress;
+        note.innerHTML='<strong>'+(owned?'VARIANT COLLECTED':'NOT IN YOUR COLLECTION')+'</strong><span>'+(owned?'This individual variant is yours. Open lootboxes to collect the other variants.':'This exact male/female variant must be collected from a lootbox.')+'</span>'+progress;
       }
       const equip=$("#avatar-equip-button");
       const isExactVariantEquipped=selectedAvatar?.selected_character_slug===selected.slug&&selectedAvatar?.selected_variant_slug===variant?.slug;
       if(equip){
         equip.disabled=!owned||isExactVariantEquipped;
-        equip.textContent=!owned?"Locked":(isExactVariantEquipped?"Equipped":"Equip");
+        equip.textContent=!owned?"Not collected":(isExactVariantEquipped?"Equipped":"Equip");
       }
     }
 
+    const LOOTBOXES=[
+      {slug:'basic',name:'Basic Chest',cost:2500,bonus:20,icon:'🧰',odds:{Bronze:'75%',Silver:'20%',Gold:'4.9%',Platinum:'0.099%',Diamond:'0.0009%',Elite:'0.000095%',Mythical:'0.000005%'}},
+      {slug:'gold',name:'Gold Chest',cost:7500,bonus:30,icon:'🟨',odds:{Bronze:'45%',Silver:'40%',Gold:'13%',Platinum:'1.8%',Diamond:'0.15%',Elite:'0.009%',Mythical:'0.001%'}},
+      {slug:'royal',name:'Royal Chest',cost:13000,bonus:40,icon:'👑',odds:{Bronze:'25%',Silver:'40%',Gold:'27%',Platinum:'6.5%',Diamond:'1.3%',Elite:'0.18%',Mythical:'0.02%'}},
+      {slug:'legendary',name:'Legendary Chest',cost:22500,bonus:50,icon:'🏆',odds:{Bronze:'10%',Silver:'25%',Gold:'35%',Platinum:'20%',Diamond:'7%',Elite:'2.5%',Mythical:'0.5%'}},
+      {slug:'prestige',name:'Prestige Chest',cost:45000,bonus:65,icon:'💎',odds:{Bronze:'2%',Silver:'8%',Gold:'20%',Platinum:'30%',Diamond:'22%',Elite:'13%',Mythical:'5%'}}
+    ];
+    function renderLootboxStatus(){
+      $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
+      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
+      document.querySelectorAll('[data-open-chest]').forEach(button=>button.disabled=Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0));
+    }
+    async function loadLootboxStatus(){
+      const {data,error}=await supabase.rpc('get_my_lootbox_status');
+      if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
+      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[]};
+      unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
+      renderLootboxStatus();
+      renderCharacterSelect();
+    }
+    function renderLootboxes(){
+      $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>'<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art">'+chest.icon+'</div><h3>'+chest.name+'</h3><div class="lootbox-price">'+chest.cost.toLocaleString()+' XP</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(Number(lootboxStatus.xp_balance||0)<chest.cost?'disabled':'')+'>Open</button></div></article>').join('');
+    }
+    function showLootboxOdds(slug){
+      const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest)return;
+      const panel=$('#lootbox-info-panel');panel.hidden=false;
+      panel.innerHTML='<h3>'+chest.name+' · Probability</h3><table class="lootbox-odds-table">'+Object.entries(chest.odds).map(([name,pct])=>'<tr><td>'+name+' avatar</td><td>'+pct+'</td></tr>').join('')+'<tr><td>Bonus XP (100–10,000)</td><td>'+chest.bonus+'%</td></tr><tr><td>Duplicate refund</td><td>60% of chest cost</td></tr></table><p style="color:#b4c0d1;font-size:10px;margin:10px 0 0">One avatar is awarded on every opening. Bonus XP is an independent chance and may be awarded alongside the avatar. Male and female variants are separate collectibles. RkBot is not in any chest.</p>';
+      panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    async function openLootbox(slug){
+      const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest)return;
+      if(Number(lootboxStatus.xp_balance||0)<chest.cost){showToast('Not enough spendable XP for this chest.');return;}
+      const overlay=$('#lootbox-opening'),stage=overlay.querySelector('.lootbox-opening-stage'),card=$('#lootbox-reveal-card');
+      overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed');
+      $('#lootbox-opening-chest').textContent=chest.icon;
+      $('#lootbox-opening-status').textContent='The '+chest.name+' is unlocking…';
+      $('#lootbox-opening-close').hidden=true;
+      $('#lootbox-reveal-inner').innerHTML='';
+      overlay.classList.add('is-shaking');
+      const {data,error}=await supabase.rpc('open_my_lootbox',{p_chest_slug:slug});
+      if(error){overlay.hidden=true;showToast(error.message||'Could not open this chest.');await loadLootboxStatus();renderLootboxes();return;}
+      await loadLootboxStatus();
+      renderLootboxes();
+      await loadAchievements();
+      await loadXpSummary();
+      window.setTimeout(()=>{
+        overlay.classList.remove('is-shaking');
+        const rarity=String(data.rarity||'bronze').toUpperCase();
+        const image=data.asset_path?('/'+String(data.asset_path).replace(/^\//,'')):'';
+        const rewardName=data.variant_name||data.variant_slug;
+        const extra=data.duplicate?'<strong>Duplicate · +'+Number(data.duplicate_refund||0).toLocaleString()+' XP refund</strong>':'<strong>New avatar collected!</strong>';
+        const bonus=Number(data.bonus_xp||0)>0?'<strong>+'+Number(data.bonus_xp).toLocaleString()+' bonus XP</strong>':'';
+        $('#lootbox-reveal-inner').innerHTML='<small>'+rarity+' rarity</small>'+(image?'<img src="'+image+'" alt="'+rewardName.replace(/["<>]/g,'')+'">':'<div style="font-size:90px">✨</div>')+'<strong>'+rewardName+'</strong>'+extra+bonus;
+        $('#lootbox-opening-status').textContent='You opened a '+chest.name+'!';
+        overlay.classList.add('is-revealed');
+        $('#lootbox-opening-close').hidden=false;
+      },900);
+    }
     function openCustomizeView(view){
       $('#customize-hub').hidden=true;
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=section.dataset.customizeView!==view);
@@ -5784,6 +5902,7 @@
         previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
         renderCharacterSelect();
       }
+      if(view==='lootbox'){renderLootboxes();loadLootboxStatus();}
     }
     function returnCustomizeHome(){
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=true);
@@ -5811,8 +5930,8 @@
 
     async function equipAvatar(characterSlug){
       const character=avatarCharacters.find(c=>c.slug===characterSlug);
-      if(!character||(!unlockedCharacterSlugs.has(characterSlug)&&!characterUnlockDetails(character).owned)){showToast("Unlock this character before selecting it.");return;}
       const variant=avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===characterSlug&&v.variant_code==="male");
+      if(!character||!variant||!unlockedVariantSlugs.has(variant.slug)){showToast("Collect this individual character variant before equipping it.");return;}
       if(!variant){showToast("This character design is not available yet.");return;}
       const {error}=await supabase.rpc("set_my_character",{p_character_slug:characterSlug,p_variant_slug:variant.slug});
       if(error){showToast(error.message||"Could not update your character.");return;}
@@ -6992,6 +7111,8 @@
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
+    $('#lootbox-grid').addEventListener('click',event=>{const info=event.target.closest('[data-lootbox-info]'),open=event.target.closest('[data-open-chest]');if(info)showLootboxOdds(info.dataset.lootboxInfo);if(open&&!open.disabled)openLootbox(open.dataset.openChest);});
+    $('#lootbox-opening-close').addEventListener('click',()=>{$('#lootbox-opening').hidden=true;$('#lootbox-opening').classList.remove('is-revealed','is-shaking');});
     document.querySelectorAll('[data-customize-home]').forEach(button=>button.addEventListener('click',returnCustomizeHome));
     document.querySelectorAll('[data-avatar-gender]').forEach(button=>button.addEventListener('click',()=>{
       selectedAvatarGender=button.dataset.avatarGender;
