@@ -2169,9 +2169,9 @@
   function validateResourceFile(file) {
     if (!file) throw new Error("Please select a file.");
     if (file.size > MAX_FILE_SIZE) throw new Error("The file exceeds the 50 MB upload limit.");
-    if (ext === "mp4" && file.type && file.type !== "video/mp4") throw new Error("Please select a valid MP4 video file.");
 
     const ext = extensionOf(file.name);
+    if (ext === "mp4" && file.type && file.type !== "video/mp4") throw new Error("Please select a valid MP4 video file.");
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       throw new Error("This file format is not supported.");
     }
