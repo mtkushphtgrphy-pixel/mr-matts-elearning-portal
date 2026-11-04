@@ -71,7 +71,7 @@ update public.avatar_characters set display_order=99,is_default=false,unlock_xp_
 create table if not exists public.avatar_lootbox_catalog (
  chest_slug text primary key,
  chest_name text not null,
- cost_xp integer not null check(cost_xp>0),
+ cost_xp integer not null check(cost_xp>=0),
  xp_only_pct numeric(12,8) not null check(xp_only_pct between 0 and 100),
  xp_prize_weights jsonb not null default '{}'::jsonb,
  bronze_pct numeric(12,8) not null,
