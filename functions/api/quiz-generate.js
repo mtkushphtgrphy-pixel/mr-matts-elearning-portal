@@ -111,15 +111,21 @@ export async function onRequestPost({ request, env }) {
     }
 
     const count = Math.min(
-      20,
+      30,
       Math.max(5, Number(questionCount) || 10)
     );
 
-    const prompt = `
+    // Generate in smaller batches so a 30-question request does not exceed
+    // the model's output-token budget or get truncated halfway through JSON.
+    const batchSize = 10;
+    const promptForBatch = (batchCount, batchNumber, totalBatches) => `
 You are an expert secondary-school teacher and assessment designer.
 
-Create exactly ${count} high-quality assessment questions using ONLY
+Create exactly ${batchCount} high-quality assessment questions using ONLY
 the supplied educational source material.
+
+This is batch ${batchNumber} of ${totalBatches}. Make these questions
+distinct from one another and focus on different concepts where possible.
 
 CONTEXT:
 Title: ${title || "Educational assessment"}
@@ -170,47 +176,44 @@ Return valid JSON only, in this structure:
 }
 `;
 
-    // Workers AI binding: AI
-    // Model can be changed independently of the frontend.
-    const result = await env.AI.run(
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      {
-        messages: [
-          {
-            role: "system",
-            content: "You generate accurate educational assessments. Return valid JSON only."
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        max_tokens: 7000,
-        temperature: 0.2
+    const allowedTypes = ["mcq", "true_false", "short_answer"];
+    const questions = [];
+
+    for (let offset = 0; offset < count; offset += batchSize) {
+      const batchCount = Math.min(batchSize, count - offset);
+      const batchNumber = Math.floor(offset / batchSize) + 1;
+      const totalBatches = Math.ceil(count / batchSize);
+      const prompt = promptForBatch(batchCount, batchNumber, totalBatches);
+
+      // Each smaller response stays comfortably within the model output limit.
+      const result = await env.AI.run(
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        {
+          messages: [
+            {
+              role: "system",
+              content: "You generate accurate educational assessments. Return valid JSON only. Do not omit requested questions."
+            },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 4096,
+          temperature: 0.2
+        }
+      );
+
+      const parsed = extractJSON(result.response);
+      if (!Array.isArray(parsed.questions)) {
+        throw new Error("The AI returned an invalid question list in batch " + batchNumber + ".");
       }
-    );
 
-    const parsed = extractJSON(result.response);
-
-    if (!Array.isArray(parsed.questions)) {
-      throw new Error("The AI returned an invalid question list.");
-    }
-
-    const allowedTypes = [
-      "mcq",
-      "true_false",
-      "short_answer"
-    ];
-
-    const questions = parsed.questions
-      .slice(0, count)
-      .filter(q =>
-        q &&
-        allowedTypes.includes(q.type) &&
-        typeof q.question === "string" &&
-        q.question.trim()
-      )
-      .map(q => ({
+      const batchQuestions = parsed.questions
+        .filter(q =>
+          q &&
+          allowedTypes.includes(q.type) &&
+          typeof q.question === "string" &&
+          q.question.trim()
+        )
+        .map(q => ({
         type: q.type,
         question: q.question.trim(),
         options: Array.isArray(q.options) ? q.options : [],
@@ -226,10 +229,21 @@ Return valid JSON only, in this structure:
         marks: Math.max(1, Number(q.marks) || 1),
         confidence: Math.min(1, Math.max(0, Number(q.confidence) || 0)),
         needs_review: Boolean(q.needs_review)
-      }));
+        }));
 
-    if (!questions.length) {
-      throw new Error("No valid questions were generated.");
+      if (batchQuestions.length !== batchCount) {
+        throw new Error(
+          "The AI generated " + batchQuestions.length + " of " + batchCount +
+          " questions in batch " + batchNumber +
+          ". No incomplete quiz was saved; please try generating again."
+        );
+      }
+
+      questions.push(...batchQuestions);
+    }
+
+    if (questions.length !== count) {
+      throw new Error("The AI generated " + questions.length + " of " + count + " requested questions. Please try again.");
     }
 
     return json({
