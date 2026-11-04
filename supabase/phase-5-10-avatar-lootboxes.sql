@@ -201,6 +201,7 @@ begin
    insert into public.student_xp_ledger(student_id,source_type,source_key,xp_awarded,details)
    values(v_uid,'customization','lootbox-bonus:'||gen_random_uuid()::text,v_bonus,
      jsonb_build_object('chest',c.chest_slug,'kind','lootbox_bonus'));
+   update public.student_xp_accounts set total_xp=total_xp+v_bonus,updated_at=now() where student_id=v_uid;
  end if;
  update public.student_xp_accounts set xp_balance=xp_balance+v_refund,updated_at=now()
  where student_id=v_uid returning xp_balance,total_xp into v_balance,v_total;
