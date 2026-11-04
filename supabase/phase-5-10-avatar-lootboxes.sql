@@ -180,11 +180,11 @@ begin
  if not exists(select 1 from public.profiles where id=v_uid and role::text='student') then raise exception 'Student access required'; end if;
  select * into c from public.avatar_lootbox_catalog where chest_slug=p_chest_slug and is_active=true;
  if not found then raise exception 'This chest is unavailable'; end if;
+ insert into public.student_xp_accounts(student_id,total_xp,xp_balance) values(v_uid,0,0) on conflict(student_id) do nothing;
+ select xp_balance into v_balance from public.student_xp_accounts where student_id=v_uid for update;
  if c.chest_slug='free' and exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free') then
    raise exception 'Your free XP chest has already been claimed';
  end if;
- insert into public.student_xp_accounts(student_id,total_xp,xp_balance) values(v_uid,0,0) on conflict(student_id) do nothing;
- select xp_balance into v_balance from public.student_xp_accounts where student_id=v_uid for update;
  if v_balance<c.cost_xp then raise exception 'Not enough XP to open this chest'; end if;
  if c.cost_xp>0 then
    update public.student_xp_accounts set xp_balance=xp_balance-c.cost_xp,updated_at=now() where student_id=v_uid;
@@ -200,9 +200,7 @@ begin
        exit;
      end if;
    end loop;
-   if v_xp_prize=0 then
-     select max(key::integer) into v_xp_prize from jsonb_object_keys(c.xp_prize_weights) as key;
-   end if;
+   if v_xp_prize=0 then raise exception 'XP prize table is not configured correctly'; end if;
    insert into public.student_xp_ledger(student_id,source_type,source_key,xp_awarded,details)
    values(v_uid,'customization','lootbox-xp:'||gen_random_uuid()::text,v_xp_prize,
      jsonb_build_object('chest',c.chest_slug,'kind','lootbox_xp_prize'));
