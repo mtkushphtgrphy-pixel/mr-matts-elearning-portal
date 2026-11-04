@@ -56,6 +56,14 @@ values
 on conflict(slug) do update set character_slug=excluded.character_slug,variant_code=excluded.variant_code,
  display_name=excluded.display_name,asset_path=excluded.asset_path,is_active=true;
 
+-- Legacy avatar profile rows retain a base-skin FK for compatibility with set_my_character.
+insert into public.avatar_skins(slug,character_slug,name,tier,description,asset_path,display_order,is_active)
+select c.slug||'_base',c.slug,'Character artwork','base',
+ 'Compatibility-only character profile reference.','',0,false
+from public.avatar_characters c
+where c.slug in ('character_17','character_18','character_19')
+on conflict(slug) do update set is_active=false,asset_path='';
+
 -- RkBot is kept outside the numbered lootbox roster and remains achievement-only.
 update public.avatar_characters set display_order=99,is_default=false,unlock_xp_threshold=null,
  unlock_achievement_count=null,unlock_achievement_slug=null where slug='rkbot';
