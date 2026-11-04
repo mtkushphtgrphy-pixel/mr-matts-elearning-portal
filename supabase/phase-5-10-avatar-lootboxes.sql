@@ -122,8 +122,9 @@ create table if not exists public.student_lootbox_openings (
 );
 create index if not exists student_lootbox_openings_student_recent_idx
  on public.student_lootbox_openings(student_id,created_at desc);
-create unique index if not exists student_one_free_lootbox_per_student
- on public.student_lootbox_openings(student_id) where chest_slug='free';
+drop index if exists public.student_one_free_lootbox_per_student;
+create index if not exists student_free_lootbox_cooldown_idx
+ on public.student_lootbox_openings(student_id,created_at desc) where chest_slug='free';
 alter table public.student_lootbox_openings enable row level security;
 drop policy if exists student_read_own_lootbox_openings on public.student_lootbox_openings;
 create policy student_read_own_lootbox_openings on public.student_lootbox_openings
@@ -152,7 +153,7 @@ update public.student_xp_accounts set xp_balance=greatest(xp_balance,total_xp),u
 
 create or replace function public.get_my_lootbox_status()
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_uid uuid:=auth.uid(); v_balance bigint; v_total bigint; v_owned jsonb; v_free_claimed boolean;
+declare v_uid uuid:=auth.uid(); v_balance bigint; v_total bigint; v_owned jsonb; v_free_claimed boolean; v_next_free timestamptz;
 begin
  if v_uid is null then raise exception 'Authentication required'; end if;
  if not exists(select 1 from public.profiles where id=v_uid and role::text='student') then raise exception 'Student access required'; end if;
@@ -160,9 +161,11 @@ begin
  from public.student_xp_accounts where student_id=v_uid;
  select coalesce(jsonb_agg(variant_slug),'[]'::jsonb) into v_owned
  from public.student_unlocked_character_variants where student_id=v_uid;
- select exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free') into v_free_claimed;
+ select max(created_at)+interval '24 hours' into v_next_free from public.student_lootbox_openings where student_id=v_uid and chest_slug='free';
+ v_free_claimed:=v_next_free is not null and now()<v_next_free;
  return jsonb_build_object('xp_balance',coalesce(v_balance,0),'xp_total',coalesce(v_total,0),
-   'owned_variants',coalesce(v_owned,'[]'::jsonb),'free_claimed',coalesce(v_free_claimed,false));
+   'owned_variants',coalesce(v_owned,'[]'::jsonb),'free_claimed',coalesce(v_free_claimed,false),
+   'free_available_at',v_next_free);
 end; $$;
 revoke all on function public.get_my_lootbox_status() from public,anon;
 grant execute on function public.get_my_lootbox_status() to authenticated;
@@ -182,8 +185,8 @@ begin
  if not found then raise exception 'This chest is unavailable'; end if;
  insert into public.student_xp_accounts(student_id,total_xp,xp_balance) values(v_uid,0,0) on conflict(student_id) do nothing;
  select xp_balance into v_balance from public.student_xp_accounts where student_id=v_uid for update;
- if c.chest_slug='free' and exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free') then
-   raise exception 'Your free XP chest has already been claimed';
+ if c.chest_slug='free' and exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free' and created_at>now()-interval '24 hours') then
+   raise exception 'Your next free XP chest will be available 24 hours after your previous claim';
  end if;
  if v_balance<c.cost_xp then raise exception 'Not enough XP to open this chest'; end if;
  if c.cost_xp>0 then
