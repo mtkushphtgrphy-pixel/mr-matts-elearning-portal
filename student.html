@@ -6561,8 +6561,11 @@
         $("#classmates-grade-label").textContent="Grade "+Number(profile.grade);
         renderClassmates();
       } catch(error) {
-        console.error("Classmate directory could not load:",error);
-        if(host)host.innerHTML='<div class="classmates-empty"><strong>Class profiles are not available yet.</strong><br>Ask Mr. Matt to run the classmate-directory SQL migration in Supabase, then refresh this page.</div>';
+        const message=String(error?.message||error?.details||error||"Unknown database error");
+        const code=error?.code?String(error.code):"";
+        console.error("Classmate directory RPC failed:",{message,code,details:error?.details,hint:error?.hint,error});
+        if(host)host.innerHTML='<div class="classmates-empty"><strong>Class profiles could not be loaded.</strong><br><span style="display:block;margin:12px auto 6px;max-width:680px;color:inherit;opacity:.85">The database function is present, but the request failed. Please share this error with Mr. Matt:</span><code style="display:block;max-width:760px;margin:8px auto;padding:12px;border-radius:9px;background:rgba(255,255,255,.08);color:inherit;white-space:normal;overflow-wrap:anywhere;text-align:left">'+escapeHTML((code?code+": ":"")+message)+'</code><button type="button" class="btn-light" id="classmates-retry" style="margin-top:12px">Try again</button></div>';
+        $("#classmates-retry")?.addEventListener("click",()=>loadClassmates(true));
       } finally {classmatesLoading=false;}
     }
 
