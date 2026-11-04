@@ -72,7 +72,8 @@ create table if not exists public.avatar_lootbox_catalog (
  chest_slug text primary key,
  chest_name text not null,
  cost_xp integer not null check(cost_xp>0),
- bonus_xp_chance numeric(12,8) not null check(bonus_xp_chance between 0 and 100),
+ xp_only_pct numeric(12,8) not null check(xp_only_pct between 0 and 100),
+ xp_prize_weights jsonb not null default '{}'::jsonb,
  bronze_pct numeric(12,8) not null,
  silver_pct numeric(12,8) not null,
  gold_pct numeric(12,8) not null,
@@ -82,35 +83,47 @@ create table if not exists public.avatar_lootbox_catalog (
  mythical_pct numeric(12,8) not null,
  display_order integer not null,
  is_active boolean not null default true,
- check(round(bronze_pct+silver_pct+gold_pct+platinum_pct+diamond_pct+elite_pct+mythical_pct,6)=100)
+ constraint avatar_lootbox_catalog_outcomes_check
+ check(round(bronze_pct+silver_pct+gold_pct+platinum_pct+diamond_pct+elite_pct+mythical_pct+xp_only_pct,6)=100),
+ constraint avatar_lootbox_catalog_xp_weights_check
+ check(jsonb_typeof(xp_prize_weights)='object')
 );
 insert into public.avatar_lootbox_catalog
-(chest_slug,chest_name,cost_xp,bonus_xp_chance,bronze_pct,silver_pct,gold_pct,platinum_pct,diamond_pct,elite_pct,mythical_pct,display_order)
+(chest_slug,chest_name,cost_xp,xp_only_pct,xp_prize_weights,bronze_pct,silver_pct,gold_pct,platinum_pct,diamond_pct,elite_pct,mythical_pct,display_order)
 values
- ('basic','Basic Chest',2500,20,75,20,4.9,0.099,0.0009,0.000095,0.000005,1),
- ('gold','Gold Chest',7500,30,45,40,13,1.8,0.15,0.009,0.001,2),
- ('royal','Royal Chest',13000,40,25,40,27,6.5,1.3,0.18,0.02,3),
- ('legendary','Legendary Chest',22500,50,10,25,35,20,7,2.5,0.5,4),
- ('prestige','Prestige Chest',45000,65,2,8,20,30,22,13,5,5)
+ ('free','Free XP Chest',0,100,'{"50":35,"100":25,"250":15,"500":10,"750":6,"1000":4,"2500":2.5,"5000":1.5,"10000":0.8,"20000":0.2}'::jsonb,0,0,0,0,0,0,0,0),
+ ('basic','Basic Chest',2500,30,'{"50":30,"100":25,"250":18,"500":12,"750":7,"1000":4,"2500":2,"5000":1.2,"10000":0.7,"20000":0.1}'::jsonb,52.5,14,3.43,0.0693,0.00063,0.0000665,0.0000035,1),
+ ('gold','Gold Chest',7500,25,'{"50":20,"100":20,"250":18,"500":14,"750":9,"1000":7,"2500":5,"5000":3,"10000":2.5,"20000":1.5}'::jsonb,33.75,30,9.75,1.35,0.1125,0.00675,0.00075,2),
+ ('royal','Royal Chest',13000,20,'{"50":14,"100":15,"250":16,"500":14,"750":10,"1000":9,"2500":8,"5000":6,"10000":5,"20000":3}'::jsonb,20,32,21.6,5.2,1.04,0.144,0.016,3),
+ ('legendary','Legendary Chest',22500,15,'{"50":10,"100":11,"250":13,"500":13,"750":10,"1000":10,"2500":10,"5000":9,"10000":8,"20000":6}'::jsonb,8.5,21.25,29.75,17,5.95,2.125,0.425,4),
+ ('prestige','Prestige Chest',45000,10,'{"50":6,"100":8,"250":10,"500":11,"750":10,"1000":11,"2500":12,"5000":12,"10000":10,"20000":10}'::jsonb,1.8,7.2,18,27,19.8,11.7,4.5,5)
 on conflict(chest_slug) do update set chest_name=excluded.chest_name,cost_xp=excluded.cost_xp,
- bonus_xp_chance=excluded.bonus_xp_chance,bronze_pct=excluded.bronze_pct,silver_pct=excluded.silver_pct,
- gold_pct=excluded.gold_pct,platinum_pct=excluded.platinum_pct,diamond_pct=excluded.diamond_pct,
- elite_pct=excluded.elite_pct,mythical_pct=excluded.mythical_pct,display_order=excluded.display_order,is_active=true;
+ xp_only_pct=excluded.xp_only_pct,xp_prize_weights=excluded.xp_prize_weights,
+ bronze_pct=excluded.bronze_pct,silver_pct=excluded.silver_pct,gold_pct=excluded.gold_pct,
+ platinum_pct=excluded.platinum_pct,diamond_pct=excluded.diamond_pct,elite_pct=excluded.elite_pct,
+ mythical_pct=excluded.mythical_pct,display_order=excluded.display_order,is_active=true;
 
 create table if not exists public.student_lootbox_openings (
  id uuid primary key default gen_random_uuid(),
  student_id uuid not null references public.profiles(id) on delete cascade,
  chest_slug text not null references public.avatar_lootbox_catalog(chest_slug),
  chest_cost integer not null,
- rarity text not null check(rarity in ('bronze','silver','gold','platinum','diamond','elite','mythical')),
- variant_slug text not null references public.avatar_character_variants(slug),
+ rarity text check(rarity in ('bronze','silver','gold','platinum','diamond','elite','mythical')),
+ variant_slug text references public.avatar_character_variants(slug),
  duplicate boolean not null default false,
  duplicate_refund integer not null default 0,
  bonus_xp integer not null default 0,
+ xp_prize integer not null default 0,
+ constraint lootbox_opening_reward_shape_check
+ check((variant_slug is not null and rarity is not null and xp_prize=0)
+    or (variant_slug is null and rarity is null and xp_prize>0))
+,
  created_at timestamptz not null default now()
 );
 create index if not exists student_lootbox_openings_student_recent_idx
  on public.student_lootbox_openings(student_id,created_at desc);
+create unique index if not exists student_one_free_lootbox_per_student
+ on public.student_lootbox_openings(student_id) where chest_slug='free';
 alter table public.student_lootbox_openings enable row level security;
 drop policy if exists student_read_own_lootbox_openings on public.student_lootbox_openings;
 create policy student_read_own_lootbox_openings on public.student_lootbox_openings
@@ -139,7 +152,7 @@ update public.student_xp_accounts set xp_balance=greatest(xp_balance,total_xp),u
 
 create or replace function public.get_my_lootbox_status()
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_uid uuid:=auth.uid(); v_balance bigint; v_total bigint; v_owned jsonb;
+declare v_uid uuid:=auth.uid(); v_balance bigint; v_total bigint; v_owned jsonb; v_free_claimed boolean;
 begin
  if v_uid is null then raise exception 'Authentication required'; end if;
  if not exists(select 1 from public.profiles where id=v_uid and role::text='student') then raise exception 'Student access required'; end if;
@@ -147,7 +160,9 @@ begin
  from public.student_xp_accounts where student_id=v_uid;
  select coalesce(jsonb_agg(variant_slug),'[]'::jsonb) into v_owned
  from public.student_unlocked_character_variants where student_id=v_uid;
- return jsonb_build_object('xp_balance',coalesce(v_balance,0),'xp_total',coalesce(v_total,0),'owned_variants',coalesce(v_owned,'[]'::jsonb));
+ select exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free') into v_free_claimed;
+ return jsonb_build_object('xp_balance',coalesce(v_balance,0),'xp_total',coalesce(v_total,0),
+   'owned_variants',coalesce(v_owned,'[]'::jsonb),'free_claimed',coalesce(v_free_claimed,false));
 end; $$;
 revoke all on function public.get_my_lootbox_status() from public,anon;
 grant execute on function public.get_my_lootbox_status() to authenticated;
@@ -157,71 +172,91 @@ returns jsonb language plpgsql security definer set search_path=public,pg_temp a
 declare
  v_uid uuid:=auth.uid(); c public.avatar_lootbox_catalog%rowtype;
  v_roll numeric; v_sum numeric:=0; v_rarity text; v_variant public.avatar_character_variants%rowtype;
- v_duplicate boolean; v_refund integer; v_bonus integer:=0; v_balance bigint; v_total bigint;
+ v_duplicate boolean:=false; v_refund integer:=0; v_xp_prize integer:=0;
+ v_weight_sum numeric:=0; v_weight_roll numeric; v_weight record;
+ v_balance bigint; v_total bigint;
 begin
  if v_uid is null then raise exception 'Authentication required'; end if;
  if not exists(select 1 from public.profiles where id=v_uid and role::text='student') then raise exception 'Student access required'; end if;
  select * into c from public.avatar_lootbox_catalog where chest_slug=p_chest_slug and is_active=true;
  if not found then raise exception 'This chest is unavailable'; end if;
+ if c.chest_slug='free' and exists(select 1 from public.student_lootbox_openings where student_id=v_uid and chest_slug='free') then
+   raise exception 'Your free XP chest has already been claimed';
+ end if;
  insert into public.student_xp_accounts(student_id,total_xp,xp_balance) values(v_uid,0,0) on conflict(student_id) do nothing;
  select xp_balance into v_balance from public.student_xp_accounts where student_id=v_uid for update;
  if v_balance<c.cost_xp then raise exception 'Not enough XP to open this chest'; end if;
- update public.student_xp_accounts set xp_balance=xp_balance-c.cost_xp,updated_at=now() where student_id=v_uid;
+ if c.cost_xp>0 then
+   update public.student_xp_accounts set xp_balance=xp_balance-c.cost_xp,updated_at=now() where student_id=v_uid;
+ end if;
 
  v_roll:=random()*100;
- v_sum:=c.bronze_pct; v_rarity:='bronze';
- if v_roll>v_sum then v_sum:=v_sum+c.silver_pct; v_rarity:='silver'; end if;
- if v_roll>v_sum then v_sum:=v_sum+c.gold_pct; v_rarity:='gold'; end if;
- if v_roll>v_sum then v_sum:=v_sum+c.platinum_pct; v_rarity:='platinum'; end if;
- if v_roll>v_sum then v_sum:=v_sum+c.diamond_pct; v_rarity:='diamond'; end if;
- if v_roll>v_sum then v_sum:=v_sum+c.elite_pct; v_rarity:='elite'; end if;
- if v_roll>v_sum then v_rarity:='mythical'; end if;
-
- select v.* into v_variant
- from public.avatar_character_variants v
- join public.avatar_characters ch on ch.slug=v.character_slug
- where v.is_active=true and ch.is_active=true and ch.display_order between 2 and 19
-   and ch.slug<>'rkbot'
-   and case
-     when ch.display_order between 2 and 4 then 'bronze'
-     when ch.display_order between 5 and 8 then 'silver'
-     when ch.display_order between 9 and 12 then 'gold'
-     when ch.display_order between 13 and 15 then 'platinum'
-     when ch.display_order=16 then 'diamond'
-     when ch.display_order=17 then 'elite'
-     when ch.display_order between 18 and 19 then 'mythical'
-   end=v_rarity
- order by random() limit 1;
- if not found then raise exception 'No active avatar is configured for rarity %',v_rarity; end if;
-
- select exists(select 1 from public.student_unlocked_character_variants
-   where student_id=v_uid and variant_slug=v_variant.slug) into v_duplicate;
- v_refund:=case when v_duplicate then floor(c.cost_xp*0.60)::integer else 0 end;
- if not v_duplicate then
-   insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
-   values(v_uid,v_variant.slug,'lootbox') on conflict do nothing;
-   insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
-   values(v_uid,v_variant.character_slug,null) on conflict do nothing;
- end if;
-
- if random()*100<c.bonus_xp_chance then v_bonus:=floor(100+random()*9901)::integer; end if;
- if v_bonus>0 then
+ if v_roll<c.xp_only_pct then
+   v_weight_roll:=random()*100;
+   for v_weight in select key,value from jsonb_each_text(c.xp_prize_weights) order by key::integer loop
+     v_weight_sum:=v_weight_sum+v_weight.value::numeric;
+     if v_weight_roll<v_weight_sum then
+       v_xp_prize:=v_weight.key::integer;
+       exit;
+     end if;
+   end loop;
+   if v_xp_prize=0 then
+     select max(key::integer) into v_xp_prize from jsonb_object_keys(c.xp_prize_weights) as key;
+   end if;
    insert into public.student_xp_ledger(student_id,source_type,source_key,xp_awarded,details)
-   values(v_uid,'customization','lootbox-bonus:'||gen_random_uuid()::text,v_bonus,
-     jsonb_build_object('chest',c.chest_slug,'kind','lootbox_bonus'));
-   update public.student_xp_accounts set total_xp=total_xp+v_bonus,updated_at=now() where student_id=v_uid;
+   values(v_uid,'customization','lootbox-xp:'||gen_random_uuid()::text,v_xp_prize,
+     jsonb_build_object('chest',c.chest_slug,'kind','lootbox_xp_prize'));
+   update public.student_xp_accounts set total_xp=total_xp+v_xp_prize,updated_at=now() where student_id=v_uid;
+ else
+   v_roll:=((v_roll-c.xp_only_pct)/(100-c.xp_only_pct))*100;
+   v_sum:=c.bronze_pct; v_rarity:='bronze';
+   if v_roll>v_sum then v_sum:=v_sum+c.silver_pct; v_rarity:='silver'; end if;
+   if v_roll>v_sum then v_sum:=v_sum+c.gold_pct; v_rarity:='gold'; end if;
+   if v_roll>v_sum then v_sum:=v_sum+c.platinum_pct; v_rarity:='platinum'; end if;
+   if v_roll>v_sum then v_sum:=v_sum+c.diamond_pct; v_rarity:='diamond'; end if;
+   if v_roll>v_sum then v_sum:=v_sum+c.elite_pct; v_rarity:='elite'; end if;
+   if v_roll>v_sum then v_rarity:='mythical'; end if;
+
+   select v.* into v_variant
+   from public.avatar_character_variants v
+   join public.avatar_characters ch on ch.slug=v.character_slug
+   where v.is_active=true and ch.is_active=true and ch.display_order between 2 and 19
+     and ch.slug<>'rkbot'
+     and case
+       when ch.display_order between 2 and 4 then 'bronze'
+       when ch.display_order between 5 and 8 then 'silver'
+       when ch.display_order between 9 and 12 then 'gold'
+       when ch.display_order between 13 and 15 then 'platinum'
+       when ch.display_order=16 then 'diamond'
+       when ch.display_order=17 then 'elite'
+       when ch.display_order between 18 and 19 then 'mythical'
+     end=v_rarity
+   order by random() limit 1;
+   if not found then raise exception 'No active avatar is configured for rarity %',v_rarity; end if;
+
+   select exists(select 1 from public.student_unlocked_character_variants
+     where student_id=v_uid and variant_slug=v_variant.slug) into v_duplicate;
+   v_refund:=case when v_duplicate then floor(c.cost_xp*0.60)::integer else 0 end;
+   if not v_duplicate then
+     insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+     values(v_uid,v_variant.slug,'lootbox') on conflict do nothing;
+     insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
+     values(v_uid,v_variant.character_slug,null) on conflict do nothing;
+   end if;
  end if;
+
  update public.student_xp_accounts set xp_balance=xp_balance+v_refund,updated_at=now()
  where student_id=v_uid returning xp_balance,total_xp into v_balance,v_total;
 
- insert into public.student_lootbox_openings(student_id,chest_slug,chest_cost,rarity,variant_slug,duplicate,duplicate_refund,bonus_xp)
- values(v_uid,c.chest_slug,c.cost_xp,v_rarity,v_variant.slug,v_duplicate,v_refund,v_bonus);
+ insert into public.student_lootbox_openings(student_id,chest_slug,chest_cost,rarity,variant_slug,duplicate,duplicate_refund,bonus_xp,xp_prize)
+ values(v_uid,c.chest_slug,c.cost_xp,v_rarity,v_variant.slug,v_duplicate,v_refund,0,v_xp_prize);
 
  return jsonb_build_object(
   'chest_slug',c.chest_slug,'chest_name',c.chest_name,'chest_cost',c.cost_xp,
+  'reward_type',case when v_xp_prize>0 then 'xp' else 'avatar' end,
   'rarity',v_rarity,'variant_slug',v_variant.slug,'character_slug',v_variant.character_slug,
   'variant_name',v_variant.display_name,'asset_path',v_variant.asset_path,
-  'duplicate',v_duplicate,'duplicate_refund',v_refund,'bonus_xp',v_bonus,
+  'duplicate',v_duplicate,'duplicate_refund',v_refund,'bonus_xp',0,'xp_prize',v_xp_prize,
   'xp_balance',v_balance,'xp_total',v_total
  );
 end; $$;
