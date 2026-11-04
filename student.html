@@ -6370,7 +6370,7 @@
               <div class="classmates-stat"><span>XP balance</span><strong>${ownXp.toLocaleString()}</strong></div>
             </div>
             <div class="classmates-rankline">
-              <div class="classmates-rank-photo" aria-hidden="true">${rankIcon}</div>
+              <div class="classmates-rank-photo" aria-hidden="true">${ownArt}<span>${rankIcon}</span></div>
               <div><small>CLASS RANK · ${escapeHTML(classmateRank(ownXp))}</small><strong>#${ownRank} · ${rankLabel}</strong></div>
             </div>
           </div>
@@ -6383,7 +6383,7 @@
           </div>
           <div class="classmates-list">
             ${filtered.map(student=>{
-              const index=ordered.findIndex(x=>x.is_self===student.is_self && x.display_name===student.display_name);
+              const index=ordered.indexOf(student);
               const xp=Number(student.total_xp||0);
               const slug=student.selected_character_slug||"explorer";
               const variant=student.selected_variant_slug||null;
