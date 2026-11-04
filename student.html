@@ -2624,10 +2624,42 @@
     .lootbox-card .lootbox-price{color:#f4d58d;font-weight:900;font-size:13px}
     .lootbox-chest-art{width:112px;height:104px;display:grid;place-items:center;position:relative;border-radius:18px;background:radial-gradient(circle,#65758d 0,#34465f 55%,#26364d 100%);font-size:66px;filter:drop-shadow(0 12px 9px rgba(0,0,0,.35))}
     .lootbox-chest-art:after{content:"";position:absolute;inset:auto 15px 7px;height:8px;border-radius:50%;background:#080e19;filter:blur(5px);opacity:.7}
-    .lootbox-card[data-chest="gold"] .lootbox-chest-art{background:radial-gradient(circle,#9d8751,#3f3b35)}
-    .lootbox-card[data-chest="royal"] .lootbox-chest-art{background:radial-gradient(circle,#7865a0,#302a49)}
-    .lootbox-card[data-chest="legendary"] .lootbox-chest-art{background:radial-gradient(circle,#9a684f,#3b2b35)}
-    .lootbox-card[data-chest="prestige"] .lootbox-chest-art{background:radial-gradient(circle,#9a7a48,#353044);box-shadow:0 0 25px #d6b66a44}
+    
+    .lootbox-chest-art{width:128px;height:112px;display:block;position:relative;overflow:visible;filter:drop-shadow(0 13px 10px rgba(0,0,0,.38));background:none!important;border-radius:0!important}
+    .lootbox-chest-art span{position:absolute;display:block;box-sizing:border-box}
+    .lootbox-chest-art .chest-body{left:15%;right:15%;bottom:8%;height:49%;border:3px solid var(--chest-edge,#5b351d);border-radius:9px 9px 13px 13px;background:linear-gradient(90deg,var(--chest-dark,#75411e),var(--chest-main,#c17a36) 28%,var(--chest-light,#e7b45e) 52%,var(--chest-main,#c17a36) 75%,var(--chest-dark,#75411e));box-shadow:inset 0 -9px 0 rgba(0,0,0,.15),inset 0 5px 7px rgba(255,255,255,.2)}
+    .lootbox-chest-art .chest-lid{z-index:2;left:12%;right:12%;bottom:52%;height:28%;border:3px solid var(--chest-edge,#5b351d);border-radius:13px 13px 5px 5px;background:linear-gradient(90deg,var(--chest-dark,#75411e),var(--chest-light,#e7b45e) 48%,var(--chest-main,#c17a36));box-shadow:inset 0 5px 7px rgba(255,255,255,.25)}
+    .lootbox-chest-art .chest-band{z-index:3;left:45%;bottom:8%;width:10%;height:72%;border-left:2px solid var(--chest-edge,#5b351d);border-right:2px solid var(--chest-edge,#5b351d);background:linear-gradient(90deg,var(--chest-light,#e7b45e),var(--chest-main,#c17a36))}
+    .lootbox-chest-art .chest-lock{z-index:4;left:42%;bottom:31%;width:16%;height:20%;border:2px solid var(--chest-edge,#5b351d);border-radius:5px;background:linear-gradient(135deg,var(--chest-light,#e7b45e),var(--chest-main,#c17a36));box-shadow:0 2px 4px #0006}
+    .lootbox-chest-art .chest-lock:before{content:"";position:absolute;left:20%;top:-60%;width:55%;height:65%;border:3px solid var(--chest-light,#e7b45e);border-bottom:0;border-radius:9px 9px 0 0}
+    .lootbox-chest-art .chest-gem{z-index:5;left:46%;top:13%;width:9%;height:12%;transform:rotate(45deg);border:1px solid rgba(255,255,255,.75);background:linear-gradient(135deg,var(--gem-light,#fff1bd),var(--gem,#d9a747));box-shadow:0 0 9px var(--gem-glow,#e7bd5b)}
+    .lootbox-chest-art .chest-aura{z-index:-1;left:15%;top:0;width:70%;height:85%;border-radius:50%;background:radial-gradient(circle,var(--aura,rgba(222,177,90,.22)),transparent 70%);filter:blur(5px)}
+    .lootbox-card[data-chest="free"]{--chest-edge:#53616c;--chest-dark:#64727c;--chest-main:#aebbc4;--chest-light:#e2e9ee;--gem:#9fe7ff;--gem-light:#e7fbff;--gem-glow:#8edfff;--aura:rgba(142,223,255,.25)}
+    .lootbox-card[data-chest="basic"]{--chest-edge:#604022;--chest-dark:#75451f;--chest-main:#b97938;--chest-light:#e7b76a;--gem:#e9c26d;--gem-light:#fff0b8;--gem-glow:#e7bd5b}
+    .lootbox-card[data-chest="gold"]{--chest-edge:#715016;--chest-dark:#99701f;--chest-main:#d6a63a;--chest-light:#ffe49a;--gem:#fff0a3;--gem-light:#fffbe0;--gem-glow:#ffdc69;--aura:rgba(255,207,87,.3)}
+    .lootbox-card[data-chest="royal"]{--chest-edge:#39265f;--chest-dark:#4c347e;--chest-main:#8665c5;--chest-light:#cbb4ff;--gem:#e4d1ff;--gem-light:#fff;--gem-glow:#b99aff;--aura:rgba(176,132,255,.34)}
+    .lootbox-card[data-chest="legendary"]{--chest-edge:#753d20;--chest-dark:#a04d28;--chest-main:#dc7944;--chest-light:#ffc08a;--gem:#ffe2a0;--gem-light:#fff8df;--gem-glow:#ff9b5b;--aura:rgba(255,136,75,.38)}
+    .lootbox-card[data-chest="prestige"]{--chest-edge:#4c3b1a;--chest-dark:#94712e;--chest-main:#e0bc65;--chest-light:#fff0b0;--gem:#b7f6ff;--gem-light:#fff;--gem-glow:#8ceeff;--aura:rgba(255,220,120,.5)}
+    .lootbox-card[data-chest="prestige"] .chest-gem{width:13%;height:17%;left:43%;top:8%;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);transform:none}
+    .lootbox-card[data-chest="legendary"] .lootbox-chest-art:after{content:"✦  ✧  ✦";position:absolute;inset:-8px 0 auto;text-align:center;color:#ffdda0;font-size:15px;letter-spacing:10px}
+    .lootbox-card[data-chest="prestige"] .lootbox-chest-art:after{content:"✧  ✦  ✧";position:absolute;inset:-12px 0 auto;text-align:center;color:#fff0b0;font-size:18px;letter-spacing:10px;text-shadow:0 0 12px #fff}
+    .lootbox-opening-chest{width:210px;height:190px;display:block;position:relative;font-size:0;filter:drop-shadow(0 20px 20px #0009);animation:lootboxFloat 1.6s ease-in-out infinite}
+    .lootbox-opening-chest span{position:absolute;display:block;box-sizing:border-box}
+    .lootbox-opening-chest .chest-body{left:15%;right:15%;bottom:8%;height:49%;border:4px solid var(--chest-edge,#5b351d);border-radius:12px 12px 16px 16px;background:linear-gradient(90deg,var(--chest-dark,#75411e),var(--chest-main,#c17a36) 28%,var(--chest-light,#e7b45e) 52%,var(--chest-main,#c17a36) 75%,var(--chest-dark,#75411e))}
+    .lootbox-opening-chest .chest-lid{z-index:2;left:12%;right:12%;bottom:52%;height:28%;border:4px solid var(--chest-edge,#5b351d);border-radius:16px 16px 5px 5px;background:linear-gradient(90deg,var(--chest-dark,#75411e),var(--chest-light,#e7b45e) 48%,var(--chest-main,#c17a36))}
+    .lootbox-opening-chest .chest-band{z-index:3;left:45%;bottom:8%;width:10%;height:72%;background:var(--chest-light,#e7b45e)}
+    .lootbox-opening-chest .chest-lock{z-index:4;left:42%;bottom:31%;width:16%;height:20%;border:3px solid var(--chest-edge,#5b351d);border-radius:6px;background:var(--chest-light,#e7b45e)}
+    .lootbox-opening-chest .chest-lock:before{content:"";position:absolute;left:20%;top:-60%;width:55%;height:65%;border:4px solid var(--chest-light,#e7b45e);border-bottom:0;border-radius:10px 10px 0 0}
+    .lootbox-opening-chest .chest-gem{z-index:5;left:46%;top:13%;width:9%;height:12%;transform:rotate(45deg);background:var(--gem,#d9a747);box-shadow:0 0 16px var(--gem-glow,#e7bd5b)}
+    .lootbox-opening-chest.chest-free{--chest-edge:#53616c;--chest-dark:#64727c;--chest-main:#aebbc4;--chest-light:#e2e9ee;--gem:#9fe7ff;--gem-glow:#8edfff}
+    .lootbox-opening-chest.chest-gold{--chest-edge:#715016;--chest-dark:#99701f;--chest-main:#d6a63a;--chest-light:#ffe49a;--gem:#fff0a3;--gem-glow:#ffdc69}
+    .lootbox-opening-chest.chest-royal{--chest-edge:#39265f;--chest-dark:#4c347e;--chest-main:#8665c5;--chest-light:#cbb4ff;--gem:#e4d1ff;--gem-glow:#b99aff}
+    .lootbox-opening-chest.chest-legendary{--chest-edge:#753d20;--chest-dark:#a04d28;--chest-main:#dc7944;--chest-light:#ffc08a;--gem:#ffe2a0;--gem-glow:#ff9b5b}
+    .lootbox-opening-chest.chest-prestige{--chest-edge:#4c3b1a;--chest-dark:#94712e;--chest-main:#e0bc65;--chest-light:#fff0b0;--gem:#b7f6ff;--gem-glow:#8ceeff}
+    .lootbox-xp-prize-art{font-size:64px;color:#f5d58e;text-shadow:0 0 25px #f5d58e88}
+    .lootbox-reward-caption,.lootbox-odds-intro,.lootbox-odds-note{color:#b4c0d1;font-size:10px;line-height:1.55}
+    .lootbox-odds-divider td{padding-top:13px!important;color:#f5d58e!important;font-weight:900;letter-spacing:.04em}
+    .lootbox-odds-table small{display:block;color:#91a0b5;font-size:9px}
     .lootbox-card-actions{display:flex;gap:7px;width:100%;margin-top:13px}
     .lootbox-card-actions button{flex:1;min-width:0;padding:9px 7px;border:1px solid #61718b;border-radius:10px;background:#2c3d56;color:#fff;font:800 10px inherit;cursor:pointer}
     .lootbox-card-actions .lootbox-open-button{background:linear-gradient(135deg,#f0d28b,#b68b49);border-color:#e5c77f;color:#1c2636}
@@ -2639,7 +2671,7 @@
     .lootbox-odds-table td:last-child{text-align:right;color:#f5d58e;font-weight:800;font-variant-numeric:tabular-nums}
     .lootbox-opening{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:20px;background:rgba(5,10,20,.88);backdrop-filter:blur(9px)}
     .lootbox-opening-stage{position:relative;width:min(390px,90vw);height:390px;display:grid;place-items:center;perspective:1100px}
-    .lootbox-opening-chest{font-size:145px;filter:drop-shadow(0 20px 20px #0009);animation:lootboxFloat 1.6s ease-in-out infinite}
+    
     .lootbox-opening.is-shaking .lootbox-opening-chest{animation:lootboxShake .12s linear infinite}
     .lootbox-reveal-card{position:absolute;width:230px;height:315px;opacity:0;transform:translateY(90px) rotateY(180deg) scale(.7);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .35s}
     .lootbox-opening.is-revealed .lootbox-opening-chest{opacity:0;transform:scale(.3);transition:opacity .3s,transform .4s}
@@ -3891,7 +3923,7 @@
         <section id="customize-lootbox-view" class="lootbox-page customize-subview" data-customize-view="lootbox" hidden>
           <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
           <div class="lootbox-heading">
-            <div><p class="eyebrow">THE COLLECTION VAULT</p><h2>Avatar Lootboxes</h2><p>Every chest contains one individual avatar variant. Duplicate pulls return 60% of the chest price to your spendable XP balance.</p></div>
+            <div><p class="eyebrow">THE COLLECTION VAULT</p><h2>Avatar &amp; XP Lootboxes</h2><p>Paid chests can reveal an individual avatar or an XP prize. Claim your one-time free XP chest to get started. Duplicate avatars return 60% of the chest price.</p></div>
             <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong id="lootbox-xp-balance">0</strong></div><div><small>XP TOTAL</small><strong id="lootbox-xp-total">0</strong></div></div>
           </div>
           <div class="lootbox-grid" id="lootbox-grid">
@@ -3899,7 +3931,7 @@
           </div>
           <div class="lootbox-info-panel" id="lootbox-info-panel" hidden></div>
           <div class="lootbox-opening" id="lootbox-opening" hidden aria-live="polite">
-            <div class="lootbox-opening-stage"><div class="lootbox-opening-chest" id="lootbox-opening-chest">🎁</div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
+            <div class="lootbox-opening-stage"><div class="lootbox-opening-chest chest-basic" id="lootbox-opening-chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
             <p class="lootbox-opening-status" id="lootbox-opening-status">The chest is opening…</p>
             <button type="button" class="btn btn-primary" id="lootbox-opening-close" hidden>Continue</button>
           </div>
@@ -5817,60 +5849,91 @@
       }
     }
 
+    const XP_PRIZE_WEIGHTS={
+      free:{'50':35,'100':25,'250':15,'500':10,'750':6,'1000':4,'2500':2.5,'5000':1.5,'10000':0.8,'20000':0.2},
+      basic:{'50':30,'100':25,'250':18,'500':12,'750':7,'1000':4,'2500':2,'5000':1.2,'10000':0.7,'20000':0.1},
+      gold:{'50':20,'100':20,'250':18,'500':14,'750':9,'1000':7,'2500':5,'5000':3,'10000':2.5,'20000':1.5},
+      royal:{'50':14,'100':15,'250':16,'500':14,'750':10,'1000':9,'2500':8,'5000':6,'10000':5,'20000':3},
+      legendary:{'50':10,'100':11,'250':13,'500':13,'750':10,'1000':10,'2500':10,'5000':9,'10000':8,'20000':6},
+      prestige:{'50':6,'100':8,'250':10,'500':11,'750':10,'1000':11,'2500':12,'5000':12,'10000':10,'20000':10}
+    };
     const LOOTBOXES=[
-      {slug:'basic',name:'Basic Chest',cost:2500,bonus:20,icon:'🧰',odds:{Bronze:'75%',Silver:'20%',Gold:'4.9%',Platinum:'0.099%',Diamond:'0.0009%',Elite:'0.000095%',Mythical:'0.000005%'}},
-      {slug:'gold',name:'Gold Chest',cost:7500,bonus:30,icon:'🟨',odds:{Bronze:'45%',Silver:'40%',Gold:'13%',Platinum:'1.8%',Diamond:'0.15%',Elite:'0.009%',Mythical:'0.001%'}},
-      {slug:'royal',name:'Royal Chest',cost:13000,bonus:40,icon:'👑',odds:{Bronze:'25%',Silver:'40%',Gold:'27%',Platinum:'6.5%',Diamond:'1.3%',Elite:'0.18%',Mythical:'0.02%'}},
-      {slug:'legendary',name:'Legendary Chest',cost:22500,bonus:50,icon:'🏆',odds:{Bronze:'10%',Silver:'25%',Gold:'35%',Platinum:'20%',Diamond:'7%',Elite:'2.5%',Mythical:'0.5%'}},
-      {slug:'prestige',name:'Prestige Chest',cost:45000,bonus:65,icon:'💎',odds:{Bronze:'2%',Silver:'8%',Gold:'20%',Platinum:'30%',Diamond:'22%',Elite:'13%',Mythical:'5%'}}
+      {slug:'free',name:'Free XP Chest',cost:0,xpOnly:100,free:true,icon:'✦',avatarOdds:{}},
+      {slug:'basic',name:'Basic Chest',cost:2500,xpOnly:30,icon:'',avatarScale:0.70,avatarOdds:{Bronze:75,Silver:20,Gold:4.9,Platinum:.099,Diamond:.0009,Elite:.000095,Mythical:.000005}},
+      {slug:'gold',name:'Gold Chest',cost:7500,xpOnly:25,icon:'',avatarScale:0.75,avatarOdds:{Bronze:45,Silver:40,Gold:13,Platinum:1.8,Diamond:.15,Elite:.009,Mythical:.001}},
+      {slug:'royal',name:'Royal Chest',cost:13000,xpOnly:20,icon:'',avatarScale:0.80,avatarOdds:{Bronze:25,Silver:40,Gold:27,Platinum:6.5,Diamond:1.3,Elite:.18,Mythical:.02}},
+      {slug:'legendary',name:'Legendary Chest',cost:22500,xpOnly:15,icon:'',avatarScale:0.85,avatarOdds:{Bronze:10,Silver:25,Gold:35,Platinum:20,Diamond:7,Elite:2.5,Mythical:.5}},
+      {slug:'prestige',name:'Prestige Chest',cost:45000,xpOnly:10,icon:'',avatarScale:0.90,avatarOdds:{Bronze:2,Silver:8,Gold:20,Platinum:30,Diamond:22,Elite:13,Mythical:5}}
     ];
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
       $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
-      document.querySelectorAll('[data-open-chest]').forEach(button=>button.disabled=Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0));
+      document.querySelectorAll('[data-open-chest]').forEach(button=>{
+        const freeClaimed=button.dataset.chest==='free'&&!!lootboxStatus.free_claimed;
+        button.disabled=freeClaimed||Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0);
+        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Claimed';
+      });
     }
     async function loadLootboxStatus(){
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
       if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
-      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[]};
+      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],free_claimed:false};
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
       renderCharacterSelect();
     }
     function renderLootboxes(){
-      $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>'<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art">'+chest.icon+'</div><h3>'+chest.name+'</h3><div class="lootbox-price">'+chest.cost.toLocaleString()+' XP</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(Number(lootboxStatus.xp_balance||0)<chest.cost?'disabled':'')+'>Open</button></div></article>').join('');
+      $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
+        const disabled=(chest.free&&lootboxStatus.free_claimed)||Number(lootboxStatus.xp_balance||0)<chest.cost;
+        const label=chest.free?(lootboxStatus.free_claimed?'Claimed':'Free · once'):(chest.cost.toLocaleString()+' XP');
+        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Claimed':chest.free?'Claim free':'Open')+'</button></div></article>';
+      }).join('');
+    }
+    function formatLootboxPct(value){
+      if(value===0)return '0%';
+      if(value<0.0001)return value.toFixed(8).replace(/0+$/,'').replace(/\.$/,'')+'%';
+      if(value<0.01)return value.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')+'%';
+      if(value<1)return value.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'%';
+      return value.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'%';
     }
     function showLootboxOdds(slug){
       const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest)return;
       const panel=$('#lootbox-info-panel');panel.hidden=false;
-      panel.innerHTML='<h3>'+chest.name+' · Probability</h3><table class="lootbox-odds-table">'+Object.entries(chest.odds).map(([name,pct])=>'<tr><td>'+name+' avatar</td><td>'+pct+'</td></tr>').join('')+'<tr><td>Bonus XP (100–10,000)</td><td>'+chest.bonus+'%</td></tr><tr><td>Duplicate refund</td><td>60% of chest cost</td></tr></table><p style="color:#b4c0d1;font-size:10px;margin:10px 0 0">One avatar is awarded on every opening. Bonus XP is an independent chance and may be awarded alongside the avatar. Male and female variants are separate collectibles. RkBot is not in any chest.</p>';
+      const weights=XP_PRIZE_WEIGHTS[slug]||{};
+      const xpRows=Object.entries(weights).map(([amount,pct])=>'<tr><td>+'+Number(amount).toLocaleString()+' XP prize <small>(if XP-only)</small></td><td>'+pct+'%</td></tr>').join('');
+      const avatarRows=Object.entries(chest.avatarOdds).map(([name,pct])=>'<tr><td>'+name+' avatar</td><td>'+formatLootboxPct(pct*chest.avatarScale)+'</td></tr>').join('');
+      panel.innerHTML='<h3>'+chest.name+' · Probability</h3><p class="lootbox-odds-intro">'+(chest.free?'This chest awards XP only. Each student can claim it once.':'There is a '+chest.xpOnly+'% chance of an XP-only reward and a '+(100-chest.xpOnly)+'% chance of an avatar.')+'</p><table class="lootbox-odds-table"><tr><td><strong>XP-only outcome</strong></td><td><strong>'+chest.xpOnly+'%</strong></td></tr>'+avatarRows+'<tr class="lootbox-odds-divider"><td colspan="2">XP prize distribution (conditional on XP-only outcome)</td></tr>'+xpRows+(chest.free?'':'<tr><td>Duplicate avatar refund</td><td>60% of chest cost</td></tr>')+'</table><p class="lootbox-odds-note">XP prizes range from 50 to 20,000 XP. The XP prize percentages are conditional on receiving an XP-only outcome. Male and female variants are separate collectibles. RkBot is not included in any chest.</p>';
       panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     }
     async function openLootbox(slug){
       const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest)return;
+      if(chest.free&&lootboxStatus.free_claimed){showToast('Your free XP chest has already been claimed.');return;}
       if(Number(lootboxStatus.xp_balance||0)<chest.cost){showToast('Not enough spendable XP for this chest.');return;}
-      const overlay=$('#lootbox-opening'),stage=overlay.querySelector('.lootbox-opening-stage'),card=$('#lootbox-reveal-card');
+      const overlay=$('#lootbox-opening');
       overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed');
-      $('#lootbox-opening-chest').textContent=chest.icon;
+      $('#lootbox-opening-chest').className='lootbox-opening-chest chest-'+chest.slug;
+      $('#lootbox-opening-chest').innerHTML='<span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span>';
       $('#lootbox-opening-status').textContent='The '+chest.name+' is unlocking…';
       $('#lootbox-opening-close').hidden=true;
       $('#lootbox-reveal-inner').innerHTML='';
       overlay.classList.add('is-shaking');
       const {data,error}=await supabase.rpc('open_my_lootbox',{p_chest_slug:slug});
       if(error){overlay.hidden=true;showToast(error.message||'Could not open this chest.');await loadLootboxStatus();renderLootboxes();return;}
-      await loadLootboxStatus();
-      renderLootboxes();
-      await loadAchievements();
-      await loadXpSummary();
+      await loadLootboxStatus();renderLootboxes();await loadAchievements();await loadXpSummary();
       window.setTimeout(()=>{
         overlay.classList.remove('is-shaking');
-        const rarity=String(data.rarity||'bronze').toUpperCase();
-        const image=data.asset_path?('/'+String(data.asset_path).replace(/^\//,'')):'';
-        const rewardName=data.variant_name||data.variant_slug;
-        const extra=data.duplicate?'<strong>Duplicate · +'+Number(data.duplicate_refund||0).toLocaleString()+' XP refund</strong>':'<strong>New avatar collected!</strong>';
-        const bonus=Number(data.bonus_xp||0)>0?'<strong>+'+Number(data.bonus_xp).toLocaleString()+' bonus XP</strong>':'';
-        $('#lootbox-reveal-inner').innerHTML='<small>'+rarity+' rarity</small>'+(image?'<img src="'+image+'" alt="'+rewardName.replace(/["<>]/g,'')+'">':'<div style="font-size:90px">✨</div>')+'<strong>'+rewardName+'</strong>'+extra+bonus;
-        $('#lootbox-opening-status').textContent='You opened a '+chest.name+'!';
+        let rewardMarkup='';
+        if(data.reward_type==='xp'){
+          rewardMarkup='<small>XP REWARD</small><div class="lootbox-xp-prize-art">✦</div><strong>+'+Number(data.xp_prize||0).toLocaleString()+' XP</strong><span class="lootbox-reward-caption">Added to your XP balance</span>';
+        }else{
+          const rarity=String(data.rarity||'bronze').toUpperCase();
+          const image=data.asset_path?('/'+String(data.asset_path).replace(/^\//,'')):'';
+          const rewardName=data.variant_name||data.variant_slug;
+          const extra=data.duplicate?'<strong>Duplicate · +'+Number(data.duplicate_refund||0).toLocaleString()+' XP refund</strong>':'<strong>New avatar collected!</strong>';
+          rewardMarkup='<small>'+rarity+' RARITY</small>'+(image?'<img src="'+image+'" alt="'+String(rewardName).replace(/["<>]/g,'')+'">':'<div style="font-size:90px">✨</div>')+'<strong>'+rewardName+'</strong>'+extra;
+        }
+        $('#lootbox-reveal-inner').innerHTML=rewardMarkup;
+        $('#lootbox-opening-status').textContent=data.reward_type==='xp'?'You received an XP prize!':'You opened a '+chest.name+'!';
         overlay.classList.add('is-revealed');
         $('#lootbox-opening-close').hidden=false;
       },900);
