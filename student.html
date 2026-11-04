@@ -152,6 +152,53 @@
       .quiz-study-layout { padding:7px; gap:7px; }
     }
 
+
+    /* CLASSMATE DIRECTORY — game-character data dashboard */
+    .classmates-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+    .classmates-heading h1{font:800 clamp(24px,3vw,34px) "Plus Jakarta Sans",sans-serif;letter-spacing:-1.2px;margin:0;color:var(--text)}
+    .classmates-heading p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+    .classmates-grade-pill{padding:9px 14px;border-radius:30px;background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:800;white-space:nowrap}
+    .classmates-hero{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);min-height:380px;overflow:hidden;border-radius:24px;background:#101510;color:#f3f4ed;box-shadow:0 18px 45px rgba(10,20,14,.16);position:relative;margin-bottom:18px}
+    .classmates-hero-copy{padding:30px 28px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;background:linear-gradient(110deg,#111811 0%,#182019 78%,rgba(24,32,25,.78) 100%)}
+    .classmates-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#a8b69d;font-weight:800;margin-bottom:13px}
+    .classmates-hero-name{font:800 clamp(25px,3vw,38px) "Plus Jakarta Sans",sans-serif;line-height:1.08;letter-spacing:-1.3px;margin:0 0 7px;color:#f4f5ed}
+    .classmates-hero-sub{font-size:11px;color:#b3bdb0;margin:0 0 24px}
+    .classmates-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .classmates-stat{border:1px solid rgba(220,230,210,.14);background:rgba(255,255,255,.045);border-radius:14px;padding:13px}
+    .classmates-stat span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#aab6a4;font-weight:800;margin-bottom:7px}
+    .classmates-stat strong{display:block;font:800 21px "Plus Jakarta Sans",sans-serif;color:#f4f5ed;font-variant-numeric:tabular-nums}
+    .classmates-rankline{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid rgba(220,230,210,.14)}
+    .classmates-rank-photo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#d7c38b,#876d3c);display:grid;place-items:center;font-size:22px;flex:0 0 42px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+    .classmates-rankline small{display:block;color:#aab6a4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+    .classmates-rankline strong{display:block;color:#f4f5ed;font-size:14px;margin-top:3px}
+    .classmates-hero-art{position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 55% 40%,#536348 0%,#29382c 38%,#18231b 72%,#111811 100%)}
+    .classmates-hero-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid rgba(225,235,205,.17);border-radius:50%;top:7%;left:11%;box-shadow:0 0 0 22px rgba(225,235,205,.025),0 0 0 48px rgba(225,235,205,.02)}
+    .classmates-hero-art:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(10,15,11,.75),transparent);pointer-events:none}
+    .classmates-hero-art .classmate-portrait{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:1;padding:16px 10px 0}
+    .classmates-hero-art .classmate-portrait svg,.classmates-hero-art .classmate-portrait img{width:min(100%,430px);height:95%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 16px 22px rgba(0,0,0,.35))}
+    .classmates-hero-art .character-render-image{max-width:100%;max-height:100%;object-fit:contain}
+    .classmates-board{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+    .classmates-board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
+    .classmates-board-head h2{font:800 17px "Plus Jakarta Sans",sans-serif;margin:0;color:var(--text)}
+    .classmates-board-head p{margin:5px 0 0;color:var(--muted);font-size:10px}
+    .classmates-search{width:min(240px,48%);height:39px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface-soft);color:var(--text);outline:none;font-size:11px}
+    .classmates-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .classmate-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft);min-width:0}
+    .classmate-card.is-self{border-color:var(--primary);background:var(--primary-light)}
+    .classmate-card-avatar{width:58px;height:66px;display:grid;place-items:end center;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#e6eadf,#cbd6c5)}
+    .classmate-card-avatar svg,.classmate-card-avatar img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+    .classmate-card-copy{min-width:0}
+    .classmate-card-copy strong{display:block;color:var(--text);font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .classmate-card-copy small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+    .classmate-card-xp{text-align:right;white-space:nowrap}
+    .classmate-card-xp strong{display:block;color:var(--primary);font:800 13px "Plus Jakarta Sans",sans-serif}
+    .classmate-card-xp small{display:block;color:var(--muted);font-size:8px;margin-top:3px}
+    .classmate-position{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:8px;background:var(--surface);color:var(--text);font-size:9px;font-weight:900;margin-bottom:5px}
+    .classmates-empty{grid-column:1/-1;padding:30px 16px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px;line-height:1.6}
+    .classmates-loading{grid-column:1/-1;padding:25px;text-align:center;color:var(--muted);font-size:11px}
+    @media(max-width:900px){.classmates-hero{min-height:330px}.classmates-list{grid-template-columns:1fr}}
+    @media(max-width:620px){.classmates-heading{align-items:flex-start;flex-direction:column}.classmates-hero{grid-template-columns:1fr;grid-template-rows:auto 260px}.classmates-hero-art{grid-row:1;grid-column:1;min-height:260px}.classmates-hero-copy{grid-row:2;padding:23px}.classmates-board{padding:15px}.classmates-board-head{align-items:flex-start;flex-direction:column}.classmates-search{width:100%}.classmates-list{grid-template-columns:1fr}}
+
     * {
       box-sizing: border-box;
     }
@@ -3095,6 +3142,7 @@
         <button class="nav-button" data-page="progress" data-tooltip="My progress" aria-label="My progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">My progress</span></button>
         <button class="nav-button" data-page="revision" data-tooltip="My revision" aria-label="My revision"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-text">My revision</span></button>
         <button class="nav-button" data-page="achievements" data-tooltip="Achievement" aria-label="Achievement"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
+        <button class="nav-button" data-page="classmates" data-tooltip="Classmates" aria-label="Classmates"><span class="nav-icon" aria-hidden="true">♟</span><span class="nav-text">Classmates</span></button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">♢</span><span class="nav-text">Announcements</span></button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Resource library</span></button>
         <button class="nav-button" data-page="flashcards" data-tooltip="Flashcards" aria-label="Flashcards"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Flashcards</span></button>
@@ -3658,6 +3706,16 @@
           </div>
           <div class="flashcards-study-meta"><span id="flashcards-stat-summary">Session progress · 0% reviewed</span></div>
         </section>
+      </section>
+
+
+      <!-- CLASSMATES / GRADE-RESTRICTED STUDENT DIRECTORY -->
+      <section id="page-classmates" class="page-view">
+        <div class="classmates-heading">
+          <div><p class="eyebrow">YOUR CLASS COMMUNITY</p><h1>Classmates</h1><p>Meet the heroes in your grade, see their progress and discover who's climbing the ranks.</p></div>
+          <span class="classmates-grade-pill" id="classmates-grade-label">Grade —</span>
+        </div>
+        <div id="classmates-content"><div class="classmates-loading">Loading your class profiles…</div></div>
       </section>
 
       <!-- STUDENT PALETTE CUSTOMIZATION -->
@@ -4451,7 +4509,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "announcements", "library", "flashcards", "customize"];
+      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -4472,6 +4530,7 @@
         progress: "My progress",
         revision: "My revision",
         achievements: "Achievement",
+        classmates: "Classmates",
         announcements: "Announcements",
         library: "Resource library",
         flashcards: "Flashcards",
@@ -4481,6 +4540,7 @@
       $("#breadcrumb-course").textContent = labels[page];
       closeStudentMobileNav();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "classmates") loadClassmates();
       // Avatar art is now previewed directly in the animated carousel.
     }
 
@@ -6275,6 +6335,88 @@
     let flashcardKnown = new Set();
     let flashcardMissed = new Set();
     let flashcardXpWarningShown = false;
+
+
+    // CLASSMATES — the server returns only the signed-in student's own grade.
+    let classmatesCache = [];
+    let classmatesLoaded = false;
+    let classmatesLoading = false;
+    function classmateRank(totalXp) {
+      return getXpRank(totalXp).name;
+    }
+    function renderClassmates() {
+      const host=$("#classmates-content");
+      if(!host)return;
+      const query=($("#classmate-search")?.value||"").trim().toLowerCase();
+      const ordered=[...classmatesCache].sort((a,b)=>Number(b.total_xp||0)-Number(a.total_xp||0)||String(a.display_name||"").localeCompare(String(b.display_name||"")));
+      const ownIndex=ordered.findIndex(x=>x.id===currentUser.id);
+      const own=ownIndex>=0?ordered[ownIndex]:null;
+      const ownXp=Number(own?.total_xp||xpSummary?.total_xp||0);
+      const ownSlug=own?.selected_character_slug||selectedAvatar?.selected_character_slug||"explorer";
+      const ownVariant=own?.selected_variant_slug||selectedAvatar?.selected_variant_slug||null;
+      const ownArt=characterArt(ownSlug,ownVariant,null,null);
+      const ownRank=ownIndex>=0?ownIndex+1:"—";
+      const rankIcon=ownIndex===0?"🥇":ownIndex===1?"🥈":ownIndex===2?"🥉":"🏅";
+      const rankLabel=ownIndex===0?"Top of the class":ownIndex===1?"Second place":ownIndex===2?"Third place":ownIndex>=0?"Class ranking":"Not ranked yet";
+      const filtered=ordered.filter(student=>!query||String(student.display_name||"").toLowerCase().includes(query));
+      host.innerHTML=`
+        <section class="classmates-hero" aria-label="Your student profile">
+          <div class="classmates-hero-copy">
+            <div class="classmates-kicker">PLAYER PROFILE · GRADE ${Number(profile.grade)}</div>
+            <h2 class="classmates-hero-name">${escapeHTML(own?.display_name||profile.display_name||profile.username||"Your profile")}</h2>
+            <p class="classmates-hero-sub">Your learning journey, represented by your chosen character.</p>
+            <div class="classmates-stats">
+              <div class="classmates-stat"><span>Total XP</span><strong>${ownXp.toLocaleString()}</strong></div>
+              <div class="classmates-stat"><span>XP balance</span><strong>${ownXp.toLocaleString()}</strong></div>
+            </div>
+            <div class="classmates-rankline">
+              <div class="classmates-rank-photo" aria-hidden="true">${rankIcon}</div>
+              <div><small>CLASS RANK · ${escapeHTML(classmateRank(ownXp))}</small><strong>#${ownRank} · ${rankLabel}</strong></div>
+            </div>
+          </div>
+          <div class="classmates-hero-art"><div class="classmate-portrait">${ownArt}</div></div>
+        </section>
+        <section class="classmates-board">
+          <div class="classmates-board-head">
+            <div><h2>Players in your grade</h2><p>${ordered.length} student${ordered.length===1?"":"s"} · Grade ${Number(profile.grade)} only · Sorted by total XP</p></div>
+            <input id="classmate-search" class="classmates-search" type="search" placeholder="Search classmates…" value="${escapeHTML(query)}" aria-label="Search classmates">
+          </div>
+          <div class="classmates-list">
+            ${filtered.map(student=>{
+              const index=ordered.findIndex(x=>x.id===student.id);
+              const xp=Number(student.total_xp||0);
+              const slug=student.selected_character_slug||"explorer";
+              const variant=student.selected_variant_slug||null;
+              const art=characterArt(slug,variant,null,null);
+              const badge=index===0?"🥇":index===1?"🥈":index===2?"🥉":"#"+(index+1);
+              return '<article class="classmate-card'+(student.id===currentUser.id?' is-self':'')+'"><div class="classmate-card-avatar">'+art+'</div><div class="classmate-card-copy"><strong>'+escapeHTML(student.display_name||"Student")+(student.id===currentUser.id?' · You':'')+'</strong><small>'+escapeHTML(classmateRank(xp))+' rank · Grade '+Number(student.grade)+'</small></div><div class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></div></article>';
+            }).join("")||'<div class="classmates-empty">No classmates match that name.</div>'}
+          </div>
+        </section>`;
+      const search=$("#classmate-search");
+      search?.addEventListener("input",()=>{const start=search.selectionStart;renderClassmates();const next=$("#classmate-search");next?.focus();next?.setSelectionRange(start,start);});
+      host.querySelectorAll(".classmates-hero-art img,.classmates-hero-art .character-render-image,.classmate-card-avatar img,.classmate-card-avatar .character-render-image").forEach(img=>{
+        img.addEventListener("error",()=>{img.style.display="none";},{once:true});
+      });
+    }
+    async function loadClassmates(force=false) {
+      if(classmatesLoading)return;
+      if(classmatesLoaded&&!force){renderClassmates();return;}
+      classmatesLoading=true;
+      const host=$("#classmates-content");
+      if(host)host.innerHTML='<div class="classmates-loading">Loading your class profiles…</div>';
+      try {
+        const {data,error}=await supabase.rpc("get_grade_classmate_profiles");
+        if(error)throw error;
+        classmatesCache=(data||[]).filter(student=>Number(student.grade)===Number(profile.grade));
+        classmatesLoaded=true;
+        $("#classmates-grade-label").textContent="Grade "+Number(profile.grade);
+        renderClassmates();
+      } catch(error) {
+        console.error("Classmate directory could not load:",error);
+        if(host)host.innerHTML='<div class="classmates-empty"><strong>Class profiles are not available yet.</strong><br>Ask Mr. Matt to run the classmate-directory SQL migration in Supabase, then refresh this page.</div>';
+      } finally {classmatesLoading=false;}
+    }
 
     let xpSummary = { total_xp: 0, recent_awards: [] };
     let xpSummaryWarningShown = false;
