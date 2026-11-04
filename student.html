@@ -6494,7 +6494,7 @@
       const viewedArt=characterArt(viewedSlug,viewedVariant,viewedGender,viewedAssetPath);
       const rankName=classmateRank(viewedXp),rankSlug=classmateRankSlug(viewedXp);
       const rankAsset="assets/frames/"+rankSlug+".jpg";
-      const rankIconJpg="assets/frames/"+rankSlug+"_icon.jpg";
+      const rankLogoPng="assets/frames/"+rankSlug+"_logo.png";
       const rankProgress=classmateRankProgress(viewedXp);
       const displayName=viewed?.display_name||(viewed?.is_self?(profile.display_name||profile.username):"Student")||"Student";
       const position=viewedIndex>=0?viewedIndex+1:"—";
@@ -6519,7 +6519,7 @@
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
               </div>
               <div class="player-profile-rankcard">
-                <img class="player-rank-icon" data-rank-icon src="${rankIconJpg}" alt="${escapeHTML(rankName)} rank icon">
+                <img class="player-rank-icon" data-rank-icon src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
                 <div><small>CURRENT RANK TIER</small><strong>${escapeHTML(rankName)}</strong><span>${rankProgress.next?"Next: "+escapeHTML(rankProgress.next.name):"Highest rank achieved"}</span></div>
               </div>
               <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
@@ -6549,7 +6549,7 @@
         renderClassmates();
       });
       host.querySelectorAll("[data-rank-art]").forEach(removeRankImageBackground);
-      host.querySelectorAll("[data-rank-icon]").forEach(img=>img.addEventListener("error",()=>{if(!img.dataset.pngTried){img.dataset.pngTried="true";img.src="assets/frames/"+rankSlug+"_icon.png";}else{img.hidden=true;}},{once:false}));
+      host.querySelectorAll("[data-rank-icon]").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;},{once:true}));
       attachAvatarSpriteFallbacks(host);
       host.querySelectorAll(".player-avatar-art img,.player-avatar-art .character-render-image").forEach(img=>{
         img.addEventListener("error",()=>{img.style.display="none";},{once:true});
