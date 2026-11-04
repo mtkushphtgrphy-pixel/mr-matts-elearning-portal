@@ -3310,6 +3310,7 @@
                 <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">♢</span><span class="nav-text">Announcements</span></button>
         <button class="nav-button" data-page="library" data-tooltip="Resource library" aria-label="Resource library"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Resource library</span></button>
         <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">Customize</span></button>
+        <button class="nav-button" data-page="shop" data-tooltip="Shop" aria-label="Shop"><span class="nav-icon" aria-hidden="true">🛒</span><span class="nav-text">Shop</span></button>
         <button class="nav-button" data-page="classmates" data-tooltip="Classmates" aria-label="Classmates"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-text">Classmates</span></button>
                       </nav>
 
@@ -3918,12 +3919,11 @@
               <div class="avatar-showcase-stage" id="avatar-showcase-stage"><div class="avatar-showcase-art" id="avatar-showcase-art"><span>Select a character to preview.</span></div></div>
               <div class="character-preview-footer"><div id="avatar-unlock-note" class="character-unlock-note">Available from the beginning.</div><button type="button" class="btn btn-primary" id="avatar-equip-button">Equip</button></div>
             </section>
-          </div>
-        </section>
-        <section id="customize-lootbox-view" class="lootbox-page customize-subview" data-customize-view="lootbox" hidden>
-          <button type="button" class="customize-back-button" data-customize-home>← Back to Customize</button>
+
+      <!-- AVATAR & XP LOOTBOX SHOP -->
+        <section id="page-shop" class="page-view lootbox-page">
           <div class="lootbox-heading">
-            <div><p class="eyebrow">THE COLLECTION VAULT</p><h2>Avatar &amp; XP Lootboxes</h2><p>Paid chests can reveal an individual avatar or an XP prize. Claim your one-time free XP chest to get started. Duplicate avatars return 60% of the chest price.</p></div>
+            <div><p class="eyebrow">THE COLLECTION VAULT</p><h1>Shop</h1><p>Open a free XP chest every 24 hours or spend XP to collect character variants.</p></div>
             <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong id="lootbox-xp-balance">0</strong></div><div><small>XP TOTAL</small><strong id="lootbox-xp-total">0</strong></div></div>
           </div>
           <div class="lootbox-grid" id="lootbox-grid">
@@ -3934,6 +3934,9 @@
             <div class="lootbox-opening-stage"><div class="lootbox-opening-chest chest-basic" id="lootbox-opening-chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
             <p class="lootbox-opening-status" id="lootbox-opening-status">The chest is opening…</p>
             <button type="button" class="btn btn-primary" id="lootbox-opening-close" hidden>Continue</button>
+          </div>
+        </section>
+
           </div>
         </section>
         <section id="customize-ui-view" class="panel customize-panel customize-subview" data-customize-view="ui" hidden>
@@ -4690,7 +4693,7 @@
     }
 
     function setPage(page) {
-      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize"];
+      const validPages = ["dashboard", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -4715,13 +4718,15 @@
         announcements: "Announcements",
         library: "Resource library",
         flashcards: "Flashcards",
-        customize: "Customize"
+        customize: "Customize",
+        shop: "Shop"
       };
 
       $("#breadcrumb-course").textContent = labels[page];
       closeStudentMobileNav();
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "classmates") loadClassmates();
+      if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
       // Avatar art is now previewed directly in the animated carousel.
     }
 
@@ -5871,7 +5876,7 @@
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const freeClaimed=button.dataset.chest==='free'&&!!lootboxStatus.free_claimed;
         button.disabled=freeClaimed||Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0);
-        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Claimed';
+        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Available in 24h';
       });
     }
     async function loadLootboxStatus(){
@@ -5903,12 +5908,12 @@
       const weights=XP_PRIZE_WEIGHTS[slug]||{};
       const xpRows=Object.entries(weights).map(([amount,pct])=>'<tr><td>+'+Number(amount).toLocaleString()+' XP prize <small>(if XP-only)</small></td><td>'+pct+'%</td></tr>').join('');
       const avatarRows=Object.entries(chest.avatarOdds).map(([name,pct])=>'<tr><td>'+name+' avatar</td><td>'+formatLootboxPct(pct*chest.avatarScale)+'</td></tr>').join('');
-      panel.innerHTML='<h3>'+chest.name+' · Probability</h3><p class="lootbox-odds-intro">'+(chest.free?'This chest awards XP only. Each student can claim it once.':'There is a '+chest.xpOnly+'% chance of an XP-only reward and a '+(100-chest.xpOnly)+'% chance of an avatar.')+'</p><table class="lootbox-odds-table"><tr><td><strong>XP-only outcome</strong></td><td><strong>'+chest.xpOnly+'%</strong></td></tr>'+avatarRows+'<tr class="lootbox-odds-divider"><td colspan="2">XP prize distribution (conditional on XP-only outcome)</td></tr>'+xpRows+(chest.free?'':'<tr><td>Duplicate avatar refund</td><td>60% of chest cost</td></tr>')+'</table><p class="lootbox-odds-note">XP prizes range from 50 to 20,000 XP. The XP prize percentages are conditional on receiving an XP-only outcome. Male and female variants are separate collectibles. RkBot is not included in any chest.</p>';
+      panel.innerHTML='<h3>'+chest.name+' · Probability</h3><p class="lootbox-odds-intro">'+(chest.free?'This chest awards XP only. It becomes available again 24 hours after each claim.':'There is a '+chest.xpOnly+'% chance of an XP-only reward and a '+(100-chest.xpOnly)+'% chance of an avatar.')+'</p><table class="lootbox-odds-table"><tr><td><strong>XP-only outcome</strong></td><td><strong>'+chest.xpOnly+'%</strong></td></tr>'+avatarRows+'<tr class="lootbox-odds-divider"><td colspan="2">XP prize distribution (conditional on XP-only outcome)</td></tr>'+xpRows+(chest.free?'':'<tr><td>Duplicate avatar refund</td><td>60% of chest cost</td></tr>')+'</table><p class="lootbox-odds-note">XP prizes range from 50 to 20,000 XP. The XP prize percentages are conditional on receiving an XP-only outcome. Male and female variants are separate collectibles. RkBot is not included in any chest.</p>';
       panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     }
     async function openLootbox(slug){
       const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest)return;
-      if(chest.free&&lootboxStatus.free_claimed){showToast('Your free XP chest has already been claimed.');return;}
+      if(chest.free&&lootboxStatus.free_claimed){showToast('Your next free XP chest will be available after the 24-hour cooldown.');return;}
       if(Number(lootboxStatus.xp_balance||0)<chest.cost){showToast('Not enough spendable XP for this chest.');return;}
       const overlay=$('#lootbox-opening');
       overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed');
@@ -5946,7 +5951,6 @@
         previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
         renderCharacterSelect();
       }
-      if(view==='lootbox'){renderLootboxes();loadLootboxStatus();}
     }
     function returnCustomizeHome(){
       document.querySelectorAll('[data-customize-view]').forEach(section=>section.hidden=true);
