@@ -198,6 +198,37 @@
     .player-progress-item{margin:0 0 23px}.player-progress-item>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:9px;color:#b9c2bb}.player-progress-item b{color:#d8f0df;font-size:9px}.player-progress-bar{height:6px;background:#343b36}
     .player-profile-summary{display:flex;gap:11px;margin-top:34px;padding:14px 12px;border:1px solid #343b36;border-radius:11px;background:rgba(255,255,255,.03)}.summary-symbol{color:#a2e2ba;font-size:19px}.player-profile-summary small{font-size:8px;letter-spacing:.13em;color:#94a297;font-weight:800}.player-profile-summary strong{display:block;margin:5px 0;color:#e5eee7;font-size:11px}.player-profile-summary p{margin:0;color:#8e9b91;font-size:9px;line-height:1.5}
     .player-profile-footer{display:flex;align-items:center;gap:7px;margin-top:27px;color:#748077;font-size:8px;letter-spacing:.1em;font-weight:800}.player-status-dot{width:6px;height:6px;border-radius:50%;background:#7bd69e;box-shadow:0 0 8px #7bd69e}
+
+    /* Keep profile panels and their labels inside their own columns. */
+    .player-profile-grid,.player-profile-grid *{box-sizing:border-box}
+    .player-profile-left,.player-profile-right{min-width:0;max-width:100%}
+    .player-profile-quickstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .player-quickstat>div,.player-profile-rankcard>div,.player-profile-summary>div{min-width:0;flex:1}
+    .player-quickstat small,.player-profile-rankcard small,.player-profile-rankcard span,
+    .player-profile-progress-caption,.player-profile-summary strong,.player-profile-summary p{
+      overflow-wrap:anywhere;word-break:normal;line-height:1.45
+    }
+    .player-quickstat strong{font-size:clamp(12px,1.15vw,16px);overflow-wrap:anywhere}
+    .player-profile-rankcard{min-width:0;gap:10px}
+    .player-profile-rankcard strong{font-size:clamp(15px,1.35vw,18px);overflow-wrap:anywhere}
+    .player-profile-statline{align-items:flex-start;flex-wrap:wrap;letter-spacing:.06em}
+    .player-profile-statline>span,.player-profile-statline>strong{min-width:0;overflow-wrap:anywhere}
+    .player-progress-heading,.player-progress-item>div:first-child{min-width:0;flex-wrap:wrap}
+    .player-progress-heading>span,.player-progress-heading>small,
+    .player-progress-item>div:first-child>span,.player-progress-item b{overflow-wrap:anywhere}
+    .player-profile-summary{min-width:0;align-items:flex-start}
+    .player-profile-footer{min-width:0;flex-wrap:wrap;line-height:1.5;overflow-wrap:anywhere}
+    .player-profile-avatar-stage{min-width:0}
+    @media(max-width:1250px){
+      .player-profile-grid{grid-template-columns:minmax(0,1fr) minmax(300px,1.25fr) minmax(0,1fr);gap:clamp(12px,1.4vw,20px)}
+      .player-profile-quickstats{grid-template-columns:minmax(0,1fr)}
+      .player-profile-right{transform:none}
+    }
+    @media(max-width:700px){
+      .player-profile-quickstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .player-profile-name{font-size:clamp(20px,6vw,29px)}
+      .player-profile-footer{font-size:8px}
+    }
     .classmates-loading,.classmates-empty{padding:30px;text-align:center;color:#c6d1c8;font-size:12px}
     @media(max-width:1050px){.player-profile-grid{grid-template-columns:minmax(180px,.85fr) minmax(260px,1.15fr);}.player-profile-avatar-stage{grid-column:2;grid-row:1/3;min-height:500px;height:min(68vh,680px)}.player-profile-right{grid-column:1;grid-row:2}.player-profile-left{grid-column:1;grid-row:1}.player-avatar-art{width:112%;margin-left:-6%}}
     @media(max-width:700px){.player-profile-right{transform:none}#page-classmates{min-height:calc(100dvh - 12px)}.player-profile-shell{padding:14px 13px 25px;min-height:calc(100dvh - 12px)}.player-profile-top{align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}.player-profile-brand{font-size:8px}.player-profile-selector{order:3;width:100%;justify-content:space-between}.player-profile-selector select{flex:1;min-width:0;max-width:none}.player-grade-chip{margin-left:auto}.player-profile-grid{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:10px 0}.player-profile-avatar-stage{order:1;height:390px;min-height:330px}.player-profile-left{order:2}.player-profile-right{order:3}.player-profile-name{font-size:29px}.player-profile-quickstats{max-width:440px}.player-progress-heading{margin-bottom:17px}.player-profile-summary{margin-top:18px}.player-profile-footer{margin-top:17px}}
@@ -6530,7 +6561,6 @@
               <div class="player-avatar-orbit orbit-one"></div><div class="player-avatar-orbit orbit-two"></div>
               <div class="player-avatar-glow"></div>
               <div class="player-avatar-art">${viewedArt}</div>
-              <div class="player-avatar-caption"><small>PLAYER AVATAR</small><strong>${escapeHTML(displayName)}</strong></div>
             </section>
             <section class="player-profile-right">
               <div class="player-progress-heading"><span>PLAYER PROGRESS</span><small>GRADE ${Number(profile.grade)}</small></div>
