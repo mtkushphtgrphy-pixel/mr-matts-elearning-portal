@@ -170,7 +170,19 @@
     .classmates-rankline{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid rgba(220,230,210,.14)}
     .classmates-rank-photo{width:42px;height:42px;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(145deg,#d7c38b,#876d3c);display:grid;place-items:center;font-size:22px;flex:0 0 42px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
     .classmates-rank-photo svg,.classmates-rank-photo img{width:100%;height:100%;object-fit:cover}.classmates-rank-photo span{position:absolute;right:-2px;bottom:-2px;background:#182019;border-radius:50%;font-size:11px;width:19px;height:19px;display:grid;place-items:center;border:1px solid #d7c38b}.classmates-rankline small{display:block;color:#aab6a4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
-    .classmates-rankline strong{display:block;color:#f4f5ed;font-size:14px;margin-top:3px}
+    .classmates-rankline strong{display:block;color:#f4f5ed;font-size:14px;margin-top:3px} 
+    .rank-name-frame{display:inline-block;max-width:100%;width:fit-content;padding:7px 12px;border:2px solid var(--rank-accent,#a8b69d);border-radius:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.16);background-color:rgba(255,255,255,.045);background-image:var(--rank-frame-image);background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+    .rank-basic{--rank-accent:#a8b69d}.rank-bronze{--rank-accent:#b87945}.rank-silver{--rank-accent:#b9c4d0}.rank-gold{--rank-accent:#d9b34e}.rank-platinum{--rank-accent:#9bc8c7}.rank-diamond{--rank-accent:#78c9e8}.rank-elite{--rank-accent:#a88be8}.rank-mythical{--rank-accent:#d18ad5}
+    .classmates-rank-photo.rank-tier-photo{background:rgba(255,255,255,.08);border:1px solid var(--rank-accent,#a8b69d);padding:4px}
+    .classmates-rank-photo.rank-tier-photo img{width:100%;height:100%;object-fit:contain}
+    .classmates-rank-photo.rank-tier-photo span{position:static;width:100%;height:100%;border:0;border-radius:8px;background:transparent;color:#f4f5ed;font-size:8px;font-weight:900;text-align:center;line-height:1.1;place-items:center}
+    .classmates-back-self{align-self:flex-start;margin-top:17px;padding:9px 12px;border:1px solid rgba(220,230,210,.25);border-radius:10px;background:rgba(255,255,255,.07);color:#f4f5ed;font-size:10px;font-weight:800}
+    .classmates-back-self:hover{background:rgba(255,255,255,.14)}
+    .classmate-card{width:100%;text-align:left;color:inherit;cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+    .classmate-card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow)}
+    .classmate-card.is-selected{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent)}
+    .classmate-card-copy .rank-name-frame{font-size:11px;padding:4px 7px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
     .classmates-hero-art{position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 55% 40%,#536348 0%,#29382c 38%,#18231b 72%,#111811 100%)}
     .classmates-hero-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid rgba(225,235,205,.17);border-radius:50%;top:7%;left:11%;box-shadow:0 0 0 22px rgba(225,235,205,.025),0 0 0 48px rgba(225,235,205,.02)}
     .classmates-hero-art:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(10,15,11,.75),transparent);pointer-events:none}
@@ -6389,8 +6401,12 @@
     let classmatesCache = [];
     let classmatesLoaded = false;
     let classmatesLoading = false;
+    let selectedClassmate = null;
     function classmateRank(totalXp) {
       return getXpRank(totalXp).name;
+    }
+    function classmateRankSlug(totalXp) {
+      return classmateRank(totalXp).toLowerCase().replace(/[^a-z0-9]+/g,"-");
     }
     function renderClassmates() {
       const host=$("#classmates-content");
@@ -6403,26 +6419,37 @@
       const ownSlug=own?.selected_character_slug||selectedAvatar?.selected_character_slug||"explorer";
       const ownVariant=own?.selected_variant_slug||selectedAvatar?.selected_variant_slug||null;
       const ownArt=characterArt(ownSlug,ownVariant,null,null);
-      const ownRank=ownIndex>=0?ownIndex+1:"—";
-      const rankIcon=ownIndex===0?"🥇":ownIndex===1?"🥈":ownIndex===2?"🥉":"🏅";
-      const rankLabel=ownIndex===0?"Top of the class":ownIndex===1?"Second place":ownIndex===2?"Third place":ownIndex>=0?"Class ranking":"Not ranked yet";
+      const viewed=selectedClassmate&&ordered.includes(selectedClassmate)?selectedClassmate:own;
+      selectedClassmate=viewed;
+      const viewedIndex=viewed?ordered.indexOf(viewed):-1;
+      const viewedXp=Number(viewed?.total_xp||(viewed?.is_self?xpSummary?.total_xp:0)||0);
+      const viewedSlug=viewed?.selected_character_slug||(viewed?.is_self?selectedAvatar?.selected_character_slug:null)||"explorer";
+      const viewedVariant=viewed?.selected_variant_slug||(viewed?.is_self?selectedAvatar?.selected_variant_slug:null)||null;
+      const viewedArt=characterArt(viewedSlug,viewedVariant,null,null);
+      const rankName=classmateRank(viewedXp);
+      const rankSlug=classmateRankSlug(viewedXp);
+      const rankAsset="assets/frames/"+rankSlug+".png";
+      const rankIcon=viewedIndex===0?"🥇":viewedIndex===1?"🥈":viewedIndex===2?"🥉":"🏅";
+      const rankLabel=viewedIndex===0?"Top of the class":viewedIndex===1?"Second place":viewedIndex===2?"Third place":viewedIndex>=0?"Class ranking":"Not ranked yet";
+      const displayName=viewed?.display_name||(viewed?.is_self?(profile.display_name||profile.username):"Student")||"Student";
       const filtered=ordered.filter(student=>!query||String(student.display_name||"").toLowerCase().includes(query));
       host.innerHTML=`
-        <section class="classmates-hero" aria-label="Your student profile">
+        <section class="classmates-hero" aria-label="Student profile">
           <div class="classmates-hero-copy">
-            <div class="classmates-kicker">PLAYER PROFILE · GRADE ${Number(profile.grade)}</div>
-            <h2 class="classmates-hero-name">${escapeHTML(own?.display_name||profile.display_name||profile.username||"Your profile")}</h2>
-            <p class="classmates-hero-sub">Your learning journey, represented by your chosen character.</p>
+            <div class="classmates-kicker">${viewed?.is_self?"YOUR PROFILE":"CLASSMATE PROFILE"} · GRADE ${Number(viewed?.grade||profile.grade)}</div>
+            <h2 class="classmates-hero-name rank-name-frame rank-${rankSlug}" style="--rank-frame-image:url('${rankAsset}')">${escapeHTML(displayName)}</h2>
+            <p class="classmates-hero-sub">${viewed?.is_self?"Your learning journey, represented by your chosen character.":"Classmate profile · View their character, rank and learning points."}</p>
             <div class="classmates-stats">
-              <div class="classmates-stat"><span>Total XP</span><strong>${ownXp.toLocaleString()}</strong></div>
-              <div class="classmates-stat"><span>XP balance</span><strong>${ownXp.toLocaleString()}</strong></div>
+              <div class="classmates-stat"><span>Total XP</span><strong>${viewedXp.toLocaleString()}</strong></div>
+              <div class="classmates-stat"><span>XP balance</span><strong>${viewedXp.toLocaleString()}</strong></div>
             </div>
             <div class="classmates-rankline">
-              <div class="classmates-rank-photo" aria-hidden="true">${ownArt}<span>${rankIcon}</span></div>
-              <div><small>CLASS RANK · ${escapeHTML(classmateRank(ownXp))}</small><strong>#${ownRank} · ${rankLabel}</strong></div>
+              <div class="classmates-rank-photo rank-tier-photo" aria-label="${escapeHTML(rankName)} rank"><img src="${rankAsset}" alt="${escapeHTML(rankName)} rank tier" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${escapeHTML(rankName)}</span></div>
+              <div><small>RANK TIER · ${escapeHTML(rankName)}</small><strong>#${viewedIndex>=0?viewedIndex+1:"—"} · ${rankLabel}</strong></div>
             </div>
+            ${viewed?.is_self?"":'<button type="button" class="classmates-back-self" data-classmate-self>← Back to my profile</button>'}
           </div>
-          <div class="classmates-hero-art"><div class="classmate-portrait">${ownArt}</div></div>
+          <div class="classmates-hero-art"><div class="classmate-portrait">${viewedArt}</div></div>
         </section>
         <section class="classmates-board">
           <div class="classmates-board-head">
@@ -6437,12 +6464,19 @@
               const variant=student.selected_variant_slug||null;
               const art=characterArt(slug,variant,null,null);
               const badge=index===0?"🥇":index===1?"🥈":index===2?"🥉":"#"+(index+1);
-              return '<article class="classmate-card'+(student.is_self?' is-self':'')+'"><div class="classmate-card-avatar">'+art+'</div><div class="classmate-card-copy"><strong>'+escapeHTML(student.display_name||"Student")+(student.is_self?' · You':'')+'</strong><small>'+escapeHTML(classmateRank(xp))+' rank · Grade '+Number(student.grade)+'</small></div><div class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></div></article>';
+              const tier=classmateRank(xp);
+              const tierSlug=classmateRankSlug(xp);
+              return '<button type="button" class="classmate-card'+(student===viewed?' is-selected':'')+(student.is_self?' is-self':'')+'" data-classmate-index="'+index+'" aria-pressed="'+(student===viewed?'true':'false')+'"><span class="classmate-card-avatar">'+art+'</span><span class="classmate-card-copy"><strong class="rank-name-frame rank-'+tierSlug+'" style="--rank-frame-image:url(\'assets/frames/'+tierSlug+'.png\')">'+escapeHTML(student.display_name||"Student")+(student.is_self?' · You':'')+'</strong><small>'+escapeHTML(tier)+' rank · Grade '+Number(student.grade)+'</small></span><span class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></span></button>';
             }).join("")||'<div class="classmates-empty">No classmates match that name.</div>'}
           </div>
         </section>`;
       const search=$("#classmate-search");
       search?.addEventListener("input",()=>{const start=search.selectionStart;renderClassmates();const next=$("#classmate-search");next?.focus();next?.setSelectionRange(start,start);});
+      host.querySelectorAll("[data-classmate-index]").forEach(button=>button.addEventListener("click",()=>{
+        selectedClassmate=ordered[Number(button.dataset.classmateIndex)]||own;
+        renderClassmates();
+      }));
+      host.querySelector("[data-classmate-self]")?.addEventListener("click",()=>{selectedClassmate=own;renderClassmates();});
       host.querySelectorAll(".classmates-hero-art img,.classmates-hero-art .character-render-image,.classmate-card-avatar img,.classmate-card-avatar .character-render-image").forEach(img=>{
         img.addEventListener("error",()=>{img.style.display="none";},{once:true});
       });
