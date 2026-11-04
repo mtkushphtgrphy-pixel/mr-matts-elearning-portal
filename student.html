@@ -173,8 +173,6 @@
     .player-profile-eyebrow,.player-progress-heading>span{font-size:9px;letter-spacing:.2em;font-weight:900;color:#a1d9b6}
     .player-profile-name{position:relative;display:flex;align-items:center;justify-content:center;max-width:100%;width:100%;min-width:0;box-sizing:border-box;margin:12px 0 22px;padding:clamp(12px,1.4vw,20px) clamp(14px,1.6vw,24px);border:0;border-radius:8px;background:transparent;font-size:clamp(18px,1.9vw,29px);line-height:1.12;letter-spacing:-.035em;color:#fff;isolation:isolate;overflow:visible;white-space:normal;text-align:center}
     .player-profile-name>span{position:relative;z-index:1;display:block;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:normal;text-align:center;text-shadow:0 2px 5px rgba(0,0,0,.8)}
-    .rank-name-frame{--rank-accent:#a8b69d}.rank-basic{--rank-accent:#a8b69d}.rank-bronze{--rank-accent:#b87945}.rank-silver{--rank-accent:#b9c4d0}.rank-gold{--rank-accent:#d9b34e}.rank-platinum{--rank-accent:#9bc8c7}.rank-diamond{--rank-accent:#78c9e8}.rank-elite{--rank-accent:#a88be8}.rank-mythical{--rank-accent:#d18ad5}
-    .rank-frame-art{position:absolute;inset:-3%;width:106%;height:106%;object-fit:fill;z-index:0;pointer-events:none}
     .player-profile-quickstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
     .player-quickstat{display:flex;align-items:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid #333a35;border-radius:10px;background:rgba(255,255,255,.035)}
     .quickstat-icon{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;border-radius:8px;background:rgba(121,220,172,.12);color:#9be2bb;font-size:16px}.quickstat-icon.trophy{background:rgba(226,174,83,.12);font-size:14px}
@@ -6544,7 +6542,7 @@
           <div class="player-profile-grid">
             <section class="player-profile-left">
               <p class="player-profile-eyebrow">${viewed?.is_self?"YOUR PLAYER CARD":"CLASSMATE PLAYER CARD"}</p>
-              <h1 class="player-profile-name rank-name-frame rank-${rankSlug}"><span>${escapeHTML(displayName)}</span><img class="rank-frame-art" data-rank-art src="${rankAsset}" alt="" aria-hidden="true"></h1>
+              <h1 class="player-profile-name"><span>${escapeHTML(displayName)}</span></h1>
               <div class="player-profile-quickstats">
                 <div class="player-quickstat"><span class="quickstat-icon">✦</span><div><small>XP ON ACCOUNT</small><strong>${viewedXp.toLocaleString()} <em>XP</em></strong></div></div>
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
