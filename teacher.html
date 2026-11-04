@@ -1238,6 +1238,8 @@
                 <option value="10" selected>10 questions</option>
                 <option value="15">15 questions</option>
                 <option value="20">20 questions</option>
+                <option value="25">25 questions</option>
+                <option value="30">30 questions</option>
               </select>
             </div>
             <div class="form-group full">
@@ -1434,7 +1436,7 @@
 
       <div class="section-heading">
         <div><h2>Questions</h2><p>Add multiple-choice, true/false or short-answer questions.</p></div>
-        <button class="btn btn-light btn-small" type="button" id="addQuestionBtn"><i class="fa-solid fa-plus"></i> Add Question</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="tag" id="questionLimitCount">0 / 30 questions</span><button class="btn btn-light btn-small" type="button" id="addQuestionBtn"><i class="fa-solid fa-plus"></i> Add Question</button></div>
       </div>
 
       <div class="ai-review-note hidden" id="aiReviewNote">
@@ -1548,6 +1550,7 @@
   const SIGNED_URL_SECONDS = 3600;
 
   const ALLOWED_GRADES = ["9", "11"];
+  const MAX_QUIZ_QUESTIONS = 30;
 
   const ALLOWED_EXTENSIONS = [
     "mp4", "ppt", "pptx", "html", "htm", "pdf",
@@ -2609,6 +2612,9 @@
       if (!Array.isArray(result.questions) || !result.questions.length) {
         throw new Error("The AI did not return any usable questions.");
       }
+      if (result.questions.length > MAX_QUIZ_QUESTIONS) {
+        throw new Error("The AI returned more than 30 questions. Please generate the quiz again with a maximum of 30 questions.");
+      }
 
       setAiStatus("Questions generated. Saving the original PDF privately...");
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -2800,11 +2806,19 @@
   $("createQuizBtn").addEventListener("click", () => openQuizEditor());
   $("addQuestionBtn").addEventListener("click", () => addQuestionEditor());
 
+  function updateQuestionLimit() {
+    const count = $("questionEditors").children.length;
+    $("questionLimitCount").textContent = `${count} / ${MAX_QUIZ_QUESTIONS} questions`;
+    $("addQuestionBtn").disabled = count >= MAX_QUIZ_QUESTIONS;
+    $("addQuestionBtn").title = count >= MAX_QUIZ_QUESTIONS ? "A quiz can contain a maximum of 30 questions." : "Add another question";
+  }
+
   function openQuizEditor(quiz = null) {
     $("quizForm").reset();
     $("editingQuizId").value = quiz?.id || "";
     $("quizModalTitle").textContent = quiz ? "Edit Quiz" : "Create Quiz";
     $("questionEditors").innerHTML = "";
+    updateQuestionLimit();
     $("aiReviewNote").classList.add("hidden");
     questionCounter = 0;
 
@@ -2865,6 +2879,11 @@
   }
 
   function addQuestionEditor(question = {}) {
+    if ($("questionEditors").children.length >= MAX_QUIZ_QUESTIONS) {
+      toast("A quiz can contain a maximum of 30 questions.", "error");
+      updateQuestionLimit();
+      return;
+    }
     const id = ++questionCounter;
     const type = question.question_type || "mcq";
     const options = Array.isArray(question.options) ? question.options : ["", "", "", ""];
@@ -2921,9 +2940,11 @@
     wrapper.querySelector(".remove-question").addEventListener("click", () => {
       wrapper.remove();
       renumberQuestions();
+      updateQuestionLimit();
     });
 
     updateQuestionType(wrapper, question);
+    updateQuestionLimit();
   }
 
   function updateQuestionType(wrapper, question = {}) {
@@ -2984,6 +3005,7 @@
     const editors = [...$("questionEditors").children];
 
     if (!editors.length) throw new Error("Please add at least one question.");
+    if (editors.length > MAX_QUIZ_QUESTIONS) throw new Error("A quiz can contain a maximum of 30 questions.");
 
     return editors.map((wrapper, index) => {
       const prompt = wrapper.querySelector(".question-prompt").value.trim();
