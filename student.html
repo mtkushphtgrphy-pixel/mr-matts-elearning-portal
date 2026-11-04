@@ -158,7 +158,7 @@
     .classmates-heading h1{font:800 clamp(24px,3vw,34px) "Plus Jakarta Sans",sans-serif;letter-spacing:-1.2px;margin:0;color:var(--text)}
     .classmates-heading p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
     .classmates-grade-pill{padding:9px 14px;border-radius:30px;background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:800;white-space:nowrap}
-    .classmates-hero{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);min-height:380px;overflow:hidden;border-radius:24px;background:#101510;color:#f3f4ed;box-shadow:0 18px 45px rgba(10,20,14,.16);position:relative;margin-bottom:18px}
+    .classmates-hero{display:grid;grid-template-columns:minmax(220px,.5fr) minmax(0,1fr);min-height:380px;overflow:hidden;border-radius:24px;background:#101510;color:#f3f4ed;box-shadow:0 18px 45px rgba(10,20,14,.16);position:relative;margin-bottom:18px}
     .classmates-hero-copy{padding:30px 28px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;background:linear-gradient(110deg,#111811 0%,#182019 78%,rgba(24,32,25,.78) 100%)}
     .classmates-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#a8b69d;font-weight:800;margin-bottom:13px}
     .classmates-hero-name{font:800 clamp(25px,3vw,38px) "Plus Jakarta Sans",sans-serif;line-height:1.08;letter-spacing:-1.3px;margin:0 0 7px;color:#f4f5ed}
@@ -168,8 +168,8 @@
     .classmates-stat span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#aab6a4;font-weight:800;margin-bottom:7px}
     .classmates-stat strong{display:block;font:800 21px "Plus Jakarta Sans",sans-serif;color:#f4f5ed;font-variant-numeric:tabular-nums}
     .classmates-rankline{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid rgba(220,230,210,.14)}
-    .classmates-rank-photo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#d7c38b,#876d3c);display:grid;place-items:center;font-size:22px;flex:0 0 42px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
-    .classmates-rankline small{display:block;color:#aab6a4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+    .classmates-rank-photo{width:42px;height:42px;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(145deg,#d7c38b,#876d3c);display:grid;place-items:center;font-size:22px;flex:0 0 42px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+    .classmates-rank-photo svg,.classmates-rank-photo img{width:100%;height:100%;object-fit:cover}.classmates-rank-photo span{position:absolute;right:-2px;bottom:-2px;background:#182019;border-radius:50%;font-size:11px;width:19px;height:19px;display:grid;place-items:center;border:1px solid #d7c38b}.classmates-rankline small{display:block;color:#aab6a4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
     .classmates-rankline strong{display:block;color:#f4f5ed;font-size:14px;margin-top:3px}
     .classmates-hero-art{position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 55% 40%,#536348 0%,#29382c 38%,#18231b 72%,#111811 100%)}
     .classmates-hero-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid rgba(225,235,205,.17);border-radius:50%;top:7%;left:11%;box-shadow:0 0 0 22px rgba(225,235,205,.025),0 0 0 48px rgba(225,235,205,.02)}
@@ -6349,7 +6349,7 @@
       if(!host)return;
       const query=($("#classmate-search")?.value||"").trim().toLowerCase();
       const ordered=[...classmatesCache].sort((a,b)=>Number(b.total_xp||0)-Number(a.total_xp||0)||String(a.display_name||"").localeCompare(String(b.display_name||"")));
-      const ownIndex=ordered.findIndex(x=>x.id===currentUser.id);
+      const ownIndex=ordered.findIndex(x=>x.is_self===true);
       const own=ownIndex>=0?ordered[ownIndex]:null;
       const ownXp=Number(own?.total_xp||xpSummary?.total_xp||0);
       const ownSlug=own?.selected_character_slug||selectedAvatar?.selected_character_slug||"explorer";
@@ -6383,13 +6383,13 @@
           </div>
           <div class="classmates-list">
             ${filtered.map(student=>{
-              const index=ordered.findIndex(x=>x.id===student.id);
+              const index=ordered.findIndex(x=>x.is_self===student.is_self && x.display_name===student.display_name);
               const xp=Number(student.total_xp||0);
               const slug=student.selected_character_slug||"explorer";
               const variant=student.selected_variant_slug||null;
               const art=characterArt(slug,variant,null,null);
               const badge=index===0?"🥇":index===1?"🥈":index===2?"🥉":"#"+(index+1);
-              return '<article class="classmate-card'+(student.id===currentUser.id?' is-self':'')+'"><div class="classmate-card-avatar">'+art+'</div><div class="classmate-card-copy"><strong>'+escapeHTML(student.display_name||"Student")+(student.id===currentUser.id?' · You':'')+'</strong><small>'+escapeHTML(classmateRank(xp))+' rank · Grade '+Number(student.grade)+'</small></div><div class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></div></article>';
+              return '<article class="classmate-card'+(student.is_self?' is-self':'')+'"><div class="classmate-card-avatar">'+art+'</div><div class="classmate-card-copy"><strong>'+escapeHTML(student.display_name||"Student")+(student.is_self?' · You':'')+'</strong><small>'+escapeHTML(classmateRank(xp))+' rank · Grade '+Number(student.grade)+'</small></div><div class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></div></article>';
             }).join("")||'<div class="classmates-empty">No classmates match that name.</div>'}
           </div>
         </section>`;
