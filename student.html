@@ -6488,7 +6488,7 @@
       const viewedVariant=viewed?.selected_variant_slug||(viewed?.is_self?selectedAvatar?.selected_variant_slug:null)||null;
       const viewedArt=characterArt(viewedSlug,viewedVariant,null,null);
       const rankName=classmateRank(viewedXp),rankSlug=classmateRankSlug(viewedXp);
-      const rankAsset="assets/frames/"+rankSlug+".png";
+      const rankAsset="assets/frames/"+rankSlug+".jpg";
       const rankProgress=classmateRankProgress(viewedXp);
       const displayName=viewed?.display_name||(viewed?.is_self?(profile.display_name||profile.username):"Student")||"Student";
       const position=viewedIndex>=0?viewedIndex+1:"—";
