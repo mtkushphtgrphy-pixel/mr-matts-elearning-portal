@@ -3893,11 +3893,6 @@
             <span class="customize-choice-copy"><small>YOUR IDENTITY</small><strong>Choose Character</strong><span>Choose the character that represents you as you learn.</span></span>
             <span class="customize-choice-arrow">→</span>
           </button>
-          <button type="button" class="customize-choice customize-choice-loot" data-customize-open="lootbox">
-            <span class="customize-choice-art"><span>✦</span><span>🎁</span><span>✧</span></span>
-            <span class="customize-choice-copy"><small>COLLECT THE ROSTER</small><strong>Avatar Lootboxes</strong><span>Spend XP to discover individual character variants, earn bonus XP and build your collection.</span></span>
-            <span class="customize-choice-arrow">→</span>
-          </button>
           <button type="button" class="customize-choice customize-choice-ui" data-customize-open="ui">
             <span class="customize-choice-art"><span>◐</span><span>▧</span><span>✧</span></span>
             <span class="customize-choice-copy"><small>YOUR WORKSPACE</small><strong>Customize UI</strong><span>Personalize your dashboard colours, surfaces, and light or dark appearance.</span></span>
@@ -5880,13 +5875,13 @@
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const freeClaimed=button.dataset.chest==='free'&&!!lootboxStatus.free_claimed;
         button.disabled=freeClaimed||Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0);
-        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Available in 24h';
+        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Cooling down';
       });
     }
     async function loadLootboxStatus(){
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
       if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
-      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],free_claimed:false};
+      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],free_claimed:false,free_available_at:null};
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
       renderLootboxes();
