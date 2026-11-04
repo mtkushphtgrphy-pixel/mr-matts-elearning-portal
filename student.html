@@ -6558,7 +6558,6 @@
         if(error)throw error;
         classmatesCache=(data||[]).filter(student=>Number(student.grade)===Number(profile.grade));
         classmatesLoaded=true;
-        $("#classmates-grade-label").textContent="Grade "+Number(profile.grade);
         renderClassmates();
       } catch(error) {
         const message=String(error?.message||error?.details||error||"Unknown database error");
