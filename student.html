@@ -6090,8 +6090,24 @@
           .then(()=>renderLootboxes());
       }catch(error){
         console.error('Lootbox opening failed:',error);
-        overlay.classList.remove('is-shaking');overlay.hidden=true;
-        showToast(error?.message||'Could not open this chest. Please try again.');
+        // Keep the failure visible in the Shop overlay so tablet users can report
+        // the actual Supabase/PostgREST response without needing browser DevTools.
+        const errorDetails=[
+          'Lootbox request failed',
+          'Message: '+(error?.message||String(error)||'Unknown error'),
+          error?.code?'Code: '+error.code:'',
+          error?.details?'Details: '+error.details:'',
+          error?.hint?'Hint: '+error.hint:'',
+          error?.status?'HTTP status: '+error.status:'',
+          'Chest: '+slug,
+          'Time: '+new Date().toISOString()
+        ].filter(Boolean).join('\n');
+        overlay.classList.remove('is-shaking','is-revealed');overlay.hidden=false;
+        $('#lootbox-opening-status').textContent='The chest could not be opened. Please send the error details below.';
+        $('#lootbox-reveal-inner').textContent=errorDetails;
+        $('#lootbox-opening-close').textContent='Close';
+        $('#lootbox-opening-close').hidden=false;
+        showToast('Chest error captured. The details are shown in the Shop window.');
         Promise.resolve(loadLootboxStatus()).catch(refreshError=>console.warn('Lootbox status refresh failed:',refreshError));
       }finally{
         lootboxOpeningInProgress=false;
