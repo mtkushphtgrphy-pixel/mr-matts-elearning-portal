@@ -5796,7 +5796,7 @@
         const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
         return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
           '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
-          '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"COLLECTED"):"NOT COLLECTED")+'</small></span></button>';
+          '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small class="character-rarity-label">'+escapeHTML(characterRarity(c))+'</small><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"COLLECTED"):"NOT COLLECTED")+'</small></span></button>';
       }).join('');
       attachAvatarSpriteFallbacks(roster);
       const variant=avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code==="male");
