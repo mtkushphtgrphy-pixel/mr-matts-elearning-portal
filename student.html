@@ -153,36 +153,53 @@
     }
 
 
-    /* CLASSMATE DIRECTORY — game-character data dashboard */
-    .classmates-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
-    .classmates-heading h1{font:800 clamp(24px,3vw,34px) "Plus Jakarta Sans",sans-serif;letter-spacing:-1.2px;margin:0;color:var(--text)}
-    .classmates-heading p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
-    .classmates-grade-pill{padding:9px 14px;border-radius:30px;background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:800;white-space:nowrap}
-    .classmates-hero{display:grid;grid-template-columns:minmax(220px,.5fr) minmax(0,1fr);min-height:380px;overflow:hidden;border-radius:24px;background:#101510;color:#f3f4ed;box-shadow:0 18px 45px rgba(10,20,14,.16);position:relative;margin-bottom:18px}
-    .classmates-hero-copy{padding:30px 28px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;background:linear-gradient(110deg,#111811 0%,#182019 78%,rgba(24,32,25,.78) 100%)}
-    .classmates-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#a8b69d;font-weight:800;margin-bottom:13px}
-    .classmates-hero-name{font:800 clamp(25px,3vw,38px) "Plus Jakarta Sans",sans-serif;line-height:1.08;letter-spacing:-1.3px;margin:0 0 7px;color:#f4f5ed}
-    .classmates-hero-sub{font-size:11px;color:#b3bdb0;margin:0 0 24px}
-    .classmates-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .classmates-stat{border:1px solid rgba(220,230,210,.14);background:rgba(255,255,255,.045);border-radius:14px;padding:13px}
-    .classmates-stat span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#aab6a4;font-weight:800;margin-bottom:7px}
-    .classmates-stat strong{display:block;font:800 21px "Plus Jakarta Sans",sans-serif;color:#f4f5ed;font-variant-numeric:tabular-nums}
-    .classmates-rankline{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid rgba(220,230,210,.14)}
-    .classmates-rank-photo{width:42px;height:42px;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(145deg,#d7c38b,#876d3c);display:grid;place-items:center;font-size:22px;flex:0 0 42px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
-    .classmates-rank-photo svg,.classmates-rank-photo img{width:100%;height:100%;object-fit:cover}.classmates-rank-photo span{position:absolute;right:-2px;bottom:-2px;background:#182019;border-radius:50%;font-size:11px;width:19px;height:19px;display:grid;place-items:center;border:1px solid #d7c38b}.classmates-rankline small{display:block;color:#aab6a4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
-    .classmates-rankline strong{display:block;color:#f4f5ed;font-size:14px;margin-top:3px} 
-    .rank-name-frame{display:inline-block;max-width:100%;width:fit-content;padding:7px 12px;border:2px solid var(--rank-accent,#a8b69d);border-radius:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.16);background-color:rgba(255,255,255,.045);background-image:var(--rank-frame-image);background-size:100% 100%;background-position:center;background-repeat:no-repeat}
-    .rank-basic{--rank-accent:#a8b69d}.rank-bronze{--rank-accent:#b87945}.rank-silver{--rank-accent:#b9c4d0}.rank-gold{--rank-accent:#d9b34e}.rank-platinum{--rank-accent:#9bc8c7}.rank-diamond{--rank-accent:#78c9e8}.rank-elite{--rank-accent:#a88be8}.rank-mythical{--rank-accent:#d18ad5}
-    .classmates-rank-photo.rank-tier-photo{background:rgba(255,255,255,.08);border:1px solid var(--rank-accent,#a8b69d);padding:4px}
-    .classmates-rank-photo.rank-tier-photo img{width:100%;height:100%;object-fit:contain}
-    .classmates-rank-photo.rank-tier-photo span{position:static;width:100%;height:100%;border:0;border-radius:8px;background:transparent;color:#f4f5ed;font-size:8px;font-weight:900;text-align:center;line-height:1.1;place-items:center}
-    .classmates-back-self{align-self:flex-start;margin-top:17px;padding:9px 12px;border:1px solid rgba(220,230,210,.25);border-radius:10px;background:rgba(255,255,255,.07);color:#f4f5ed;font-size:10px;font-weight:800}
-    .classmates-back-self:hover{background:rgba(255,255,255,.14)}
-    .classmate-card{width:100%;text-align:left;color:inherit;cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-    .classmate-card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow)}
-    .classmate-card.is-selected{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent)}
-    .classmate-card-copy .rank-name-frame{font-size:11px;padding:4px 7px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
+    /* CLASSMATE PROFILE — dedicated character progression dashboard */
+    .main-area:has(#page-classmates.active){padding:0 0 0 0}
+    .main-area:has(#page-classmates.active)>.topbar{display:none}
+    #page-classmates{margin:0;min-height:calc(100vh - 30px);padding:0;background:#d9d9d9}
+    .player-profile-shell{position:relative;min-height:calc(100vh - 30px);overflow:hidden;padding:22px 24px 26px;background:radial-gradient(ellipse at 50% 46%,#242725 0%,#111312 56%,#090b0a 100%);color:#f5f5f1;font-family:"Plus Jakarta Sans",sans-serif}
+    .player-profile-shell:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 32%,rgba(255,255,255,.018));pointer-events:none}
+    .player-profile-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1500px;margin:0 auto 24px}
+    .player-profile-brand{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.13em;font-weight:800;color:#f4f4ee}
+    .player-profile-brand b{color:#8fd9b5}
+    .player-profile-brand-mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#8edbb4;color:#101713;font-size:10px;letter-spacing:-.04em}
+    .player-profile-selector{display:flex;align-items:center;gap:10px}
+    .player-profile-selector label,.player-grade-chip{font-size:9px;letter-spacing:.13em;font-weight:800;color:#a9b1aa}
+    .player-profile-selector select{min-width:190px;max-width:260px;padding:10px 34px 10px 13px;border:1px solid #414943;border-radius:9px;background:#1c211e;color:#f4f5ef;font:700 11px "Plus Jakarta Sans",sans-serif;outline:none}
+    .player-profile-selector select:focus{border-color:#8edbb4;box-shadow:0 0 0 3px rgba(142,219,180,.12)}
+    .player-grade-chip{padding:9px 12px;border:1px solid #3b443e;border-radius:30px;color:#c5d1c7}
+    .player-profile-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(210px,.88fr) minmax(260px,1.35fr) minmax(210px,.88fr);gap:clamp(16px,3vw,44px);align-items:center;max-width:1500px;min-height:min(690px,calc(100vh - 112px));margin:auto;padding:12px 1.2vw 25px}
+    .player-profile-left,.player-profile-right{position:relative;z-index:2;min-width:0}
+    .player-profile-eyebrow,.player-progress-heading>span{font-size:9px;letter-spacing:.2em;font-weight:900;color:#a1d9b6}
+    .player-profile-name{position:relative;display:table;margin:12px 0 22px;padding:8px 14px;border:2px solid var(--rank-accent,#a8b69d);border-radius:8px;background:rgba(255,255,255,.035);font-size:clamp(25px,3.2vw,43px);line-height:1.1;letter-spacing:-.05em;color:#fff;isolation:isolate}
+    .rank-name-frame{--rank-accent:#a8b69d}.rank-basic{--rank-accent:#a8b69d}.rank-bronze{--rank-accent:#b87945}.rank-silver{--rank-accent:#b9c4d0}.rank-gold{--rank-accent:#d9b34e}.rank-platinum{--rank-accent:#9bc8c7}.rank-diamond{--rank-accent:#78c9e8}.rank-elite{--rank-accent:#a88be8}.rank-mythical{--rank-accent:#d18ad5}
+    .rank-frame-art{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:fill;z-index:-1;pointer-events:none}
+    .player-profile-quickstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+    .player-quickstat{display:flex;align-items:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid #333a35;border-radius:10px;background:rgba(255,255,255,.035)}
+    .quickstat-icon{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;border-radius:8px;background:rgba(121,220,172,.12);color:#9be2bb;font-size:16px}.quickstat-icon.trophy{background:rgba(226,174,83,.12);font-size:14px}
+    .player-quickstat small,.player-profile-rankcard small{display:block;color:#929e95;font-size:8px;letter-spacing:.1em;font-weight:800}
+    .player-quickstat strong{display:block;margin-top:4px;font-size:16px;color:#f7f7f1;font-variant-numeric:tabular-nums}
+    .player-quickstat em{font-size:8px;color:#9be2bb;font-style:normal}
+    .player-profile-rankcard{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #303832;border-bottom:1px solid #303832}
+    .player-rank-art{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(0,0,0,.25));flex:0 0 62px}
+    .player-profile-rankcard strong{display:block;margin:5px 0;color:#f5f5ef;font-size:18px}.player-profile-rankcard span{font-size:9px;color:#a2b1a5}
+    .player-profile-statline{display:flex;justify-content:space-between;gap:10px;margin:20px 0 9px;font-size:8px;letter-spacing:.1em;color:#9da99f;font-weight:800}.player-profile-statline strong{color:#c5e9d2;font-size:9px}
+    .player-profile-progress-track,.player-progress-bar{height:7px;overflow:hidden;border-radius:10px;background:#343b36}.player-profile-progress-track span,.player-progress-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#66c995,#b5f0c9);box-shadow:0 0 12px rgba(105,220,157,.2)}
+    .player-profile-progress-caption{margin:8px 0 0;color:#89968d;font-size:9px}
+    .player-profile-avatar-stage{position:relative;min-height:530px;height:min(68vh,680px);display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
+    .player-avatar-orbit{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid rgba(173,225,192,.16);border-radius:50%;pointer-events:none}.orbit-one{width:88%;box-shadow:0 0 0 22px rgba(173,225,192,.025),0 0 0 46px rgba(173,225,192,.018)}.orbit-two{width:65%;border-style:dashed;opacity:.7}
+    .player-avatar-glow{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:75%;height:24%;border-radius:50%;background:rgba(122,213,161,.13);filter:blur(40px);z-index:-1}
+    .player-avatar-art{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+    .player-avatar-art svg,.player-avatar-art img,.player-avatar-art .character-render-image{width:100%;height:100%;max-width:560px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 20px 25px rgba(0,0,0,.55))}
+    .player-avatar-caption{position:absolute;z-index:3;bottom:4px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;text-shadow:0 2px 8px #000}
+    .player-avatar-caption small{font-size:8px;letter-spacing:.2em;color:#9eb9a6}.player-avatar-caption strong{font-size:14px}
+    .player-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:28px;padding-bottom:13px;border-bottom:1px solid #343b36}.player-progress-heading small{color:#8d9a90;font-size:8px;letter-spacing:.1em}
+    .player-progress-item{margin:0 0 23px}.player-progress-item>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:9px;color:#b9c2bb}.player-progress-item b{color:#d8f0df;font-size:9px}.player-progress-bar{height:6px;background:#343b36}
+    .player-profile-summary{display:flex;gap:11px;margin-top:34px;padding:14px 12px;border:1px solid #343b36;border-radius:11px;background:rgba(255,255,255,.03)}.summary-symbol{color:#a2e2ba;font-size:19px}.player-profile-summary small{font-size:8px;letter-spacing:.13em;color:#94a297;font-weight:800}.player-profile-summary strong{display:block;margin:5px 0;color:#e5eee7;font-size:11px}.player-profile-summary p{margin:0;color:#8e9b91;font-size:9px;line-height:1.5}
+    .player-profile-footer{display:flex;align-items:center;gap:7px;margin-top:27px;color:#748077;font-size:8px;letter-spacing:.1em;font-weight:800}.player-status-dot{width:6px;height:6px;border-radius:50%;background:#7bd69e;box-shadow:0 0 8px #7bd69e}
+    .classmates-loading,.classmates-empty{padding:30px;text-align:center;color:#c6d1c8;font-size:12px}
+    @media(max-width:1050px){.player-profile-grid{grid-template-columns:minmax(190px,.85fr) minmax(220px,1fr);}.player-profile-avatar-stage{grid-column:2;grid-row:1/3;min-height:440px}.player-profile-right{grid-column:1;grid-row:2}.player-profile-left{grid-column:1;grid-row:1}}
+    @media(max-width:700px){#page-classmates{min-height:calc(100dvh - 12px)}.player-profile-shell{padding:14px 13px 25px;min-height:calc(100dvh - 12px)}.player-profile-top{align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}.player-profile-brand{font-size:8px}.player-profile-selector{order:3;width:100%;justify-content:space-between}.player-profile-selector select{flex:1;min-width:0;max-width:none}.player-grade-chip{margin-left:auto}.player-profile-grid{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:10px 0}.player-profile-avatar-stage{order:1;height:390px;min-height:330px}.player-profile-left{order:2}.player-profile-right{order:3}.player-profile-name{font-size:29px}.player-profile-quickstats{max-width:440px}.player-progress-heading{margin-bottom:17px}.player-profile-summary{margin-top:18px}.player-profile-footer{margin-top:17px}}
     .classmates-hero-art{position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 55% 40%,#536348 0%,#29382c 38%,#18231b 72%,#111811 100%)}
     .classmates-hero-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid rgba(225,235,205,.17);border-radius:50%;top:7%;left:11%;box-shadow:0 0 0 22px rgba(225,235,205,.025),0 0 0 48px rgba(225,235,205,.02)}
     .classmates-hero-art:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(10,15,11,.75),transparent);pointer-events:none}
@@ -3748,12 +3765,8 @@
       </section>
 
 
-      <!-- CLASSMATES / GRADE-RESTRICTED STUDENT DIRECTORY -->
-      <section id="page-classmates" class="page-view">
-        <div class="classmates-heading">
-          <div><p class="eyebrow">YOUR CLASS COMMUNITY</p><h1>Classmates</h1><p>Meet the heroes in your grade, see their progress and discover who's climbing the ranks.</p></div>
-          <span class="classmates-grade-pill" id="classmates-grade-label">Grade —</span>
-        </div>
+      <!-- CLASSMATES / DEDICATED PLAYER PROFILE EXPERIENCE -->
+      <section id="page-classmates" class="page-view classmates-page">
         <div id="classmates-content"><div class="classmates-loading">Loading your class profiles…</div></div>
       </section>
 
@@ -6408,17 +6421,65 @@
     function classmateRankSlug(totalXp) {
       return classmateRank(totalXp).toLowerCase().replace(/[^a-z0-9]+/g,"-");
     }
+    function classmateRankProgress(totalXp) {
+      const xp=Math.max(0,Number(totalXp)||0);
+      const index=XP_RANKS.findIndex(rank=>xp>=rank.min);
+      const current=XP_RANKS[index<0?XP_RANKS.length-1:index];
+      const next=index>0?XP_RANKS[index-1]:null;
+      const progress=next?Math.max(0,Math.min(100,((xp-current.min)/(next.min-current.min))*100)):100;
+      return {current,next,progress:Math.round(progress),remaining:next?Math.max(0,next.min-xp):0};
+    }
+    function removeRankImageBackground(img) {
+      if(!img||img.dataset.bgProcessed==="true"||img.dataset.bgProcessing==="true")return;
+      const process=()=>{
+        if(!img.isConnected||!img.naturalWidth||!img.naturalHeight)return;
+        img.dataset.bgProcessing="true";
+        try {
+          const canvas=document.createElement("canvas");
+          const ctx=canvas.getContext("2d",{willReadFrequently:true});
+          canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+          ctx.drawImage(img,0,0);
+          const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+          const px=image.data,w=canvas.width,h=canvas.height,total=w*h;
+          const corners=[0,(w-1)*4,(h-1)*w*4,(total-1)*4].map(i=>[px[i],px[i+1],px[i+2]]);
+          const visited=new Uint8Array(total);
+          const stack=new Int32Array(total);
+          let top=0;
+          const add=(i)=>{if(i>=0&&i<total&&!visited[i]){visited[i]=1;stack[top++]=i;}};
+          for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+          for(let y=1;y<h-1;y++){add(y*w);add(y*w+w-1);}
+          const threshold=58;
+          while(top){
+            const index=stack[--top],p=index*4;
+            if(px[p+3]===0)continue;
+            let near=false;
+            for(const c of corners){
+              const dr=px[p]-c[0],dg=px[p+1]-c[1],db=px[p+2]-c[2];
+              if(dr*dr+dg*dg+db*db<=threshold*threshold){near=true;break;}
+            }
+            if(!near)continue;
+            px[p+3]=0;
+            const x=index%w,y=(index/w)|0;
+            if(x>0)add(index-1);if(x<w-1)add(index+1);
+            if(y>0)add(index-w);if(y<h-1)add(index+w);
+          }
+          ctx.putImageData(image,0,0);
+          img.src=canvas.toDataURL("image/png");
+          img.dataset.bgProcessed="true";
+        } catch(error) {
+          console.warn("Rank artwork background removal was skipped:",error);
+          img.dataset.bgProcessed="fallback";
+        } finally {img.dataset.bgProcessing="false";}
+      };
+      if(img.complete)process();else img.addEventListener("load",process,{once:true});
+      img.addEventListener("error",()=>{img.hidden=true;},{once:true});
+    }
     function renderClassmates() {
       const host=$("#classmates-content");
       if(!host)return;
-      const query=($("#classmate-search")?.value||"").trim().toLowerCase();
       const ordered=[...classmatesCache].sort((a,b)=>Number(b.total_xp||0)-Number(a.total_xp||0)||String(a.display_name||"").localeCompare(String(b.display_name||"")));
-      const ownIndex=ordered.findIndex(x=>x.is_self===true);
-      const own=ownIndex>=0?ordered[ownIndex]:null;
+      const own=ordered.find(student=>student.is_self===true)||null;
       const ownXp=Number(own?.total_xp||xpSummary?.total_xp||0);
-      const ownSlug=own?.selected_character_slug||selectedAvatar?.selected_character_slug||"explorer";
-      const ownVariant=own?.selected_variant_slug||selectedAvatar?.selected_variant_slug||null;
-      const ownArt=characterArt(ownSlug,ownVariant,null,null);
       const viewed=selectedClassmate&&ordered.includes(selectedClassmate)?selectedClassmate:own;
       selectedClassmate=viewed;
       const viewedIndex=viewed?ordered.indexOf(viewed):-1;
@@ -6426,58 +6487,63 @@
       const viewedSlug=viewed?.selected_character_slug||(viewed?.is_self?selectedAvatar?.selected_character_slug:null)||"explorer";
       const viewedVariant=viewed?.selected_variant_slug||(viewed?.is_self?selectedAvatar?.selected_variant_slug:null)||null;
       const viewedArt=characterArt(viewedSlug,viewedVariant,null,null);
-      const rankName=classmateRank(viewedXp);
-      const rankSlug=classmateRankSlug(viewedXp);
+      const rankName=classmateRank(viewedXp),rankSlug=classmateRankSlug(viewedXp);
       const rankAsset="assets/frames/"+rankSlug+".png";
-      const rankIcon=viewedIndex===0?"🥇":viewedIndex===1?"🥈":viewedIndex===2?"🥉":"🏅";
-      const rankLabel=viewedIndex===0?"Top of the class":viewedIndex===1?"Second place":viewedIndex===2?"Third place":viewedIndex>=0?"Class ranking":"Not ranked yet";
+      const rankProgress=classmateRankProgress(viewedXp);
       const displayName=viewed?.display_name||(viewed?.is_self?(profile.display_name||profile.username):"Student")||"Student";
-      const filtered=ordered.filter(student=>!query||String(student.display_name||"").toLowerCase().includes(query));
+      const position=viewedIndex>=0?viewedIndex+1:"—";
+      const rankLabel=viewedIndex===0?"Top of the class":viewedIndex===1?"Second place":viewedIndex===2?"Third place":"Class leaderboard";
+      const nameOptions=ordered.map((student,index)=>{
+        const name=student.is_self?(student.display_name||profile.display_name||profile.username||"You"):student.display_name||"Student";
+        return '<option value="'+index+'" '+(student===viewed?'selected':'')+'>'+escapeHTML(name)+(student.is_self?' (You)':'')+'</option>';
+      }).join("");
       host.innerHTML=`
-        <section class="classmates-hero" aria-label="Student profile">
-          <div class="classmates-hero-copy">
-            <div class="classmates-kicker">${viewed?.is_self?"YOUR PROFILE":"CLASSMATE PROFILE"} · GRADE ${Number(viewed?.grade||profile.grade)}</div>
-            <h2 class="classmates-hero-name rank-name-frame rank-${rankSlug}" style="--rank-frame-image:url('${rankAsset}')">${escapeHTML(displayName)}</h2>
-            <p class="classmates-hero-sub">${viewed?.is_self?"Your learning journey, represented by your chosen character.":"Classmate profile · View their character, rank and learning points."}</p>
-            <div class="classmates-stats">
-              <div class="classmates-stat"><span>Total XP</span><strong>${viewedXp.toLocaleString()}</strong></div>
-              <div class="classmates-stat"><span>XP balance</span><strong>${viewedXp.toLocaleString()}</strong></div>
-            </div>
-            <div class="classmates-rankline">
-              <div class="classmates-rank-photo rank-tier-photo" aria-label="${escapeHTML(rankName)} rank"><img src="${rankAsset}" alt="${escapeHTML(rankName)} rank tier" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${escapeHTML(rankName)}</span></div>
-              <div><small>RANK TIER · ${escapeHTML(rankName)}</small><strong>#${viewedIndex>=0?viewedIndex+1:"—"} · ${rankLabel}</strong></div>
-            </div>
-            ${viewed?.is_self?"":'<button type="button" class="classmates-back-self" data-classmate-self>← Back to my profile</button>'}
-          </div>
-          <div class="classmates-hero-art"><div class="classmate-portrait">${viewedArt}</div></div>
-        </section>
-        <section class="classmates-board">
-          <div class="classmates-board-head">
-            <div><h2>Players in your grade</h2><p>${ordered.length} student${ordered.length===1?"":"s"} · Grade ${Number(profile.grade)} only · Sorted by total XP</p></div>
-            <input id="classmate-search" class="classmates-search" type="search" placeholder="Search classmates…" value="${escapeHTML(query)}" aria-label="Search classmates">
-          </div>
-          <div class="classmates-list">
-            ${filtered.map(student=>{
-              const index=ordered.indexOf(student);
-              const xp=Number(student.total_xp||0);
-              const slug=student.selected_character_slug||"explorer";
-              const variant=student.selected_variant_slug||null;
-              const art=characterArt(slug,variant,null,null);
-              const badge=index===0?"🥇":index===1?"🥈":index===2?"🥉":"#"+(index+1);
-              const tier=classmateRank(xp);
-              const tierSlug=classmateRankSlug(xp);
-              return '<button type="button" class="classmate-card'+(student===viewed?' is-selected':'')+(student.is_self?' is-self':'')+'" data-classmate-index="'+index+'" aria-pressed="'+(student===viewed?'true':'false')+'"><span class="classmate-card-avatar">'+art+'</span><span class="classmate-card-copy"><strong class="rank-name-frame rank-'+tierSlug+'" style="--rank-frame-image:url(\'assets/frames/'+tierSlug+'.png\')">'+escapeHTML(student.display_name||"Student")+(student.is_self?' · You':'')+'</strong><small>'+escapeHTML(tier)+' rank · Grade '+Number(student.grade)+'</small></span><span class="classmate-card-xp"><span class="classmate-position">'+badge+'</span><strong>'+xp.toLocaleString()+'</strong><small>TOTAL XP</small></span></button>';
-            }).join("")||'<div class="classmates-empty">No classmates match that name.</div>'}
+        <section class="player-profile-shell" aria-label="Classmate player profile">
+          <header class="player-profile-top">
+            <div class="player-profile-brand"><span class="player-profile-brand-mark">MM</span><span>MR. MATT'S <b>PLAYER PROFILE</b></span></div>
+            <div class="player-profile-selector"><label for="classmate-profile-select">VIEW CLASSMATE</label><select id="classmate-profile-select" aria-label="Choose a classmate profile">${nameOptions}</select></div>
+            <span class="player-grade-chip">GRADE ${Number(profile.grade)}</span>
+          </header>
+          <div class="player-profile-grid">
+            <section class="player-profile-left">
+              <p class="player-profile-eyebrow">${viewed?.is_self?"YOUR PLAYER CARD":"CLASSMATE PLAYER CARD"}</p>
+              <h1 class="player-profile-name rank-name-frame rank-${rankSlug}">${escapeHTML(displayName)}<img class="rank-frame-art" data-rank-art src="${rankAsset}" alt="" aria-hidden="true"></h1>
+              <div class="player-profile-quickstats">
+                <div class="player-quickstat"><span class="quickstat-icon">✦</span><div><small>XP ON ACCOUNT</small><strong>${viewedXp.toLocaleString()} <em>XP</em></strong></div></div>
+                <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
+              </div>
+              <div class="player-profile-rankcard">
+                <img class="player-rank-art" data-rank-art src="${rankAsset}" alt="${escapeHTML(rankName)} rank tier">
+                <div><small>CURRENT RANK TIER</small><strong>${escapeHTML(rankName)}</strong><span>${rankProgress.next?"Next: "+escapeHTML(rankProgress.next.name):"Highest rank achieved"}</span></div>
+              </div>
+              <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
+              <div class="player-profile-progress-track"><span style="width:${rankProgress.progress}%"></span></div>
+              <p class="player-profile-progress-caption">${rankProgress.progress}% progress through ${escapeHTML(rankName)} rank</p>
+            </section>
+            <section class="player-profile-avatar-stage" aria-label="Selected character">
+              <div class="player-avatar-orbit orbit-one"></div><div class="player-avatar-orbit orbit-two"></div>
+              <div class="player-avatar-glow"></div>
+              <div class="player-avatar-art">${viewedArt}</div>
+              <div class="player-avatar-caption"><small>PLAYER AVATAR</small><strong>${escapeHTML(displayName)}</strong></div>
+            </section>
+            <section class="player-profile-right">
+              <div class="player-progress-heading"><span>PLAYER PROGRESS</span><small>GRADE ${Number(profile.grade)}</small></div>
+              <div class="player-progress-item"><div><span>Rank progression</span><b>${rankProgress.progress}%</b></div><div class="player-progress-bar"><i style="width:${rankProgress.progress}%"></i></div></div>
+              <div class="player-progress-item"><div><span>Class standing</span><b>${viewedIndex===0?"#1 · TOP":viewedIndex>=0?"#"+position:"—"}</b></div><div class="player-progress-bar"><i style="width:${ordered.length?Math.max(8,((ordered.length-viewedIndex)/ordered.length)*100):0}%"></i></div></div>
+              <div class="player-profile-summary">
+                <span class="summary-symbol">✧</span><div><small>LEARNING JOURNEY</small><strong>${viewed?.is_self?"Your progress, one lesson at a time.":"A snapshot of this classmate's learning journey."}</strong><p>XP reflects learning points earned across the portal.</p></div>
+              </div>
+              <div class="player-profile-footer"><span class="player-status-dot"></span> PROFILE DATA · GRADE ${Number(profile.grade)} ONLY</div>
+            </section>
           </div>
         </section>`;
-      const search=$("#classmate-search");
-      search?.addEventListener("input",()=>{const start=search.selectionStart;renderClassmates();const next=$("#classmate-search");next?.focus();next?.setSelectionRange(start,start);});
-      host.querySelectorAll("[data-classmate-index]").forEach(button=>button.addEventListener("click",()=>{
-        selectedClassmate=ordered[Number(button.dataset.classmateIndex)]||own;
+      $("#classmate-profile-select")?.addEventListener("change",event=>{
+        const index=Number(event.target.value);
+        selectedClassmate=ordered[index]||own;
         renderClassmates();
-      }));
-      host.querySelector("[data-classmate-self]")?.addEventListener("click",()=>{selectedClassmate=own;renderClassmates();});
-      host.querySelectorAll(".classmates-hero-art img,.classmates-hero-art .character-render-image,.classmate-card-avatar img,.classmate-card-avatar .character-render-image").forEach(img=>{
+      });
+      host.querySelectorAll("[data-rank-art]").forEach(removeRankImageBackground);
+      host.querySelectorAll(".player-avatar-art img,.player-avatar-art .character-render-image").forEach(img=>{
         img.addEventListener("error",()=>{img.style.display="none";},{once:true});
       });
     }
