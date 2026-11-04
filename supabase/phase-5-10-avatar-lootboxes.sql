@@ -24,6 +24,12 @@ create policy student_read_own_character_variants on public.student_unlocked_cha
 revoke all on public.student_unlocked_character_variants from anon,authenticated;
 grant select on public.student_unlocked_character_variants to authenticated;
 
+-- The Explorer remains the starter character; both presentation variants are granted as the starter pair.
+insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+select p.id,v.slug,'legacy' from public.profiles p
+join public.avatar_character_variants v on v.character_slug='explorer' and v.is_active=true
+where p.role::text='student' on conflict(student_id,variant_slug) do nothing;
+
 -- Existing owned characters are grandfathered in without removing any ownership.
 insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
 select uc.student_id,v.slug,'legacy'
@@ -253,7 +259,14 @@ begin
  if v_total>0 and v_done=v_total then
    insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
    values(p_student_id,'rkbot',null) on conflict do nothing;
+   insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+   select p_student_id,v.slug,'legacy' from public.avatar_character_variants v
+   where v.character_slug='rkbot' and v.is_active=true on conflict do nothing;
  end if;
+ -- Preserve the starter pair for students created after this migration.
+ insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+ select p_student_id,v.slug,'legacy' from public.avatar_character_variants v
+ where v.character_slug='explorer' and v.is_active=true on conflict do nothing;
 end; $lootbox$;
 revoke all on function public.refresh_student_avatar_unlocks(uuid) from public,anon,authenticated;
 
