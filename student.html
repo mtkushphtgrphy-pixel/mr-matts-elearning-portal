@@ -4618,6 +4618,8 @@
 
         if (category === "quiz" && isHtmlResource(resource)) {
           content = buildQuizStudyLayout(resource, currentSignedUrl);
+        } else if (extension === "mp4") {
+          content = `<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:75vh;border-radius:14px;background:#111" src="${currentSignedUrl}">Your browser does not support MP4 video playback.</video>`;
         } else if (extension === "pdf") {
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}#toolbar=1&navpanes=0" allowfullscreen></iframe>`;
         } else if (["png", "jpg", "jpeg", "webp"].includes(extension)) {
