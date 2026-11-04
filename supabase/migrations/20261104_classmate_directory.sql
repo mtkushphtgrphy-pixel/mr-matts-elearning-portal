@@ -2,7 +2,7 @@
 -- to authenticated students in their own grade.
 create or replace function public.get_grade_classmate_profiles()
 returns table (
-  id uuid,
+  is_self boolean,
   display_name text,
   grade integer,
   total_xp bigint,
@@ -28,7 +28,7 @@ begin
 
   return query
   select
-    p.id,
+    (p.id = auth.uid()),
     coalesce(nullif(trim(p.display_name), ''), nullif(trim(p.username), ''), 'Student')::text,
     p.grade::integer,
     coalesce(x.total_xp, 0)::bigint,
