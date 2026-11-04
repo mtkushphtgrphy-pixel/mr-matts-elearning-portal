@@ -5880,6 +5880,7 @@
       lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],free_claimed:false};
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
+      renderLootboxes();
       renderCharacterSelect();
     }
     function renderLootboxes(){
