@@ -3118,6 +3118,21 @@
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<style>
+
+  .maintenance-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#eef2ff 0%,#f7f8fc 52%,#edf1f7 100%);font-family:"Plus Jakarta Sans",sans-serif}
+  .maintenance-screen[hidden]{display:none!important}
+  .maintenance-card{width:min(100%,520px);padding:48px 38px;text-align:center;background:#fff;border:1px solid #e8ebf2;border-radius:28px;box-shadow:0 24px 80px rgba(39,52,91,.10)}
+  .maintenance-icon{width:76px;height:76px;margin:0 auto 24px;display:grid;place-items:center;border-radius:24px;background:#fff2cf;color:#b68124;font-size:30px}
+  .maintenance-eyebrow{font-size:10px;letter-spacing:.18em;font-weight:800;color:#8991a3;margin:0 0 14px}
+  .maintenance-card h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;color:#202638;margin:0 0 13px}
+  .maintenance-card>p:not(.maintenance-eyebrow):not(.maintenance-note){font-size:14px;line-height:1.8;color:#687187;margin:0 auto;max-width:390px;white-space:pre-wrap}
+  .maintenance-status{display:inline-flex;align-items:center;gap:9px;margin-top:27px;padding:10px 14px;border-radius:30px;background:#fff5e6;color:#976b22;font-size:10px;font-weight:800}
+  .maintenance-status span{width:7px;height:7px;border-radius:50%;background:#d69b36;box-shadow:0 0 0 4px rgba(214,155,54,.14)}
+  .maintenance-note{font-size:11px;color:#9aa1b0;margin:23px 0 0}
+  @media(max-width:520px){.maintenance-card{padding:38px 23px;border-radius:22px}}
+
+</style>
 </head>
 
 <body>
@@ -3128,6 +3143,18 @@
       <p>Please wait a moment.</p>
     </div>
   </div>
+
+
+  <section id="maintenance-screen" class="maintenance-screen" hidden role="status" aria-live="polite">
+    <div class="maintenance-card">
+      <div class="maintenance-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <p class="maintenance-eyebrow">MR. MATT'S ELEARNING PORTAL</p>
+      <h1>We'll be back soon.</h1>
+      <p id="maintenance-screen-message">Our learning portal is temporarily undergoing maintenance. Please check back soon.</p>
+      <div class="maintenance-status"><span></span> Portal temporarily unavailable</div>
+      <p class="maintenance-note">Thank you for your patience. Please try again in a little while.</p>
+    </div>
+  </section>
 
   <div id="portal" class="app-shell hidden">
 
@@ -6243,6 +6270,25 @@
       ]).finally(() => clearTimeout(timer));
     }
 
+
+    async function checkPortalMaintenance() {
+      const {data,error}=await supabase.rpc("get_portal_maintenance_status");
+      if(error) {
+        console.error("Could not verify portal maintenance status:",error);
+        // If the migration is not installed or the status service is unavailable,
+        // do not strand students on a permanent loading screen.
+        return false;
+      }
+      const state=Array.isArray(data)?data[0]:data;
+      if(!state?.enabled)return false;
+      $("#maintenance-screen-message").textContent=state.message||"Our learning portal is temporarily undergoing maintenance. Please check back soon.";
+      $("#loading-screen").classList.add("hidden");
+      $("#portal").classList.add("hidden");
+      $("#maintenance-screen").hidden=false;
+      document.title="Maintenance | Mr. Matt's eLearning Portal";
+      return true;
+    }
+
     // Database-connected student portal initialiser.
     async function initialisePortal() {
       try {
@@ -6261,6 +6307,8 @@
         profile = profileData;
         if (profile.role === 'teacher') { window.location.href = 'teacher.html'; return; }
         if (profile.role !== 'student') { await supabase.auth.signOut(); window.location.href = 'index.html'; return; }
+        // Check maintenance before awarding XP, loading lessons, or starting activity tracking.
+        if (await checkPortalMaintenance()) return;
         if (![9,11].includes(Number(profile.grade))) throw new Error('Your student profile does not have a valid grade assigned. Please contact Mr. Matt.');
         const displayName = (profile.display_name || profile.username || 'Student').trim();
         const nameParts = displayName.split(/\\s+/).filter(Boolean);
@@ -6898,6 +6946,13 @@
     window.addEventListener("blur", stopActiveTimer);
 
     initialisePortal();
+    // If maintenance is enabled while a student is already signed in, show the gate promptly.
+    setInterval(async()=> {
+      if(!$("#maintenance-screen").hidden)return;
+      if(await checkPortalMaintenance()) {
+        stopActiveTimer();
+      }
+    },30000);
   </script>
 </body>
 </html>
