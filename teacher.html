@@ -858,6 +858,7 @@
     <div class="nav-label">Teaching Tools</div>
     <button class="nav-item" data-page="quizzes"><i class="fa-solid fa-clipboard-question"></i> Quiz Builder</button>
     <button class="nav-item" data-page="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+    <button class="nav-item" data-page="maintenance"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Mode</button>
 
     <div class="sidebar-bottom">
       <button class="nav-item" id="signOutBtn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
@@ -1281,6 +1282,38 @@
         <div class="resource-grid" id="quizList">
           <div class="empty-state">Loading quizzes...</div>
         </div>
+      </div>
+    </section>
+
+
+    <!-- MAINTENANCE MODE -->
+    <section class="page" id="page-maintenance">
+      <div class="welcome">
+        <div>
+          <h1>Maintenance Mode</h1>
+          <p class="subtitle">Temporarily pause student access while you update or repair the learning portal.</p>
+        </div>
+      </div>
+      <div class="panel" style="max-width:850px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+          <div style="width:48px;height:48px;border-radius:15px;background:#fff2cf;color:#a87516;display:grid;place-items:center;font-size:20px"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <div><h2 style="margin:0 0 4px;font-size:18px">Student portal availability</h2><p style="margin:0;color:var(--muted);font-size:12px">This setting affects student accounts only. Your teacher dashboard remains available.</p></div>
+        </div>
+        <div id="maintenanceStatusCard" style="padding:18px;border-radius:15px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:18px">
+          <strong id="maintenanceStatusTitle">Checking current status…</strong>
+          <p id="maintenanceStatusDescription" style="margin:6px 0 0;color:var(--muted);font-size:12px">Please wait while the portal status is loaded.</p>
+        </div>
+        <div class="form-group" style="margin-bottom:18px">
+          <label for="maintenanceMessage">Message shown to students</label>
+          <textarea class="field" id="maintenanceMessage" rows="3" maxlength="300" placeholder="Our learning portal is temporarily undergoing maintenance. Please check back soon." style="width:100%;resize:vertical"></textarea>
+          <small style="color:var(--muted)">Keep students informed. Maximum 300 characters.</small>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <button class="btn btn-primary" id="enableMaintenanceBtn" type="button"><i class="fa-solid fa-lock"></i> Enable Maintenance</button>
+          <button class="btn btn-secondary" id="disableMaintenanceBtn" type="button"><i class="fa-solid fa-lock-open"></i> Restore Student Access</button>
+          <button class="btn btn-secondary" id="refreshMaintenanceBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh Status</button>
+        </div>
+        <p style="margin:15px 0 0;color:var(--muted);font-size:11px">Changes take effect for new student logins immediately. Students already in the portal are checked periodically and will see the maintenance screen when maintenance is enabled.</p>
       </div>
     </section>
 
@@ -1749,6 +1782,7 @@
     if (page === "library") loadResources();
     if (page === "quizzes") loadQuizzes();
     if (page === "announcements") loadAnnouncements();
+    if (page === "maintenance") loadMaintenanceSettings();
     if (page === "analytics") loadTeacherAnalytics();
   }
 
@@ -3574,6 +3608,56 @@
     toast("Announcement deleted.");
     await loadAnnouncements();
   }
+
+
+  // -------------------------------------------------------
+  // STUDENT PORTAL MAINTENANCE CONTROLS
+  // -------------------------------------------------------
+  let maintenanceSettingsLoaded = false;
+  async function loadMaintenanceSettings() {
+    const title=$("maintenanceStatusTitle");
+    const description=$("maintenanceStatusDescription");
+    if(title)title.textContent="Loading maintenance status…";
+    const {data,error}=await supabase.rpc("get_portal_maintenance_status");
+    if(error) {
+      console.error("Maintenance status error:",error);
+      if(title)title.textContent="Unable to load status";
+      if(description)description.textContent="Run the maintenance-mode Supabase migration before using this control.";
+      toast("Could not load maintenance status. Check the Supabase migration.","error");
+      maintenanceSettingsLoaded=false;
+      return;
+    }
+    const state=Array.isArray(data)?data[0]:data;
+    const enabled=Boolean(state?.enabled);
+    if(title)title.textContent=enabled?"Maintenance is ON — students are blocked":"Portal is online — students can access it";
+    if(description)description.textContent=enabled?"Students see the maintenance screen. Teacher access remains available.":"The student portal is currently available.";
+    const card=$("maintenanceStatusCard");
+    if(card){card.style.background=enabled?"#fff2f0":"#effaf5";card.style.borderColor=enabled?"#f3c8c2":"#c9ead9";}
+    const message=$("maintenanceMessage");
+    if(message && !message.dataset.edited){message.value=state?.message||"Our learning portal is temporarily undergoing maintenance. Please check back soon.";}
+    maintenanceSettingsLoaded=true;
+  }
+  async function setPortalMaintenance(enabled) {
+    const message=$("maintenanceMessage")?.value?.trim()||"Our learning portal is temporarily undergoing maintenance. Please check back soon.";
+    if(enabled && !confirm("Enable maintenance mode? Students will temporarily lose access to the learning portal."))return;
+    if(!enabled && !confirm("Restore student access to the learning portal?"))return;
+    const buttons=[$("enableMaintenanceBtn"),$("disableMaintenanceBtn"),$("refreshMaintenanceBtn")].filter(Boolean);
+    buttons.forEach(button=>button.disabled=true);
+    try {
+      const {error}=await supabase.rpc("set_portal_maintenance_mode",{p_enabled:enabled,p_message:message});
+      if(error)throw error;
+      toast(enabled?"Maintenance mode enabled. Student access is paused.":"Student access has been restored.","success");
+      if($("maintenanceMessage"))$("maintenanceMessage").dataset.edited="";
+      await loadMaintenanceSettings();
+    } catch(error) {
+      console.error("Could not update maintenance mode:",error);
+      toast(error.message||"Could not update maintenance mode.","error");
+    } finally {buttons.forEach(button=>button.disabled=false);}
+  }
+  $("enableMaintenanceBtn")?.addEventListener("click",()=>setPortalMaintenance(true));
+  $("disableMaintenanceBtn")?.addEventListener("click",()=>setPortalMaintenance(false));
+  $("refreshMaintenanceBtn")?.addEventListener("click",loadMaintenanceSettings);
+  $("maintenanceMessage")?.addEventListener("input",event=>{event.target.dataset.edited="true";});
 
   // -------------------------------------------------------
   // INITIALISE
