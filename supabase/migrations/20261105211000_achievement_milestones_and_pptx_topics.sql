@@ -11,13 +11,13 @@ insert into public.achievement_definitions
   (slug,name,description,category,difficulty,condition_type,threshold,
    reward_skin_tier,grade_scope,xp_reward)
 values
-  ('xp_rank_bronze_7500','Bronze Rank','Reach Bronze rank at 7,500 lifetime XP.','xp','medium','xp_total',7500,null,'shared',10),
-  ('xp_rank_silver_25000','Silver Rank','Reach Silver rank at 25,000 lifetime XP.','xp','hard','xp_total',25000,null,'shared',15),
-  ('xp_rank_gold_50000','Gold Rank','Reach Gold rank at 50,000 lifetime XP.','xp','hard','xp_total',50000,null,'shared',15),
-  ('xp_rank_platinum_80000','Platinum Rank','Reach Platinum rank at 80,000 lifetime XP.','xp','legendary','xp_total',80000,null,'shared',25),
-  ('xp_rank_diamond_110000','Diamond Rank','Reach Diamond rank at 110,000 lifetime XP.','xp','legendary','xp_total',110000,null,'shared',25),
-  ('xp_rank_elite_150000','Elite Rank','Reach Elite rank at 150,000 lifetime XP.','xp','legendary','xp_total',150000,null,'shared',25),
-  ('xp_rank_mythical_240000','Mythical Rank','Reach Mythical rank at 240,000 lifetime XP.','xp','legendary','xp_total',240000,null,'shared',25)
+  ('xp_rank_bronze','Bronze Rank','Reach Bronze rank at 7,500 lifetime XP.','xp','medium','xp_total',7500,null,'shared',10),
+  ('xp_rank_silver','Silver Rank','Reach Silver rank at 25,000 lifetime XP.','xp','hard','xp_total',25000,null,'shared',15),
+  ('xp_rank_gold','Gold Rank','Reach Gold rank at 50,000 lifetime XP.','xp','hard','xp_total',50000,null,'shared',15),
+  ('xp_rank_platinum','Platinum Rank','Reach Platinum rank at 80,000 lifetime XP.','xp','legendary','xp_total',80000,null,'shared',25),
+  ('xp_rank_diamond','Diamond Rank','Reach Diamond rank at 110,000 lifetime XP.','xp','legendary','xp_total',110000,null,'shared',25),
+  ('xp_rank_elite','Elite Rank','Reach Elite rank at 150,000 lifetime XP.','xp','legendary','xp_total',150000,null,'shared',25),
+  ('xp_rank_mythical','Mythical Rank','Reach Mythical rank at 240,000 lifetime XP.','xp','legendary','xp_total',240000,null,'shared',25)
 on conflict (slug) do update set
   name=excluded.name,description=excluded.description,category=excluded.category,
   difficulty=excluded.difficulty,condition_type=excluded.condition_type,
