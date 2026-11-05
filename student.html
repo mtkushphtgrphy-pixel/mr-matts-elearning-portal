@@ -4772,6 +4772,15 @@
       return resources.filter(resource => getResourceCategory(resource) === "pptx");
     }
 
+    // Topic totals deliberately count .pptx uploads only (not legacy .ppt files).
+    function getPptxTopicResources() {
+      return resources.filter(resource =>
+        getFileExtension(resource) === "pptx" ||
+        String(resource.mime_type || "").toLowerCase().split(";")[0].trim() ===
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      );
+    }
+
     function getQuizzes() {
       return resources.filter(resource => getResourceCategory(resource) === "quiz");
     }
@@ -6310,7 +6319,7 @@
         if(['revision','mastery','exam','consistency','collection','quizzes','characters','streaks','xp','flashcards','recovery'].includes(filter)&&a.category!==filter)return false;
         return !search||a.name.toLowerCase().includes(search)||a.description.toLowerCase().includes(search)||a.category.toLowerCase().includes(search);
       });
-      const pptxTopicCount=typeof getPresentations==='function'?getPresentations().length:0;
+      const pptxTopicCount=typeof getPptxTopicResources==='function'?getPptxTopicResources().length:0;
       $('#achievement-topic-count').textContent='Your Grade '+profile.grade+' topic catalogue contains '+pptxTopicCount+' published PowerPoint topics. Each presentation counts as one topic.';
       $('#achievement-results-count').textContent='Showing '+visible.length+' of '+displayAchievements.length+' achievements';
       $('#achievement-list').innerHTML=visible.map(a=>{
