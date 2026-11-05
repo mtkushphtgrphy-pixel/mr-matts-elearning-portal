@@ -324,7 +324,8 @@ begin
         else 0
       end as current_progress
     from public.achievement_definitions d
-    where d.grade_scope='shared' or d.grade_scope=v_grade::text
+    where (d.grade_scope='shared' or d.grade_scope=v_grade::text)
+      and d.condition_type <> 'legacy_mastered_topics'
   loop
     insert into public.student_achievements
       (student_id,achievement_slug,progress,unlocked_at,updated_at)
@@ -533,7 +534,8 @@ as $function$
   left join public.student_achievements sa
     on sa.achievement_slug=d.slug
    and sa.student_id=auth.uid()
-  where d.grade_scope='shared' or d.grade_scope=p.grade::text;
+  where (d.grade_scope='shared' or d.grade_scope=p.grade::text)
+    and d.condition_type <> 'legacy_mastered_topics';
 $function$;
 
 revoke all on function public.get_my_achievement_completion() from public;
