@@ -4135,6 +4135,13 @@
           </div>
           <p class="progress-note" id="achievement-topic-count"></p>
           <p class="progress-note" id="achievement-results-count"></p>
+          <div class="panel" style="margin:12px 0;padding:14px;background:var(--surface-soft);border:1px dashed var(--line)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div><strong style="font-size:12px">Achievement access diagnostic</strong><p class="progress-note" style="margin:4px 0 0">Temporary read-only test. It does not change your account or progress.</p></div>
+              <button type="button" class="text-button" id="run-achievement-diagnostic">Run diagnostic</button>
+            </div>
+            <div id="achievement-diagnostic-result" class="progress-note" role="status" aria-live="polite" style="margin-top:10px">Run this test and send the results to your teacher if your achievement list is empty.</div>
+          </div>
           <div id="achievement-list" class="achievement-list"><div class="empty-state">Loading your achievements…</div></div>
         </div>
       </section>
@@ -6371,6 +6378,58 @@
       }
     }
 
+    async function runAchievementAccessDiagnostic(){
+      const output=$('#achievement-diagnostic-result');
+      const button=$('#run-achievement-diagnostic');
+      if(!output||!button)return;
+      button.disabled=true;
+      button.textContent='Checking…';
+      output.textContent='Checking your sign-in, profile and achievement catalogue access…';
+      const safe=value=>escapeHTML(value===null||value===undefined?'Not available':String(value));
+      try{
+        const authResult=await supabase.auth.getUser();
+        const user=authResult.data?.user||null;
+        const authError=authResult.error?.message||null;
+        if(!user){
+          output.innerHTML='<strong>Sign-in:</strong> No authenticated user was returned.<br><strong>Auth error:</strong> '+safe(authError||'No user in the current session')+'<br>Please sign out and sign in again, then rerun the test.';
+          return;
+        }
+        const [profileResult,allDefinitionsResult,gradeDefinitionsResult]=await Promise.all([
+          supabase.from('profiles').select('id,role,grade').eq('id',user.id).maybeSingle(),
+          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true}),
+          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
+            .in('grade_scope',['shared',String(profile?.grade)])
+            .neq('condition_type','legacy_mastered_topics')
+        ]);
+        const profileRow=profileResult.data||null;
+        const activeGrade=profileRow?.grade??profile?.grade??null;
+        // Repeat the portal's exact catalogue filter using the grade returned by the authenticated profile.
+        const exactResult=activeGrade===null
+          ? {data:null,error:{message:'The authenticated profile did not return a grade; exact grade filter was not run.'}}
+          : await supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
+              .in('grade_scope',['shared',String(activeGrade)])
+              .neq('condition_type','legacy_mastered_topics');
+        const lines=[
+          '<strong>Sign-in:</strong> '+(authError?'Error — '+safe(authError):'Authenticated'),
+          '<strong>User ID (last 8 characters):</strong> '+safe(user.id.slice(-8)),
+          '<strong>Profile query:</strong> '+(profileResult.error?'Error — '+safe(profileResult.error.message):profileRow?'Profile found':'No profile row returned'),
+          '<strong>Profile role / grade:</strong> '+safe(profileRow?.role??profile?.role)+' / '+safe(activeGrade),
+          '<strong>Catalogue without filters:</strong> '+(allDefinitionsResult.error?'Error — '+safe(allDefinitionsResult.error.message):((allDefinitionsResult.count??0)+' rows visible')),
+          '<strong>Catalogue using authenticated grade ('+safe(activeGrade)+'):</strong> '+(exactResult.error?'Error — '+safe(exactResult.error.message):((exactResult.count??0)+' rows visible')),
+          '<strong>Portal profile-grade filter:</strong> '+(gradeDefinitionsResult.error?'Error — '+safe(gradeDefinitionsResult.error.message):((gradeDefinitionsResult.count??0)+' rows visible')),
+          '<strong>Current page profile grade:</strong> '+safe(profile?.grade)
+        ];
+        output.innerHTML=lines.join('<br>');
+        console.info('Achievement access diagnostic',{userIdSuffix:user.id.slice(-8),authError,profile:profileRow,profileError:profileResult.error?.message,unfilteredCount:allDefinitionsResult.count,unfilteredError:allDefinitionsResult.error?.message,authenticatedGrade:activeGrade,exactCount:exactResult.count,exactError:exactResult.error?.message,pageGrade:profile?.grade,pageFilterCount:gradeDefinitionsResult.count,pageFilterError:gradeDefinitionsResult.error?.message});
+      }catch(error){
+        console.error('Achievement access diagnostic failed:',error);
+        output.innerHTML='<strong>Diagnostic failed:</strong> '+safe(error?.message||error);
+      }finally{
+        button.disabled=false;
+        button.textContent='Run diagnostic';
+      }
+    }
+
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
@@ -8083,6 +8142,7 @@
       if(event.target.closest('#exam-new-paper')){$('#exam-result').classList.add('hidden');$('#exam-setup').classList.remove('hidden');$('#exam-resume-panel').classList.add('hidden');}
     });
     $("#revision-refresh").addEventListener("click", loadRevisionData);
+    $('#run-achievement-diagnostic').addEventListener('click',runAchievementAccessDiagnostic);
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
