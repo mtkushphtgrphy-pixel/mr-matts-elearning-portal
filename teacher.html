@@ -2208,7 +2208,8 @@
     if (file.size > MAX_FILE_SIZE) throw new Error("The file exceeds the 50 MB upload limit.");
 
     const ext = extensionOf(file.name);
-    if (ext === "mp4" && file.type && file.type !== "video/mp4") throw new Error("Please select a valid MP4 video file.");
+    // File.type is inconsistently reported by some browsers/operating systems.
+    // The extension determines the canonical MIME type used for Storage upload.
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       throw new Error("This file format is not supported.");
     }
@@ -2432,7 +2433,7 @@
       if (["png", "jpg", "jpeg", "webp"].includes(ext)) {
         $("previewContent").innerHTML = `<img src="${url}" alt="Resource preview" style="max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:12px">`;
       } else if (ext === "mp4") {
-        $("previewContent").innerHTML = `<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;border-radius:12px;background:#111" src="${url}">Your browser does not support MP4 video playback.</video>`;
+        $("previewContent").innerHTML = `<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:70vh;border-radius:12px;background:#111" src="${url}">Your browser does not support HTML5 video playback.</video><p class="hint">For best compatibility, use MP4 encoded with H.264 video and AAC audio. MP4 is a container and may contain codecs unsupported by some browsers.</p>`;
       } else if (ext === "pdf") {
         $("previewContent").innerHTML = `<iframe class="preview-frame" title="PDF preview" src="${url}"></iframe>`;
       } else if (["html", "htm"].includes(ext)) {
