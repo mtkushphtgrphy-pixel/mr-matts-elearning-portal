@@ -6117,6 +6117,7 @@
 
     let achievementDefinitions = [];
     let studentAchievementRows = [];
+    let rkbotAchievementSummary = {unlocked_count:0,total_count:0};
     let avatarCharacters = [];
     let avatarVariants = [];
     let unlockedCharacterSlugs = new Set();
@@ -6252,7 +6253,8 @@
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
         supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').eq('is_active',true).order('display_order'),
         supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle(),
-        supabase.from('student_unlocked_character_variants').select('variant_slug').eq('student_id',uid)
+        supabase.from('student_unlocked_character_variants').select('variant_slug').eq('student_id',uid),
+        supabase.rpc('get_my_achievement_completion')
       ]);
       const issue = results.find(x=>x.error);
       if(issue){
@@ -6269,6 +6271,10 @@
       avatarVariants=results[4].data||[];
       selectedAvatar=results[5].data||null;
       unlockedVariantSlugs=new Set((results[6].data||[]).map(x=>x.variant_slug));
+      if(!results[7].error&&results[7].data){
+        const summary=Array.isArray(results[7].data)?results[7].data[0]:results[7].data;
+        if(summary)rkbotAchievementSummary={unlocked_count:Number(summary.unlocked_count||0),total_count:Number(summary.total_count||0)};
+      }
       currentStudentXp=Number(xpSummary?.total_xp||0);
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
       previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
@@ -6318,9 +6324,9 @@
       if(!character)return {owned:false,note:"Character unavailable."};
       if(character.slug==="explorer")return {owned:true,note:"Your starting character."};
       if(character.slug==="rkbot"){
-        const total=achievementDefinitions.length;
-        const done=studentAchievementRows.filter(x=>!!x.unlocked_at&&achievementDefinitions.some(a=>a.slug===x.achievement_slug)).length;
-        return {owned:total>0&&done===total,note:"Complete every achievement available to your grade to unlock RkBot.",progress:done,target:total};
+        const total=Number(rkbotAchievementSummary.total_count||0);
+        const done=Number(rkbotAchievementSummary.unlocked_count||0);
+        return {owned:total>0&&done===total,note:"Unlock every achievement in the complete portal catalogue to earn RkBot.",progress:done,target:total};
       }
       const variant=avatarVariants.find(v=>v.character_slug===character.slug&&v.variant_code===selectedAvatarGender);
       const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
@@ -7471,6 +7477,7 @@
       selectedClassmate=viewed;
       const viewedIndex=viewed?ordered.indexOf(viewed):-1;
       const viewedXp=Number(viewed?.total_xp||(viewed?.is_self?xpSummary?.total_xp:0)||0);
+      const viewedAchievementCount=Number(viewed?.achievement_count||0);
       const viewedSlug=viewed?.selected_character_slug||(viewed?.is_self?selectedAvatar?.selected_character_slug:null)||"explorer";
       const viewedVariant=viewed?.selected_variant_slug||(viewed?.is_self?selectedAvatar?.selected_variant_slug:null)||null;
       const viewedCharacter=avatarCharacters.find(character=>character.slug===viewedSlug);
@@ -7513,6 +7520,7 @@
               <div class="player-profile-quickstats">
                 <div class="player-quickstat"><span class="quickstat-icon"><span class="xp-coin" aria-hidden="true">✦</span></span><div><small>XP ON ACCOUNT</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>${viewedXp.toLocaleString()} <em>XP</em></strong></div></div>
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
+                <div class="player-quickstat"><span class="quickstat-icon trophy">🏅</span><div><small>ACHIEVEMENTS EARNED</small><strong>${viewedAchievementCount.toLocaleString()} <em>unlocked</em></strong></div></div>
               </div>
               <div class="player-profile-rankcard">
                 <img class="player-rank-icon" data-rank-icon data-rank-art src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
