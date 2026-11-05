@@ -190,6 +190,15 @@
     .player-profile-avatar-stage{position:relative;width:100%;max-width:620px;min-width:0;min-height:0;height:min(68vh,680px);aspect-ratio:4/5;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;overflow:visible}
     .player-avatar-orbit{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid rgba(173,225,192,.16);border-radius:50%;pointer-events:none}.orbit-one{width:88%;box-shadow:0 0 0 22px rgba(173,225,192,.025),0 0 0 46px rgba(173,225,192,.018)}.orbit-two{width:65%;border-style:dashed;opacity:.7}
     .player-avatar-glow{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:75%;height:24%;border-radius:50%;background:rgba(122,213,161,.13);filter:blur(40px);z-index:-1}
+    .player-avatar-orbit.rarity-starter{border-color:rgba(173,190,211,.28)}
+    .player-avatar-orbit.rarity-bronze{border-color:rgba(205,132,83,.5)}.orbit-one.rarity-bronze{box-shadow:0 0 0 22px rgba(205,132,83,.07),0 0 0 46px rgba(205,132,83,.035)}
+    .player-avatar-orbit.rarity-silver{border-color:rgba(190,207,225,.55)}.orbit-one.rarity-silver{box-shadow:0 0 0 22px rgba(190,207,225,.09),0 0 0 46px rgba(190,207,225,.045)}
+    .player-avatar-orbit.rarity-gold{border-color:rgba(245,195,76,.58)}.orbit-one.rarity-gold{box-shadow:0 0 0 22px rgba(245,195,76,.1),0 0 0 46px rgba(245,195,76,.05)}
+    .player-avatar-orbit.rarity-platinum{border-color:rgba(91,220,213,.58)}.orbit-one.rarity-platinum{box-shadow:0 0 0 22px rgba(91,220,213,.1),0 0 0 46px rgba(91,220,213,.05)}
+    .player-avatar-orbit.rarity-diamond{border-color:rgba(83,164,255,.65)}.orbit-one.rarity-diamond{box-shadow:0 0 0 22px rgba(83,164,255,.12),0 0 0 46px rgba(83,164,255,.06)}
+    .player-avatar-orbit.rarity-elite{border-color:rgba(174,112,255,.68)}.orbit-one.rarity-elite{box-shadow:0 0 0 22px rgba(174,112,255,.13),0 0 0 46px rgba(174,112,255,.065)}
+    .player-avatar-orbit.rarity-mythical{border-color:rgba(255,91,174,.78);box-shadow:0 0 18px rgba(255,91,174,.18)}.orbit-one.rarity-mythical{box-shadow:0 0 0 22px rgba(255,91,174,.15),0 0 0 46px rgba(255,91,174,.075),0 0 34px rgba(255,91,174,.2)}
+    .player-avatar-glow.rarity-bronze{background:rgba(205,132,83,.2)}.player-avatar-glow.rarity-silver{background:rgba(190,207,225,.2)}.player-avatar-glow.rarity-gold{background:rgba(245,195,76,.22)}.player-avatar-glow.rarity-platinum{background:rgba(91,220,213,.22)}.player-avatar-glow.rarity-diamond{background:rgba(83,164,255,.24)}.player-avatar-glow.rarity-elite{background:rgba(174,112,255,.25)}.player-avatar-glow.rarity-mythical{background:rgba(255,91,174,.3);filter:blur(44px)}
     .player-avatar-art{position:relative;z-index:1;width:100%;height:100%;margin:0;display:flex;align-items:flex-end;justify-content:center;min-width:0}
     .player-avatar-art svg,.player-avatar-art img,.player-avatar-art .character-render-image{width:100%;height:100%;max-width:760px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 20px 25px rgba(0,0,0,.55))}
     .player-avatar-caption{position:absolute;z-index:3;bottom:4px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;text-shadow:0 2px 8px #000}
@@ -7455,6 +7464,7 @@
       const viewedSlug=viewed?.selected_character_slug||(viewed?.is_self?selectedAvatar?.selected_character_slug:null)||"explorer";
       const viewedVariant=viewed?.selected_variant_slug||(viewed?.is_self?selectedAvatar?.selected_variant_slug:null)||null;
       const viewedCharacter=avatarCharacters.find(character=>character.slug===viewedSlug);
+      const viewedRarity=String(characterRarity(viewedCharacter)||"Starter").toLowerCase().replace(/[^a-z0-9]+/g,"-");
       const viewedVariantRecord=avatarVariants.find(variant=>variant.slug===viewedVariant);
       const viewedGender=viewedVariantRecord?.variant_code||"male";
       const viewedAssetPath=viewedVariantRecord?.asset_path||viewedCharacter?.asset_path||null;
@@ -7503,8 +7513,8 @@
               <p class="player-profile-progress-caption">${rankProgress.progress}% progress through ${escapeHTML(rankName)} rank</p>
             </section>
             <section class="player-profile-avatar-stage" aria-label="Selected character">
-              <div class="player-avatar-orbit orbit-one"></div><div class="player-avatar-orbit orbit-two"></div>
-              <div class="player-avatar-glow"></div>
+              <div class="player-avatar-orbit orbit-one rarity-${viewedRarity}"></div><div class="player-avatar-orbit orbit-two rarity-${viewedRarity}"></div>
+              <div class="player-avatar-glow rarity-${viewedRarity}"></div>
               <div class="player-avatar-art">${viewedArt}</div>
             </section>
             <section class="player-profile-right">
