@@ -47,6 +47,7 @@ where condition_type = 'mastered_topics';
 with families(metric, category, title, verb, unit, multiplier) as (
   values
     ('quiz_questions','quizzes','Quiz Questions Answered','Answer','quiz questions',10),
+    ('quiz_completions','quizzes','Unique Quizzes Completed','Complete','different quizzes',1),
     ('quiz_correct','quizzes','Correct Quiz Answers','Get','quiz answers correct',10),
     ('revision_activities','revision','Revision Sessions','Complete','revision sessions',1),
     ('exam_simulations','exam','Exam Simulations','Complete','exam simulations',1),
@@ -180,6 +181,7 @@ as $$
 declare
   v_grade smallint;
   v_revision_questions integer := 0;
+  v_quiz_completions integer := 0;
   v_correct_answers integer := 0;
   v_revision_activities integer := 0;
   v_mastered_pptx_topics integer := 0;
@@ -218,6 +220,10 @@ begin
     v_biology_correct,v_chemistry_correct
   from public.student_question_result_events
   where student_id=p_student_id;
+
+  select count(distinct quiz_id)::integer into v_quiz_completions
+  from public.quiz_attempts
+  where user_id=p_student_id and completed is true;
 
   select count(distinct r.id)::integer into v_mastered_pptx_topics
   from public.resources r
@@ -279,6 +285,7 @@ begin
       case d.condition_type
         when 'revision_questions' then v_revision_questions
         when 'quiz_questions' then v_revision_questions
+        when 'quiz_completions' then v_quiz_completions
         when 'correct_answers' then v_correct_answers
         when 'quiz_correct' then v_correct_answers
         when 'revision_activities' then v_revision_activities
