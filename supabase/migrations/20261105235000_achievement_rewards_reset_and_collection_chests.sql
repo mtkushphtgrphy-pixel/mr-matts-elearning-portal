@@ -3,6 +3,9 @@
 -- Achievement progress restarts from zero against a per-student baseline of historical activity.
 begin;
 
+-- Keep this migration safe to re-run without granting collection chests during baseline capture.
+drop trigger if exists trg_award_achievement_collection_lootboxes on public.student_achievements;
+
 -- 1. Store each student's historical progress as a baseline. This lets the portal
 -- count only new activity after this migration without deleting quiz/exam/revision records.
 create table if not exists public.student_achievement_reset_baselines (
@@ -360,6 +363,49 @@ end;
 $function$;
 
 revoke all on function public.refresh_student_xp_achievements(uuid) from public,anon,authenticated;
+
+-- Achievement XP is awarded once per reset generation. The original ledger rows
+-- remain intact, while a newly earned post-reset achievement gets its new reward.
+create or replace function public.award_achievement_xp()
+returns trigger
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $function$
+declare
+  v_xp integer;
+  v_name text;
+  v_reset_at timestamptz;
+  v_source_key text;
+begin
+  if new.unlocked_at is null or old.unlocked_at is not null then return new; end if;
+
+  select coalesce(d.xp_reward,50),d.name
+    into v_xp,v_name
+  from public.achievement_definitions d
+  where d.slug=new.achievement_slug;
+
+  select reset_at into v_reset_at
+  from public.student_achievement_reset_baselines
+  where student_id=new.student_id and achievement_slug=new.achievement_slug;
+
+  v_source_key:=new.achievement_slug||':'||
+    to_char(coalesce(v_reset_at,now()),'YYYYMMDDHH24MISSUS');
+
+  if coalesce(v_xp,0)>0 then
+    perform public._apply_student_xp(
+      new.student_id,'achievement',v_source_key,v_xp,
+      jsonb_build_object(
+        'achievement_slug',new.achievement_slug,
+        'achievement_name',v_name,
+        'achievement_reset_at',v_reset_at
+      )
+    );
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function public.award_achievement_xp() from public,anon,authenticated;
 
 -- 4. Award one-time collection chests at total unlocked-achievement milestones.
 -- Only Basic and Gold chests are used; Gold is the maximum achievement reward.
