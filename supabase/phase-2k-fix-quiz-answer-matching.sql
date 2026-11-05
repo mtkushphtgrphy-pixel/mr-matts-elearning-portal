@@ -25,6 +25,7 @@ declare
   v_explanation text;
   v_answer text := trim(coalesce(p_answer, ''));
   v_is_correct boolean := false;
+  v_accepted_match boolean := false;
   v_event_inserted boolean := false;
   v_grade smallint;
   v_subject text;
@@ -133,6 +134,9 @@ begin
     end if;
   end if;
 
+  -- Match the renderer's removal of leading A./B)/C: option prefixes.
+  v_correct_text := regexp_replace(coalesce(v_correct_text, ''), '^[A-D][.)、:]\\s*', '', 'i');
+
   -- Also accept a directly submitted A-D key for compatible clients, while
   -- the current student UI continues to submit the selected visible label.
   if v_question.question_type = 'mcq'
@@ -144,13 +148,18 @@ begin
   if public.normalize_practice_answer(v_answer) =
      public.normalize_practice_answer(v_correct_text) then
     v_is_correct := true;
-  elsif jsonb_typeof(v_accepted) = 'array' then
+  end if;
+
+  -- Accepted alternatives add to a correct match; they must never overwrite
+  -- a match already established by the primary answer or the A-D key.
+  if jsonb_typeof(v_accepted) = 'array' then
     select exists (
       select 1
       from jsonb_array_elements_text(v_accepted) a(value)
       where public.normalize_practice_answer(v_answer) =
             public.normalize_practice_answer(a.value)
-    ) into v_is_correct;
+    ) into v_accepted_match;
+    v_is_correct := v_is_correct or v_accepted_match;
   end if;
 
   v_explanation := nullif(trim(coalesce(v_key ->> 'explanation', '')), '');
