@@ -3426,6 +3426,160 @@
 #page-shop .lootbox-opening-status{color:#f5edff}
 @media(max-width:760px){#page-lessons .lessons-hub-grid{grid-template-columns:1fr}#page-shop.lootbox-page{padding:14px!important}#page-shop .lootbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#page-lessons .lesson-hub-card{padding:15px;gap:12px}#page-lessons .lesson-hub-icon{width:44px;height:44px;flex-basis:44px}}
 
+
+/* === FINAL SHOP CRATE ART: dimensional sci-fi loot containers === */
+/* These rules intentionally come last so earlier legacy chest rules cannot override the artwork. */
+#page-shop .lootbox-chest-art,
+#page-shop .lootbox-opening-chest{
+  --crate-edge:#293b50;--crate-dark:#344c65;--crate-mid:#587b9d;--crate-light:#9bc5e4;
+  --crate-metal:#b7d8e8;--crate-accent:#d8f7ff;--crate-glow:rgba(117,226,255,.7);
+  position:relative!important;display:block!important;isolation:isolate;
+  width:132px!important;height:116px!important;perspective:650px;
+  border:0!important;border-radius:0!important;background:none!important;
+  filter:drop-shadow(0 12px 8px rgba(0,0,0,.5));
+}
+#page-shop .lootbox-opening-chest{width:220px!important;height:194px!important}
+#page-shop .lootbox-chest-art .chest-aura,
+#page-shop .lootbox-opening-chest .chest-aura{
+  position:absolute;z-index:-2;left:0;top:-4%;width:100%;height:105%;border-radius:50%;
+  background:radial-gradient(ellipse,var(--crate-glow),transparent 68%);filter:blur(13px);opacity:.55
+}
+#page-shop .lootbox-chest-art .chest-body,
+#page-shop .lootbox-opening-chest .chest-body{
+  position:absolute;z-index:2;left:11%;right:11%;bottom:8%;height:49%;
+  border:3px solid var(--crate-edge);border-radius:7px 7px 12px 12px;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 24%,#07111b55 24.5% 26%,transparent 26.5% 49%),
+    linear-gradient(90deg,var(--crate-edge),var(--crate-dark) 12%,var(--crate-mid) 48%,var(--crate-dark) 88%,var(--crate-edge));
+  box-shadow:inset 0 5px 8px #ffffff30,inset 0 -9px 12px #0008,5px 6px 0 #080d18;
+}
+#page-shop .lootbox-chest-art .chest-body:before,
+#page-shop .lootbox-opening-chest .chest-body:before{
+  content:"";position:absolute;inset:8px 6px;border-top:2px solid #ffffff45;border-bottom:2px solid #050b1677;
+  background:repeating-linear-gradient(0deg,transparent 0 12px,#07111b35 13px 14px)
+}
+#page-shop .lootbox-chest-art .chest-lid,
+#page-shop .lootbox-opening-chest .chest-lid{
+  position:absolute;z-index:4;left:7%;right:7%;bottom:54%;height:29%;
+  border:3px solid var(--crate-edge);border-radius:10px 10px 4px 4px;
+  background:
+    linear-gradient(90deg,transparent 0 8%,#ffffff20 9% 11%,transparent 12% 88%,#0005 89% 91%,transparent 92%),
+    linear-gradient(100deg,var(--crate-edge),var(--crate-mid) 25%,var(--crate-light) 50%,var(--crate-mid) 76%,var(--crate-edge));
+  box-shadow:inset 0 4px 8px #ffffff55,0 5px 0 #080d18,0 8px 0 #0005;
+  transform:rotateX(8deg)
+}
+#page-shop .lootbox-chest-art .chest-band,
+#page-shop .lootbox-opening-chest .chest-band{
+  position:absolute;z-index:5;left:13%;right:13%;bottom:9%;height:69%;
+  border:0;border-left:5px solid var(--crate-metal);border-right:5px solid var(--crate-metal);
+  border-top:3px solid var(--crate-metal);border-bottom:3px solid var(--crate-metal);
+  background:linear-gradient(90deg,transparent 0 43%,#ffffff30 44% 56%,transparent 57%);
+  box-shadow:inset 0 2px #ffffff50,0 2px 3px #0008
+}
+#page-shop .lootbox-chest-art .chest-lock,
+#page-shop .lootbox-opening-chest .chest-lock{
+  position:absolute;z-index:7;left:41%;bottom:28%;width:18%;height:23%;
+  border:3px solid #1b2939;border-radius:5px;
+  background:linear-gradient(135deg,#f5ffff,var(--crate-metal) 42%,#425a70);
+  box-shadow:0 2px 5px #000b,inset 0 1px #fff
+}
+#page-shop .lootbox-chest-art .chest-lock:before,
+#page-shop .lootbox-opening-chest .chest-lock:before{
+  content:"";position:absolute;left:17%;top:-65%;width:60%;height:66%;
+  border:3px solid var(--crate-metal);border-bottom:0;border-radius:9px 9px 0 0
+}
+#page-shop .lootbox-chest-art .chest-gem,
+#page-shop .lootbox-opening-chest .chest-gem{
+  position:absolute;z-index:8;left:44%;top:9%;width:12%;height:15%;
+  border:2px solid #14243a;background:linear-gradient(135deg,#fff,var(--crate-accent) 35%,var(--crate-mid));
+  transform:rotate(45deg);box-shadow:0 0 13px var(--crate-glow),0 0 24px var(--crate-glow)
+}
+#page-shop .lootbox-chest-art:before,
+#page-shop .lootbox-opening-chest:before{
+  content:"";position:absolute;z-index:9;left:15%;right:15%;bottom:10%;height:5px;
+  background:linear-gradient(90deg,var(--crate-edge),var(--crate-metal) 18%,#fff 50%,var(--crate-metal) 82%,var(--crate-edge));
+  box-shadow:0 0 7px var(--crate-glow)
+}
+/* Free: compact arctic-blue supply pod */
+#page-shop .lootbox-card[data-chest="free"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-free{
+  --crate-edge:#31566c;--crate-dark:#24516a;--crate-mid:#4f8eaa;--crate-light:#a5ddec;
+  --crate-metal:#c6edf5;--crate-accent:#efffff;--crate-glow:rgba(107,224,255,.8)
+}
+#page-shop .lootbox-card[data-chest="free"] .chest-body,
+#page-shop .lootbox-opening-chest.chest-free .chest-body{left:15%;right:15%;border-radius:18px 18px 13px 13px;clip-path:polygon(12% 0,88% 0,100% 18%,100% 82%,86% 100%,14% 100%,0 82%,0 18%)}
+#page-shop .lootbox-card[data-chest="free"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-free .chest-lid{left:11%;right:11%;border-radius:22px 22px 5px 5px;clip-path:polygon(10% 0,90% 0,100% 35%,94% 100%,6% 100%,0 35%)}
+/* Basic: unmistakable brown 2.5D wooden crate with futuristic metal corner guards */
+#page-shop .lootbox-card[data-chest="basic"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-basic{
+  --crate-edge:#4a2b17;--crate-dark:#68401f;--crate-mid:#986033;--crate-light:#d2a06a;
+  --crate-metal:#a7aeb4;--crate-accent:#f0c47c;--crate-glow:rgba(212,157,83,.55)
+}
+#page-shop .lootbox-card[data-chest="basic"] .chest-body,
+#page-shop .lootbox-opening-chest.chest-basic .chest-body{
+  border-color:#422512;border-radius:3px 3px 7px 7px;
+  background:repeating-linear-gradient(0deg,transparent 0 12px,#3b210e88 13px 15px),repeating-linear-gradient(90deg,#583219 0 25%,#b77a43 26% 48%,#754522 49% 74%,#bd8750 75% 100%);
+  box-shadow:inset 0 5px 7px #ffe0a044,inset 0 -8px 10px #170b08a8,6px 6px 0 #281609
+}
+#page-shop .lootbox-card[data-chest="basic"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-basic .chest-lid{
+  border-color:#422512;background:repeating-linear-gradient(90deg,#583219 0 23%,#bd8750 24% 47%,#754522 48% 72%,#c18a51 73% 100%);
+}
+#page-shop .lootbox-card[data-chest="basic"] .chest-band,
+#page-shop .lootbox-opening-chest.chest-basic .chest-band{border-left:7px solid #aeb6bd;border-right:7px solid #aeb6bd;border-top:3px solid #aeb6bd;border-bottom:3px solid #aeb6bd}
+/* Gold: broad gold-plated armoured vault */
+#page-shop .lootbox-card[data-chest="gold"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-gold{
+  --crate-edge:#765016;--crate-dark:#805718;--crate-mid:#c18c27;--crate-light:#ffe18a;
+  --crate-metal:#f7d36c;--crate-accent:#fff5ba;--crate-glow:rgba(255,199,64,.9)
+}
+#page-shop .lootbox-card[data-chest="gold"] .chest-body,
+#page-shop .lootbox-opening-chest.chest-gold .chest-body{left:6%;right:6%;border-width:5px;clip-path:polygon(8% 0,92% 0,100% 13%,100% 87%,90% 100%,10% 100%,0 87%,0 13%)}
+#page-shop .lootbox-card[data-chest="gold"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-gold .chest-lid{left:2%;right:2%;height:34%;bottom:53%;border-width:5px;clip-path:polygon(12% 0,88% 0,100% 28%,94% 100%,6% 100%,0 28%)}
+#page-shop .lootbox-card[data-chest="gold"] .chest-band,
+#page-shop .lootbox-opening-chest.chest-gold .chest-band{left:37%;right:37%;border-left:4px solid #fff0a6;border-right:4px solid #fff0a6;background:linear-gradient(90deg,#805719,#ffe58c,#fff9d2,#ffe58c,#805719)}
+/* Royal: violet ceremonial chest with a raised crown silhouette */
+#page-shop .lootbox-card[data-chest="royal"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-royal{
+  --crate-edge:#39245f;--crate-dark:#493071;--crate-mid:#7652b0;--crate-light:#c4a4ff;
+  --crate-metal:#d6c1ff;--crate-accent:#f5e8ff;--crate-glow:rgba(181,130,255,.9)
+}
+#page-shop .lootbox-card[data-chest="royal"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-royal .chest-lid{height:37%;bottom:52%;clip-path:polygon(0 32%,15% 32%,24% 0,38% 32%,50% 0,62% 32%,76% 0,85% 32%,100% 32%,95% 100%,5% 100%)}
+#page-shop .lootbox-card[data-chest="royal"] .chest-gem,
+#page-shop .lootbox-opening-chest.chest-royal .chest-gem{width:17%;height:21%;left:41.5%;top:0;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);transform:none}
+/* Legendary: aggressive ember-red war chest with angular armour */
+#page-shop .lootbox-card[data-chest="legendary"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-legendary{
+  --crate-edge:#672a20;--crate-dark:#713126;--crate-mid:#b34d32;--crate-light:#ff9a62;
+  --crate-metal:#ffc08c;--crate-accent:#fff0b5;--crate-glow:rgba(255,105,65,.95)
+}
+#page-shop .lootbox-card[data-chest="legendary"] .chest-body,
+#page-shop .lootbox-opening-chest.chest-legendary .chest-body{clip-path:polygon(12% 0,88% 0,100% 20%,94% 100%,6% 100%,0 20%)}
+#page-shop .lootbox-card[data-chest="legendary"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-legendary .chest-lid{height:35%;bottom:53%;clip-path:polygon(0 100%,8% 24%,20% 42%,30% 0,40% 37%,50% 12%,60% 37%,70% 0,80% 42%,92% 24%,100% 100%)}
+#page-shop .lootbox-card[data-chest="legendary"] .chest-gem,
+#page-shop .lootbox-opening-chest.chest-legendary .chest-gem{width:16%;height:19%;top:2%;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);transform:none}
+/* Prestige: mythical black-chrome reliquary with cyan energy core and gold trim */
+#page-shop .lootbox-card[data-chest="prestige"] .lootbox-chest-art,
+#page-shop .lootbox-opening-chest.chest-prestige{
+  --crate-edge:#263d49;--crate-dark:#20343d;--crate-mid:#426b70;--crate-light:#a4d8c9;
+  --crate-metal:#e0c77e;--crate-accent:#b8fbff;--crate-glow:rgba(118,247,255,1)
+}
+#page-shop .lootbox-card[data-chest="prestige"] .chest-body,
+#page-shop .lootbox-opening-chest.chest-prestige .chest-body{left:4%;right:4%;height:57%;bottom:3%;border-width:5px;border-radius:14px 14px 20px 20px;clip-path:polygon(10% 0,90% 0,100% 17%,94% 100%,6% 100%,0 17%)}
+#page-shop .lootbox-card[data-chest="prestige"] .chest-lid,
+#page-shop .lootbox-opening-chest.chest-prestige .chest-lid{left:0;right:0;height:39%;bottom:56%;border-width:5px;clip-path:polygon(0 100%,8% 40%,20% 40%,27% 0,39% 32%,50% 0,61% 32%,73% 0,80% 40%,92% 40%,100% 100%)}
+#page-shop .lootbox-card[data-chest="prestige"] .chest-band,
+#page-shop .lootbox-opening-chest.chest-prestige .chest-band{left:39%;right:39%;height:82%;border-left:4px solid #e8d18d;border-right:4px solid #e8d18d;background:linear-gradient(90deg,#1a333b,#8ceeff,#fff,#8ceeff,#1a333b)}
+#page-shop .lootbox-card[data-chest="prestige"] .chest-gem,
+#page-shop .lootbox-opening-chest.chest-prestige .chest-gem{width:21%;height:25%;left:39.5%;top:-4%;clip-path:polygon(50% 0,100% 32%,85% 100%,15% 100%,0 32%);transform:none}
+#page-shop .lootbox-opening-chest .chest-body{border-width:5px}
+#page-shop .lootbox-opening-chest .chest-lid{border-width:5px}
+@media(prefers-reduced-motion:reduce){#page-shop .lootbox-opening-chest{animation:none!important}}
+
 </style>
 </head>
 
