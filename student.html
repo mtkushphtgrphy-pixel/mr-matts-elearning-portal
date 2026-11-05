@@ -4135,14 +4135,7 @@
           </div>
           <p class="progress-note" id="achievement-topic-count"></p>
           <p class="progress-note" id="achievement-results-count"></p>
-          <div class="panel" style="margin:12px 0;padding:14px;background:var(--surface-soft);border:1px dashed var(--line)">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-              <div><strong style="font-size:12px">Achievement access diagnostic</strong><p class="progress-note" style="margin:4px 0 0">Temporary read-only test. It does not change your account or progress.</p></div>
-              <button type="button" class="text-button" id="run-achievement-diagnostic">Run diagnostic</button>
-            </div>
-            <div id="achievement-diagnostic-result" class="progress-note" role="status" aria-live="polite" style="margin-top:10px">Run this test and send the results to your teacher if your achievement list is empty.</div>
-          </div>
-          <div id="achievement-list" class="achievement-list"><div class="empty-state">Loading your achievements…</div></div>
+<div id="achievement-list" class="achievement-list"><div class="empty-state">Loading your achievements…</div></div>
         </div>
       </section>
 
@@ -6407,71 +6400,6 @@
       }
     }
 
-    async function runAchievementAccessDiagnostic(){
-      const output=$('#achievement-diagnostic-result');
-      const button=$('#run-achievement-diagnostic');
-      if(!output||!button)return;
-      button.disabled=true;
-      button.textContent='Checking…';
-      output.textContent='Checking your sign-in, profile and achievement catalogue access…';
-      const safe=value=>escapeHTML(value===null||value===undefined?'Not available':String(value));
-      const errorText=error=>safe(describeAchievementQueryError(error));
-      try{
-        const authResult=await supabase.auth.getUser();
-        const user=authResult.data?.user||null;
-        if(!user){
-          output.innerHTML='<strong>Sign-in:</strong> No authenticated user was returned.<br><strong>Auth error:</strong> '+errorText(authResult.error)+'<br>Please sign out and sign in again, then rerun the test.';
-          return;
-        }
-
-        const profileResult=await supabase.from('profiles')
-          .select('id,role,grade').eq('id',user.id).maybeSingle();
-        const profileRow=profileResult.data||null;
-        const activeGrade=profileRow?.grade??profile?.grade??null;
-        if(activeGrade===null){
-          output.innerHTML='<strong>Sign-in:</strong> Authenticated<br><strong>Profile:</strong> '+(profileResult.error?'Error — '+errorText(profileResult.error):'No profile grade returned')+'<br><strong>Current page grade:</strong> '+safe(profile?.grade);
-          return;
-        }
-
-        // Small sample reads avoid expensive exact-count HEAD queries and expose
-        // the actual PostgREST error object when access or schema fails.
-        const [unfilteredResult,gradeResult]=await Promise.all([
-          supabase.from('achievement_definitions').select('slug').limit(5),
-          supabase.from('achievement_definitions')
-            .select('slug')
-            .in('grade_scope',['shared',String(activeGrade)])
-            .neq('condition_type','legacy_mastered_topics')
-            .limit(5)
-        ]);
-        const lines=[
-          '<strong>Sign-in:</strong> Authenticated',
-          '<strong>User ID (last 8 characters):</strong> '+safe(user.id.slice(-8)),
-          '<strong>Profile query:</strong> '+(profileResult.error?'Error — '+errorText(profileResult.error):profileRow?'Profile found':'No profile row returned'),
-          '<strong>Profile role / grade:</strong> '+safe(profileRow?.role??profile?.role)+' / '+safe(activeGrade),
-          '<strong>Unfiltered sample:</strong> '+(unfilteredResult.error?'Error — '+errorText(unfilteredResult.error):((unfilteredResult.data||[]).length+' sample rows returned')),
-          '<strong>Authenticated grade sample ('+safe(activeGrade)+'):</strong> '+(gradeResult.error?'Error — '+errorText(gradeResult.error):((gradeResult.data||[]).length+' sample rows returned')),
-          '<strong>Current page profile grade:</strong> '+safe(profile?.grade)
-        ];
-        output.innerHTML=lines.join('<br>');
-        console.info('Achievement access diagnostic',{
-          userIdSuffix:user.id.slice(-8),
-          profile:profileRow,
-          profileError:profileResult.error,
-          unfilteredError:unfilteredResult.error,
-          authenticatedGrade:activeGrade,
-          gradeSample:gradeResult.data,
-          gradeError:gradeResult.error,
-          pageGrade:profile?.grade
-        });
-      }catch(error){
-        console.error('Achievement access diagnostic failed:',error);
-        output.innerHTML='<strong>Diagnostic failed:</strong> '+safe(error?.message||error);
-      }finally{
-        button.disabled=false;
-        button.textContent='Run diagnostic';
-      }
-    }
-
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
@@ -8184,7 +8112,6 @@
       if(event.target.closest('#exam-new-paper')){$('#exam-result').classList.add('hidden');$('#exam-setup').classList.remove('hidden');$('#exam-resume-panel').classList.add('hidden');}
     });
     $("#revision-refresh").addEventListener("click", loadRevisionData);
-    $('#run-achievement-diagnostic').addEventListener('click',runAchievementAccessDiagnostic);
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
