@@ -44,6 +44,14 @@ select student_id,achievement_slug,greatest(progress,0)
 from public.student_achievements
 on conflict (student_id,achievement_slug) do nothing;
 
+-- Streaks, active learning days, and PPTX topic mastery are recalculated from
+-- post-reset timestamps rather than subtracting a historical maximum/count.
+update public.student_achievement_reset_baselines b
+set baseline_progress=0
+from public.achievement_definitions d
+where d.slug=b.achievement_slug
+  and d.condition_type in ('pptx_topics_mastered','learning_days','streak_days');
+
 -- Reset every student's achievement unlocks and progress. Other learning data is untouched.
 delete from public.student_achievements;
 alter table public.student_achievements enable trigger trg_award_achievement_xp;
@@ -101,6 +109,7 @@ set search_path = public, pg_temp
 as $function$
 declare
   v_grade smallint;
+  v_reset_at timestamptz;
   v_revision_questions integer := 0;
   v_quiz_completions integer := 0;
   v_correct_answers integer := 0;
@@ -126,6 +135,10 @@ begin
   from public.profiles
   where id=p_student_id and role::text='student' and grade in (9,11);
   if v_grade is null then return; end if;
+
+  select min(reset_at) into v_reset_at
+  from public.student_achievement_reset_baselines
+  where student_id=p_student_id;
 
   select
     count(*)::integer,
@@ -153,6 +166,7 @@ begin
    and tm.grade=v_grade
    and tm.questions_attempted >= 5
    and tm.mastery_percent >= 80
+   and (v_reset_at is null or tm.last_practised_at >= v_reset_at)
    and (
      regexp_replace(lower(trim(coalesce(tm.topic,''))),'[^a-z0-9]+','','g')
        = regexp_replace(lower(trim(coalesce(r.title,''))),'[^a-z0-9]+','','g')
@@ -205,10 +219,12 @@ begin
 
   with activity_dates as (
     select distinct created_at::date as activity_day
-    from public.student_question_result_events where student_id=p_student_id
+    from public.student_question_result_events
+    where student_id=p_student_id and (v_reset_at is null or created_at>=v_reset_at)
     union
     select distinct started_at::date
-    from public.exam_attempts where student_id=p_student_id
+    from public.exam_attempts
+    where student_id=p_student_id and (v_reset_at is null or started_at>=v_reset_at)
   ),
   numbered as (
     select activity_day,
