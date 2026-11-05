@@ -2277,7 +2277,42 @@
         throw databaseError;
       }
 
-      toast("Resource uploaded successfully and saved as a draft.");
+      // The original upload is now safely recorded. Never remove it if the
+      // optional CloudConvert step fails.
+      uploadedPath = null;
+      let conversionMessage = "Resource uploaded successfully and saved as a draft.";
+      if (["ppt", "pptx"].includes(ext)) {
+        try {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) throw sessionError;
+          const token = sessionData?.session?.access_token;
+          if (!token) throw new Error("Your session has expired. Please sign in again.");
+
+          const conversionResponse = await fetch("/api/convert-presentation", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({ filePath })
+          });
+          const conversionResult = await conversionResponse.json().catch(() => ({}));
+          if (!conversionResponse.ok || !conversionResult.success) {
+            throw new Error(conversionResult.error || "PDF conversion could not be completed.");
+          }
+          conversionMessage = conversionResult.alreadyExists
+            ? "Presentation uploaded. Its PDF lesson notes were already available."
+            : "Presentation uploaded and PDF lesson notes created. Both are saved as drafts.";
+        } catch (conversionError) {
+          console.error("PowerPoint PDF conversion error:", conversionError);
+          conversionMessage = "Presentation uploaded as a draft, but PDF conversion failed. The original PowerPoint is safe; you can retry the upload after checking CloudConvert.";
+          toast(conversionMessage, "error");
+        }
+      }
+
+      if (!["ppt", "pptx"].includes(ext) || !conversionMessage.includes("conversion failed")) {
+        toast(conversionMessage);
+      }
       $("uploadForm").reset();
       showSelectedFile(null);
 
@@ -2480,6 +2515,20 @@
       return;
     }
 
+    // Keep the generated PDF in sync with its source PowerPoint's visibility.
+    if (/\.(pptx|ppt)$/i.test(resource.file_name || "")) {
+      const pdfPath = resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf");
+      const { error: pdfPublishError } = await supabase
+        .from("resources")
+        .update({ published: nextState })
+        .eq("file_path", pdfPath)
+        .eq("created_by", currentUser.id);
+      if (pdfPublishError) {
+        console.warn("Could not sync converted PDF publication status:", pdfPublishError);
+        toast("The original was updated, but its PDF publication status could not be synced.", "error");
+      }
+    }
+
     toast(nextState ? "Resource published." : "Resource unpublished.");
     await loadResources();
   }
@@ -2496,13 +2545,22 @@
 
       if (databaseError) throw databaseError;
 
+      const filesToRemove = [resource.file_path];
+      if (/\.(pptx|ppt)$/i.test(resource.file_name || "")) {
+        const pdfPath = resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf");
+        await supabase.from("resources").delete()
+          .eq("file_path", pdfPath)
+          .eq("created_by", currentUser.id);
+        filesToRemove.push(pdfPath);
+      }
+
       const { error: storageError } = await supabase.storage
         .from(BUCKET)
-        .remove([resource.file_path]);
+        .remove(filesToRemove);
 
       if (storageError) {
         console.warn("Storage file deletion issue:", storageError);
-        toast("Resource record deleted, but the stored file could not be removed.", "error");
+        toast("Resource record deleted, but one or more stored files could not be removed.", "error");
       } else {
         toast("Resource deleted successfully.");
       }
