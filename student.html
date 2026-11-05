@@ -6778,7 +6778,9 @@
       ['','','','','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr']
     ];
     const elementNames={H:'Hydrogen',He:'Helium',Li:'Lithium',Be:'Beryllium',B:'Boron',C:'Carbon',N:'Nitrogen',O:'Oxygen',F:'Fluorine',Ne:'Neon',Na:'Sodium',Mg:'Magnesium',Al:'Aluminium',Si:'Silicon',P:'Phosphorus',S:'Sulfur',Cl:'Chlorine',Ar:'Argon',K:'Potassium',Ca:'Calcium',Fe:'Iron',Cu:'Copper',Ag:'Silver',Au:'Gold',Hg:'Mercury',Pb:'Lead',U:'Uranium'};
-    function renderPeriodicTable(){const host=$('#periodic-table-grid');if(!host||host.dataset.ready)return;let atomic=0;host.innerHTML=periodicRows.map((row,r)=>row.map((symbol,c)=>{if(!symbol)return '';atomic++;return `<div class="periodic-element" style="grid-column:${c+1};grid-row:${r+1}" title="${atomic}. ${elementNames[symbol]||symbol}"><small>${atomic}</small><b>${symbol}</b><span>${elementNames[symbol]||symbol}</span></div>`}).join('')).join('');host.dataset.ready='1';}
+    const periodicAtomicOrder="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+    const periodicAtomicNumbers=Object.fromEntries(periodicAtomicOrder.map((symbol,index)=>[symbol,index+1]));
+    function renderPeriodicTable(){const host=$('#periodic-table-grid');if(!host||host.dataset.ready)return;host.innerHTML=periodicRows.map((row,r)=>row.map((symbol,c)=>{if(!symbol)return '';const atomic=periodicAtomicNumbers[symbol]||'';return `<div class="periodic-element" style="grid-column:${c+1};grid-row:${r+1}" title="${atomic}. ${elementNames[symbol]||symbol}"><small>${atomic}</small><b>${symbol}</b><span>${elementNames[symbol]||symbol}</span></div>`}).join('')).join('');host.dataset.ready='1';}
     function openPeriodicTable(){renderPeriodicTable();$('#periodic-table-modal')?.classList.add('open');}
     function closePeriodicTable(){$('#periodic-table-modal')?.classList.remove('open');}
 
