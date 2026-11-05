@@ -4135,6 +4135,7 @@
           </div>
           <p class="progress-note" id="achievement-topic-count"></p>
           <p class="progress-note" id="achievement-results-count"></p>
+          <p class="progress-note" id="achievement-collection-milestones" aria-live="polite"></p>
 <div id="achievement-list" class="achievement-list"><div class="empty-state">Loading your achievements…</div></div>
         </div>
       </section>
@@ -6413,6 +6414,13 @@
       const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
       const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
       $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
+      const collectionRewards=[{count:10,chest:'Basic Chest'},{count:25,chest:'Basic Chest'},{count:50,chest:'Gold Chest'},{count:100,chest:'Gold Chest'},{count:200,chest:'Gold Chest'},{count:500,chest:'Gold Chest'},{count:1000,chest:'Gold Chest'}];
+      const nextCollectionReward=collectionRewards.find(reward=>unlockedCount<reward.count);
+      const collectionMessage=nextCollectionReward
+        ? 'Achievement collection rewards: 10 and 25 unlock Basic Chests; 50, 100, 200, 500 and 1,000 unlock Gold Chests. '+(nextCollectionReward.count-unlockedCount)+' more achievement'+(nextCollectionReward.count-unlockedCount===1?'':'s')+' until your next '+nextCollectionReward.chest+'. Gold is the highest achievement reward.'
+        : 'You have reached every current achievement collection reward milestone. Gold is the highest achievement reward.';
+      const collectionEl=$('#achievement-collection-milestones');
+      if(collectionEl)collectionEl.textContent=collectionMessage;
       $('#avatar-unlock-count').textContent=unlockedCharacterSlugs.size+' / '+avatarCharacters.length+' characters';
       const search=($('#achievement-search')?.value||'').trim().toLowerCase();
       const filter=$('#achievement-filter')?.value||'all';
