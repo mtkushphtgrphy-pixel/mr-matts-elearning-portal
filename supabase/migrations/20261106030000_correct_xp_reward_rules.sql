@@ -2,13 +2,13 @@
 -- Question counters remain achievements/progress only; they do not generate XP.
 begin;
 
--- Add a dedicated recovery source so resolving a review item is correctly labelled
--- and receives its own unique, replay-safe ledger entry.
+-- Preserve every historical reward source, including daily_login, and allow daily_streak
+-- plus a dedicated recovery source for new, replay-safe rewards.
 alter table public.student_xp_ledger
   drop constraint if exists student_xp_ledger_source_type_check;
 alter table public.student_xp_ledger
   add constraint student_xp_ledger_source_type_check
-  check (source_type in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','recovery'));
+  check (source_type in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','daily_login','daily_streak','recovery'));
 
 create or replace function public._apply_student_xp(
   p_student_id uuid,
@@ -29,7 +29,7 @@ begin
     raise exception 'A student and unique XP source are required';
   end if;
   if p_xp is null or p_xp<=0 then return false; end if;
-  if p_source_type not in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','recovery') then
+  if p_source_type not in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','daily_login','daily_streak','recovery') then
     raise exception 'Unsupported XP source';
   end if;
   if not exists (
