@@ -78,7 +78,7 @@ revoke all on function public.sync_pptx_topic_achievement_definitions(smallint) 
 
 
 -- Seed the current Grade 9 and Grade 11 PPTX topic catalogues.
-select public.sync_pptx_topic_achievement_definitions(9);
-select public.sync_pptx_topic_achievement_definitions(11);
+select public.sync_pptx_topic_achievement_definitions(9::smallint);
+select public.sync_pptx_topic_achievement_definitions(11::smallint);
 
 commit;
