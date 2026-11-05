@@ -6396,8 +6396,8 @@
         }
         const [profileResult,allDefinitionsResult,gradeDefinitionsResult]=await Promise.all([
           supabase.from('profiles').select('id,role,grade').eq('id',user.id).maybeSingle(),
-          supabase.from('achievement_definitions').select('slug,grade_scope,condition_type'),
-          supabase.from('achievement_definitions').select('slug,grade_scope,condition_type')
+          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true}),
+          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
             .in('grade_scope',['shared',String(profile?.grade)])
             .neq('condition_type','legacy_mastered_topics')
         ]);
@@ -6406,7 +6406,7 @@
         // Repeat the portal's exact catalogue filter using the grade returned by the authenticated profile.
         const exactResult=activeGrade===null
           ? {data:null,error:{message:'The authenticated profile did not return a grade; exact grade filter was not run.'}}
-          : await supabase.from('achievement_definitions').select('slug,grade_scope,condition_type')
+          : await supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
               .in('grade_scope',['shared',String(activeGrade)])
               .neq('condition_type','legacy_mastered_topics');
         const lines=[
@@ -6414,13 +6414,13 @@
           '<strong>User ID (last 8 characters):</strong> '+safe(user.id.slice(-8)),
           '<strong>Profile query:</strong> '+(profileResult.error?'Error — '+safe(profileResult.error.message):profileRow?'Profile found':'No profile row returned'),
           '<strong>Profile role / grade:</strong> '+safe(profileRow?.role??profile?.role)+' / '+safe(activeGrade),
-          '<strong>Catalogue without filters:</strong> '+(allDefinitionsResult.error?'Error — '+safe(allDefinitionsResult.error.message):((allDefinitionsResult.data||[]).length+' rows visible')),
-          '<strong>Catalogue using authenticated grade ('+safe(activeGrade)+'):</strong> '+(exactResult.error?'Error — '+safe(exactResult.error.message):((exactResult.data||[]).length+' rows visible')),
-          '<strong>Portal profile-grade filter:</strong> '+(gradeDefinitionsResult.error?'Error — '+safe(gradeDefinitionsResult.error.message):((gradeDefinitionsResult.data||[]).length+' rows visible')),
+          '<strong>Catalogue without filters:</strong> '+(allDefinitionsResult.error?'Error — '+safe(allDefinitionsResult.error.message):((allDefinitionsResult.count??0)+' rows visible')),
+          '<strong>Catalogue using authenticated grade ('+safe(activeGrade)+'):</strong> '+(exactResult.error?'Error — '+safe(exactResult.error.message):((exactResult.count??0)+' rows visible')),
+          '<strong>Portal profile-grade filter:</strong> '+(gradeDefinitionsResult.error?'Error — '+safe(gradeDefinitionsResult.error.message):((gradeDefinitionsResult.count??0)+' rows visible')),
           '<strong>Current page profile grade:</strong> '+safe(profile?.grade)
         ];
         output.innerHTML=lines.join('<br>');
-        console.info('Achievement access diagnostic',{userIdSuffix:user.id.slice(-8),authError,profile:profileRow,profileError:profileResult.error?.message,unfilteredCount:allDefinitionsResult.data?.length,unfilteredError:allDefinitionsResult.error?.message,authenticatedGrade:activeGrade,exactCount:exactResult.data?.length,exactError:exactResult.error?.message,pageGrade:profile?.grade,pageFilterCount:gradeDefinitionsResult.data?.length,pageFilterError:gradeDefinitionsResult.error?.message});
+        console.info('Achievement access diagnostic',{userIdSuffix:user.id.slice(-8),authError,profile:profileRow,profileError:profileResult.error?.message,unfilteredCount:allDefinitionsResult.count,unfilteredError:allDefinitionsResult.error?.message,authenticatedGrade:activeGrade,exactCount:exactResult.count,exactError:exactResult.error?.message,pageGrade:profile?.grade,pageFilterCount:gradeDefinitionsResult.count,pageFilterError:gradeDefinitionsResult.error?.message});
       }catch(error){
         console.error('Achievement access diagnostic failed:',error);
         output.innerHTML='<strong>Diagnostic failed:</strong> '+safe(error?.message||error);
