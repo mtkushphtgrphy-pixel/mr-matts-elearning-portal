@@ -7749,7 +7749,7 @@
             const {data:definitions,error:definitionError}=await supabase.from("achievement_definitions").select("slug,name").in("slug",achievementSlugs);
             if(!definitionError)(definitions||[]).forEach(item=>achievementNames.set(item.slug,item.name));
           }
-          const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",teacher_adjustment:"Teacher reward",daily_streak:"Daily streak",daily_login:"Daily login bonus"};
+          const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",recovery:"Review question resolved",teacher_adjustment:"Teacher reward",daily_streak:"Daily streak",daily_login:"Daily login bonus"};
           recent.innerHTML=rows.length?rows.map(item=>{
             const isLootboxXp=item.source_type==="customization"&&String(item.source_key||"").startsWith("lootbox-xp:");
             const label=item.source_type==="achievement"
