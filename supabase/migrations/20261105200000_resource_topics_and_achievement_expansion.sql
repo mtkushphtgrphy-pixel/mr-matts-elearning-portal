@@ -133,7 +133,7 @@ begin
   where r.grade = p_grade
     and r.published is true
     and (
-      lower(coalesce(r.file_name,'') || ' ' || coalesce(r.file_path,'')) ~ '\\.pptx([?#][^ ]*)?'
+      right(lower(coalesce(r.file_name,'')),5) = '.pptx' or right(lower(coalesce(r.file_path,'')),5) = '.pptx'
       or lower(coalesce(r.mime_type,'')) = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
     );
 
@@ -230,7 +230,7 @@ begin
   where r.grade=v_grade
     and r.published is true
     and (
-      lower(coalesce(r.file_name,'') || ' ' || coalesce(r.file_path,'')) ~ '\\.pptx([?#][^ ]*)?'
+      right(lower(coalesce(r.file_name,'')),5) = '.pptx' or right(lower(coalesce(r.file_path,'')),5) = '.pptx'
       or lower(coalesce(r.mime_type,'')) = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
     );
 
