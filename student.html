@@ -1977,6 +1977,7 @@
     .achievement-progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0 6px}
     .achievement-progress span{display:block;height:100%;background:var(--success);border-radius:20px}
     .achievement-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+    .achievement-xp-reward{color:var(--success);font-weight:800;white-space:nowrap}
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
     .avatar-card.locked{opacity:.76;filter:saturate(.48)}
     .avatar-card.locked .avatar-art{position:relative;filter:grayscale(.88);background:linear-gradient(145deg,#e5e8ed,#d5dbe3)}
@@ -4124,14 +4125,15 @@
           <p>Track your milestones, celebrate your progress, and see what you can unlock next.</p>
         </div>
         <div class="panel">
-          <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore more than 500 milestones across revision, mastery, exams and consistency.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
+          <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore 1,100+ milestones across quizzes, topic mastery, exam simulations, avatars, streaks, XP and revision.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
           <div class="achievement-tools">
             <input id="achievement-search" type="search" placeholder="Search achievements…" aria-label="Search achievements">
             <select id="achievement-filter" aria-label="Filter achievements">
               <option value="all">All achievements</option><option value="locked">Not yet unlocked</option><option value="unlocked">Unlocked</option>
-              <option value="revision">Revision</option><option value="mastery">Mastery</option><option value="exam">Exams</option><option value="consistency">Consistency</option><option value="collection">Special</option>
+              <option value="revision">Revision</option><option value="mastery">Topic Mastery</option><option value="exam">Exam Simulations</option><option value="consistency">Consistency</option><option value="collection">Legacy / Special</option><option value="quizzes">Quizzes</option><option value="characters">Character Collection</option><option value="streaks">Streaks</option><option value="xp">XP Milestones</option><option value="flashcards">Flashcards</option><option value="recovery">Mistake Recovery</option>
             </select>
           </div>
+          <p class="progress-note" id="achievement-topic-count"></p>
           <p class="progress-note" id="achievement-results-count"></p>
           <div id="achievement-list" class="achievement-list"><div class="empty-state">Loading your achievements…</div></div>
         </div>
@@ -6130,7 +6132,7 @@
     let lootboxStatus = {xp_balance:0,xp_total:0,owned_variants:[]};
     let previewCharacterSlug = "explorer";
 
-    const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
+    const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅', quizzes:'✍️', characters:'🧑‍🚀', streaks:'🔥', xp:'⚡', flashcards:'🃏', recovery:'💡' };
 
     // Achievement-unlocked mini avatars use original inline SVG artwork and need no 3D files.
     function characterArt(slug,variantSlug=null,genderOverride=null,assetPath=null,showLockedArtwork=false){
@@ -6249,7 +6251,7 @@
     async function loadAchievements() {
       const uid = currentUser.id;
       const results = await Promise.all([
-        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
+        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
@@ -6304,9 +6306,11 @@
         const row=earned.get(a.slug),done=!!row?.unlocked_at;
         if(filter==='locked'&&done)return false;
         if(filter==='unlocked'&&!done)return false;
-        if(['revision','mastery','exam','consistency','collection'].includes(filter)&&a.category!==filter)return false;
+        if(['revision','mastery','exam','consistency','collection','quizzes','characters','streaks','xp','flashcards','recovery'].includes(filter)&&a.category!==filter)return false;
         return !search||a.name.toLowerCase().includes(search)||a.description.toLowerCase().includes(search)||a.category.toLowerCase().includes(search);
       });
+      const pptxTopicCount=typeof getPresentations==='function'?getPresentations().length:0;
+      $('#achievement-topic-count').textContent='Your Grade '+profile.grade+' topic catalogue contains '+pptxTopicCount+' published PowerPoint topics. Each presentation counts as one topic.';
       $('#achievement-results-count').textContent='Showing '+visible.length+' of '+displayAchievements.length+' achievements';
       $('#achievement-list').innerHTML=visible.map(a=>{
         const row=earned.get(a.slug),progress=Math.min(Number(row?.progress||0),Number(a.threshold));
@@ -6314,7 +6318,7 @@
         return `<article class="achievement-card ${done?'unlocked':''}">
           <div class="achievement-top"><div class="achievement-symbol">${achievementSymbols[a.category]||'🏅'}</div><div><h3>${escapeHTML(a.name)}</h3><p>${escapeHTML(a.description)}</p></div></div>
           <div class="achievement-progress"><span style="width:${pct}%"></span></div>
-          <div class="achievement-meta"><span>${done?'Unlocked':progress+' / '+a.threshold+' progress'}</span><strong>${done?'✓':pct+'%'}</strong></div>
+          <div class="achievement-meta"><span>${done?'Unlocked':progress+' / '+a.threshold+' progress'}</span><strong>${done?'✓':pct+'%'}</strong><span class="achievement-xp-reward">+${Number(a.xp_reward||0)} XP</span></div>
         </article>`;
       }).join('')||'<div class="empty-state">No achievements match this search or filter.</div>';
 
