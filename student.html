@@ -153,6 +153,8 @@
     }
 
 
+    .periodic-table-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(9,16,28,.75);backdrop-filter:blur(6px)}.periodic-table-overlay.open{display:flex}.periodic-table-dialog{width:min(1180px,96vw);max-height:92vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.35)}.periodic-table-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)}.periodic-table-close{width:36px;height:36px;border:0;border-radius:10px;background:var(--surface-soft);color:var(--text);font-size:24px;cursor:pointer}.periodic-table-body{padding:14px;overflow-x:auto}.periodic-table-grid{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:4px;min-width:780px}.periodic-element{min-height:52px;padding:4px 2px;border:1px solid var(--line);border-radius:7px;background:var(--surface-soft);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}.periodic-element b{font-size:16px;color:var(--primary)}.periodic-element small,.periodic-element span{font-size:8px;color:var(--muted)}.periodic-table-note{font-size:10px;color:var(--muted)}@media(max-width:760px){.periodic-table-overlay{padding:5px}.periodic-table-dialog{width:100%;max-height:95dvh}.periodic-table-grid{min-width:760px}}
+    
     /* CLASSMATE PROFILE — dedicated character progression dashboard */
     .main-area:has(#page-classmates.active){padding:0 0 0 0}
     .main-area:has(#page-classmates.active)>.topbar{display:none}
@@ -4417,6 +4419,7 @@
     </div>
   </div>
 
+  <div id="periodic-table-modal" class="periodic-table-overlay" role="dialog" aria-modal="true" aria-labelledby="periodic-table-title"><section class="periodic-table-dialog"><header class="periodic-table-head"><strong id="periodic-table-title">Periodic Table of the Elements</strong><button type="button" id="periodic-table-close" class="periodic-table-close" aria-label="Close periodic table">×</button></header><div class="periodic-table-body"><div id="periodic-table-grid" class="periodic-table-grid"></div><p class="periodic-table-note">Close this window to return to your quiz. Your progress is saved.</p></div></section></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
@@ -5365,6 +5368,8 @@
     }
 
     function closePreview() {
+      closePeriodicTable();
+      if(activeQuiz&&activeQuizAttemptId) saveActiveQuizSession();
       $("#preview-modal").classList.remove("open");
       $("#preview-content").innerHTML = "";
       $("#quiz-completion-control").classList.add("hidden");
@@ -5773,6 +5778,7 @@
     let currentHintLevel = 0;
     let activeNotesVisible = false;
     let selectedQuizPresentationId = "";
+    let activeQuizFeedback = null, activeQuizHintText = "", activeShortAnswerDraft = "";
 
     function safeOptions(value) {
       if (typeof value === 'string') {
@@ -6750,9 +6756,34 @@
     }
 
     function quizNotesKey(quizId) { return `mrmatts-quiz-notes-${currentUser.id}-${quizId}`; }
+    function quizSessionKey(id) { return `mrmatts-quiz-session-${currentUser.id}-${id}`; }
+    function saveActiveQuizSession() {
+      if (!activeQuiz || !activeQuizAttemptId) return;
+      const draft=$('#quiz-short-answer')?.value;
+      if(draft!==undefined) activeShortAnswerDraft=draft;
+      const state={attemptId:activeQuizAttemptId,questionIndex:activeQuestionIndex,selectedOption:selectedQuizOption,answerLocked:quizAnswerLocked,hintLevel:currentHintLevel,feedback:activeQuizFeedback,hintText:activeQuizHintText,shortAnswer:activeShortAnswerDraft};
+      try{localStorage.setItem(quizSessionKey(activeQuiz.id),JSON.stringify(state));}catch(_){}
+    }
+    function readQuizSession(id){try{return JSON.parse(localStorage.getItem(quizSessionKey(id))||'null');}catch(_){return null;}}
+    function clearQuizSession(id){try{localStorage.removeItem(quizSessionKey(id));}catch(_){}}
+    const periodicRows=[
+      ['H','','','','','','','','','','','','','','','','','He'],
+      ['Li','Be','','','','','','','','','','','B','C','N','O','F','Ne'],
+      ['Na','Mg','','','','','','','','','','','Al','Si','P','S','Cl','Ar'],
+      ['K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr'],
+      ['Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe'],
+      ['Cs','Ba','La','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn'],
+      ['Fr','Ra','Ac','Rf','Db','Sg','Bh','Hs','Mt','Ds','Rg','Cn','Nh','Fl','Mc','Lv','Ts','Og'],
+      ['','','','','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu'],
+      ['','','','','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr']
+    ];
+    const elementNames={H:'Hydrogen',He:'Helium',Li:'Lithium',Be:'Beryllium',B:'Boron',C:'Carbon',N:'Nitrogen',O:'Oxygen',F:'Fluorine',Ne:'Neon',Na:'Sodium',Mg:'Magnesium',Al:'Aluminium',Si:'Silicon',P:'Phosphorus',S:'Sulfur',Cl:'Chlorine',Ar:'Argon',K:'Potassium',Ca:'Calcium',Fe:'Iron',Cu:'Copper',Ag:'Silver',Au:'Gold',Hg:'Mercury',Pb:'Lead',U:'Uranium'};
+    function renderPeriodicTable(){const host=$('#periodic-table-grid');if(!host||host.dataset.ready)return;let atomic=0;host.innerHTML=periodicRows.map((row,r)=>row.map((symbol,c)=>{if(!symbol)return '';atomic++;return `<div class="periodic-element" style="grid-column:${c+1};grid-row:${r+1}" title="${atomic}. ${elementNames[symbol]||symbol}"><small>${atomic}</small><b>${symbol}</b><span>${elementNames[symbol]||symbol}</span></div>`}).join('')).join('');host.dataset.ready='1';}
+    function openPeriodicTable(){renderPeriodicTable();$('#periodic-table-modal')?.classList.add('open');}
+    function closePeriodicTable(){$('#periodic-table-modal')?.classList.remove('open');}
 
     function getQuizPresentations(quiz) {
-      const all = getPresentations();
+      const all = resources.filter(resource => getResourceCategory(resource) === "pdf");
       const subject = String(quiz.subject || "").trim().toLowerCase();
       const matching = subject ? all.filter(item => String(item.subject || "").trim().toLowerCase() === subject) : [];
       return matching.length ? matching : all;
@@ -6770,15 +6801,11 @@
         return;
       }
       const presentation = findResource(presentationId);
-      if (!presentation) return;
-      placeholder.textContent = "Loading your lesson presentation…";
+      if (!presentation || getResourceCategory(presentation) !== "pdf") return;
+      placeholder.textContent = "Loading your PDF lesson notes…";
       try {
         const url = await createSignedUrl(presentation, false);
-        const extension = getFileExtension(presentation);
-        const viewerUrl = ["ppt", "pptx"].includes(extension)
-          ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
-          : url;
-        frame.src = viewerUrl;
+        frame.src = url + "#toolbar=1&navpanes=0&view=FitH";
         frame.title = presentation.title;
         frame.classList.remove("hidden");
         placeholder.classList.add("hidden");
@@ -6798,6 +6825,7 @@
       selectedQuizOption = null;
       quizAnswerLocked = false;
       currentHintLevel = 0;
+      activeQuizFeedback=null; activeQuizHintText=''; activeShortAnswerDraft='';
       activeNotesVisible = false;
       selectedQuizPresentationId = "";
       $('#preview-title').textContent = quiz.title;
@@ -6812,10 +6840,17 @@
         if (error) throw error;
         activeQuizQuestions = questions || [];
         if (!activeQuizQuestions.length) throw new Error('Your teacher has not added any questions to this quiz yet.');
-        const { data: attemptId, error: startError } = await supabase.rpc('start_quiz_attempt', { p_quiz_id: quiz.id });
-        if (startError) throw startError;
-        activeQuizAttemptId = attemptId;
-        renderActiveQuestion();
+        const saved=readQuizSession(quiz.id); let resumed=false;
+        if(saved?.attemptId){
+          const {data:attempt,error:attemptError}=await supabase.from('quiz_attempts').select('id,completed').eq('id',saved.attemptId).eq('user_id',currentUser.id).maybeSingle();
+          if(!attemptError&&attempt&&!attempt.completed){
+            activeQuizAttemptId=attempt.id;activeQuestionIndex=Math.max(0,Math.min(Number(saved.questionIndex)||0,activeQuizQuestions.length-1));
+            selectedQuizOption=saved.selectedOption??null;quizAnswerLocked=saved.answerLocked===true;currentHintLevel=Number(saved.hintLevel)||0;
+            activeQuizFeedback=saved.feedback||null;activeQuizHintText=saved.hintText||'';activeShortAnswerDraft=saved.shortAnswer||'';resumed=true;
+          }else clearQuizSession(quiz.id);
+        }
+        if(!resumed){const {data:attemptId,error:startError}=await supabase.rpc('start_quiz_attempt',{p_quiz_id:quiz.id});if(startError)throw startError;activeQuizAttemptId=attemptId;}
+        renderActiveQuestion(activeQuizFeedback,activeQuizHintText);
       } catch (error) {
         $('#preview-content').innerHTML = `<div class="modal-message"><div><strong>Unable to start this quiz</strong><br>${escapeHTML(error.message || 'Please try again later.')}</div></div>`;
       }
@@ -6831,11 +6866,14 @@
         const choices = type === 'true_false' && !options.length ? [{value:'true',label:'True'},{value:'false',label:'False'}] : options;
         answerControl = `<div class="quiz-answer-options">${choices.map(opt => `<button type="button" class="quiz-option ${selectedQuizOption === opt.value ? 'selected' : ''}" data-quiz-option="${escapeHTML(opt.value)}">${escapeHTML(opt.label)}</button>`).join('')}</div>`;
       } else {
-        answerControl = `<input id="quiz-short-answer" class="quiz-answer-input" type="text" placeholder="Type your answer here…" autocomplete="off" ${quizAnswerLocked ? 'disabled' : ''}>`;
+        answerControl = `<input id="quiz-short-answer" class="quiz-answer-input" type="text" placeholder="Type your answer here…" autocomplete="off" value="${escapeHTML(activeShortAnswerDraft)}" ${quizAnswerLocked ? 'disabled' : ''}>`;
       }
       const progress = Math.round((activeQuestionIndex / activeQuizQuestions.length) * 100);
       const hintText = hint ? `<div class="quiz-hint"><strong>Hint</strong><br>${escapeHTML(hint)}</div>` : '';
-      const feedbackHtml = feedback ? `<div class="quiz-feedback ${feedback.correct ? 'correct' : 'incorrect'}">${feedback.skipped ? '↷ Skipped. ' + escapeHTML(feedback.message || 'Saved to Need to Review.') : feedback.correct ? '✓ Correct! ' + escapeHTML(feedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(feedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
+      if(feedback!==null) activeQuizFeedback=feedback;
+      if(hint) activeQuizHintText=hint;
+      const shownFeedback=feedback||activeQuizFeedback;
+      const feedbackHtml = shownFeedback ? `<div class="quiz-feedback ${shownFeedback.correct ? 'correct' : 'incorrect'}">${shownFeedback.skipped ? '↷ Skipped. ' + escapeHTML(shownFeedback.message || 'Saved to Need to Review.') : shownFeedback.correct ? '✓ Correct! ' + escapeHTML(shownFeedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(shownFeedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
       const presentations = getQuizPresentations(activeQuiz);
       const presentationOptions = presentations.map(item => `<option value="${escapeHTML(item.id)}" ${String(item.id) === String(selectedQuizPresentationId) ? 'selected' : ''}>${escapeHTML(item.title)}</option>`).join('');
       $('#preview-content').innerHTML = `<div class="quiz-workspace ${activeNotesVisible ? 'notes-visible' : ''}">
@@ -6847,9 +6885,10 @@
           ${answerControl}
           ${hintText}${feedbackHtml}
           <div class="quiz-runner-actions">
-            ${feedback && (feedback.correct || feedback.skipped) ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
-            ${!feedback && !quizAnswerLocked ? '<button class="btn btn-secondary" id="quiz-skip-question">I don’t know</button>' : ''}
+            ${shownFeedback && (shownFeedback.correct || shownFeedback.skipped) ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
+            ${!shownFeedback && !quizAnswerLocked ? '<button class="btn btn-secondary" id="quiz-skip-question">I don’t know</button>' : ''}
             <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
+            <button class="btn btn-light" id="quiz-periodic-table">Periodic table</button>
             <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide lesson notes' : 'Show lesson notes'} ${activeNotesVisible ? '−' : '+'}</button>
           </div>
           <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">You can retry as many times as you need. Incorrect attempts will not reveal the answer. The explanation appears after you answer correctly.</p>
@@ -6857,19 +6896,21 @@
           <textarea id="quiz-notes" class="quiz-notes-input quiz-personal-notes" placeholder="Write your own reminders here…"></textarea>
         </section>
         <aside class="quiz-notes-pane" id="quiz-lesson-notes-pane" ${activeNotesVisible ? '' : 'hidden'}>
-          <p class="eyebrow">LESSON PRESENTATION</p>
+          <p class="eyebrow">PDF LESSON NOTES</p>
           <h3 style="margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif">Review your class notes</h3>
-          <label class="muted" for="db-quiz-presentation-select" style="font-size:10px">Choose a presentation</label>
+          <label class="muted" for="db-quiz-presentation-select" style="font-size:10px">Choose a PDF document</label>
           <select id="db-quiz-presentation-select" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--text)" ${presentations.length ? '' : 'disabled'}>
             <option value="">Choose presentation…</option>${presentationOptions}
           </select>
-          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a lesson presentation to view beside your quiz.' : 'No published PowerPoint notes are available for this subject yet.'}</div>
+          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a lesson presentation to view beside your quiz.' : 'No published PDF lesson notes are available for this subject yet.'}</div>
           <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
         </aside>
       </div>`;
       const notes = $('#quiz-notes');
       notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
       notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
+      $('#quiz-short-answer')?.addEventListener('input',event=>{activeShortAnswerDraft=event.target.value;saveActiveQuizSession();});
+      saveActiveQuizSession();
       $('#db-quiz-presentation-select')?.addEventListener('change', event => {
         selectedQuizPresentationId = event.target.value;
         loadDatabaseQuizPresentation(selectedQuizPresentationId);
@@ -6950,12 +6991,14 @@
         const isCorrect = recordedResult?.correct === true;
         if (isCorrect) {
           quizAnswerLocked = true;
-          renderActiveQuestion({ correct: true, explanation: recordedResult?.explanation || data?.explanation || '' });
+          activeQuizFeedback={correct:true,explanation:recordedResult?.explanation||data?.explanation||''};
+          renderActiveQuestion(activeQuizFeedback);
         } else {
           const savedMessage = recordedResult?.saved_to_mistakes
             ? 'This question has been saved to your My Mistakes notebook. Review it later and try again.'
             : (data?.message || 'Try again, review your notes or use a hint.');
-          renderActiveQuestion({ correct: false, message: savedMessage });
+          activeQuizFeedback={correct:false,message:savedMessage};
+          renderActiveQuestion(activeQuizFeedback);
         }
       } catch (error) {
         showToast(error.message || 'Your answer could not be checked. Please retry.');
@@ -6978,8 +7021,9 @@
         if (!data?.saved_to_mistakes) throw new Error('This question could not be added to Need to Review.');
         quizAnswerLocked = true;
         selectedQuizOption = null;
+        activeQuizFeedback={skipped:true,message:'This question has been added to Review → Need to Review. You can revisit it and build flashcards from it later.'};
         await loadRevisionData();
-        renderActiveQuestion({ skipped: true, message: 'This question has been added to Review → Need to Review. You can revisit it and build flashcards from it later.' });
+        renderActiveQuestion(activeQuizFeedback);
       } catch (error) {
         showToast(error.message || 'Could not skip this question. Please try again.');
         if (button) { button.disabled = false; button.textContent = 'I don’t know'; }
@@ -6993,21 +7037,21 @@
       if (!hints.length) { showToast('No hint has been added for this question.'); return; }
       currentHintLevel = Math.min(currentHintLevel + 1, hints.length);
       const shown = hints.slice(0, currentHintLevel).join('\n\n');
+      activeQuizHintText=shown;
       renderActiveQuestion(null, shown);
     }
 
     async function advanceQuiz() {
       if (activeQuestionIndex < activeQuizQuestions.length - 1) {
         activeQuestionIndex++;
-        selectedQuizOption = null;
-        quizAnswerLocked = false;
-        currentHintLevel = 0;
+        selectedQuizOption=null;quizAnswerLocked=false;currentHintLevel=0;activeQuizFeedback=null;activeQuizHintText='';activeShortAnswerDraft='';
         renderActiveQuestion();
         return;
       }
       try {
         const { data, error } = await supabase.rpc('finish_quiz_attempt', { p_attempt_id: activeQuizAttemptId });
         if (error) throw error;
+        clearQuizSession(activeQuiz.id);
         await logRemoteActivity('quiz_completed', `Completed quiz: ${activeQuiz.title}`, null, activeQuiz.id);
         await Promise.all([loadQuizProgress(),loadXpSummary()]);
         renderAll();
@@ -7019,14 +7063,20 @@
       }
     }
 
+    $('#periodic-table-close')?.addEventListener('click',closePeriodicTable);
+    $('#periodic-table-modal')?.addEventListener('click',event=>{if(event.target.id==='periodic-table-modal')closePeriodicTable();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closePeriodicTable();});
+
     // Event delegation for quiz controls rendered inside the preview modal.
     $('#preview-content').addEventListener('click', event => {
       const option = event.target.closest('[data-quiz-option]');
       if (option && !quizAnswerLocked) {
         selectedQuizOption = option.dataset.quizOption;
+        saveActiveQuizSession();
         renderActiveQuestion();
         return;
       }
+      if (event.target.closest('#quiz-periodic-table')) {saveActiveQuizSession();openPeriodicTable();return;}
       if (event.target.closest('#quiz-submit-answer')) submitActiveAnswer();
       if (event.target.closest('#quiz-skip-question')) skipActiveQuestion();
       const notesToggle = event.target.closest('#quiz-toggle-notes');
