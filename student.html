@@ -6088,7 +6088,7 @@
           console.error('AI exam marking error:',markError);
           markingWarning='AI marking of written responses could not be completed. The displayed result is provisional; please ask your teacher to review it before treating it as final.';
         }
-        renderExamResult(finalResult,auto,markingWarning);
+        // Reveal the answer key in Need to Review only after the exam has been submitted and marked.\n        saveExamReviewsFromResult(finalResult);\n        renderExamResult(finalResult,auto,markingWarning);
         loadXpSummary();
       }catch(e){console.error('Exam submission error:',e);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
     }
@@ -6593,7 +6593,7 @@
         first_missed_at: item.first_marked_at, last_missed_at: item.last_marked_at,
         understood_at: item.understood_at
       }));
-      studentMistakes = [...quizMistakes, ...flashcardMistakes].sort((a,b) => new Date(b.last_missed_at || 0) - new Date(a.last_missed_at || 0));
+      const examMistakes = readSavedExamReviews();\n      studentMistakes = [...quizMistakes, ...flashcardMistakes, ...examMistakes].sort((a,b) => new Date(b.last_missed_at || 0) - new Date(a.last_missed_at || 0));
       topicMastery = masteryResult.data || [];
       renderRevisionData();
     }
@@ -6671,6 +6671,30 @@
         : '<option value="" disabled>No questions currently need review</option>';
     }
 
+    function examReviewStorageKey() { return `student_exam_review_${currentUser?.id || 'guest'}`; }
+    function readSavedExamReviews() {
+      try { const rows = JSON.parse(localStorage.getItem(examReviewStorageKey()) || '[]'); return Array.isArray(rows) ? rows : []; }
+      catch { return []; }
+    }
+    function saveExamReviewsFromResult(result) {
+      if (!activeExam || !currentUser?.id) return;
+      const saved = readSavedExamReviews();
+      const now = new Date().toISOString();
+      const attemptTitle = activeExam.title || activeExam.subject || 'Exam simulation';
+      const additions = (result.results || []).filter(item => !item.correct || String(item.student_answer || '').trim() === "I don't know").map(item => ({
+        id: `exam:${activeExam.attempt_id}:${item.position}`, source_type: 'exam', quiz_id: null, question_id: null,
+        question_prompt: item.prompt || `Question ${item.position}`, question_type: 'exam', question_options: item.options || null,
+        topic: attemptTitle, student_answer: item.student_answer || 'Not answered',
+        correct_answer: item.correct_answer || item.expected_answer || '',
+        explanation: item.feedback || item.explanation || '', occurrence_count: 1,
+        first_missed_at: now, last_missed_at: now, understood_at: null
+      }));
+      const existing = new Set(saved.map(item => item.id));
+      const merged = [...additions.filter(item => !existing.has(item.id)), ...saved].slice(0, 300);
+      try { localStorage.setItem(examReviewStorageKey(), JSON.stringify(merged)); }
+      catch (error) { console.warn('Could not save exam review entries locally:', error); }
+    }
+
     function renderRevisionData() {
       renderTopicMastery();
       renderMistakes();
@@ -6680,7 +6704,7 @@
     async function markMistakeUnderstood(mistakeId) {
       try {
         const row = studentMistakes.find(item => String(item.id) === String(mistakeId));
-        if (row?.source_type === 'flashcard') {
+        if (row?.source_type === 'exam') {\n          const saved = readSavedExamReviews().map(item => String(item.id) === String(mistakeId) ? { ...item, understood_at: new Date().toISOString() } : item);\n          localStorage.setItem(examReviewStorageKey(), JSON.stringify(saved));\n        } else if (row?.source_type === 'flashcard') {
           const { error } = await supabase.from('student_flashcard_reviews')
             .update({ understood_at: new Date().toISOString() })
             .eq('id', mistakeId).eq('student_id', currentUser.id);
