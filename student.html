@@ -3395,6 +3395,28 @@
     .resource-video-actions a{text-decoration:none;display:inline-flex;align-items:center}
     .flashcards-mistakes-source select{width:100%;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);color:var(--text);font:500 11px/1.5 "DM Sans",sans-serif}
     .flashcards-mistakes-source option{padding:6px}
+
+    .library-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 14px}
+    .library-stat-card{display:flex;align-items:center;gap:11px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:.18s ease}
+    .library-stat-card:hover,.library-stat-card.active{border-color:var(--primary);background:var(--surface-soft);transform:translateY(-1px)}
+    .library-stat-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:12px;background:var(--primary-light);color:var(--primary);font-size:19px}
+    .library-stat-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .library-stat-copy strong{font-family:"Plus Jakarta Sans",sans-serif;font-size:19px;line-height:1.1}
+    .library-stat-copy small{font-size:10px;color:var(--muted);white-space:nowrap}
+    .library-stat-arrow{margin-left:auto;color:var(--muted);font-size:15px}
+    .library-quick-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 0 25px}
+    .library-quick-filter{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 10px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:.18s ease}
+    .library-quick-filter:hover,.library-quick-filter.active{border-color:var(--primary);background:var(--surface-soft)}
+    .library-quick-filter[aria-disabled="true"]{opacity:.48}
+    .library-quick-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;border-radius:10px;background:var(--surface-soft);font-size:16px}
+    .library-quick-filter>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .library-quick-filter strong{font-size:10px;white-space:nowrap}
+    .library-quick-filter small{font-size:9px;color:var(--muted)}
+    .library-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 12px}
+    .library-section-heading h2{margin:0;font-family:"Plus Jakarta Sans",sans-serif;font-size:17px}
+    .library-result-count{font-size:10px;color:var(--muted);white-space:nowrap}
+    @media(max-width:900px){.library-quick-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.library-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-stat-card{padding:11px}.library-stat-icon{width:32px;height:32px}.library-quick-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.library-quick-filter{padding:9px}.library-section-heading{align-items:start;flex-direction:column;gap:4px}}
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -4116,26 +4138,30 @@
       <!-- RESOURCE LIBRARY -->
       <section id="page-library" class="page-view">
         <div class="page-heading">
-          <p class="eyebrow">YOUR CLASSROOM</p>
+          <p class="eyebrow">YOUR CLASSROOM · ALL MATERIALS</p>
           <h1>Resource library</h1>
-          <p>All your presentations, quizzes and additional learning materials in one place.</p>
+          <p>Find everything your teacher has shared with your class — presentations, videos, quizzes, worksheets and more.</p>
         </div>
 
+        <div class="library-overview" id="library-overview" aria-label="Resource library overview"></div>
+        <div class="library-quick-filters" id="library-quick-filters" aria-label="Quick material filters"></div>
+        <div class="library-section-heading">
+          <div><p class="eyebrow">YOUR CLASS MATERIALS</p><h2>Find a resource</h2></div>
+          <span id="library-result-count" class="library-result-count">Loading materials…</span>
+        </div>
         <div class="library-toolbar">
-          <input id="library-search" type="search" placeholder="Search learning materials...">
+          <input id="library-search" type="search" placeholder="Search by title, subject or file name…" aria-label="Search all learning materials">
           <select id="library-filter" aria-label="Filter by type">
-            <option value="all">All materials</option>
-            <option value="pptx">Presentations</option>
-            <option value="quiz">Quizzes</option>
-            <option value="other">Extra resources</option>
+            <option value="all">All materials</option><option value="pptx">Presentations</option>
+            <option value="video">Videos</option><option value="quiz">Quizzes</option>
+            <option value="pdf">PDFs</option><option value="document">Documents</option>
+            <option value="other">Other resources</option>
           </select>
           <select id="library-sort" aria-label="Sort materials">
-            <option value="recent">Most recent</option>
-            <option value="oldest">Oldest first</option>
+            <option value="recent">Newest first</option><option value="oldest">Oldest first</option>
             <option value="title">Title A–Z</option>
           </select>
         </div>
-
         <div id="library-list" class="resource-grid"></div>
       </section>
 
@@ -4683,6 +4709,10 @@
       if (mime === "text/html" || mime === "application/xhtml+xml") return "html";
       if (mime === "application/pdf") return "pdf";
       if (mime.startsWith("image/")) return mime.split("/")[1] === "jpeg" ? "jpg" : mime.split("/")[1];
+      if (mime === "application/msword") return "doc";
+      if (mime.includes("wordprocessingml")) return "docx";
+      if (mime.includes("spreadsheetml")) return "xlsx";
+      if (mime === "application/vnd.ms-excel") return "xls";
       if (mime === "video/mp4" || mime === "video/x-m4v") return "mp4";
       if (mime === "video/webm") return "webm";
       if (mime === "video/quicktime") return "mov";
@@ -4712,7 +4742,9 @@
         type.includes("presentation") ||
         type === "pptx"
       ) return "pptx";
-
+      if (["mp4","m4v","webm","mov","ogv"].includes(extension) || type.includes("video") || String(resource.mime_type || "").toLowerCase().startsWith("video/")) return "video";
+      if (extension === "pdf" || String(resource.mime_type || "").toLowerCase() === "application/pdf") return "pdf";
+      if (["doc","docx","txt","rtf","odt","xls","xlsx","csv"].includes(extension) || type.includes("worksheet") || type.includes("document")) return "document";
       return "other";
     }
 
@@ -4939,8 +4971,8 @@
 
       container.innerHTML = items.map(resource => {
         const category = getResourceCategory(resource);
-        const icon = category === "quiz" ? "✓" : category === "pptx" ? "▤" : "▧";
-        const label = category === "quiz" ? "QUIZ" : category === "pptx" ? "PRESENTATION" : "RESOURCE";
+        const icon = ({quiz:"✓",pptx:"▤",video:"▶",pdf:"▧",document:"▤",other:"▧"})[category] || "▧";
+        const label = ({quiz:"QUIZ",pptx:"PRESENTATION",video:"VIDEO",pdf:"PDF",document:"DOCUMENT",other:"RESOURCE"})[category] || "RESOURCE";
         const isDatabaseQuiz = resource.__databaseQuiz === true;
         const opened = category === "pptx" && activityData.openedPresentations.includes(String(resource.id));
         const attempts = isDatabaseQuiz ? quizAttempts.filter(a => a.quiz_id === resource.id && a.completed).length : 0;
@@ -4979,42 +5011,65 @@
       renderResourceCards($("#quiz-list"), items);
     }
 
+    function getLibraryItems() {
+      return [
+        ...resources,
+        ...publishedQuizzes.map(quiz => ({
+          id: quiz.id, title: quiz.title, description: quiz.description,
+          subject: quiz.subject, resource_type: "quiz", created_at: quiz.created_at,
+          grade: quiz.grade, __databaseQuiz: true
+        }))
+      ];
+    }
+
+    function setLibraryFilter(filter) {
+      $("#library-filter").value = filter;
+      renderLibrary();
+      $("#library-list").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function renderLibrary() {
       const search = ($("#library-search").value || "").toLowerCase().trim();
       const filter = $("#library-filter").value;
       const sort = $("#library-sort").value;
-
-      const libraryItems = [
-        ...resources,
-        ...publishedQuizzes.map(quiz => ({
-          id: quiz.id,
-          title: quiz.title,
-          description: quiz.description,
-          subject: quiz.subject,
-          resource_type: "quiz",
-          created_at: quiz.created_at,
-          grade: quiz.grade,
-          __databaseQuiz: true
-        }))
+      const libraryItems = getLibraryItems();
+      const categoryMeta = [
+        {id:"pptx",label:"Presentations",icon:"▤"},
+        {id:"video",label:"Videos",icon:"▶"},
+        {id:"quiz",label:"Quizzes",icon:"✓"},
+        {id:"pdf",label:"PDFs",icon:"▧"},
+        {id:"document",label:"Documents",icon:"▤"},
+        {id:"other",label:"Other",icon:"＋"}
       ];
+      const countFor = category => libraryItems.filter(item => getResourceCategory(item) === category).length;
+      const total = libraryItems.length;
+
+      $("#library-overview").innerHTML = [
+        {label:"All materials",value:total,icon:"▦",filter:"all"},
+        {label:"Presentations",value:countFor("pptx"),icon:"▤",filter:"pptx"},
+        {label:"Videos",value:countFor("video"),icon:"▶",filter:"video"},
+        {label:"Quizzes",value:countFor("quiz"),icon:"✓",filter:"quiz"}
+      ].map(item => `<button type="button" class="library-stat-card ${filter===item.filter?'active':''}" data-library-filter="${item.filter}"><span class="library-stat-icon">${item.icon}</span><span class="library-stat-copy"><strong>${item.value}</strong><small>${item.label}</small></span><span class="library-stat-arrow">↗</span></button>`).join("");
+
+      $("#library-quick-filters").innerHTML = categoryMeta.map(item => {
+        const count = countFor(item.id);
+        return `<button type="button" class="library-quick-filter ${filter===item.id?'active':''}" data-library-filter="${item.id}" ${count===0?'aria-disabled="true"':''}><span class="library-quick-icon">${item.icon}</span><span><strong>${item.label}</strong><small>${count} ${count===1?'item':'items'}</small></span></button>`;
+      }).join("");
 
       let items = libraryItems.filter(resource => {
         const category = getResourceCategory(resource);
-        const matchesCategory = filter === "all" || filter === category ||
-          (filter === "other" && category === "other");
-        const matchesSearch = `${resource.title} ${resource.description || ""} ${resource.subject || ""}`
-          .toLowerCase().includes(search);
-        return matchesCategory && matchesSearch;
+        const matchesCategory = filter === "all" || filter === category;
+        const searchable = [resource.title,resource.description,resource.subject,resource.file_name,resource.resource_type]
+          .filter(Boolean).join(" ").toLowerCase();
+        return matchesCategory && searchable.includes(search);
       });
+      if (sort === "recent") items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      else if (sort === "oldest") items.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+      else items.sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
 
-      if (sort === "recent") {
-        items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      } else if (sort === "oldest") {
-        items.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-      } else {
-        items.sort((a, b) => a.title.localeCompare(b.title));
-      }
-
+      $("#library-result-count").textContent = search || filter !== "all"
+        ? `${items.length} of ${total} materials`
+        : `${total} ${total===1?'material':'materials'} available`;
       renderResourceCards($("#library-list"), items);
     }
 
@@ -7714,6 +7769,14 @@
     $("#library-search").addEventListener("input", renderLibrary);
     $("#library-filter").addEventListener("change", renderLibrary);
     $("#library-sort").addEventListener("change", renderLibrary);
+    $("#library-overview").addEventListener("click", event => {
+      const button = event.target.closest("[data-library-filter]");
+      if (button) setLibraryFilter(button.dataset.libraryFilter);
+    });
+    $("#library-quick-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-library-filter]");
+      if (button) setLibraryFilter(button.dataset.libraryFilter);
+    });
     $("#quiz-search").addEventListener("input", renderQuizzes);
     $("#mistake-filter").addEventListener("change", renderMistakes);
     $('#exam-start-button').addEventListener('click',startExamSimulation);
