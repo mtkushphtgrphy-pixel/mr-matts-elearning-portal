@@ -5273,6 +5273,7 @@
               videoPlayer.dataset.signedUrlRetry = "1";
               try {
                 const refreshedUrl = await createSignedUrl(resource, false);
+                currentSignedUrl = refreshedUrl;
                 const source = videoPlayer.querySelector("source");
                 if (source) source.src = refreshedUrl;
                 else videoPlayer.src = refreshedUrl;
