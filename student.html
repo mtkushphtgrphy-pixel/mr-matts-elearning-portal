@@ -4683,6 +4683,9 @@
       if (mime === "text/html" || mime === "application/xhtml+xml") return "html";
       if (mime === "application/pdf") return "pdf";
       if (mime.startsWith("image/")) return mime.split("/")[1] === "jpeg" ? "jpg" : mime.split("/")[1];
+      if (mime === "video/mp4" || mime === "video/x-m4v") return "mp4";
+      if (mime === "video/webm") return "webm";
+      if (mime === "video/quicktime") return "mov";
       if (mime.includes("presentationml.presentation")) return "pptx";
       if (mime === "application/vnd.ms-powerpoint") return "ppt";
       return "";
@@ -7514,7 +7517,6 @@
         let sourceText="",sourceTitle="";
         if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
         else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceExt=getFileExtension(resource);const sourceName=resource.file_name||((resource.title||'lesson')+'.'+sourceExt);const sourceFile=new File([blob],sourceName);sourceText=await extractFlashcardSource(sourceFile);}
-        if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
         if(selectedMistakes.length) {
           const mistakeSource=selectedMistakes.map((item,index)=>{
             const choices=safeOptions(item.question_options).map(option=>option.label).join(" | ");
@@ -7529,6 +7531,7 @@
           sourceText=[sourceText,mistakeSource].filter(Boolean).join("\n\n");
           sourceTitle=[sourceTitle,"Need to Review"].filter(Boolean).join(" + ");
         }
+        if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
         if(sourceText.length>55000)sourceText=sourceText.slice(0,55000);
         const generationTopic=topic||(selectedMistakes.length?"Need to Review · "+selectedMistakes.length+" questions":"");
         // Obtain a usable access token immediately before calling the protected
