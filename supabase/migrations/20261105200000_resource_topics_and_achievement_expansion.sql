@@ -34,7 +34,8 @@ end;
 -- The old generic topic metric did not distinguish teacher-uploaded topics.
 -- Retain its historical rows/progress, but stop using it for new progress.
 update public.achievement_definitions
-set condition_type = 'legacy_mastered_topics',
+set name = 'Legacy Topic Milestone ' || threshold,
+    condition_type = 'legacy_mastered_topics',
     category = 'collection',
     description = 'Legacy topic milestone retained for historical progress. Current topic mastery is counted from published teacher PowerPoint topics.'
 where condition_type = 'mastered_topics';
