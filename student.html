@@ -6219,7 +6219,7 @@
       if(!countdown)return;
       const isCoolingDown=!!lootboxStatus.free_claimed;
       const availableAt=lootboxStatus.free_available_at?new Date(lootboxStatus.free_available_at).getTime():NaN;
-      if(!isCoolingDown){countdown.hidden=true;return;}
+      if(!isCoolingDown){countdown.hidden=true;if(freeChestCountdownInterval){window.clearInterval(freeChestCountdownInterval);freeChestCountdownInterval=null;}return;}
       countdown.hidden=false;
       if(!Number.isFinite(availableAt)){
         countdown.innerHTML='NEXT FREE CHEST<span class="countdown-time">Checking availability…</span>';
