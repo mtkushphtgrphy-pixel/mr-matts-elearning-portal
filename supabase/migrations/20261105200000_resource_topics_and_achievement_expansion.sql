@@ -422,7 +422,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $function$
 declare
   v_grade smallint;
   v_xp bigint := 0;
@@ -456,7 +456,7 @@ begin
           updated_at=now();
   end loop;
 end;
-$;
+$function$;
 
 revoke all on function public.refresh_student_xp_achievements(uuid) from public,anon,authenticated;
 
@@ -467,13 +467,13 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $function$
 begin
   if pg_trigger_depth()>1 then return new; end if;
   perform public.refresh_student_xp_achievements(new.student_id);
   return new;
 end;
-$;
+$function$;
 
 revoke all on function public.trigger_refresh_rewards_after_xp() from public,anon,authenticated;
 drop trigger if exists trg_refresh_rewards_after_xp on public.student_xp_accounts;
