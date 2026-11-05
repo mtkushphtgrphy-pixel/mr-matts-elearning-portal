@@ -4125,7 +4125,7 @@
           <p>Track your milestones, celebrate your progress, and see what you can unlock next.</p>
         </div>
         <div class="panel">
-          <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore 1,200+ milestones across quizzes, topic mastery, exam simulations, avatars, streaks, XP and revision.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
+          <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Achievements</h2><p class="progress-note">Explore 1,100+ milestones across quizzes, topic mastery, exam simulations, avatars, streaks, XP and revision.</p></div><span class="activity-label" id="achievement-unlock-count">0 unlocked</span></div>
           <div class="achievement-tools">
             <input id="achievement-search" type="search" placeholder="Search achievements…" aria-label="Search achievements">
             <select id="achievement-filter" aria-label="Filter achievements">
@@ -6261,7 +6261,7 @@
     async function loadAchievements() {
       const uid = currentUser.id;
       const results = await Promise.all([
-        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward').in('grade_scope',['shared',String(profile.grade)]).order('category').order('threshold'),
+        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward').in('grade_scope',['shared',String(profile.grade)]).neq('condition_type','legacy_mastered_topics').order('category').order('threshold'),
         supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
         supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
