@@ -2,6 +2,90 @@
 -- Question counters remain achievements/progress only; they do not generate XP.
 begin;
 
+-- Add a dedicated recovery source so resolving a review item is correctly labelled
+-- and receives its own unique, replay-safe ledger entry.
+alter table public.student_xp_ledger
+  drop constraint if exists student_xp_ledger_source_type_check;
+alter table public.student_xp_ledger
+  add constraint student_xp_ledger_source_type_check
+  check (source_type in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','recovery'));
+
+create or replace function public._apply_student_xp(
+  p_student_id uuid,
+  p_source_type text,
+  p_source_key text,
+  p_xp integer,
+  p_details jsonb default '{}'::jsonb
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_inserted integer;
+begin
+  if p_student_id is null or p_source_key is null or length(trim(p_source_key))=0 then
+    raise exception 'A student and unique XP source are required';
+  end if;
+  if p_xp is null or p_xp<=0 then return false; end if;
+  if p_source_type not in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','recovery') then
+    raise exception 'Unsupported XP source';
+  end if;
+  if not exists (
+    select 1 from public.profiles p
+    where p.id=p_student_id and p.role::text='student' and p.grade in (9,11)
+  ) then raise exception 'Eligible student profile not found'; end if;
+
+  insert into public.student_xp_accounts(student_id)
+  values(p_student_id) on conflict(student_id) do nothing;
+
+  insert into public.student_xp_ledger(student_id,source_type,source_key,xp_awarded,details)
+  values(p_student_id,p_source_type,p_source_key,p_xp,coalesce(p_details,'{}'::jsonb))
+  on conflict(student_id,source_type,source_key) do nothing;
+
+  get diagnostics v_inserted=row_count;
+  if v_inserted=0 then return false; end if;
+
+  update public.student_xp_accounts
+  set total_xp=total_xp+p_xp,updated_at=now()
+  where student_id=p_student_id;
+  return true;
+end;
+$;
+revoke all on function public._apply_student_xp(uuid,text,text,integer,jsonb) from public,anon,authenticated;
+
+create or replace function public.award_review_resolution_xp()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  if new.understood_at is null or old.understood_at is not null then return new; end if;
+  perform public._apply_student_xp(
+    new.student_id,'recovery','mistake-resolved:'||new.id::text,2,
+    jsonb_build_object('mistake_id',new.id,'reward_rule','review_resolution')
+  );
+  return new;
+end;
+$;
+revoke all on function public.award_review_resolution_xp() from public,anon,authenticated;
+
+drop trigger if exists trg_award_student_mistake_resolution_xp on public.student_mistakes;
+create trigger trg_award_student_mistake_resolution_xp
+after update of understood_at on public.student_mistakes
+for each row
+when (new.understood_at is not null and old.understood_at is null)
+execute function public.award_review_resolution_xp();
+
+drop trigger if exists trg_award_exam_review_resolution_xp on public.student_exam_reviews;
+create trigger trg_award_exam_review_resolution_xp
+after update of understood_at on public.student_exam_reviews
+for each row
+when (new.understood_at is not null and old.understood_at is null)
+execute function public.award_review_resolution_xp();
+
 -- 1. Rebalance achievement rewards.
 alter table public.achievement_definitions
   drop constraint if exists achievement_definitions_xp_reward_check;
