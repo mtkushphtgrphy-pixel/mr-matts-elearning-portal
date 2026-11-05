@@ -97,7 +97,7 @@ begin
   -- object arrays (text/label/value fields), and A-D keyed objects.
   if v_question.question_type = 'mcq' and v_expected ~* '^[A-D]
 
-  if public.normalize_practice_answer(v_answer) =
+  if v_is_correct or public.normalize_practice_answer(v_answer) =
      public.normalize_practice_answer(v_correct_text) then
     v_is_correct := true;
   elsif jsonb_typeof(v_accepted) = 'array' then
