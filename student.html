@@ -7751,9 +7751,10 @@
           }
           const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",teacher_adjustment:"Teacher reward",daily_streak:"Daily streak",daily_login:"Daily login bonus"};
           recent.innerHTML=rows.length?rows.map(item=>{
+            const isLootboxXp=item.source_type==="customization"&&String(item.source_key||"").startsWith("lootbox-xp:");
             const label=item.source_type==="achievement"
               ?"Achievement: "+(achievementNames.get(item.source_key)||String(item.source_key||"Completed milestone").replace(/[_-]+/g," "))
-              :(sourceLabels[item.source_type]||"Learning reward");
+              :isLootboxXp?"Lootbox XP prize":(sourceLabels[item.source_type]||"Learning reward");
             return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
           }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
         }
