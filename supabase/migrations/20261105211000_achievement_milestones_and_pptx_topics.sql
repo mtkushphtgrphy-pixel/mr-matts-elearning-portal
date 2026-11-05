@@ -4,6 +4,8 @@
 
 begin;
 
+select set_config('app.skip_achievement_catalogue_refresh','on',true);
+
 -- Exact XP-rank achievements follow the established portal rank thresholds.
 insert into public.achievement_definitions
   (slug,name,description,category,difficulty,condition_type,threshold,
