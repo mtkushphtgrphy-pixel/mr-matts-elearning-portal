@@ -133,8 +133,6 @@ begin
     end if;
   end if;
 
-  end if;
-
   -- Also accept a directly submitted A-D key for compatible clients, while
   -- the current student UI continues to submit the selected visible label.
   if v_question.question_type = 'mcq'
