@@ -6,6 +6,36 @@
 
 begin;
 
+select set_config('app.skip_achievement_catalogue_refresh','on',true);
+
+-- Prevent per-row catalogue triggers from refreshing every student during bulk migrations.
+-- Normal inserts/updates still perform the original refresh behaviour.
+create or replace function public.handle_achievement_catalogue_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $function$
+declare
+  r record;
+begin
+  if current_setting('app.skip_achievement_catalogue_refresh', true) = 'on' then
+    return new;
+  end if;
+
+  for r in
+    select p.id
+    from public.profiles p
+    where p.role::text='student'
+  loop
+    perform public.refresh_student_rewards(r.id);
+    perform public.sync_student_xp_avatar_rewards(r.id);
+    perform public.refresh_student_avatar_unlocks(r.id);
+  end loop;
+  return new;
+end;
+$function$;
+
 -- 1. Achievement categories and explicit, controlled XP rewards.
 alter table public.achievement_definitions
   drop constraint if exists achievement_definitions_category_check;
