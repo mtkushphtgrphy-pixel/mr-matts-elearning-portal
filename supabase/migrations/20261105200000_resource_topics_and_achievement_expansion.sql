@@ -231,6 +231,7 @@ begin
   join public.student_topic_mastery tm
     on tm.student_id=p_student_id
    and tm.grade=v_grade
+   and tm.questions_attempted >= 5
    and tm.mastery_percent >= 80
    and regexp_replace(lower(trim(coalesce(tm.topic,''))),'[^a-z0-9]+','','g')
        = regexp_replace(lower(trim(coalesce(r.title,''))),'[^a-z0-9]+','','g')
