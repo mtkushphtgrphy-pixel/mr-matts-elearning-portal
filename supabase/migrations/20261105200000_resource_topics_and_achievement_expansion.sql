@@ -488,6 +488,35 @@ create trigger trg_refresh_rewards_after_xp
 after insert or update of total_xp on public.student_xp_accounts
 for each row execute function public.trigger_refresh_rewards_after_xp();
 
+-- RkBot completion is grade-aware: a student must complete every achievement
+-- visible in their own grade portal plus shared milestones, not the other grade's
+-- subject-specific achievements that they cannot access.
+create or replace function public.get_my_achievement_completion()
+returns table (
+  unlocked_count bigint,
+  total_count bigint
+)
+language sql
+security definer
+set search_path = public, auth
+as $
+  select
+    count(*) filter (where sa.unlocked_at is not null)::bigint,
+    count(*)::bigint
+  from public.achievement_definitions d
+  join public.profiles p
+    on p.id=auth.uid()
+   and p.role::text='student'
+   and p.grade in (9,11)
+  left join public.student_achievements sa
+    on sa.achievement_slug=d.slug
+   and sa.student_id=auth.uid()
+  where d.grade_scope='shared' or d.grade_scope=p.grade::text;
+$;
+
+revoke all on function public.get_my_achievement_completion() from public;
+grant execute on function public.get_my_achievement_completion() to authenticated;
+
 -- Seed Grade 9 and Grade 11 topic achievement ladders, then refresh all students.
 select public.sync_pptx_topic_achievement_definitions(9::smallint);
 select public.sync_pptx_topic_achievement_definitions(11::smallint);
