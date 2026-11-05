@@ -541,6 +541,66 @@ $function$;
 revoke all on function public.get_my_achievement_completion() from public;
 grant execute on function public.get_my_achievement_completion() to authenticated;
 
+-- Keep classmate-card achievement totals aligned with the active grade catalogue.
+create or replace function public.get_grade_classmate_profiles()
+returns table (
+  is_self boolean,
+  display_name text,
+  grade integer,
+  total_xp bigint,
+  selected_character_slug text,
+  selected_variant_slug text,
+  achievement_count bigint
+)
+language plpgsql
+security definer
+set search_path = public, auth
+as $function$
+declare
+  v_grade integer;
+begin
+  select p.grade::integer into v_grade
+  from public.profiles p
+  where p.id=auth.uid() and p.role::text='student';
+
+  if v_grade not in (9,11) then
+    raise exception 'Student profile or grade is not valid';
+  end if;
+
+  return query
+  select
+    (p.id=auth.uid()),
+    coalesce(nullif(trim(p.display_name),''),nullif(trim(p.username),''),'Student')::text,
+    p.grade::integer,
+    coalesce(x.total_xp,0)::bigint,
+    coalesce(a.selected_character_slug,'explorer')::text,
+    a.selected_variant_slug::text,
+    coalesce(ac.achievement_count,0)::bigint
+  from public.profiles p
+  left join lateral (
+    select sum(l.xp_awarded)::bigint as total_xp
+    from public.student_xp_ledger l
+    where l.student_id=p.id
+  ) x on true
+  left join public.student_avatar_profiles a on a.student_id=p.id
+  left join lateral (
+    select count(*)::bigint as achievement_count
+    from public.achievement_definitions d
+    join public.student_achievements sa
+      on sa.achievement_slug=d.slug
+     and sa.student_id=p.id
+     and sa.unlocked_at is not null
+    where d.condition_type <> 'legacy_mastered_topics'
+      and (d.grade_scope='shared' or d.grade_scope=p.grade::text)
+  ) ac on true
+  where p.role::text='student' and p.grade::integer=v_grade
+  order by coalesce(x.total_xp,0) desc,p.display_name asc;
+end;
+$function$;
+
+revoke all on function public.get_grade_classmate_profiles() from public;
+grant execute on function public.get_grade_classmate_profiles() to authenticated;
+
 -- Initial Grade 9/11 topic ladders and progress backfill.
 do $do$
 declare
