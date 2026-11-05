@@ -39,4 +39,58 @@ set name = 'Legacy Topic Milestone ' || threshold,
     description = 'Legacy topic milestone retained for historical progress. Current topic mastery is counted from published teacher PowerPoint topics.'
 where condition_type = 'mastered_topics';
 
+
+-- 2. Add 715 repeatable, data-driven achievement milestones.
+-- Ten activity families have 65 milestones each. Character milestones are
+-- also included as a 65-step collection ladder for future avatar additions.
+with families(metric, category, title, verb, unit, multiplier) as (
+  values
+    ('quiz_questions','quizzes','Quiz Questions Answered','Answer','quiz questions',10),
+    ('quiz_completions','quizzes','Unique Quizzes Completed','Complete','different quizzes',1),
+    ('quiz_correct','quizzes','Correct Quiz Answers','Get','quiz answers correct',10),
+    ('revision_activities','revision','Revision Sessions','Complete','revision sessions',1),
+    ('exam_simulations','exam','Exam Simulations','Complete','exam simulations',1),
+    ('perfect_exams','exam','Perfect Exam Papers','Earn full marks in','exam simulations',1),
+    ('streak_days','streaks','Learning Streaks','Build a streak of','consecutive learning days',1),
+    ('xp_total','xp','Lifetime XP Milestones','Earn','total XP',4000),
+    ('characters_collected','characters','Avatar Collection','Collect','different characters',1),
+    ('flashcards_reviewed','flashcards','Flashcards Reviewed','Review','different flashcards',1),
+    ('mistakes_resolved','recovery','Mistakes Mastered','Mark','mistakes as understood',1)
+),
+milestones as (
+  select f.*, n, n * multiplier as target
+  from families f
+  cross join generate_series(1,65) n
+)
+insert into public.achievement_definitions
+  (slug,name,description,category,difficulty,condition_type,threshold,
+   reward_skin_tier,grade_scope,xp_reward)
+select
+  'next_' || metric || '_' || lpad(n::text,3,'0'),
+  title || ' ' || target,
+  verb || ' ' || target || ' ' || unit || '.',
+  category,
+  case when n <= 10 then 'easy'
+       when n <= 25 then 'medium'
+       when n <= 45 then 'hard'
+       else 'legendary' end,
+  metric,
+  target,
+  null,
+  'shared',
+  case when n <= 10 then 5
+       when n <= 25 then 10
+       when n <= 45 then 15
+       else 25 end
+from milestones
+on conflict (slug) do update set
+  name=excluded.name,
+  description=excluded.description,
+  category=excluded.category,
+  difficulty=excluded.difficulty,
+  condition_type=excluded.condition_type,
+  threshold=excluded.threshold,
+  grade_scope=excluded.grade_scope,
+  xp_reward=excluded.xp_reward;
+
 commit;
