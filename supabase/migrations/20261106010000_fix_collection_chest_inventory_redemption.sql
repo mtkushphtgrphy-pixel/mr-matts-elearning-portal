@@ -58,6 +58,10 @@ declare
  v_balance bigint; v_total bigint;
  v_inventory_count integer:=0; v_from_inventory boolean:=false;
 begin
+ -- XP-only outcomes intentionally have no avatar. Initialize the composite
+ -- variable so v_variant.slug/name/etc. safely evaluate to NULL in that case.
+ v_variant := null;
+
  if v_uid is null then raise exception 'Authentication required'; end if;
  if not exists(select 1 from public.profiles where id=v_uid and role::text='student') then raise exception 'Student access required'; end if;
  select * into c from public.avatar_lootbox_catalog where chest_slug=p_chest_slug and is_active=true;
@@ -65,16 +69,21 @@ begin
  insert into public.student_xp_accounts(student_id,total_xp,xp_balance) values(v_uid,0,0) on conflict(student_id) do nothing;
  select xp_balance into v_balance from public.student_xp_accounts where student_id=v_uid for update;
  -- Consume an earned collection chest before considering an XP purchase.
- -- The row lock makes simultaneous opens consume inventory atomically.
+ -- The inventory row lock prevents simultaneous requests from spending one chest twice.
  if c.chest_slug in ('basic','gold') then
    select coalesce(quantity,0) into v_inventory_count
    from public.student_lootbox_inventory
    where student_id=v_uid and chest_slug=c.chest_slug
    for update;
    if coalesce(v_inventory_count,0)>0 then
-     update public.student_lootbox_inventory
+     if v_inventory_count=1 then
+       delete from public.student_lootbox_inventory
+       where student_id=v_uid and chest_slug=c.chest_slug and quantity=1;
+     else
+       update public.student_lootbox_inventory
        set quantity=quantity-1,updated_at=now()
-       where student_id=v_uid and chest_slug=c.chest_slug and quantity>0;
+       where student_id=v_uid and chest_slug=c.chest_slug and quantity>1;
+     end if;
      if found then v_from_inventory:=true; end if;
    end if;
  end if;
@@ -155,6 +164,7 @@ begin
   'xp_balance',v_balance,'xp_total',v_total
  );
 end; $$;
+
 revoke all on function public.open_my_lootbox(text) from public,anon;
 grant execute on function public.open_my_lootbox(text) to authenticated;
 
