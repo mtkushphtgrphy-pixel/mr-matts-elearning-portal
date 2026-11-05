@@ -4736,14 +4736,17 @@
       const extension = getFileExtension(resource);
       const title = String(resource.title || "");
 
-      // The teacher-selected category is authoritative. In particular, a
-      // converted PPTX PDF can be filed under Other resources instead of PDFs.
-      if (type === "other" || type === "other_resources") return "other";
-      if (type === "video" || type.includes("video")) return "video";
+      // File extensions keep video and PowerPoint files in their dedicated
+      // sections. For PDFs, the teacher's selected category decides whether
+      // the file belongs in PDFs or Other resources.
+      if (["mp4","m4v","webm","mov","ogv"].includes(extension) ||
+        type === "video" || type.includes("video") ||
+        String(resource.mime_type || "").toLowerCase().startsWith("video/")) return "video";
+      if (["ppt", "pptx"].includes(extension) ||
+        type === "presentation" || type === "pptx") return "pptx";
       if (type === "quiz" || type.includes("quiz") ||
         (isHtmlResource(resource) && /quiz|test|assessment/i.test(title))) return "quiz";
-      if (type === "presentation" || type === "pptx" ||
-        ["ppt", "pptx"].includes(extension)) return "pptx";
+      if (type === "other" || type === "other_resources") return "other";
       if (type === "notes" || type === "pdf" || extension === "pdf" ||
         String(resource.mime_type || "").toLowerCase() === "application/pdf") return "pdf";
 
