@@ -1710,7 +1710,8 @@
     .quiz-answer-options { display:grid; gap:9px; margin:18px 0; }
     .quiz-option { width:100%; text-align:left; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface-soft); font-size:12px; }
     .quiz-option:hover,.quiz-option.selected { border-color:var(--primary); background:var(--primary-light); }
-    .quiz-answer-input,.quiz-notes-input { width:100%; border:1px solid var(--line); border-radius:11px; background:var(--surface-soft); color:var(--text); padding:12px; font-size:12px; outline:none; }
+    .quiz-answer-input,.quiz-notes-input { display:block; width:100%; max-width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:11px; background:var(--surface-soft); color:var(--text); padding:14px; font-size:13px; outline:none; }
+    .quiz-answer-input { min-height:150px; resize:vertical; line-height:1.65; font-family:inherit; }
     .quiz-notes-input { min-height:220px; resize:vertical; line-height:1.6; }
     .quiz-feedback { border-radius:12px; padding:12px; margin:12px 0; font-size:11px; line-height:1.6; background:var(--surface-soft); color:var(--text); }
     .quiz-feedback.correct { background:var(--success-light); }
@@ -5768,6 +5769,7 @@
     let activeExam = null;
     let examQuestionIndex = 0;
     let examAnswers = {};
+    let examSkippedQuestions = new Set();
     let examTimerInterval = null;
     let activeQuiz = null;
     let activeQuizQuestions = [];
@@ -5914,7 +5916,7 @@
         const ids=(qs||[]).map(q=>q.id);let answerMap={};
         if(ids.length){const {data:rs,error:re}=await supabase.from('exam_attempt_responses').select('exam_attempt_question_id,student_answer').in('exam_attempt_question_id',ids);if(re)throw re;(rs||[]).forEach(x=>answerMap[x.exam_attempt_question_id]=x.student_answer||'');}
         activeExam={...a,attempt_id:a.id,questions:(qs||[]).map(q=>({id:q.id,position:q.position,marks:q.marks,...q.question_snapshot}))};
-        examAnswers=answerMap;examQuestionIndex=0;$('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-runner').classList.remove('hidden');renderExamQuestion();startExamClock();
+        examAnswers=answerMap;examSkippedQuestions=new Set(Object.entries(answerMap).filter(([,answer])=>answer==="I don't know").map(([id])=>String(id)));examQuestionIndex=0;$('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-runner').classList.remove('hidden');renderExamQuestion();startExamClock();
       }catch(e){showToast(e.message||'Unable to resume this exam.');}
     }
 
@@ -5939,7 +5941,7 @@
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||'The AI could not generate your examination.');
         if(!data.attempt_id||!Array.isArray(data.questions)||!data.questions.length)throw new Error('The examination paper could not be saved.');
-        activeExam={...data,attempt_id:data.attempt_id,generation_source:'ai',questions:data.questions};examAnswers={};examQuestionIndex=0;
+        activeExam={...data,attempt_id:data.attempt_id,generation_source:'ai',questions:data.questions};examAnswers={};examSkippedQuestions=new Set();examQuestionIndex=0;
         $('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-result').classList.add('hidden');$('#exam-runner').classList.remove('hidden');
         renderExamQuestion();startExamClock();
       }catch(e){console.error('AI exam generation error:',e);showToast(e.message||'Could not generate your examination.');}
@@ -5998,12 +6000,33 @@
         const choices=type==='true_false'&&!options.length?[{value:'True',label:'True'},{value:'False',label:'False'}]:options;
         control=choices.length?choices.map((o,i)=>'<button type="button" class="exam-choice '+(String(saved)===String(o.value)?'selected':'')+'" data-exam-choice="'+escapeHTML(o.value)+'"><span class="exam-choice-letter">'+escapeHTML(o.value)+'</span><span>'+escapeHTML(o.label)+'</span></button>').join(''):'<p class="progress-note">The answer choices for this question could not be loaded. Please contact your teacher.</p>';
       }else control='<textarea id="exam-short-answer" class="field" rows="4" placeholder="Write your answer here…">'+escapeHTML(saved)+'</textarea>';
+      const skipped=examSkippedQuestions.has(String(q.id)) || saved==="I don't know";
       const progress=Math.round((examQuestionIndex+1)/activeExam.questions.length*100);
       $('#exam-runner').innerHTML='<div class="exam-runner-head"><div><p class="eyebrow">'+escapeHTML(activeExam.exam_style||'Exam')+' · '+escapeHTML(activeExam.subject||'Science')+'</p><strong>Question '+(examQuestionIndex+1)+' of '+activeExam.questions.length+'</strong></div><div class="exam-timer" id="exam-timer">'+formatExamTime(examRemainingSeconds())+'</div></div>'+
         '<div class="progress-track"><div class="progress-fill" style="width:'+progress+'%"></div></div>'+
         '<article class="exam-question"><div class="exam-question-meta"><span>'+escapeHTML(q.topic||'General topic')+'</span><span>'+Number(q.marks||1)+' mark(s)</span></div><h3>'+escapeHTML(q.prompt||'Question')+'</h3>'+renderExamMaterials(q)+control+'</article>'+
-        '<div class="exam-navigation"><button class="btn btn-secondary" id="exam-previous" '+(examQuestionIndex===0?'disabled':'')+'>← Previous</button><span class="muted">'+Object.values(examAnswers).filter(x=>String(x).trim()).length+' answered</span>'+(examQuestionIndex===activeExam.questions.length-1?'<button class="btn btn-primary" id="exam-submit">Submit exam</button>':'<button class="btn btn-primary" id="exam-next">Save & next →</button>')+'</div>';
+        '<div class="exam-navigation"><button class="btn btn-secondary" id="exam-previous" '+(examQuestionIndex===0?'disabled':'')+'>← Previous</button><button class="btn btn-secondary" id="exam-skip-question" '+(skipped?'disabled':'')+'>'+(skipped?'✓ Added to review':'I don’t know')+'</button><span class="muted">'+Object.values(examAnswers).filter(x=>String(x).trim()&&x!=="I don't know").length+' answered</span>'+(examQuestionIndex===activeExam.questions.length-1?'<button class="btn btn-primary" id="exam-submit">Submit exam</button>':'<button class="btn btn-primary" id="exam-next">Save & next →</button>')+'</div>';
       updateExamClock();
+    }
+
+    async function skipCurrentExamQuestion(){
+      if(!activeExam||activeExam.submitting)return;
+      const q=activeExam.questions[examQuestionIndex];if(!q)return;
+      const button=$('#exam-skip-question');if(button){button.disabled=true;button.textContent='Saving…';}
+      try{
+        const {data,error}=await supabase.rpc('skip_exam_question',{p_exam_attempt_id:activeExam.attempt_id,p_exam_question_id:q.id});
+        if(error)throw error;
+        if(!data?.saved_to_mistakes)throw new Error('This question could not be added to Need to Review.');
+        examSkippedQuestions.add(String(q.id));
+        examAnswers[q.id]="I don't know";
+        showToast('Question added to Review → Need to Review.');
+        await loadRevisionData();
+        if(examQuestionIndex<activeExam.questions.length-1){examQuestionIndex++;renderExamQuestion();}
+        else renderExamQuestion();
+      }catch(e){
+        showToast(e.message||'Could not add this question to Need to Review.');
+        if(button){button.disabled=false;button.textContent='I don’t know';}
+      }
     }
 
     async function saveCurrentExamAnswer(){
@@ -6868,7 +6891,7 @@
         const choices = type === 'true_false' && !options.length ? [{value:'true',label:'True'},{value:'false',label:'False'}] : options;
         answerControl = `<div class="quiz-answer-options">${choices.map(opt => `<button type="button" class="quiz-option ${selectedQuizOption === opt.value ? 'selected' : ''}" data-quiz-option="${escapeHTML(opt.value)}">${escapeHTML(opt.label)}</button>`).join('')}</div>`;
       } else {
-        answerControl = `<input id="quiz-short-answer" class="quiz-answer-input" type="text" placeholder="Type your answer here…" autocomplete="off" value="${escapeHTML(activeShortAnswerDraft)}" ${quizAnswerLocked ? 'disabled' : ''}>`;
+        answerControl = `<textarea id="quiz-short-answer" class="quiz-answer-input" rows="5" placeholder="Write your answer here…" autocomplete="off" ${quizAnswerLocked ? 'disabled' : ''}>${escapeHTML(activeShortAnswerDraft)}</textarea>`;
       }
       const progress = Math.round((activeQuestionIndex / activeQuizQuestions.length) * 100);
       const hintText = hint ? `<div class="quiz-hint"><strong>Hint</strong><br>${escapeHTML(hint)}</div>` : '';
@@ -6930,7 +6953,10 @@
         // internal option value/ID, so both grading RPCs compare like-for-like.
         const selected = safeOptions(q.options).find(option => String(option.value) === String(selectedQuizOption));
         answer = selected?.label ?? selectedQuizOption ?? '';
-      } else answer = ($('#quiz-short-answer')?.value || '').trim();
+      } else {
+        activeShortAnswerDraft=$('#quiz-short-answer')?.value ?? activeShortAnswerDraft;
+        answer=activeShortAnswerDraft.trim();
+      }
       if (!answer) { showToast('Choose or enter an answer first.'); return; }
       const button = $('#quiz-submit-answer');
       if (button) { button.disabled = true; button.textContent = 'Checking…'; }
@@ -7837,6 +7863,7 @@
     $('#exam-runner').addEventListener('click',event=>{
       const choice=event.target.closest('[data-exam-choice]');
       if(choice){const q=activeExam?.questions?.[examQuestionIndex];if(q){examAnswers[q.id]=choice.dataset.examChoice;renderExamQuestion();}return;}
+      if(event.target.closest('#exam-skip-question')){skipCurrentExamQuestion();return;}
       if(event.target.closest('#exam-previous'))moveExamQuestion(-1);
       if(event.target.closest('#exam-next'))moveExamQuestion(1);
       if(event.target.closest('#exam-submit'))submitExamSimulation(false);
