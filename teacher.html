@@ -2368,7 +2368,7 @@
       body: JSON.stringify({ filePaths })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) {
+    if (!response.ok || !Array.isArray(result.results)) {
       throw new Error(result.error || "Gotenberg conversion request failed.");
     }
     return result;
