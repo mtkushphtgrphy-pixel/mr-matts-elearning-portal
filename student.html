@@ -6260,40 +6260,115 @@
 
     async function loadAchievements() {
       const uid = currentUser.id;
-      const results = await Promise.all([
-        supabase.from('achievement_definitions').select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward').in('grade_scope',['shared',String(profile.grade)]).neq('condition_type','legacy_mastered_topics').order('category').order('threshold'),
-        supabase.from('student_achievements').select('achievement_slug,progress,unlocked_at').eq('student_id',uid),
-        supabase.from('avatar_characters').select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count').eq('is_active',true).order('display_order'),
-        supabase.from('student_unlocked_characters').select('character_slug').eq('student_id',uid),
-        supabase.from('avatar_character_variants').select('slug,character_slug,variant_code,display_name,description,asset_path,display_order').eq('is_active',true).order('display_order'),
-        supabase.from('student_avatar_profiles').select('selected_character_slug,selected_variant_slug').eq('student_id',uid).maybeSingle(),
-        supabase.from('student_unlocked_character_variants').select('variant_slug').eq('student_id',uid),
-        supabase.rpc('get_my_achievement_completion')
-      ]);
-      const issue = results.slice(0,7).find(x=>x.error);
-      if(issue){
-        console.warn('Achievement system is not available:',issue.error.message);
-        $('#avatar-collection').innerHTML='<div class="empty-state">Character selection setup is not available yet. Please ask your teacher to run the Phase 5.8 character progression update.</div>';
-        $('#achievement-list').innerHTML='<div class="empty-state">Your achievements will appear here once setup is complete.</div>';
-        $('#avatar-unlock-count').textContent='Not ready';
+      const queryNames = [
+        'achievement definitions',
+        'student achievement progress',
+        'avatar characters',
+        'unlocked characters',
+        'avatar character variants',
+        'selected avatar profile',
+        'unlocked character variants',
+        'achievement completion summary'
+      ];
+
+      let results;
+      try {
+        results = await Promise.all([
+          supabase.from('achievement_definitions')
+            .select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward')
+            .in('grade_scope',['shared',String(profile.grade)])
+            .neq('condition_type','legacy_mastered_topics')
+            .order('category').order('threshold'),
+          supabase.from('student_achievements')
+            .select('achievement_slug,progress,unlocked_at')
+            .eq('student_id',uid),
+          supabase.from('avatar_characters')
+            .select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
+            .eq('is_active',true).order('display_order'),
+          supabase.from('student_unlocked_characters')
+            .select('character_slug').eq('student_id',uid),
+          supabase.from('avatar_character_variants')
+            .select('slug,character_slug,variant_code,display_name,description,asset_path,display_order')
+            .eq('is_active',true).order('display_order'),
+          supabase.from('student_avatar_profiles')
+            .select('selected_character_slug,selected_variant_slug')
+            .eq('student_id',uid).maybeSingle(),
+          supabase.from('student_unlocked_character_variants')
+            .select('variant_slug').eq('student_id',uid),
+          supabase.rpc('get_my_achievement_completion')
+        ]);
+      } catch (error) {
+        console.error('Achievement loading request failed:', error);
+        $('#achievement-list').innerHTML =
+          '<div class="empty-state" role="alert">Achievements could not be loaded. Please refresh the page. If the problem continues, send this message to your teacher: ' +
+          escapeHTML(error?.message || String(error)) + '</div>';
         return;
       }
-      achievementDefinitions=results[0].data||[];
-      studentAchievementRows=results[1].data||[];
-      avatarCharacters=results[2].data||[];
-            unlockedCharacterSlugs=new Set((results[3].data||[]).map(x=>x.character_slug));
-      avatarVariants=results[4].data||[];
-      selectedAvatar=results[5].data||null;
-      unlockedVariantSlugs=new Set((results[6].data||[]).map(x=>x.variant_slug));
-      if(!results[7].error&&results[7].data){
-        const summary=Array.isArray(results[7].data)?results[7].data[0]:results[7].data;
-        if(summary)rkbotAchievementSummary={unlocked_count:Number(summary.unlocked_count||0),total_count:Number(summary.total_count||0)};
+
+      const errors = results.map((result,index) => result?.error
+        ? { name: queryNames[index], message: result.error.message || 'Unknown database error' }
+        : null
+      ).filter(Boolean);
+
+      // The achievement catalogue and personal progress are the core data.
+      // Character/collection queries are optional and must never hide achievements.
+      achievementDefinitions = results[0]?.error ? [] : (results[0]?.data || []);
+      studentAchievementRows = results[1]?.error ? [] : (results[1]?.data || []);
+
+      avatarCharacters = results[2]?.error ? [] : (results[2]?.data || []);
+      unlockedCharacterSlugs = new Set(results[3]?.error ? [] : (results[3]?.data || []).map(x => x.character_slug));
+      avatarVariants = results[4]?.error ? [] : (results[4]?.data || []);
+      selectedAvatar = results[5]?.error ? null : (results[5]?.data || null);
+      unlockedVariantSlugs = new Set(results[6]?.error ? [] : (results[6]?.data || []).map(x => x.variant_slug));
+
+      if (!results[7]?.error && results[7]?.data) {
+        const summary = Array.isArray(results[7].data) ? results[7].data[0] : results[7].data;
+        if (summary) {
+          rkbotAchievementSummary = {
+            unlocked_count: Number(summary.unlocked_count || 0),
+            total_count: Number(summary.total_count || 0)
+          };
+        }
       }
-      currentStudentXp=Number(xpSummary?.total_xp||0);
-      selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
-      previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
+
+      errors.forEach(issue => console.warn('Achievement data query failed (' + issue.name + '):', issue.message));
+
+      currentStudentXp = Number(xpSummary?.total_xp || 0);
+      selectedAvatarGender = avatarVariants.find(v => v.slug === selectedAvatar?.selected_variant_slug)?.variant_code || "male";
+      previewCharacterSlug = selectedAvatar?.selected_character_slug || "explorer";
       updateAvatarGenderButtons();
-      renderAchievements();      renderAchievements();
+
+      // Always render the achievement catalogue, even if a character query fails.
+      renderAchievements();
+
+      const definitionsError = errors.find(issue => issue.name === 'achievement definitions');
+      const progressError = errors.find(issue => issue.name === 'student achievement progress');
+      const characterErrors = errors.filter(issue => ![
+        'achievement definitions',
+        'student achievement progress',
+        'achievement completion summary'
+      ].includes(issue.name));
+
+      if (definitionsError) {
+        $('#achievement-list').innerHTML =
+          '<div class="empty-state" role="alert">The achievement catalogue could not be loaded. Please refresh the page. Details: ' +
+          escapeHTML(definitionsError.message) + '</div>';
+        $('#achievement-unlock-count').textContent = 'Unavailable';
+      } else if (progressError) {
+        $('#achievement-list').insertAdjacentHTML('afterbegin',
+          '<div class="empty-state" role="status">Your achievement catalogue is available, but personal progress could not be loaded. Unlock indicators may be incomplete until this is resolved. Details: ' +
+          escapeHTML(progressError.message) + '</div>');
+        $('#achievement-unlock-count').textContent = 'Progress unavailable';
+      }
+
+      if (characterErrors.length) {
+        const detail = characterErrors.map(issue => issue.name + ': ' + issue.message).join(' | ');
+        const roster = $('#avatar-collection');
+        if (roster) roster.insertAdjacentHTML('afterbegin',
+          '<div class="empty-state" role="status">Some character-collection information could not be loaded. Your achievements remain available. Details: ' +
+          escapeHTML(detail) + '</div>');
+        $('#avatar-unlock-count').textContent = 'Collection unavailable';
+      }
     }
 
     function renderAchievements(){
