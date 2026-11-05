@@ -168,7 +168,7 @@
     .player-profile-selector select{min-width:190px;max-width:260px;padding:10px 34px 10px 13px;border:1px solid #414943;border-radius:9px;background:#1c211e;color:#f4f5ef;font:700 11px "Plus Jakarta Sans",sans-serif;outline:none}
     .player-profile-selector select:focus{border-color:#8edbb4;box-shadow:0 0 0 3px rgba(142,219,180,.12)}
     .player-grade-chip{padding:9px 12px;border:1px solid #3b443e;border-radius:30px;color:#c5d1c7}
-    .player-profile-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(180px,.72fr) minmax(380px,1.8fr) minmax(180px,.72fr);gap:clamp(14px,2.2vw,34px);align-items:center;max-width:1700px;min-height:min(820px,calc(100vh - 92px));margin:auto;padding:8px .8vw 20px}
+    .player-profile-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(190px,.72fr) minmax(300px,1.45fr) minmax(190px,.72fr);gap:clamp(14px,2vw,30px);align-items:center;max-width:1600px;min-height:min(760px,calc(100vh - 92px));margin:auto;padding:8px .8vw 20px}
     .player-profile-left,.player-profile-right{position:relative;z-index:2;min-width:0}.player-profile-right{transform:translateX(-clamp(14px,2vw,34px))}
     .player-profile-eyebrow,.player-progress-heading>span{font-size:9px;letter-spacing:.2em;font-weight:900;color:#a1d9b6}
     .player-profile-name{position:relative;display:flex;align-items:center;justify-content:center;max-width:100%;width:100%;min-width:0;box-sizing:border-box;margin:12px 0 22px;padding:clamp(12px,1.4vw,20px) clamp(14px,1.6vw,24px);border:0;border-radius:8px;background:transparent;font-size:clamp(18px,1.9vw,29px);line-height:1.12;letter-spacing:-.035em;color:#fff;isolation:isolate;overflow:visible;white-space:normal;text-align:center}
@@ -185,10 +185,10 @@
     .player-profile-statline{display:flex;justify-content:space-between;gap:10px;margin:20px 0 9px;font-size:8px;letter-spacing:.1em;color:#9da99f;font-weight:800}.player-profile-statline strong{color:#c5e9d2;font-size:9px}
     .player-profile-progress-track,.player-progress-bar{height:7px;overflow:hidden;border-radius:10px;background:#343b36}.player-profile-progress-track span,.player-progress-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#66c995,#b5f0c9);box-shadow:0 0 12px rgba(105,220,157,.2)}
     .player-profile-progress-caption{margin:8px 0 0;color:#89968d;font-size:9px}
-    .player-profile-avatar-stage{position:relative;min-height:600px;height:min(78vh,820px);display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
+    .player-profile-avatar-stage{position:relative;width:100%;max-width:620px;min-width:0;min-height:0;height:min(68vh,680px);aspect-ratio:4/5;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;overflow:visible}
     .player-avatar-orbit{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid rgba(173,225,192,.16);border-radius:50%;pointer-events:none}.orbit-one{width:88%;box-shadow:0 0 0 22px rgba(173,225,192,.025),0 0 0 46px rgba(173,225,192,.018)}.orbit-two{width:65%;border-style:dashed;opacity:.7}
     .player-avatar-glow{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:75%;height:24%;border-radius:50%;background:rgba(122,213,161,.13);filter:blur(40px);z-index:-1}
-    .player-avatar-art{position:relative;z-index:1;width:118%;height:100%;margin-left:-9%;display:flex;align-items:flex-end;justify-content:center}
+    .player-avatar-art{position:relative;z-index:1;width:100%;height:100%;margin:0;display:flex;align-items:flex-end;justify-content:center;min-width:0}
     .player-avatar-art svg,.player-avatar-art img,.player-avatar-art .character-render-image{width:100%;height:100%;max-width:760px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 20px 25px rgba(0,0,0,.55))}
     .player-avatar-caption{position:absolute;z-index:3;bottom:4px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;text-shadow:0 2px 8px #000}
     .player-avatar-caption small{font-size:8px;letter-spacing:.2em;color:#9eb9a6}.player-avatar-caption strong{font-size:14px}
@@ -218,7 +218,7 @@
     .player-profile-footer{min-width:0;flex-wrap:wrap;line-height:1.5;overflow-wrap:anywhere}
     .player-profile-avatar-stage{min-width:0}
     @media(max-width:1250px){
-      .player-profile-grid{grid-template-columns:minmax(0,1fr) minmax(300px,1.25fr) minmax(0,1fr);gap:clamp(12px,1.4vw,20px)}
+      .player-profile-grid{grid-template-columns:minmax(180px,.72fr) minmax(260px,1.25fr) minmax(180px,.72fr);gap:clamp(12px,1.4vw,20px)}
       .player-profile-quickstats{grid-template-columns:minmax(0,1fr)}
       .player-profile-right{transform:none}
     }
@@ -7118,7 +7118,12 @@
         const name=student.is_self?(student.display_name||profile.display_name||profile.username||"You"):student.display_name||"Student";
         const xp=Number(student.total_xp||(student.is_self?xpSummary?.total_xp:0)||0);
         const rank=classmateRank(xp),slug=classmateRankSlug(xp);
-        const art=characterArt(student.selected_character_slug||"explorer",student.selected_variant_slug||null,student.variant_code||"male",student.asset_path||null,true);
+        const selectedSlug=student.selected_character_slug||"explorer";
+        const selectedVariant=avatarVariants.find(variant=>variant.slug===student.selected_variant_slug);
+        const selectedCharacter=avatarCharacters.find(character=>character.slug===selectedSlug);
+        const selectedGender=selectedVariant?.variant_code||student.variant_code||"male";
+        const selectedAsset=selectedVariant?.asset_path||selectedCharacter?.asset_path||student.asset_path||null;
+        const art=characterArt(selectedSlug,student.selected_variant_slug||null,selectedGender,selectedAsset,true);
         const isSelected=student===selectedClassmate;
         return '<button type="button" class="classmates-directory-card'+(isSelected?' is-selected':'')+'" data-classmate-index="'+originalIndex+'" aria-pressed="'+String(isSelected)+'">'+
           '<span class="classmates-directory-avatar">'+art+'</span>'+
@@ -7126,6 +7131,7 @@
           '<span class="classmates-directory-rank"><img data-rank-art src="assets/frames/'+slug+'_logo.png" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
       }).join("");
       attachAvatarSpriteFallbacks(results);
+      results.querySelectorAll("[data-rank-art]").forEach(removeRankImageBackground);
       results.querySelectorAll("[data-classmate-index]").forEach(button=>button.addEventListener("click",()=>{
         selectedClassmate=ordered[Number(button.dataset.classmateIndex)]||null;
         renderClassmates();
