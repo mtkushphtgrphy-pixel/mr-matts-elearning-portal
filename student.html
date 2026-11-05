@@ -7005,15 +7005,49 @@
           }
           recordedResult = aiResult;
         } else {
-          // Objective questions continue to use deterministic server-side
-          // answer-key checking; AI is reserved for written responses.
-          const { data: savedResult, error: saveError } = await supabase.rpc('record_practice_result', {
-            p_attempt_id: activeQuizAttemptId,
-            p_question_id: q.id,
-            p_answer: answer
-          });
-          if (saveError) throw saveError;
-          recordedResult = savedResult;
+          // For MCQs, the database answer key remains the first grader. If it
+          // rejects the selected option, ask the trusted server-side AI grader
+          // to independently verify the question/options against the teacher's
+          // private answer key before recording a final incorrect result.
+          let aiFallbackResult = null;
+          if (q.question_type === 'mcq' && data?.correct !== true) {
+            try {
+              const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+              if (sessionError) throw sessionError;
+              const token = sessionData?.session?.access_token;
+              if (!token) throw new Error('Your session has expired. Please sign in again.');
+              const response = await fetch('/api/grade-answer', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({
+                  attemptId: activeQuizAttemptId,
+                  questionId: q.id,
+                  answer,
+                  questionType: 'mcq'
+                })
+              });
+              const aiResult = await response.json().catch(() => ({}));
+              if (response.ok && aiResult.success) aiFallbackResult = aiResult;
+              else console.warn('MCQ AI fallback unavailable; using the saved teacher answer key result:', aiResult.error || response.status);
+            } catch (aiError) {
+              console.warn('MCQ AI fallback failed; using the saved teacher answer key result:', aiError);
+            }
+          }
+
+          if (aiFallbackResult) {
+            recordedResult = aiFallbackResult;
+          } else {
+            const { data: savedResult, error: saveError } = await supabase.rpc('record_practice_result', {
+              p_attempt_id: activeQuizAttemptId,
+              p_question_id: q.id,
+              p_answer: answer
+            });
+            if (saveError) throw saveError;
+            recordedResult = savedResult;
+          }
         }
 
         const isCorrect = recordedResult?.correct === true;
