@@ -6320,13 +6320,24 @@
         return;
       }
 
-      // Personal progress is independent of catalogue pagination. A failure here
-      // must not discard the catalogue or prevent optional collection data loading.
+      // Paint the complete catalogue immediately. Progress and collection requests
+      // can finish later without holding the achievement list behind a slow query.
+      studentAchievementRows=[];
+      avatarCharacters=[];
+      unlockedCharacterSlugs=new Set();
+      avatarVariants=[];
+      selectedAvatar=null;
+      unlockedVariantSlugs=new Set();
+      renderAchievements();
+
       const progressResult=await supabase.from('student_achievements')
         .select('achievement_slug,progress,unlocked_at')
         .eq('student_id',uid);
       studentAchievementRows=progressResult.error?[]:(progressResult.data||[]);
+      renderAchievements();
 
+      // Optional avatar/collection requests are deliberately started only after the
+      // catalogue has been painted and personal progress has had its own request.
       const optionalResults=await Promise.all([
         supabase.from('avatar_characters')
           .select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
