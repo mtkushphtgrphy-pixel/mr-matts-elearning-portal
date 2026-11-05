@@ -6799,7 +6799,7 @@
       frame.classList.add("hidden");
       placeholder.classList.remove("hidden");
       if (!presentationId) {
-        placeholder.textContent = "Choose a lesson presentation to view beside your quiz.";
+        placeholder.textContent = "Choose a PDF lesson note to view beside your quiz.";
         return;
       }
       const presentation = findResource(presentationId);
@@ -6813,7 +6813,7 @@
         placeholder.classList.add("hidden");
       } catch (error) {
         console.error("Quiz presentation error:", error);
-        placeholder.textContent = "This presentation could not be loaded. Try downloading it from the Resource Library.";
+        placeholder.textContent = "This PDF could not be loaded. Try downloading it from the Resource Library.";
       }
     }
 
