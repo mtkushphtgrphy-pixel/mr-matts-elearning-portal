@@ -6265,10 +6265,38 @@
       previewCharacterSlug=slug;showAvatarPreview(slug,variant?.slug||null);
     }
 
+    function describeAchievementQueryError(error){
+      if(!error)return 'Unknown database error';
+      return [
+        error.message && 'Message: '+error.message,
+        error.code && 'Code: '+error.code,
+        error.details && 'Details: '+error.details,
+        error.hint && 'Hint: '+error.hint
+      ].filter(Boolean).join(' | ') || String(error);
+    }
+
+    async function loadAchievementDefinitionsForGrade(grade){
+      const pageSize=500;
+      const rows=[];
+      for(let from=0; ; from+=pageSize){
+        const to=from+pageSize-1;
+        const result=await supabase.from('achievement_definitions')
+          .select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward')
+          .in('grade_scope',['shared',String(grade)])
+          .neq('condition_type','legacy_mastered_topics')
+          .order('category').order('threshold').order('slug')
+          .range(from,to);
+        if(result.error)throw Object.assign(new Error(describeAchievementQueryError(result.error)),{databaseError:result.error});
+        const page=result.data||[];
+        rows.push(...page);
+        if(page.length<pageSize)break;
+      }
+      return rows;
+    }
+
     async function loadAchievements() {
-      const uid = currentUser.id;
-      const queryNames = [
-        'achievement definitions',
+      const uid=currentUser.id;
+      const queryNames=[
         'student achievement progress',
         'avatar characters',
         'unlocked characters',
@@ -6278,103 +6306,104 @@
         'achievement completion summary'
       ];
 
-      let results;
-      try {
-        results = await Promise.all([
-          supabase.from('achievement_definitions')
-            .select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward')
-            .in('grade_scope',['shared',String(profile.grade)])
-            .neq('condition_type','legacy_mastered_topics')
-            .order('category').order('threshold'),
-          supabase.from('student_achievements')
-            .select('achievement_slug,progress,unlocked_at')
-            .eq('student_id',uid),
-          supabase.from('avatar_characters')
-            .select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
-            .eq('is_active',true).order('display_order'),
-          supabase.from('student_unlocked_characters')
-            .select('character_slug').eq('student_id',uid),
-          supabase.from('avatar_character_variants')
-            .select('slug,character_slug,variant_code,display_name,description,asset_path,display_order')
-            .eq('is_active',true).order('display_order'),
-          supabase.from('student_avatar_profiles')
-            .select('selected_character_slug,selected_variant_slug')
-            .eq('student_id',uid).maybeSingle(),
-          supabase.from('student_unlocked_character_variants')
-            .select('variant_slug').eq('student_id',uid),
-          supabase.rpc('get_my_achievement_completion')
-        ]);
-      } catch (error) {
-        console.error('Achievement loading request failed:', error);
-        $('#achievement-list').innerHTML =
-          '<div class="empty-state" role="alert">Achievements could not be loaded. Please refresh the page. If the problem continues, send this message to your teacher: ' +
-          escapeHTML(error?.message || String(error)) + '</div>';
+      // Load the catalogue independently and page it so Supabase's 1,000-row
+      // response cap cannot silently truncate the achievement list.
+      try{
+        achievementDefinitions=await loadAchievementDefinitionsForGrade(profile.grade);
+      }catch(error){
+        console.error('Achievement catalogue query failed:',error);
+        const detail=error.databaseError?describeAchievementQueryError(error.databaseError):(error.message||String(error));
+        $('#achievement-list').innerHTML=
+          '<div class="empty-state" role="alert">The achievement catalogue could not be loaded. Please refresh the page. Details: '+
+          escapeHTML(detail)+'</div>';
+        $('#achievement-unlock-count').textContent='Unavailable';
         return;
       }
 
-      const errors = results.map((result,index) => result?.error
-        ? { name: queryNames[index], message: result.error.message || 'Unknown database error' }
+      // Paint the complete catalogue immediately. Progress and collection requests
+      // can finish later without holding the achievement list behind a slow query.
+      studentAchievementRows=[];
+      avatarCharacters=[];
+      unlockedCharacterSlugs=new Set();
+      avatarVariants=[];
+      selectedAvatar=null;
+      unlockedVariantSlugs=new Set();
+      renderAchievements();
+
+      const progressResult=await supabase.from('student_achievements')
+        .select('achievement_slug,progress,unlocked_at')
+        .eq('student_id',uid);
+      studentAchievementRows=progressResult.error?[]:(progressResult.data||[]);
+      renderAchievements();
+
+      // Optional avatar/collection requests are deliberately started only after the
+      // catalogue has been painted and personal progress has had its own request.
+      const optionalResults=await Promise.all([
+        supabase.from('avatar_characters')
+          .select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
+          .eq('is_active',true).order('display_order'),
+        supabase.from('student_unlocked_characters')
+          .select('character_slug').eq('student_id',uid),
+        supabase.from('avatar_character_variants')
+          .select('slug,character_slug,variant_code,display_name,description,asset_path,display_order')
+          .eq('is_active',true).order('display_order'),
+        supabase.from('student_avatar_profiles')
+          .select('selected_character_slug,selected_variant_slug')
+          .eq('student_id',uid).maybeSingle(),
+        supabase.from('student_unlocked_character_variants')
+          .select('variant_slug').eq('student_id',uid),
+        supabase.rpc('get_my_achievement_completion')
+      ]);
+      const results=[progressResult,...optionalResults];
+      const errors=results.map((result,index)=>result?.error
+        ? {name:queryNames[index],error:result.error,message:describeAchievementQueryError(result.error)}
         : null
       ).filter(Boolean);
 
-      // The achievement catalogue and personal progress are the core data.
-      // Character/collection queries are optional and must never hide achievements.
-      achievementDefinitions = results[0]?.error ? [] : (results[0]?.data || []);
-      studentAchievementRows = results[1]?.error ? [] : (results[1]?.data || []);
+      avatarCharacters=optionalResults[0]?.error?[]:(optionalResults[0]?.data||[]);
+      unlockedCharacterSlugs=new Set(optionalResults[1]?.error?[]:(optionalResults[1]?.data||[]).map(x=>x.character_slug));
+      avatarVariants=optionalResults[2]?.error?[]:(optionalResults[2]?.data||[]);
+      selectedAvatar=optionalResults[3]?.error?null:(optionalResults[3]?.data||null);
+      unlockedVariantSlugs=new Set(optionalResults[4]?.error?[]:(optionalResults[4]?.data||[]).map(x=>x.variant_slug));
 
-      avatarCharacters = results[2]?.error ? [] : (results[2]?.data || []);
-      unlockedCharacterSlugs = new Set(results[3]?.error ? [] : (results[3]?.data || []).map(x => x.character_slug));
-      avatarVariants = results[4]?.error ? [] : (results[4]?.data || []);
-      selectedAvatar = results[5]?.error ? null : (results[5]?.data || null);
-      unlockedVariantSlugs = new Set(results[6]?.error ? [] : (results[6]?.data || []).map(x => x.variant_slug));
-
-      if (!results[7]?.error && results[7]?.data) {
-        const summary = Array.isArray(results[7].data) ? results[7].data[0] : results[7].data;
-        if (summary) {
-          rkbotAchievementSummary = {
-            unlocked_count: Number(summary.unlocked_count || 0),
-            total_count: Number(summary.total_count || 0)
+      if(!optionalResults[5]?.error&&optionalResults[5]?.data){
+        const summary=Array.isArray(optionalResults[5].data)?optionalResults[5].data[0]:optionalResults[5].data;
+        if(summary){
+          rkbotAchievementSummary={
+            unlocked_count:Number(summary.unlocked_count||0),
+            total_count:Number(summary.total_count||0)
           };
         }
       }
 
-      errors.forEach(issue => console.warn('Achievement data query failed (' + issue.name + '):', issue.message));
-
-      currentStudentXp = Number(xpSummary?.total_xp || 0);
-      selectedAvatarGender = avatarVariants.find(v => v.slug === selectedAvatar?.selected_variant_slug)?.variant_code || "male";
-      previewCharacterSlug = selectedAvatar?.selected_character_slug || "explorer";
+      errors.forEach(issue=>console.warn('Achievement data query failed ('+issue.name+'):',issue.error));
+      currentStudentXp=Number(xpSummary?.total_xp||0);
+      selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
+      previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
       updateAvatarGenderButtons();
 
-      // Always render the achievement catalogue, even if a character query fails.
       renderAchievements();
 
-      const definitionsError = errors.find(issue => issue.name === 'achievement definitions');
-      const progressError = errors.find(issue => issue.name === 'student achievement progress');
-      const characterErrors = errors.filter(issue => ![
-        'achievement definitions',
+      const progressError=errors.find(issue=>issue.name==='student achievement progress');
+      const characterErrors=errors.filter(issue=>![
         'student achievement progress',
         'achievement completion summary'
       ].includes(issue.name));
 
-      if (definitionsError) {
-        $('#achievement-list').innerHTML =
-          '<div class="empty-state" role="alert">The achievement catalogue could not be loaded. Please refresh the page. Details: ' +
-          escapeHTML(definitionsError.message) + '</div>';
-        $('#achievement-unlock-count').textContent = 'Unavailable';
-      } else if (progressError) {
+      if(progressError){
         $('#achievement-list').insertAdjacentHTML('afterbegin',
-          '<div class="empty-state" role="status">Your achievement catalogue is available, but personal progress could not be loaded. Unlock indicators may be incomplete until this is resolved. Details: ' +
-          escapeHTML(progressError.message) + '</div>');
-        $('#achievement-unlock-count').textContent = 'Progress unavailable';
+          '<div class="empty-state" role="status">Your achievement catalogue is available, but personal progress could not be loaded. Unlock indicators may be incomplete until this is resolved. Details: '+
+          escapeHTML(progressError.message)+'</div>');
+        $('#achievement-unlock-count').textContent='Progress unavailable';
       }
 
-      if (characterErrors.length) {
-        const detail = characterErrors.map(issue => issue.name + ': ' + issue.message).join(' | ');
-        const roster = $('#avatar-collection');
-        if (roster) roster.insertAdjacentHTML('afterbegin',
-          '<div class="empty-state" role="status">Some character-collection information could not be loaded. Your achievements remain available. Details: ' +
-          escapeHTML(detail) + '</div>');
-        $('#avatar-unlock-count').textContent = 'Collection unavailable';
+      if(characterErrors.length){
+        const detail=characterErrors.map(issue=>issue.name+': '+issue.message).join(' | ');
+        const roster=$('#avatar-collection');
+        if(roster)roster.insertAdjacentHTML('afterbegin',
+          '<div class="empty-state" role="status">Some character-collection information could not be loaded. Your achievements remain available. Details: '+
+          escapeHTML(detail)+'</div>');
+        $('#avatar-unlock-count').textContent='Collection unavailable';
       }
     }
 
@@ -6386,41 +6415,54 @@
       button.textContent='Checking…';
       output.textContent='Checking your sign-in, profile and achievement catalogue access…';
       const safe=value=>escapeHTML(value===null||value===undefined?'Not available':String(value));
+      const errorText=error=>safe(describeAchievementQueryError(error));
       try{
         const authResult=await supabase.auth.getUser();
         const user=authResult.data?.user||null;
-        const authError=authResult.error?.message||null;
         if(!user){
-          output.innerHTML='<strong>Sign-in:</strong> No authenticated user was returned.<br><strong>Auth error:</strong> '+safe(authError||'No user in the current session')+'<br>Please sign out and sign in again, then rerun the test.';
+          output.innerHTML='<strong>Sign-in:</strong> No authenticated user was returned.<br><strong>Auth error:</strong> '+errorText(authResult.error)+'<br>Please sign out and sign in again, then rerun the test.';
           return;
         }
-        const [profileResult,allDefinitionsResult,gradeDefinitionsResult]=await Promise.all([
-          supabase.from('profiles').select('id,role,grade').eq('id',user.id).maybeSingle(),
-          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true}),
-          supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
-            .in('grade_scope',['shared',String(profile?.grade)])
-            .neq('condition_type','legacy_mastered_topics')
-        ]);
+
+        const profileResult=await supabase.from('profiles')
+          .select('id,role,grade').eq('id',user.id).maybeSingle();
         const profileRow=profileResult.data||null;
         const activeGrade=profileRow?.grade??profile?.grade??null;
-        // Repeat the portal's exact catalogue filter using the grade returned by the authenticated profile.
-        const exactResult=activeGrade===null
-          ? {data:null,error:{message:'The authenticated profile did not return a grade; exact grade filter was not run.'}}
-          : await supabase.from('achievement_definitions').select('slug',{count:'exact',head:true})
-              .in('grade_scope',['shared',String(activeGrade)])
-              .neq('condition_type','legacy_mastered_topics');
+        if(activeGrade===null){
+          output.innerHTML='<strong>Sign-in:</strong> Authenticated<br><strong>Profile:</strong> '+(profileResult.error?'Error — '+errorText(profileResult.error):'No profile grade returned')+'<br><strong>Current page grade:</strong> '+safe(profile?.grade);
+          return;
+        }
+
+        // Small sample reads avoid expensive exact-count HEAD queries and expose
+        // the actual PostgREST error object when access or schema fails.
+        const [unfilteredResult,gradeResult]=await Promise.all([
+          supabase.from('achievement_definitions').select('slug').limit(5),
+          supabase.from('achievement_definitions')
+            .select('slug')
+            .in('grade_scope',['shared',String(activeGrade)])
+            .neq('condition_type','legacy_mastered_topics')
+            .limit(5)
+        ]);
         const lines=[
-          '<strong>Sign-in:</strong> '+(authError?'Error — '+safe(authError):'Authenticated'),
+          '<strong>Sign-in:</strong> Authenticated',
           '<strong>User ID (last 8 characters):</strong> '+safe(user.id.slice(-8)),
-          '<strong>Profile query:</strong> '+(profileResult.error?'Error — '+safe(profileResult.error.message):profileRow?'Profile found':'No profile row returned'),
+          '<strong>Profile query:</strong> '+(profileResult.error?'Error — '+errorText(profileResult.error):profileRow?'Profile found':'No profile row returned'),
           '<strong>Profile role / grade:</strong> '+safe(profileRow?.role??profile?.role)+' / '+safe(activeGrade),
-          '<strong>Catalogue without filters:</strong> '+(allDefinitionsResult.error?'Error — '+safe(allDefinitionsResult.error.message):((allDefinitionsResult.count??0)+' rows visible')),
-          '<strong>Catalogue using authenticated grade ('+safe(activeGrade)+'):</strong> '+(exactResult.error?'Error — '+safe(exactResult.error.message):((exactResult.count??0)+' rows visible')),
-          '<strong>Portal profile-grade filter:</strong> '+(gradeDefinitionsResult.error?'Error — '+safe(gradeDefinitionsResult.error.message):((gradeDefinitionsResult.count??0)+' rows visible')),
+          '<strong>Unfiltered sample:</strong> '+(unfilteredResult.error?'Error — '+errorText(unfilteredResult.error):((unfilteredResult.data||[]).length+' sample rows returned')),
+          '<strong>Authenticated grade sample ('+safe(activeGrade)+'):</strong> '+(gradeResult.error?'Error — '+errorText(gradeResult.error):((gradeResult.data||[]).length+' sample rows returned')),
           '<strong>Current page profile grade:</strong> '+safe(profile?.grade)
         ];
         output.innerHTML=lines.join('<br>');
-        console.info('Achievement access diagnostic',{userIdSuffix:user.id.slice(-8),authError,profile:profileRow,profileError:profileResult.error?.message,unfilteredCount:allDefinitionsResult.count,unfilteredError:allDefinitionsResult.error?.message,authenticatedGrade:activeGrade,exactCount:exactResult.count,exactError:exactResult.error?.message,pageGrade:profile?.grade,pageFilterCount:gradeDefinitionsResult.count,pageFilterError:gradeDefinitionsResult.error?.message});
+        console.info('Achievement access diagnostic',{
+          userIdSuffix:user.id.slice(-8),
+          profile:profileRow,
+          profileError:profileResult.error,
+          unfilteredError:unfilteredResult.error,
+          authenticatedGrade:activeGrade,
+          gradeSample:gradeResult.data,
+          gradeError:gradeResult.error,
+          pageGrade:profile?.grade
+        });
       }catch(error){
         console.error('Achievement access diagnostic failed:',error);
         output.innerHTML='<strong>Diagnostic failed:</strong> '+safe(error?.message||error);
