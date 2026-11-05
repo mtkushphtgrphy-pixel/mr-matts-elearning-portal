@@ -5973,7 +5973,7 @@
     const achievementSymbols = { revision:'📚', mastery:'🧠', exam:'🎯', consistency:'🔥', collection:'🏅' };
 
     // Achievement-unlocked mini avatars use original inline SVG artwork and need no 3D files.
-    function characterArt(slug,variantSlug=null,genderOverride=null,assetPath=null){
+    function characterArt(slug,variantSlug=null,genderOverride=null,assetPath=null,showLockedArtwork=false){
       const miniAvatars = {
         botanist: '<svg viewBox="0 0 160 160" role="img" aria-label="The Botanist"><circle cx="80" cy="80" r="76" fill="#e5f3df"/><path d="M80 125V65" stroke="#477c45" stroke-width="9" stroke-linecap="round"/><path d="M78 91C35 91 30 54 38 34c35 1 52 20 40 57Z" fill="#75ad68" stroke="#477c45" stroke-width="4"/><path d="M82 78c3-37 31-52 55-45 2 32-18 53-55 45Z" fill="#a2c97b" stroke="#477c45" stroke-width="4"/><circle cx="80" cy="132" r="9" fill="#b78355"/></svg>',
         astronaut: '<svg viewBox="0 0 160 160" role="img" aria-label="The Astronaut"><circle cx="80" cy="80" r="76" fill="#e8eafa"/><path d="M37 130Q40 99 80 96Q120 99 123 130Z" fill="#f7f8ff" stroke="#7784b7" stroke-width="5"/><circle cx="80" cy="62" r="43" fill="#f7f8ff" stroke="#7784b7" stroke-width="6"/><rect x="47" y="43" width="66" height="39" rx="19" fill="#344b78"/><path d="M55 55Q80 35 105 55" fill="none" stroke="#9ed9ed" stroke-width="5"/><circle cx="80" cy="62" r="5" fill="#d7f4ff"/><path d="M35 111l-12 9m102-9 12 9" stroke="#7784b7" stroke-width="7" stroke-linecap="round"/><circle cx="124" cy="35" r="5" fill="#e6bb55"/></svg>',
@@ -5993,7 +5993,7 @@
       // Every locked character is shown as a silhouette until its unlock requirement is met.
       // This keeps the full roster intriguing without revealing unreleased character artwork.
       const isOwned=!!character&&(slug==='rkbot'?unlockedCharacterSlugs.has(slug):unlockedVariantSlugs.has(variantSlug||((avatarVariants.find(v=>v.character_slug===slug&&v.variant_code===(genderOverride||selectedAvatarGender))||{}).slug)));
-      const showSilhouette=!!character&&!isOwned;
+      const showSilhouette=!!character&&!isOwned&&!showLockedArtwork;
       if(showSilhouette){
         fallbackArt='<svg viewBox="0 0 160 160" role="img" aria-label="Locked character silhouette"><circle cx="80" cy="55" r="31" fill="#101827"/><path d="M22 151c3-39 24-61 58-61s55 22 58 61Z" fill="#101827"/></svg>';
       }
@@ -7118,12 +7118,12 @@
         const name=student.is_self?(student.display_name||profile.display_name||profile.username||"You"):student.display_name||"Student";
         const xp=Number(student.total_xp||(student.is_self?xpSummary?.total_xp:0)||0);
         const rank=classmateRank(xp),slug=classmateRankSlug(xp);
-        const art=characterArt(student.selected_character_slug||"explorer",student.selected_variant_slug||null,student.variant_code||"male",student.asset_path||null);
+        const art=characterArt(student.selected_character_slug||"explorer",student.selected_variant_slug||null,student.variant_code||"male",student.asset_path||null,true);
         const isSelected=student===selectedClassmate;
         return '<button type="button" class="classmates-directory-card'+(isSelected?' is-selected':'')+'" data-classmate-index="'+originalIndex+'" aria-pressed="'+String(isSelected)+'">'+
           '<span class="classmates-directory-avatar">'+art+'</span>'+
           '<span class="classmates-directory-copy"><strong>'+escapeHTML(name)+(student.is_self?' · You':'')+'</strong><small><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span> '+xp.toLocaleString()+' XP</small></span>'+
-          '<span class="classmates-directory-rank"><img src="assets/frames/'+slug+'_logo.png" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
+          '<span class="classmates-directory-rank"><img data-rank-art src="assets/frames/'+slug+'_logo.png" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
       }).join("");
       attachAvatarSpriteFallbacks(results);
       results.querySelectorAll("[data-classmate-index]").forEach(button=>button.addEventListener("click",()=>{
@@ -7149,7 +7149,7 @@
       const viewedVariantRecord=avatarVariants.find(variant=>variant.slug===viewedVariant);
       const viewedGender=viewedVariantRecord?.variant_code||"male";
       const viewedAssetPath=viewedVariantRecord?.asset_path||viewedCharacter?.asset_path||null;
-      const viewedArt=characterArt(viewedSlug,viewedVariant,viewedGender,viewedAssetPath);
+      const viewedArt=characterArt(viewedSlug,viewedVariant,viewedGender,viewedAssetPath,true);
       const rankName=classmateRank(viewedXp),rankSlug=classmateRankSlug(viewedXp);
       const rankAsset="assets/frames/"+rankSlug+".jpg";
       const rankLogoPng="assets/frames/"+rankSlug+"_logo.png";
@@ -7186,7 +7186,7 @@
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏆</span><div><small>CLASS POSITION</small><strong>#${position} <em>${rankLabel}</em></strong></div></div>
               </div>
               <div class="player-profile-rankcard">
-                <img class="player-rank-icon" data-rank-icon src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
+                <img class="player-rank-icon" data-rank-icon data-rank-art src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
                 <div><small>CURRENT RANK TIER</small><strong>${escapeHTML(rankName)}</strong><span>${rankProgress.next?"Next: "+escapeHTML(rankProgress.next.name):"Highest rank achieved"}</span></div>
               </div>
               <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?'<span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>'+rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
