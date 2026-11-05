@@ -219,7 +219,7 @@ begin
   from public.student_question_result_events
   where student_id=p_student_id;
 
-  select count(*)::integer into v_mastered_pptx_topics
+  select count(distinct r.id)::integer into v_mastered_pptx_topics
   from public.resources r
   join public.student_topic_mastery tm
     on tm.student_id=p_student_id
@@ -415,20 +415,65 @@ after insert or update of grade,title,file_name,file_path,mime_type,published or
 on public.resources
 for each row execute function public.handle_pptx_resource_change();
 
--- XP milestone achievements refresh whenever XP changes. Guard nested updates:
--- an achievement can add XP, but that nested award does not recurse infinitely.
+-- XP milestone achievements refresh whenever XP changes. This deliberately
+-- touches only XP definitions rather than recalculating every other metric.
+create or replace function public.refresh_student_xp_achievements(p_student_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_grade smallint;
+  v_xp bigint := 0;
+  v_metric record;
+begin
+  select grade::smallint into v_grade
+  from public.profiles
+  where id=p_student_id and role::text='student' and grade in (9,11);
+  if v_grade is null then return; end if;
+
+  select coalesce(total_xp,0) into v_xp
+  from public.student_xp_accounts where student_id=p_student_id;
+  v_xp:=coalesce(v_xp,0);
+
+  for v_metric in
+    select slug,threshold from public.achievement_definitions
+    where condition_type='xp_total'
+      and (grade_scope='shared' or grade_scope=v_grade::text)
+  loop
+    insert into public.student_achievements
+      (student_id,achievement_slug,progress,unlocked_at,updated_at)
+    values (
+      p_student_id,v_metric.slug,
+      least(v_xp, v_metric.threshold)::integer,
+      case when v_xp>=v_metric.threshold then now() else null end,
+      now()
+    )
+    on conflict (student_id,achievement_slug) do update
+      set progress=greatest(public.student_achievements.progress,excluded.progress),
+          unlocked_at=coalesce(public.student_achievements.unlocked_at,excluded.unlocked_at),
+          updated_at=now();
+  end loop;
+end;
+$;
+
+revoke all on function public.refresh_student_xp_achievements(uuid) from public,anon,authenticated;
+
+-- Guard nested updates: XP awarded for an XP milestone must not recursively
+-- invoke another full XP refresh inside the same transaction.
 create or replace function public.trigger_refresh_rewards_after_xp()
 returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $
 begin
   if pg_trigger_depth()>1 then return new; end if;
-  perform public.refresh_student_rewards(new.student_id);
+  perform public.refresh_student_xp_achievements(new.student_id);
   return new;
 end;
-$$;
+$;
 
 revoke all on function public.trigger_refresh_rewards_after_xp() from public,anon,authenticated;
 drop trigger if exists trg_refresh_rewards_after_xp on public.student_xp_accounts;
