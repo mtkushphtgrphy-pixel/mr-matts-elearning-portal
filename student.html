@@ -2656,6 +2656,86 @@
     .lootbox-opening-chest.chest-royal{--chest-edge:#39265f;--chest-dark:#4c347e;--chest-main:#8665c5;--chest-light:#cbb4ff;--gem:#e4d1ff;--gem-glow:#b99aff}
     .lootbox-opening-chest.chest-legendary{--chest-edge:#753d20;--chest-dark:#a04d28;--chest-main:#dc7944;--chest-light:#ffc08a;--gem:#ffe2a0;--gem-glow:#ff9b5b}
     .lootbox-opening-chest.chest-prestige{--chest-edge:#4c3b1a;--chest-dark:#94712e;--chest-main:#e0bc65;--chest-light:#fff0b0;--gem:#b7f6ff;--gem-glow:#8ceeff}
+    /* 2.5D wooden supply-crate artwork for the Shop — shared silhouette, rarity-specific detailing. */
+    .lootbox-chest-art,.lootbox-opening-chest{
+      --wood-edge:#3b2112;--wood-dark:#593019;--wood-mid:#89502b;--wood-light:#bd8050;
+      --crate-metal:#8b765b;--crate-glint:#c7b28b;--crate-accent:#d9b66e;
+      background:none!important;border:0!important;border-radius:0!important;
+      filter:drop-shadow(0 13px 8px rgba(0,0,0,.42));
+    }
+    .lootbox-chest-art{width:132px;height:116px;perspective:500px}
+    .lootbox-opening-chest{width:220px;height:194px;perspective:650px}
+    .lootbox-chest-art .chest-aura,.lootbox-opening-chest .chest-aura{
+      z-index:-1;left:5%;top:2%;width:90%;height:92%;border-radius:50%;
+      background:radial-gradient(ellipse,var(--crate-aura,rgba(218,178,112,.18)),transparent 68%);filter:blur(9px)
+    }
+    .lootbox-chest-art .chest-body,.lootbox-opening-chest .chest-body{
+      z-index:1;left:12%;right:12%;bottom:9%;height:49%;border:3px solid var(--wood-edge);
+      border-radius:4px 4px 8px 8px;transform:skewY(-2deg);
+      background:
+        repeating-linear-gradient(0deg,transparent 0 13px,rgba(43,22,10,.42) 13px 15px),
+        linear-gradient(90deg,#432411 0%,var(--wood-dark) 9%,var(--wood-mid) 25%,var(--wood-light) 48%,var(--wood-mid) 74%,#4b2814 100%);
+      box-shadow:inset 0 4px 5px #ffffff24,inset 0 -8px 9px #170b0780,5px 5px 0 #2a160d;
+    }
+    .lootbox-chest-art .chest-body:before,.lootbox-opening-chest .chest-body:before{
+      content:"";position:absolute;inset:0;
+      background:repeating-linear-gradient(90deg,transparent 0 27%,rgba(35,17,8,.42) 27.5% 29%,transparent 29.5% 49%);
+      opacity:.8
+    }
+    .lootbox-chest-art .chest-lid,.lootbox-opening-chest .chest-lid{
+      z-index:3;left:8%;right:8%;bottom:55%;height:27%;border:3px solid var(--wood-edge);
+      border-radius:7px 7px 3px 3px;transform:rotateX(7deg) skewY(-2deg);
+      background:
+        repeating-linear-gradient(90deg,transparent 0 23%,rgba(39,19,9,.45) 23.5% 25%,transparent 25.5% 49%),
+        linear-gradient(90deg,#4a2814,var(--wood-mid) 20%,#c28a59 48%,var(--wood-mid) 78%,#432411);
+      box-shadow:inset 0 4px 7px #fff2,0 4px 0 #241309,0 7px 0 #0004
+    }
+    .lootbox-chest-art .chest-band,.lootbox-opening-chest .chest-band{
+      z-index:4;left:13%;bottom:9%;width:74%;height:69%;border:0;
+      border-top:3px solid var(--crate-metal);border-bottom:3px solid var(--crate-metal);
+      background:linear-gradient(90deg,transparent 0 8%,#0003 8.5% 10%,transparent 10.5% 89%,#0003 89.5% 91%,transparent 91.5%);
+      box-shadow:0 2px 0 #d7c39a55,inset 0 2px 0 #fff2;pointer-events:none
+    }
+    .lootbox-chest-art .chest-lock,.lootbox-opening-chest .chest-lock{
+      z-index:6;left:41%;bottom:29%;width:18%;height:22%;border:3px solid #4a3824;border-radius:4px;
+      background:linear-gradient(135deg,#d4c09a,#776044 48%,#44321f);
+      box-shadow:0 2px 4px #0009,inset 0 1px #fff8
+    }
+    .lootbox-chest-art .chest-lock:before,.lootbox-opening-chest .chest-lock:before{
+      left:19%;top:-62%;width:58%;height:66%;border:3px solid #9c8968;border-bottom:0;border-radius:8px 8px 0 0
+    }
+    .lootbox-chest-art .chest-gem,.lootbox-opening-chest .chest-gem{
+      z-index:7;left:45%;top:12%;width:10%;height:13%;transform:rotate(45deg);
+      border:2px solid #4a3824;background:linear-gradient(135deg,var(--crate-accent),#75522e);
+      box-shadow:0 0 10px var(--crate-glow,rgba(218,178,112,.45))
+    }
+    .lootbox-chest-art .chest-body:after,.lootbox-opening-chest .chest-body:after{
+      content:"";position:absolute;inset:5px 7px;border-left:4px solid var(--crate-metal);border-right:4px solid var(--crate-metal);
+      opacity:.85;filter:drop-shadow(1px 0 #24170d)
+    }
+    .lootbox-chest-art .chest-lid:after,.lootbox-opening-chest .chest-lid:after{
+      content:"";position:absolute;inset:3px 6px;border:1px solid #d4b98b88;border-radius:3px
+    }
+    .lootbox-chest-art:before,.lootbox-opening-chest:before{
+      content:"";position:absolute;z-index:8;left:13%;right:13%;bottom:11%;height:5px;
+      background:linear-gradient(90deg,#8e795b,#e0c99a 18%,#776044 50%,#dfc99c 82%,#776044);
+      box-shadow:0 0 0 1px #302014
+    }
+    .lootbox-card[data-chest="free"] .lootbox-chest-art{--wood-dark:#66513a;--wood-mid:#927653;--wood-light:#c1a77b;--crate-metal:#89959a;--crate-accent:#a9d9e5;--crate-aura:rgba(142,223,255,.18)}
+    .lootbox-card[data-chest="basic"] .lootbox-chest-art{--crate-accent:#c99a5a}
+    .lootbox-card[data-chest="gold"] .lootbox-chest-art{--crate-metal:#b28a3d;--crate-accent:#ffe08a;--crate-glow:rgba(255,207,87,.65);--crate-aura:rgba(255,207,87,.24)}
+    .lootbox-card[data-chest="royal"] .lootbox-chest-art{--crate-metal:#9a82bd;--crate-accent:#c7a8ff;--crate-glow:rgba(176,132,255,.6);--crate-aura:rgba(176,132,255,.23)}
+    .lootbox-card[data-chest="legendary"] .lootbox-chest-art{--crate-metal:#c17b4d;--crate-accent:#ffb16c;--crate-glow:rgba(255,136,75,.65);--crate-aura:rgba(255,136,75,.25)}
+    .lootbox-card[data-chest="prestige"] .lootbox-chest-art{--crate-metal:#d6bd7c;--crate-accent:#b7f6ff;--crate-glow:rgba(140,238,255,.75);--crate-aura:rgba(255,220,120,.3)}
+    .lootbox-opening-chest.chest-free{--wood-dark:#66513a;--wood-mid:#927653;--wood-light:#c1a77b;--crate-metal:#89959a;--crate-accent:#a9d9e5}
+    .lootbox-opening-chest.chest-basic{--crate-accent:#c99a5a}
+    .lootbox-opening-chest.chest-gold{--crate-metal:#b28a3d;--crate-accent:#ffe08a;--crate-glow:rgba(255,207,87,.65)}
+    .lootbox-opening-chest.chest-royal{--crate-metal:#9a82bd;--crate-accent:#c7a8ff;--crate-glow:rgba(176,132,255,.6)}
+    .lootbox-opening-chest.chest-legendary{--crate-metal:#c17b4d;--crate-accent:#ffb16c;--crate-glow:rgba(255,136,75,.65)}
+    .lootbox-opening-chest.chest-prestige{--crate-metal:#d6bd7c;--crate-accent:#b7f6ff;--crate-glow:rgba(140,238,255,.75)}
+    .lootbox-opening-chest .chest-body{border-width:5px}
+    .lootbox-opening-chest .chest-lid{border-width:5px}
+    @media(prefers-reduced-motion:reduce){.lootbox-opening-chest{animation:none!important}}
     .lootbox-xp-prize-art{font-size:64px;color:#f5d58e;text-shadow:0 0 25px #f5d58e88}
     .lootbox-reward-caption,.lootbox-odds-intro,.lootbox-odds-note{color:#b4c0d1;font-size:10px;line-height:1.55}
     .lootbox-odds-divider td{padding-top:13px!important;color:#f5d58e!important;font-weight:900;letter-spacing:.04em}
