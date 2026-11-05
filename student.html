@@ -3650,8 +3650,8 @@
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements" aria-label="Achievements"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
-        <button class="nav-button" data-page="classmates" data-tooltip="Classmates" aria-label="Classmates"><span class="nav-icon" aria-hidden="true">♟</span><span class="nav-text">Classmates</span></button>
         <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">Customize</span></button>
+        <button class="nav-button" data-page="classmates" data-tooltip="Classmates" aria-label="Classmates"><span class="nav-icon" aria-hidden="true">♟</span><span class="nav-text">Classmates</span></button>
         <button class="nav-button" data-page="shop" data-tooltip="Shop" aria-label="Shop"><span class="nav-icon" aria-hidden="true">🛒</span><span class="nav-text">Shop</span></button>
       </nav>
 
@@ -7174,7 +7174,7 @@
         <section class="player-profile-shell" aria-label="Classmate player profile">
           <header class="player-profile-top">
             <div class="player-profile-brand"><span class="player-profile-brand-mark">MM</span><span>MR. MATT'S <b>PLAYER PROFILE</b></span></div>
-            <div class="player-profile-selector"><label for="classmate-profile-select">VIEW CLASSMATE</label><select id="classmate-profile-select" aria-label="Choose a classmate profile">${nameOptions}</select></div>
+            <div class="player-profile-selector"><span class="player-grade-chip">SEARCH ABOVE · SELECT A PROFILE</span></div>
             <span class="player-grade-chip">GRADE ${Number(profile.grade)}</span>
           </header>
           <div class="player-profile-grid">
@@ -7213,11 +7213,6 @@
       $("#classmates-directory-search")?.addEventListener("input",event=>{
         classmatesSearchTerm=event.target.value;
         renderClassmateDirectory(ordered);
-      });
-      $("#classmate-profile-select")?.addEventListener("change",event=>{
-        const index=Number(event.target.value);
-        selectedClassmate=ordered[index]||own;
-        renderClassmates();
       });
       host.querySelectorAll("[data-rank-art]").forEach(removeRankImageBackground);
       host.querySelectorAll("[data-rank-icon]").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;},{once:true}));
