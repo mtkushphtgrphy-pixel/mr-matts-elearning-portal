@@ -6911,7 +6911,7 @@
       const notes = $('#quiz-notes');
       notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
       notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
-      $('#quiz-short-answer')?.addEventListener('input',event=>{activeShortAnswerDraft=event.target.value;saveActiveQuizSession();});
+      $('#quiz-short-answer')?.addEventListener('input',event=>{activeShortAnswerDraft=event.target.value;activeQuizFeedback=null;saveActiveQuizSession();});
       saveActiveQuizSession();
       $('#db-quiz-presentation-select')?.addEventListener('change', event => {
         selectedQuizPresentationId = event.target.value;
@@ -7074,6 +7074,7 @@
       const option = event.target.closest('[data-quiz-option]');
       if (option && !quizAnswerLocked) {
         selectedQuizOption = option.dataset.quizOption;
+        activeQuizFeedback=null;
         saveActiveQuizSession();
         renderActiveQuestion();
         return;
