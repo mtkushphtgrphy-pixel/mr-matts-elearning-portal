@@ -6256,7 +6256,7 @@
         supabase.from('student_unlocked_character_variants').select('variant_slug').eq('student_id',uid),
         supabase.rpc('get_my_achievement_completion')
       ]);
-      const issue = results.find(x=>x.error);
+      const issue = results.slice(0,7).find(x=>x.error);
       if(issue){
         console.warn('Achievement system is not available:',issue.error.message);
         $('#avatar-collection').innerHTML='<div class="empty-state">Character selection setup is not available yet. Please ask your teacher to run the Phase 5.8 character progression update.</div>';
