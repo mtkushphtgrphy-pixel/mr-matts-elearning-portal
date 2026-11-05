@@ -3580,6 +3580,19 @@
 #page-shop .lootbox-opening-chest .chest-lid{border-width:5px}
 @media(prefers-reduced-motion:reduce){#page-shop .lootbox-opening-chest{animation:none!important}}
 
+
+/* Free XP chest cooldown countdown */
+#page-shop .lootbox-free-countdown{
+  margin:7px auto 0;padding:7px 10px;max-width:190px;
+  border:1px solid rgba(117,226,255,.28);border-radius:8px;
+  background:linear-gradient(135deg,rgba(9,28,43,.92),rgba(24,61,80,.82));
+  color:#b9f2ff;font:700 11px/1.35 var(--font-mono,monospace);
+  letter-spacing:.08em;text-align:center;text-transform:uppercase;
+  box-shadow:inset 0 0 12px rgba(117,226,255,.08),0 0 12px rgba(117,226,255,.08)
+}
+#page-shop .lootbox-free-countdown[hidden]{display:none!important}
+#page-shop .lootbox-free-countdown .countdown-time{display:block;margin-top:2px;color:#fff;font-size:15px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 
@@ -6197,8 +6210,41 @@
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const freeClaimed=button.dataset.chest==='free'&&!!lootboxStatus.free_claimed;
         button.disabled=freeClaimed||Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0);
-        if(button.dataset.chest==='free'&&freeClaimed)button.textContent='Cooling down';
+        if(button.dataset.chest==='free')button.textContent=freeClaimed?'Cooling down':'Claim Free Chest';
       });
+    }
+    let freeChestCountdownInterval=null;
+    function updateFreeChestCountdown(){
+      const countdown=document.querySelector('[data-free-countdown]');
+      if(!countdown)return;
+      const isCoolingDown=!!lootboxStatus.free_claimed;
+      const availableAt=lootboxStatus.free_available_at?new Date(lootboxStatus.free_available_at).getTime():NaN;
+      if(!isCoolingDown){countdown.hidden=true;if(freeChestCountdownInterval){window.clearInterval(freeChestCountdownInterval);freeChestCountdownInterval=null;}return;}
+      countdown.hidden=false;
+      if(!Number.isFinite(availableAt)){
+        countdown.innerHTML='NEXT FREE CHEST<span class="countdown-time">Checking availability…</span>';
+        return;
+      }
+      const remaining=Math.max(0,availableAt-Date.now());
+      if(remaining<=0){
+        lootboxStatus.free_claimed=false;
+        lootboxStatus.free_available_at=null;
+        countdown.hidden=true;
+        renderLootboxStatus();
+        renderLootboxes();
+        return;
+      }
+      const totalSeconds=Math.ceil(remaining/1000);
+      const hours=Math.floor(totalSeconds/3600);
+      const minutes=Math.floor((totalSeconds%3600)/60);
+      const seconds=totalSeconds%60;
+      countdown.innerHTML='NEXT FREE CHEST<span class="countdown-time">'+
+        String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+'</span>';
+    }
+    function startFreeChestCountdown(){
+      if(freeChestCountdownInterval)window.clearInterval(freeChestCountdownInterval);
+      updateFreeChestCountdown();
+      freeChestCountdownInterval=window.setInterval(updateFreeChestCountdown,1000);
     }
     async function loadLootboxStatus(){
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
@@ -6213,8 +6259,9 @@
       $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
         const disabled=(chest.free&&lootboxStatus.free_claimed)||Number(lootboxStatus.xp_balance||0)<chest.cost;
         const label=chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
-        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Claimed':chest.free?'Claim Free Chest':'Open Chest')+'</button></div></article>';
+        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div>'+(chest.free?'<div class="lootbox-free-countdown" data-free-countdown hidden></div>':'')+'<div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Cooling down':chest.free?'Claim Free Chest':'Open Chest')+'</button></div></article>';
       }).join('');
+      startFreeChestCountdown();
     }
     function formatLootboxPct(value){
       if(value===0)return '0%';
