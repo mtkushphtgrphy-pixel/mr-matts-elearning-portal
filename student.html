@@ -5255,7 +5255,7 @@
             <div class="study-pane-header">
               <strong>LESSON PRESENTATION</strong>
               <select id="study-presentation-select" aria-label="Choose a lesson presentation">
-                <option value="">Choose presentation…</option>${options}
+                <option value="">Choose study notes…</option>${options}
               </select>
             </div>
             <div id="study-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? "Choose a lesson presentation above to keep it open beside the quiz." : "No presentations are currently available for your grade."}</div>
@@ -6816,10 +6816,17 @@
     function closePeriodicTable(){$('#periodic-table-modal')?.classList.remove('open');}
 
     function getQuizPresentations(quiz) {
-      const all = resources.filter(resource => getResourceCategory(resource) === "pdf");
+      // loadResources() already limits this list to published resources for
+      // the signed-in student's grade. Only explicitly uploaded PDF Study
+      // notes belong in the Need Notes+ panel.
+      const all = resources.filter(resource =>
+        getResourceCategory(resource) === "pdf" &&
+        String(resource.resource_type || "").toLowerCase() === "notes"
+      );
       const subject = String(quiz.subject || "").trim().toLowerCase();
-      const matching = subject ? all.filter(item => String(item.subject || "").trim().toLowerCase() === subject) : [];
-      return matching.length ? matching : all;
+      return subject
+        ? all.filter(item => String(item.subject || "").trim().toLowerCase() === subject)
+        : all;
     }
 
     async function loadDatabaseQuizPresentation(presentationId) {
@@ -6922,20 +6929,20 @@
             ${!shownFeedback && !quizAnswerLocked ? '<button class="btn btn-secondary" id="quiz-skip-question">I don’t know</button>' : ''}
             <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
             <button class="btn btn-light" id="quiz-periodic-table">Periodic table</button>
-            <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide lesson notes' : 'Show lesson notes'} ${activeNotesVisible ? '−' : '+'}</button>
+            <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide Need Notes+' : 'Need Notes+'}</button>
           </div>
           <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">You can retry as many times as you need. Incorrect attempts will not reveal the answer. The explanation appears after you answer correctly.</p>
           <label class="eyebrow" for="quiz-notes" style="display:block;margin-top:18px">MY PERSONAL NOTES</label>
           <textarea id="quiz-notes" class="quiz-notes-input quiz-personal-notes" placeholder="Write your own reminders here…"></textarea>
         </section>
         <aside class="quiz-notes-pane" id="quiz-lesson-notes-pane" ${activeNotesVisible ? '' : 'hidden'}>
-          <p class="eyebrow">PDF LESSON NOTES</p>
+          <p class="eyebrow">NEED NOTES+ · PDF LESSON NOTES</p>
           <h3 style="margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif">Review your class notes</h3>
-          <label class="muted" for="db-quiz-presentation-select" style="font-size:10px">Choose a PDF document</label>
+          <label class="muted" for="db-quiz-presentation-select" style="font-size:10px">Choose a PDF study note</label>
           <select id="db-quiz-presentation-select" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--text)" ${presentations.length ? '' : 'disabled'}>
             <option value="">Choose presentation…</option>${presentationOptions}
           </select>
-          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a lesson presentation to view beside your quiz.' : 'No published PDF lesson notes are available for this subject yet.'}</div>
+          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a PDF study note to view beside your quiz.' : 'No published PDF lesson notes are available for this subject yet.'}</div>
           <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
         </aside>
       </div>`;
@@ -7157,9 +7164,23 @@
         const notesPane = $('#quiz-lesson-notes-pane');
         workspace?.classList.toggle('notes-visible', activeNotesVisible);
         if (notesPane) notesPane.hidden = !activeNotesVisible;
-        notesToggle.textContent = activeNotesVisible ? 'Hide lesson notes −' : 'Show lesson notes +';
+        notesToggle.textContent = activeNotesVisible ? 'Hide Need Notes+' : 'Need Notes+';
         notesToggle.setAttribute('aria-expanded', activeNotesVisible ? 'true' : 'false');
-        if (activeNotesVisible && selectedQuizPresentationId) loadDatabaseQuizPresentation(selectedQuizPresentationId);
+        if (activeNotesVisible && selectedQuizPresentationId) {
+          loadDatabaseQuizPresentation(selectedQuizPresentationId);
+        } else if (!activeNotesVisible) {
+          // Stop the PDF viewer when the student closes Need Notes+.
+          const frame = $('#db-quiz-presentation-frame');
+          if (frame) {
+            frame.src = 'about:blank';
+            frame.classList.add('hidden');
+          }
+          const placeholder = $('#db-quiz-presentation-placeholder');
+          if (placeholder) {
+            placeholder.classList.remove('hidden');
+            placeholder.textContent = 'Choose a PDF study note to view beside your quiz.';
+          }
+        }
         return;
       }
       if (event.target.closest('#quiz-show-hint')) revealQuizHint();
