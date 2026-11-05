@@ -1059,16 +1059,16 @@
               </div>
 
               <div class="form-group">
-                <label for="resourceType">Resource Type *</label>
+                <label for="resourceType">Student Library Category *</label>
                 <select class="select" id="resourceType" required>
-                  <option value="">Select resource type</option>
-                  <option value="presentation">Presentation</option>
-                  <option value="quiz">Quiz</option>
-                  <option value="worksheet">Worksheet</option>
-                  <option value="notes">Study notes</option>
-                  <option value="other">Other</option>
+                  <option value="">Select a category</option>
+                  <option value="presentation">Presentations</option>
+                  <option value="video">Videos</option>
+                  <option value="quiz">Quizzes</option>
+                  <option value="notes">PDFs · Study notes &amp; guides</option>
+                  <option value="other">Other resources</option>
                 </select>
-                <p class="hint">Choose what students will use this resource for.</p>
+                <p class="hint">Choose where students should find this file. PDFs uploaded as “PDFs” will also be available in Need Notes+.</p>
               </div>
 
               <div class="form-group">
@@ -2193,12 +2193,24 @@
     if (file) {
       $("resourceFile").files = event.dataTransfer.files;
       showSelectedFile(file);
+      suggestResourceCategory(file);
     }
   });
+
+  function suggestResourceCategory(file) {
+    if (!file) return;
+    const ext = extensionOf(file.name);
+    const suggested = ["ppt", "pptx"].includes(ext) ? "presentation"
+      : ["mp4", "m4v", "webm", "mov", "ogv"].includes(ext) ? "video"
+      : ext === "pdf" ? "notes"
+      : "";
+    if (suggested) $("resourceType").value = suggested;
+  }
 
   $("resourceFile").addEventListener("change", () => {
     const file = $("resourceFile").files[0];
     showSelectedFile(file);
+    suggestResourceCategory(file);
   });
 
   function showSelectedFile(file) {
@@ -2330,11 +2342,12 @@
 
   function resourceTypeLabel(type) {
     const labels = {
-      presentation: "Presentation",
-      quiz: "Quiz",
-      worksheet: "Worksheet",
-      notes: "Study notes",
-      other: "Other"
+      presentation: "Presentations",
+      video: "Videos",
+      quiz: "Quizzes",
+      notes: "PDFs",
+      other: "Other resources",
+      worksheet: "Other resources"
     };
     return labels[String(type || "").toLowerCase()] || "Other";
   }
