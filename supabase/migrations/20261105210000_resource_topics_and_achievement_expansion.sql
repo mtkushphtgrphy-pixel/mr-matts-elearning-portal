@@ -39,7 +39,7 @@ set name = 'Legacy Topic Milestone ' || threshold,
     description = 'Legacy topic milestone retained for historical progress. Current topic mastery is counted from published teacher PowerPoint topics.'
 where condition_type = 'mastered_topics';
 
--- 2. Add 650+ repeatable, data-driven achievement milestones.
+-- 2. Add 715 repeatable, data-driven achievement milestones.
 -- Ten activity families have 65 milestones each. Character milestones are
 -- also included as a 65-step collection ladder for future avatar additions.
 with families(metric, category, title, verb, unit, multiplier) as (
