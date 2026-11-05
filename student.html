@@ -6664,11 +6664,13 @@
       }
       target.innerHTML = topicMastery.map(item => {
         const percent = Math.max(0, Math.min(100, Number(item.mastery_percent) || 0));
-        const mastered = percent >= 80;
+        const attempts = Number(item.questions_attempted || 0);
+        const mastered = attempts >= 5 && percent >= 80;
+        const masteryStatus = mastered ? 'Mastered' : attempts < 5 ? (5 - attempts) + ' more practice questions' : 'Keep practising to reach 80%';
         return `<article class="mastery-item">
           <div class="mastery-item-head"><strong>${escapeHTML(item.topic || 'General')}</strong><span>${percent.toFixed(0)}% ${mastered ? '✓' : ''}</span></div>
           <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
-          <div class="mastery-meta"><span>${escapeHTML(item.subject || 'Subject')} · ${Number(item.questions_correct || 0)}/${Number(item.questions_attempted || 0)} correct</span><span>${mastered ? 'Mastered' : 'In progress'}</span></div>
+          <div class="mastery-meta"><span>${escapeHTML(item.subject || 'Subject')} · ${Number(item.questions_correct || 0)}/${attempts} correct</span><span>${masteryStatus}</span></div>
         </article>`;
       }).join('');
     }
