@@ -4384,7 +4384,7 @@
       <!-- AVATAR & XP LOOTBOX SHOP -->
         <section id="page-shop" class="page-view lootbox-page">
           <div class="lootbox-heading">
-            <div><p class="eyebrow">THE COLLECTION VAULT</p><h1>Shop</h1><p>Open a free XP chest every 24 hours or spend XP to collect character variants.</p></div>
+            <div><p class="eyebrow">THE COLLECTION VAULT</p><h1>Shop</h1><p>Claim a free XP chest every 24 hours, earn bonus chests at each XP rank milestone, or spend XP to collect character variants.</p></div>
             <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-balance">0</span></strong></div><div><small>XP TOTAL</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-total">0</span></strong></div></div>
           </div>
           <div class="lootbox-grid" id="lootbox-grid">
@@ -6388,10 +6388,15 @@
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
       $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
+      const inventory=lootboxStatus.chest_inventory||{};
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
-        const freeClaimed=button.dataset.chest==='free'&&!!lootboxStatus.free_claimed;
-        button.disabled=freeClaimed||Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0);
-        if(button.dataset.chest==='free')button.textContent=freeClaimed?'Cooling down':'Claim Free Chest';
+        const slug=button.dataset.chest;
+        const ownedCount=Number(inventory[slug]||0);
+        const freeClaimed=slug==='free'&&!!lootboxStatus.free_claimed;
+        button.disabled=freeClaimed||(!ownedCount&&Number(lootboxStatus.xp_balance||0)<Number(button.dataset.cost||0));
+        if(slug==='free')button.textContent=freeClaimed?'Cooling down':'Claim Free Chest';
+        else if(ownedCount)button.textContent='Open Free Chest ('+ownedCount+')';
+        else button.textContent='Open Chest';
       });
     }
     let freeChestCountdownInterval=null;
@@ -6430,17 +6435,21 @@
     async function loadLootboxStatus(){
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
       if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
-      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],free_claimed:false,free_available_at:null};
+      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],chest_inventory:{},free_claimed:false,free_available_at:null};
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
       renderLootboxes();
       renderCharacterSelect();
     }
     function renderLootboxes(){
+      const inventory=lootboxStatus.chest_inventory||{};
       $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
-        const disabled=(chest.free&&lootboxStatus.free_claimed)||Number(lootboxStatus.xp_balance||0)<chest.cost;
-        const label=chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
-        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div>'+(chest.free?'<div class="lootbox-free-countdown" data-free-countdown hidden></div>':'')+'<div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Cooling down':chest.free?'Claim Free Chest':'Open Chest')+'</button></div></article>';
+        const ownedCount=Number(inventory[chest.slug]||0);
+        const freeClaimed=chest.free&&!!lootboxStatus.free_claimed;
+        const disabled=freeClaimed||(!ownedCount&&Number(lootboxStatus.xp_balance||0)<chest.cost);
+        const label=ownedCount?('RANK REWARD · '+ownedCount+' FREE CHEST'+(ownedCount===1?'':'S')+' IN INVENTORY'):chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
+        const buttonLabel=freeClaimed?'Cooling down':ownedCount?('Open Free Chest ('+ownedCount+')'):chest.free?'Claim Free Chest':'Open Chest';
+        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div>'+(chest.free?'<div class="lootbox-free-countdown" data-free-countdown hidden></div>':'')+'<div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+buttonLabel+'</button></div></article>';
       }).join('');
       startFreeChestCountdown();
     }
@@ -6463,15 +6472,16 @@
     let lootboxOpeningInProgress=false;
     async function openLootbox(slug){
       const chest=LOOTBOXES.find(x=>x.slug===slug);if(!chest||lootboxOpeningInProgress)return;
+      const ownedCount=Number((lootboxStatus.chest_inventory||{})[slug]||0);
       if(chest.free&&lootboxStatus.free_claimed){showToast('Your next free XP chest will be available after the 24-hour cooldown.');return;}
-      if(Number(lootboxStatus.xp_balance||0)<chest.cost){showToast('Not enough spendable XP for this chest.');return;}
+      if(!ownedCount&&Number(lootboxStatus.xp_balance||0)<chest.cost){showToast('Not enough spendable XP for this chest.');return;}
       lootboxOpeningInProgress=true;
       const overlay=$('#lootbox-opening'),openButtons=[...document.querySelectorAll('[data-open-chest]')];
       openButtons.forEach(button=>button.disabled=true);
       overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed');
       $('#lootbox-opening-chest').className='lootbox-opening-chest chest-'+chest.slug;
       $('#lootbox-opening-chest').innerHTML='<span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span>';
-      $('#lootbox-opening-status').textContent='The '+chest.name+' is unlocking…';
+      $('#lootbox-opening-status').textContent=ownedCount?'Your rank reward '+chest.name+' is unlocking…':'The '+chest.name+' is unlocking…';
       $('#lootbox-opening-close').hidden=true;$('#lootbox-reveal-inner').innerHTML='';
       overlay.classList.add('is-shaking');
       try{
@@ -6492,7 +6502,7 @@
           rewardMarkup='<small>'+rarity+' RARITY</small>'+(image?'<img src="'+image+'" alt="'+safeName+'">':'<div style="font-size:90px">✨</div>')+'<strong>'+safeName+'</strong>'+extra;
         }
         $('#lootbox-reveal-inner').innerHTML=rewardMarkup;
-        $('#lootbox-opening-status').textContent=data.reward_type==='xp'?'You received an XP prize!':'You opened a '+chest.name+'!';
+        $('#lootbox-opening-status').textContent=data.reward_type==='xp'?'You received an XP prize!':(data.free_from_inventory?'You opened a free rank reward '+chest.name+'!':'You opened a '+chest.name+'!');
         if(Number.isFinite(Number(data.xp_balance)))$('#lootbox-xp-balance').textContent=Number(data.xp_balance).toLocaleString();
         if(Number.isFinite(Number(data.xp_total)))$('#lootbox-xp-total').textContent=Number(data.xp_total).toLocaleString();
         window.setTimeout(()=>{
