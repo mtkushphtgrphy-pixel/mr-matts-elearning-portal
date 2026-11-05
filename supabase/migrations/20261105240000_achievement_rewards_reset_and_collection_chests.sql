@@ -51,9 +51,6 @@ alter table public.student_achievements enable trigger trg_award_achievement_xp;
 -- 2. Raise the reward ceiling and allocate rewards across difficulty bands.
 alter table public.achievement_definitions
   drop constraint if exists achievement_definitions_xp_reward_check;
-alter table public.achievement_definitions
-  add constraint achievement_definitions_xp_reward_check
-  check (xp_reward between 50 and 1000);
 
 with ranked as (
   select
@@ -89,6 +86,10 @@ set xp_reward=round(
 )::integer
 from ranked r
 where r.slug=d.slug;
+
+alter table public.achievement_definitions
+  add constraint achievement_definitions_xp_reward_check
+  check (xp_reward between 50 and 1000);
 
 -- 3. Make the normal reward refresh subtract the historical baseline BEFORE
 -- applying the achievement threshold, so every achievement can be earned anew.
@@ -383,7 +384,7 @@ begin
   select grade::integer into v_grade
   from public.profiles
   where id=new.student_id and role::text='student';
-  if v_grade not in (9,11) then return new; end if;
+  if v_grade is null or v_grade not in (9,11) then return new; end if;
 
   select count(*)::integer into v_unlocked_count
   from public.student_achievements sa
