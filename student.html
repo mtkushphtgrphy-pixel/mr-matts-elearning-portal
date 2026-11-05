@@ -2670,6 +2670,8 @@
     .lootbox-odds-table td{padding:7px 4px;border-bottom:1px solid #40516b;color:#dbe3ef}
     .lootbox-odds-table td:last-child{text-align:right;color:#f5d58e;font-weight:800;font-variant-numeric:tabular-nums}
     .lootbox-opening{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:20px;background:rgba(5,10,20,.88);backdrop-filter:blur(9px)}
+    /* Author display:grid overrides the browser's default [hidden] rule; keep the modal closed until a student claims a chest. */
+    .lootbox-opening[hidden]{display:none!important}
     .lootbox-opening-stage{position:relative;width:min(390px,90vw);height:390px;display:grid;place-items:center;perspective:1100px}
     
     .lootbox-opening.is-shaking .lootbox-opening-chest{animation:lootboxShake .12s linear infinite}
@@ -6026,7 +6028,7 @@
       $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
         const disabled=(chest.free&&lootboxStatus.free_claimed)||Number(lootboxStatus.xp_balance||0)<chest.cost;
         const label=chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
-        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Claimed':chest.free?'Claim free':'Open')+'</button></div></article>';
+        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div><div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+(chest.free&&lootboxStatus.free_claimed?'Claimed':chest.free?'Claim Free Chest':'Open Chest')+'</button></div></article>';
       }).join('');
     }
     function formatLootboxPct(value){
