@@ -40,7 +40,7 @@ set condition_type = 'legacy_mastered_topics',
 where condition_type = 'mastered_topics';
 
 -- ---------------------------------------------------------------------
--- 2. Seed 650 additional milestones across the improved learning features.
+-- 2. Seed 715 additional milestones across the improved learning features.
 -- The catalogue is data-driven: adding definitions never requires frontend
 -- hardcoding, and all XP amounts are stored with the achievement itself.
 -- ---------------------------------------------------------------------
@@ -506,5 +506,5 @@ commit;
 
 -- XP rank thresholds remain: Bronze 7,500; Silver 25,000; Gold 50,000;
 -- Platinum 80,000; Diamond 110,000; Elite 150,000; Mythical 240,000.
--- This migration adds 650 general milestones, exact rank milestones, and
+-- This migration adds 715 general milestones, exact rank milestones, and
 -- one topic mastery milestone for every published PPTX in each grade.
