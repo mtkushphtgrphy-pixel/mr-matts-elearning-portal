@@ -255,6 +255,29 @@
     .classmate-position{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:8px;background:var(--surface);color:var(--text);font-size:9px;font-weight:900;margin-bottom:5px}
     .classmates-empty{grid-column:1/-1;padding:30px 16px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px;line-height:1.6}
     .classmates-loading{grid-column:1/-1;padding:25px;text-align:center;color:var(--muted);font-size:11px}
+    /* Searchable same-grade student directory */
+    .classmates-directory{position:relative;z-index:5;padding:22px 24px 24px;background:#101411;color:#f5f5f1;border-bottom:1px solid #303832}
+    .classmates-directory-inner{max-width:1500px;margin:0 auto}
+    .classmates-directory-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+    .classmates-directory-heading h2{margin:0;color:#f5f5f1;font:800 19px "Plus Jakarta Sans",sans-serif}
+    .classmates-directory-heading p{margin:5px 0 0;color:#9ca99f;font-size:11px}
+    .classmates-directory-search{width:min(360px,100%);height:43px;padding:0 15px;border:1px solid #3a463e;border-radius:12px;background:#1b231e;color:#f4f7f2;font:600 12px "Plus Jakarta Sans",sans-serif;outline:none}
+    .classmates-directory-search:focus{border-color:#8edbb4;box-shadow:0 0 0 3px rgba(142,219,180,.12)}
+    .classmates-directory-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+    .classmates-directory-card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #303b33;border-radius:13px;background:#171d19;color:#f5f5f1;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+    .classmates-directory-card:hover{border-color:#7fbd98;background:#202b23;transform:translateY(-1px)}
+    .classmates-directory-card.is-selected{border-color:#8edbb4;background:#203127;box-shadow:inset 0 0 0 1px rgba(142,219,180,.18)}
+    .classmates-directory-avatar{width:52px;height:58px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 50% 25%,#566d59,#26372b)}
+    .classmates-directory-avatar img,.classmates-directory-avatar svg,.classmates-directory-avatar .character-render-image{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+    .classmates-directory-copy{min-width:0}
+    .classmates-directory-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f7f2;font:800 11px "Plus Jakarta Sans",sans-serif}
+    .classmates-directory-copy small{display:block;margin-top:5px;color:#a3b0a5;font-size:9px}
+    .classmates-directory-rank{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:39px}
+    .classmates-directory-rank img{width:29px;height:29px;object-fit:contain}
+    .classmates-directory-rank small{font-size:8px;color:#c5d4c8}
+    .classmates-directory-empty{grid-column:1/-1;padding:20px;border:1px dashed #3a463e;border-radius:12px;color:#a9b5aa;text-align:center;font-size:11px}
+    @media(max-width:620px){.classmates-directory{padding:18px 13px}.classmates-directory-heading{align-items:stretch;flex-direction:column}.classmates-directory-search{width:100%}.classmates-directory-results{grid-template-columns:1fr}}
+
     @media(max-width:900px){.classmates-hero{min-height:330px}.classmates-list{grid-template-columns:1fr}}
     @media(max-width:620px){.classmates-heading{align-items:flex-start;flex-direction:column}.classmates-hero{grid-template-columns:1fr;grid-template-rows:auto 260px}.classmates-hero-art{grid-row:1;grid-column:1;min-height:260px}.classmates-hero-copy{grid-row:2;padding:23px}.classmates-board{padding:15px}.classmates-board-head{align-items:flex-start;flex-direction:column}.classmates-search{width:100%}.classmates-list{grid-template-columns:1fr}}
 
@@ -3627,6 +3650,7 @@
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements" aria-label="Achievements"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
+        <button class="nav-button" data-page="classmates" data-tooltip="Classmates" aria-label="Classmates"><span class="nav-icon" aria-hidden="true">♟</span><span class="nav-text">Classmates</span></button>
         <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">Customize</span></button>
         <button class="nav-button" data-page="shop" data-tooltip="Shop" aria-label="Shop"><span class="nav-icon" aria-hidden="true">🛒</span><span class="nav-text">Shop</span></button>
       </nav>
@@ -7017,6 +7041,7 @@
     let classmatesLoaded = false;
     let classmatesLoading = false;
     let selectedClassmate = null;
+    let classmatesSearchTerm = "";
     function classmateRank(totalXp) {
       return getXpRank(totalXp).name;
     }
@@ -7076,6 +7101,38 @@
       if(img.complete)process();else img.addEventListener("load",process,{once:true});
       img.addEventListener("error",()=>{img.hidden=true;},{once:true});
     }
+    function renderClassmateDirectory(ordered) {
+      const results=$("#classmates-directory-results");
+      if(!results)return;
+      const query=String(classmatesSearchTerm||"").trim().toLocaleLowerCase();
+      const matches=ordered.filter(student=>{
+        const name=student.is_self?(student.display_name||profile.display_name||profile.username||"You"):student.display_name||"Student";
+        return !query||name.toLocaleLowerCase().includes(query);
+      });
+      if(!matches.length){
+        results.innerHTML='<div class="classmates-directory-empty">No students found'+(query?' matching “'+escapeHTML(classmatesSearchTerm)+'”':' in this grade yet')+'.</div>';
+        return;
+      }
+      results.innerHTML=matches.map(student=>{
+        const originalIndex=ordered.indexOf(student);
+        const name=student.is_self?(student.display_name||profile.display_name||profile.username||"You"):student.display_name||"Student";
+        const xp=Number(student.total_xp||(student.is_self?xpSummary?.total_xp:0)||0);
+        const rank=classmateRank(xp),slug=classmateRankSlug(xp);
+        const art=characterArt(student.selected_character_slug||"explorer",student.selected_variant_slug||null,student.variant_code||"male",student.asset_path||null);
+        const isSelected=student===selectedClassmate;
+        return '<button type="button" class="classmates-directory-card'+(isSelected?' is-selected':'')+'" data-classmate-index="'+originalIndex+'" aria-pressed="'+String(isSelected)+'">'+
+          '<span class="classmates-directory-avatar">'+art+'</span>'+
+          '<span class="classmates-directory-copy"><strong>'+escapeHTML(name)+(student.is_self?' · You':'')+'</strong><small><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span> '+xp.toLocaleString()+' XP</small></span>'+
+          '<span class="classmates-directory-rank"><img src="assets/frames/'+slug+'_logo.png" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
+      }).join("");
+      attachAvatarSpriteFallbacks(results);
+      results.querySelectorAll("[data-classmate-index]").forEach(button=>button.addEventListener("click",()=>{
+        selectedClassmate=ordered[Number(button.dataset.classmateIndex)]||null;
+        renderClassmates();
+        $("#page-classmates")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }));
+    }
+
     function renderClassmates() {
       const host=$("#classmates-content");
       if(!host)return;
@@ -7105,6 +7162,15 @@
         return '<option value="'+index+'" '+(student===viewed?'selected':'')+'>'+escapeHTML(name)+(student.is_self?' (You)':'')+'</option>';
       }).join("");
       host.innerHTML=`
+        <section class="classmates-directory" aria-label="Search students in your grade">
+          <div class="classmates-directory-inner">
+            <div class="classmates-directory-heading">
+              <div><h2>Find your classmates</h2><p>Search student profiles in Grade ${Number(profile.grade)} · ${ordered.length} students</p></div>
+              <input id="classmates-directory-search" class="classmates-directory-search" type="search" placeholder="⌕  Search by student name…" autocomplete="off" aria-label="Search classmates by name" value="${escapeHTML(classmatesSearchTerm)}">
+            </div>
+            <div id="classmates-directory-results" class="classmates-directory-results"></div>
+          </div>
+        </section>
         <section class="player-profile-shell" aria-label="Classmate player profile">
           <header class="player-profile-top">
             <div class="player-profile-brand"><span class="player-profile-brand-mark">MM</span><span>MR. MATT'S <b>PLAYER PROFILE</b></span></div>
@@ -7143,6 +7209,11 @@
             </section>
           </div>
         </section>`;
+      renderClassmateDirectory(ordered);
+      $("#classmates-directory-search")?.addEventListener("input",event=>{
+        classmatesSearchTerm=event.target.value;
+        renderClassmateDirectory(ordered);
+      });
       $("#classmate-profile-select")?.addEventListener("change",event=>{
         const index=Number(event.target.value);
         selectedClassmate=ordered[index]||own;
