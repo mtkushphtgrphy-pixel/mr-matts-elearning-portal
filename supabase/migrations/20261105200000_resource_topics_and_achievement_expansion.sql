@@ -499,7 +499,7 @@ returns table (
 language sql
 security definer
 set search_path = public, auth
-as $
+as $function$
   select
     count(*) filter (where sa.unlocked_at is not null)::bigint,
     count(*)::bigint
@@ -512,7 +512,7 @@ as $
     on sa.achievement_slug=d.slug
    and sa.student_id=auth.uid()
   where d.grade_scope='shared' or d.grade_scope=p.grade::text;
-$;
+$function$;
 
 revoke all on function public.get_my_achievement_completion() from public;
 grant execute on function public.get_my_achievement_completion() to authenticated;
