@@ -21,7 +21,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_inserted integer;
 begin
@@ -52,7 +52,7 @@ begin
   where student_id=p_student_id;
   return true;
 end;
-$;
+$$;
 revoke all on function public._apply_student_xp(uuid,text,text,integer,jsonb) from public,anon,authenticated;
 
 create or replace function public.award_review_resolution_xp()
@@ -60,7 +60,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if new.understood_at is null or old.understood_at is not null then return new; end if;
   perform public._apply_student_xp(
@@ -69,7 +69,7 @@ begin
   );
   return new;
 end;
-$;
+$$;
 revoke all on function public.award_review_resolution_xp() from public,anon,authenticated;
 
 drop trigger if exists trg_award_student_mistake_resolution_xp on public.student_mistakes;
