@@ -437,8 +437,8 @@ after insert or update of total_xp on public.student_xp_accounts
 for each row execute function public.trigger_refresh_rewards_after_xp();
 
 -- Seed Grade 9 and Grade 11 topic achievement ladders, then refresh all students.
-select public.sync_pptx_topic_achievement_definitions(9);
-select public.sync_pptx_topic_achievement_definitions(11);
+select public.sync_pptx_topic_achievement_definitions(9::smallint);
+select public.sync_pptx_topic_achievement_definitions(11::smallint);
 
 do $$
 declare r record;
