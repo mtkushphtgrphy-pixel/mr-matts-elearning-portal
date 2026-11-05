@@ -2297,7 +2297,7 @@
           }
           conversionMessage = conversionResult.alreadyExists
             ? "Presentation uploaded. Its PDF lesson notes were already available."
-            : "Presentation uploaded and PDF lesson notes created with Gotenberg. Both are saved as drafts.";
+            : "Presentation uploaded and PDF lesson notes created with CloudConvert. Both are saved as drafts.";
         } catch (conversionError) {
           console.error("PowerPoint PDF conversion error:", conversionError);
           conversionMessage = "Presentation uploaded as a draft, but PDF conversion failed. The original PowerPoint is safe. Check that CLOUDCONVERT_API_KEY is set in Cloudflare and that the key has task.write permission.";
@@ -2395,7 +2395,7 @@
     let failed = 0;
     try {
       // Keep requests in small batches so older uploads can be processed
-      // without overwhelming the Cloud Run conversion service.
+      // without overwhelming the conversion service.
       for (let index = 0; index < pending.length; index += 5) {
         const batch = pending.slice(index, index + 5);
         try {
