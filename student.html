@@ -4158,8 +4158,7 @@
           <select id="library-filter" aria-label="Filter by type">
             <option value="all">All materials</option><option value="pptx">Presentations</option>
             <option value="video">Videos</option><option value="quiz">Quizzes</option>
-            <option value="pdf">PDFs</option><option value="document">Documents</option>
-            <option value="other">Other resources</option>
+            <option value="pdf">PDFs</option><option value="other">Other resources</option>
           </select>
           <select id="library-sort" aria-label="Sort materials">
             <option value="recent">Newest first</option><option value="oldest">Oldest first</option>
@@ -4737,19 +4736,19 @@
       const extension = getFileExtension(resource);
       const title = String(resource.title || "");
 
-      if (
-        type.includes("quiz") ||
-        (isHtmlResource(resource) && /quiz|test|assessment/i.test(title))
-      ) return "quiz";
+      // The teacher-selected category is authoritative. In particular, a
+      // converted PPTX PDF can be filed under Other resources instead of PDFs.
+      if (type === "other" || type === "other_resources") return "other";
+      if (type === "video" || type.includes("video")) return "video";
+      if (type === "quiz" || type.includes("quiz") ||
+        (isHtmlResource(resource) && /quiz|test|assessment/i.test(title))) return "quiz";
+      if (type === "presentation" || type === "pptx" ||
+        ["ppt", "pptx"].includes(extension)) return "pptx";
+      if (type === "notes" || type === "pdf" || extension === "pdf" ||
+        String(resource.mime_type || "").toLowerCase() === "application/pdf") return "pdf";
 
-      if (
-        ["ppt", "pptx"].includes(extension) ||
-        type.includes("presentation") ||
-        type === "pptx"
-      ) return "pptx";
-      if (["mp4","m4v","webm","mov","ogv"].includes(extension) || type.includes("video") || String(resource.mime_type || "").toLowerCase().startsWith("video/")) return "video";
-      if (extension === "pdf" || String(resource.mime_type || "").toLowerCase() === "application/pdf") return "pdf";
-      if (["doc","docx","txt","rtf","odt","xls","xlsx","csv"].includes(extension) || type.includes("worksheet") || type.includes("document")) return "document";
+      // Older worksheets and miscellaneous file formats now live under
+      // Other resources; the student library uses the five main categories.
       return "other";
     }
 
@@ -5020,6 +5019,7 @@
       // Study-note PDFs are intentionally not listed in the general Resource
       // Library. Students access them only from Need Notes+ while taking a quiz.
       const generalResources = resources.filter(resource =>
+        getResourceCategory(resource) !== "pdf" ||
         String(resource.resource_type || "").toLowerCase() !== "notes"
       );
       return [
@@ -5048,8 +5048,7 @@
         {id:"video",label:"Videos",icon:"▶"},
         {id:"quiz",label:"Quizzes",icon:"✓"},
         {id:"pdf",label:"PDFs",icon:"▧"},
-        {id:"document",label:"Documents",icon:"▤"},
-        {id:"other",label:"Other",icon:"＋"}
+        {id:"other",label:"Other resources",icon:"＋"}
       ];
       const countFor = category => libraryItems.filter(item => getResourceCategory(item) === category).length;
       const total = libraryItems.length;
@@ -5260,7 +5259,7 @@
             <div class="study-pane-header">
               <strong>LESSON PRESENTATION</strong>
               <select id="study-presentation-select" aria-label="Choose a lesson presentation">
-                <option value="">Choose study notes…</option>${options}
+                <option value="">Choose a PDF…</option>${options}
               </select>
             </div>
             <div id="study-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? "Choose a lesson presentation above to keep it open beside the quiz." : "No presentations are currently available for your grade."}</div>
@@ -6947,7 +6946,7 @@
           <select id="db-quiz-presentation-select" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--text)" ${presentations.length ? '' : 'disabled'}>
             <option value="">Choose presentation…</option>${presentationOptions}
           </select>
-          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a PDF study note to view beside your quiz.' : 'No published PDF lesson notes are available for this subject yet.'}</div>
+          <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a PDF study note to view beside your quiz.' : 'No published PDFs are available for this subject yet.'}</div>
           <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
         </aside>
       </div>`;
