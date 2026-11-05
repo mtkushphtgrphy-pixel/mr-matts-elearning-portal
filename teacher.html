@@ -2300,7 +2300,7 @@
             : "Presentation uploaded and PDF lesson notes created with Gotenberg. Both are saved as drafts.";
         } catch (conversionError) {
           console.error("PowerPoint PDF conversion error:", conversionError);
-          conversionMessage = "Presentation uploaded as a draft, but PDF conversion failed. The original PowerPoint is safe. Check that the Gotenberg Cloud Run service is deployed and configured.";
+          conversionMessage = "Presentation uploaded as a draft, but PDF conversion failed. The original PowerPoint is safe. Check that CLOUDCONVERT_API_KEY is set in Cloudflare and that the key has task.write permission.";
           toast(conversionMessage, "error");
         }
       }
@@ -2369,7 +2369,7 @@
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !Array.isArray(result.results)) {
-      throw new Error(result.error || "Gotenberg conversion request failed.");
+      throw new Error(result.error || "CloudConvert conversion request failed.");
     }
     return result;
   }
@@ -2377,9 +2377,9 @@
   async function convertExistingPresentations() {
     const button = $("convertExistingPresentationsBtn");
     const pending = resources.filter(resource =>
-      /\\.(pptx|ppt)$/i.test(resource.file_name || "") &&
+      /\.(pptx|ppt)$/i.test(resource.file_name || "") &&
       !resources.some(candidate =>
-        candidate.file_path === resource.file_path.replace(/\\.(pptx|ppt)$/i, ".pdf")
+        candidate.file_path === resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf")
       )
     );
 
