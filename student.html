@@ -5302,8 +5302,10 @@
         if (category === "quiz" && isHtmlResource(resource)) {
           content = buildQuizStudyLayout(resource, currentSignedUrl);
         } else if (["mp4","m4v","webm","mov"].includes(extension)) {
-          const videoMime = ({mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime"})[extension] || "video/mp4";
-          content = `<div class="resource-video-shell"><video id="resource-video-player" controls playsinline webkit-playsinline preload="metadata" aria-label="${escapeHTML(resource.title)}"><source src="${currentSignedUrl}" type="${videoMime}">Your browser does not support this video format.</video><p class="resource-video-note">If playback does not start, use the download option below or open the video in a new tab.</p></div>`;
+          // Let the browser inspect the actual response headers/container rather
+          // than forcing a MIME type based only on the filename extension.
+          // This avoids false "unsupported MIME type" failures on older uploads.
+          content = `<div class="resource-video-shell"><video id="resource-video-player" controls playsinline webkit-playsinline preload="metadata" aria-label="${escapeHTML(resource.title)}" src="${currentSignedUrl}">Your browser does not support HTML5 video playback.</video><p class="resource-video-note">If playback does not start, download the video. Some MP4 files use codecs (such as HEVC/H.265) that are not supported by every browser or device.</p></div>`;
         } else if (extension === "pdf") {
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}#toolbar=1&navpanes=0" allowfullscreen></iframe>`;
         } else if (["png", "jpg", "jpeg", "webp"].includes(extension)) {
@@ -5346,7 +5348,13 @@
                 console.warn("Could not refresh video URL:", refreshError);
               }
             }
-            shell.innerHTML = `<div class="resource-video-error"><strong>This video could not be played in the browser.</strong><p>Try downloading the original video or opening it separately.</p><div class="resource-video-actions"><button type="button" class="btn btn-primary" data-download-id="${escapeHTML(resource.id)}">Download video</button><a class="btn btn-secondary" href="${escapeHTML(currentSignedUrl || "")}" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div></div>`;
+            const mediaError = videoPlayer.error;
+            const reason = mediaError?.code === 4
+              ? "This MP4's codec or server MIME type is not supported by this browser. Re-exporting as MP4 (H.264 video + AAC audio) usually fixes this."
+              : mediaError?.code === 3
+                ? "The video codec could not be decoded on this device. Re-export as MP4 (H.264 video + AAC audio)."
+                : "The video could not be loaded. Check your connection, then try downloading the original file.";
+            shell.innerHTML = `<div class="resource-video-error"><strong>This video could not be played in the browser.</strong><p>${reason}</p><div class="resource-video-actions"><button type="button" class="btn btn-primary" data-download-id="${escapeHTML(resource.id)}">Download video</button><a class="btn btn-secondary" href="${escapeHTML(currentSignedUrl || "")}" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div></div>`;
           });
         }
         const studySelect = $("#study-presentation-select");
