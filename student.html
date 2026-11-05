@@ -3385,6 +3385,16 @@
       }
     }
 
+
+    .resource-video-shell{width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:14px;background:#101318}
+    .resource-video-shell video{display:block;width:100%;max-height:75vh;min-height:220px;object-fit:contain;border-radius:10px;background:#080a0d}
+    .resource-video-note{margin:0;color:#aab4c2;font-size:10px;text-align:center;line-height:1.5}
+    .resource-video-error{width:min(100%,560px);padding:28px;text-align:center;color:#f1f5f9}
+    .resource-video-error p{color:#aab4c2;font-size:12px;line-height:1.6}
+    .resource-video-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .resource-video-actions a{text-decoration:none;display:inline-flex;align-items:center}
+    .flashcards-mistakes-source select{width:100%;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);color:var(--text);font:500 11px/1.5 "DM Sans",sans-serif}
+    .flashcards-mistakes-source option{padding:6px}
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3648,6 +3658,7 @@
       <nav class="side-nav" aria-label="Main navigation">
         <button class="nav-button active" data-page="dashboard" data-tooltip="Home" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Home</span></button>
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
+        <button class="nav-button" data-page="library" data-tooltip="Resource Library" aria-label="Resource Library"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Resource Library</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements" aria-label="Achievements"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
         <button class="nav-button" data-page="customize" data-tooltip="Customize" aria-label="Customize"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">Customize</span></button>
@@ -4146,6 +4157,11 @@
             <div class="flashcards-field">
               <label for="flashcards-topic">What do you want to study?</label>
               <input id="flashcards-topic" type="text" maxlength="140" placeholder="e.g. Atomic & ionic radii, periodic trends, cell organelles…">
+            </div>
+            <div class="flashcards-field flashcards-mistakes-source">
+              <label for="flashcards-mistakes">Build from Need to Review (optional)</label>
+              <select id="flashcards-mistakes" multiple size="4" aria-describedby="flashcards-mistakes-help"></select>
+              <p class="flashcards-hint" id="flashcards-mistakes-help">Select one or more questions from Review → Need to Review. AI will turn each selected question and its saved explanation into revision flashcards.</p>
             </div>
             <div class="flashcards-source-row">
               <div class="flashcards-field">
@@ -5222,8 +5238,9 @@
 
         if (category === "quiz" && isHtmlResource(resource)) {
           content = buildQuizStudyLayout(resource, currentSignedUrl);
-        } else if (extension === "mp4") {
-          content = `<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:75vh;border-radius:14px;background:#111" src="${currentSignedUrl}">Your browser does not support MP4 video playback.</video>`;
+        } else if (["mp4","m4v","webm","mov"].includes(extension)) {
+          const videoMime = ({mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime"})[extension] || "video/mp4";
+          content = `<div class="resource-video-shell"><video id="resource-video-player" controls playsinline webkit-playsinline preload="metadata" aria-label="${escapeHTML(resource.title)}"><source src="${currentSignedUrl}" type="${videoMime}">Your browser does not support this video format.</video><p class="resource-video-note">If playback does not start, use the download option below or open the video in a new tab.</p></div>`;
         } else if (extension === "pdf") {
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}#toolbar=1&navpanes=0" allowfullscreen></iframe>`;
         } else if (["png", "jpg", "jpeg", "webp"].includes(extension)) {
@@ -5247,6 +5264,27 @@
         }
 
         $("#preview-content").innerHTML = content;
+        const videoPlayer = $("#resource-video-player");
+        if (videoPlayer) {
+          videoPlayer.addEventListener("error", async () => {
+            const shell = videoPlayer.closest(".resource-video-shell");
+            if (!shell) return;
+            if (videoPlayer.dataset.signedUrlRetry !== "1") {
+              videoPlayer.dataset.signedUrlRetry = "1";
+              try {
+                const refreshedUrl = await createSignedUrl(resource, false);
+                const source = videoPlayer.querySelector("source");
+                if (source) source.src = refreshedUrl;
+                else videoPlayer.src = refreshedUrl;
+                videoPlayer.load();
+                return;
+              } catch (refreshError) {
+                console.warn("Could not refresh video URL:", refreshError);
+              }
+            }
+            shell.innerHTML = `<div class="resource-video-error"><strong>This video could not be played in the browser.</strong><p>Try downloading the original video or opening it separately.</p><div class="resource-video-actions"><button type="button" class="btn btn-primary" data-download-id="${escapeHTML(resource.id)}">Download video</button><a class="btn btn-secondary" href="${escapeHTML(currentSignedUrl || "")}" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div></div>`;
+          });
+        }
         const studySelect = $("#study-presentation-select");
         if (studySelect) {
           studySelect.addEventListener("change", event => loadStudyPresentation(event.target.value));
@@ -6516,9 +6554,23 @@
       }).join('');
     }
 
+    function renderFlashcardMistakeOptions() {
+      const select = $('#flashcards-mistakes');
+      if (!select) return;
+      const selected = new Set([...select.selectedOptions].map(option => option.value));
+      const available = studentMistakes.filter(item => !item.understood_at);
+      select.innerHTML = available.length
+        ? available.map(item => {
+            const label = (item.topic || 'Practice') + ' · ' + String(item.question_prompt || 'Question').replace(/\s+/g, ' ').slice(0, 105);
+            return `<option value="${escapeHTML(item.id)}" ${selected.has(String(item.id)) ? 'selected' : ''}>${escapeHTML(label)}</option>`;
+          }).join('')
+        : '<option value="" disabled>No questions currently need review</option>';
+    }
+
     function renderRevisionData() {
       renderTopicMastery();
       renderMistakes();
+      renderFlashcardMistakeOptions();
     }
 
     async function markMistakeUnderstood(mistakeId) {
@@ -6723,7 +6775,7 @@
       }
       const progress = Math.round((activeQuestionIndex / activeQuizQuestions.length) * 100);
       const hintText = hint ? `<div class="quiz-hint"><strong>Hint</strong><br>${escapeHTML(hint)}</div>` : '';
-      const feedbackHtml = feedback ? `<div class="quiz-feedback ${feedback.correct ? 'correct' : 'incorrect'}">${feedback.correct ? '✓ Correct! ' + escapeHTML(feedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(feedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
+      const feedbackHtml = feedback ? `<div class="quiz-feedback ${feedback.correct ? 'correct' : 'incorrect'}">${feedback.skipped ? '↷ Skipped. ' + escapeHTML(feedback.message || 'Saved to Need to Review.') : feedback.correct ? '✓ Correct! ' + escapeHTML(feedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(feedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
       const presentations = getQuizPresentations(activeQuiz);
       const presentationOptions = presentations.map(item => `<option value="${escapeHTML(item.id)}" ${String(item.id) === String(selectedQuizPresentationId) ? 'selected' : ''}>${escapeHTML(item.title)}</option>`).join('');
       $('#preview-content').innerHTML = `<div class="quiz-workspace ${activeNotesVisible ? 'notes-visible' : ''}">
@@ -6735,7 +6787,8 @@
           ${answerControl}
           ${hintText}${feedbackHtml}
           <div class="quiz-runner-actions">
-            ${feedback && feedback.correct ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
+            ${feedback && (feedback.correct || feedback.skipped) ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>Check answer</button>`}
+            ${!feedback && !quizAnswerLocked ? '<button class="btn btn-secondary" id="quiz-skip-question">I don’t know</button>' : ''}
             <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
             <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide lesson notes' : 'Show lesson notes'} ${activeNotesVisible ? '−' : '+'}</button>
           </div>
@@ -6850,6 +6903,29 @@
       }
     }
 
+    async function skipActiveQuestion() {
+      if (quizAnswerLocked || !activeQuizAttemptId) return;
+      const q = activeQuizQuestions[activeQuestionIndex];
+      if (!q) return;
+      const button = $('#quiz-skip-question');
+      if (button) { button.disabled = true; button.textContent = 'Saving…'; }
+      try {
+        const { data, error } = await supabase.rpc('skip_quiz_question', {
+          p_attempt_id: activeQuizAttemptId,
+          p_question_id: q.id
+        });
+        if (error) throw error;
+        if (!data?.saved_to_mistakes) throw new Error('This question could not be added to Need to Review.');
+        quizAnswerLocked = true;
+        selectedQuizOption = null;
+        await loadRevisionData();
+        renderActiveQuestion({ skipped: true, message: 'This question has been added to Review → Need to Review. You can revisit it and build flashcards from it later.' });
+      } catch (error) {
+        showToast(error.message || 'Could not skip this question. Please try again.');
+        if (button) { button.disabled = false; button.textContent = 'I don’t know'; }
+      }
+    }
+
     function revealQuizHint() {
       const q = activeQuizQuestions[activeQuestionIndex];
       if (!q || !q.hints) { showToast('No hint has been added for this question.'); return; }
@@ -6892,6 +6968,7 @@
         return;
       }
       if (event.target.closest('#quiz-submit-answer')) submitActiveAnswer();
+      if (event.target.closest('#quiz-skip-question')) skipActiveQuestion();
       const notesToggle = event.target.closest('#quiz-toggle-notes');
       if (notesToggle) {
         activeNotesVisible = !activeNotesVisible;
@@ -7428,14 +7505,31 @@
     }
     async function generateFlashcards() {
       const button=$("#flashcards-generate"),topic=$("#flashcards-topic").value.trim(),selectedId=$("#flashcards-resource").value,file=$("#flashcards-file").files[0],difficulty=$("#flashcards-difficulty").value;
-      if(!topic&&!selectedId&&!file){setFlashcardStatus("flashcards-ai-status","Enter a topic, choose a lesson, or upload a file first.","error");return;}
+      const selectedMistakeIds=[...($("#flashcards-mistakes")?.selectedOptions||[])].map(option=>option.value).filter(Boolean);
+      const selectedMistakes=studentMistakes.filter(item=>selectedMistakeIds.includes(String(item.id))&&!item.understood_at);
+      if(!topic&&!selectedId&&!file&&!selectedMistakes.length){setFlashcardStatus("flashcards-ai-status","Enter a topic, choose a lesson, upload a file, or select questions from Need to Review first.","error");return;}
       button.disabled=true;button.textContent="Generating…";setFlashcardStatus("flashcards-ai-status","Preparing lesson content for the AI…");
       try {
         let sourceText="",sourceTitle="";
         if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
         else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceExt=getFileExtension(resource);const sourceName=resource.file_name||((resource.title||'lesson')+'.'+sourceExt);const sourceFile=new File([blob],sourceName);sourceText=await extractFlashcardSource(sourceFile);}
         if(sourceText.trim().length<100&&sourceTitle)throw new Error("Not enough readable text was found in this lesson. Try another file or enter a topic.");
+        if(selectedMistakes.length) {
+          const mistakeSource=selectedMistakes.map((item,index)=>{
+            const choices=safeOptions(item.question_options).map(option=>option.label).join(" | ");
+            return [
+              "Question "+(index+1)+": "+(item.question_prompt||""),
+              choices?"Choices: "+choices:"",
+              "Student response: "+(item.student_answer||"I don't know"),
+              "Correct answer: "+(item.correct_answer||"Not provided"),
+              item.explanation?"Explanation: "+item.explanation:""
+            ].filter(Boolean).join("\n");
+          }).join("\n\n");
+          sourceText=[sourceText,mistakeSource].filter(Boolean).join("\n\n");
+          sourceTitle=[sourceTitle,"Need to Review"].filter(Boolean).join(" + ");
+        }
         if(sourceText.length>55000)sourceText=sourceText.slice(0,55000);
+        const generationTopic=topic||(selectedMistakes.length?"Need to Review · "+selectedMistakes.length+" questions":"");
         // Obtain a usable access token immediately before calling the protected
         // Pages Function. If the cached token is missing/expired, refresh it once.
         let {data:sessionData,error:sessionError}=await supabase.auth.getSession();
@@ -7447,7 +7541,7 @@
           token=refreshed.data?.session?.access_token||null;
         }
         if(!token) throw new Error("Your session has expired. Please sign in again.");
-        const requestBody=JSON.stringify({topic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value),difficulty});
+        const requestBody=JSON.stringify({topic:generationTopic,sourceText,sourceTitle,grade:Number(profile.grade),subject:flashcardSubject(),count:Number($("#flashcards-count").value),difficulty});
         const sendGenerationRequest=accessToken=>fetch("/api/flashcards-generate",{
           method:"POST",
           headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
@@ -7463,10 +7557,10 @@
         }
         const data=await response.json().catch(()=>({}));
         if(!response.ok||!data.success)throw new Error(data.error||"Flashcard generation failed.");
-        const title=(topic||data.title||sourceTitle.replace(/\.[^.]+$/,"")||"Lesson flashcards").slice(0,100);
-        const deckId=await saveFlashcardDeck(data.title||title,topic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic",difficulty);
+        const title=(generationTopic||data.title||sourceTitle.replace(/\.[^.]+$/,"")||"Lesson flashcards").slice(0,100);
+        const deckId=await saveFlashcardDeck(data.title||title,generationTopic,data.cards,sourceTitle,sourceTitle?(file?"upload":"lesson"):"AI topic",difficulty);
         setFlashcardStatus("flashcards-ai-status","Created and saved "+data.cards.length+" flashcards. Your deck is ready below.","success");
-        $("#flashcards-topic").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";$("#flashcards-resource").value="";
+        $("#flashcards-topic").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";$("#flashcards-resource").value="";$("#flashcards-mistakes").selectedIndex=-1;
         openFlashcardDeck(deckId);
       } catch(error){console.error("Flashcard generation:",error);setFlashcardStatus("flashcards-ai-status",error.message||"Could not generate flashcards.","error");}
       finally{button.disabled=false;button.textContent="✦ Generate flashcards";}
