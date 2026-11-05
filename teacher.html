@@ -1145,7 +1145,6 @@
           <p class="subtitle">Manage, preview and publish your learning materials.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
-          <button class="btn btn-light" id="convertExistingPresentationsBtn" type="button"><i class="fa-solid fa-file-pdf"></i> Convert Existing PPTX</button>
           <button class="btn btn-primary" data-goto="upload"><i class="fa-solid fa-plus"></i> Add Resource</button>
         </div>
       </div>
@@ -2280,34 +2279,10 @@
         throw databaseError;
       }
 
-      // The original upload is now safely recorded. Never remove it if the
-      // optional PDF conversion step fails.
+      // Uploads are stored as drafts. PowerPoint-to-PDF conversion is manual:
+      // upload a separate PDF resource and publish it when it is ready.
       uploadedPath = null;
-      let conversionMessage = "Resource uploaded successfully and saved as a draft.";
-      if (["ppt", "pptx"].includes(ext)) {
-        try {
-          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-          if (sessionError) throw sessionError;
-          const token = sessionData?.session?.access_token;
-          if (!token) throw new Error("Your session has expired. Please sign in again.");
-
-          const conversionResult = await requestPresentationConversion([filePath]);
-          if (!conversionResult.results?.[0]?.success && !conversionResult.results?.[0]?.alreadyExists) {
-            throw new Error(conversionResult.results?.[0]?.error || "PDF conversion could not be completed.");
-          }
-          conversionMessage = conversionResult.alreadyExists
-            ? "Presentation uploaded. Its PDF lesson notes were already available."
-            : "Presentation uploaded and PDF lesson notes created with CloudConvert. Both are saved as drafts.";
-        } catch (conversionError) {
-          console.error("PowerPoint PDF conversion error:", conversionError);
-          conversionMessage = "Presentation uploaded as a draft, but PDF conversion failed. The original PowerPoint is safe. Check that CLOUDCONVERT_API_KEY is set in Cloudflare and that the key has task.write permission.";
-          toast(conversionMessage, "error");
-        }
-      }
-
-      if (!["ppt", "pptx"].includes(ext) || !conversionMessage.includes("conversion failed")) {
-        toast(conversionMessage);
-      }
+      toast("Resource uploaded successfully and saved as a draft.");
       $("uploadForm").reset();
       showSelectedFile(null);
 
@@ -2352,69 +2327,6 @@
     renderResources();
     updateStats();
   }
-
-  async function requestPresentationConversion(filePaths) {
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError) throw sessionError;
-    const token = sessionData?.session?.access_token;
-    if (!token) throw new Error("Your session has expired. Please sign in again.");
-
-    const response = await fetch("/api/convert-presentation", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      },
-      body: JSON.stringify({ filePaths })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !Array.isArray(result.results)) {
-      throw new Error(result.error || "CloudConvert conversion request failed.");
-    }
-    return result;
-  }
-
-  async function convertExistingPresentations() {
-    const button = $("convertExistingPresentationsBtn");
-    const pending = resources.filter(resource =>
-      /\.(pptx|ppt)$/i.test(resource.file_name || "") &&
-      !resources.some(candidate =>
-        candidate.file_path === resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf")
-      )
-    );
-
-    if (!pending.length) {
-      toast("All uploaded PowerPoint presentations already have PDF notes.");
-      return;
-    }
-
-    if (!confirm("Convert " + pending.length + " existing PowerPoint presentation(s) into PDF lesson notes? This will keep every original file.")) return;
-
-    setBusy(button, true, "Converting presentations...");
-    let converted = 0;
-    let failed = 0;
-    try {
-      // Keep requests in small batches so older uploads can be processed
-      // without overwhelming the conversion service.
-      for (let index = 0; index < pending.length; index += 5) {
-        const batch = pending.slice(index, index + 5);
-        try {
-          const result = await requestPresentationConversion(batch.map(item => item.file_path));
-          converted += result.results.filter(item => item.success || item.alreadyExists).length;
-          failed += result.results.filter(item => !item.success && !item.alreadyExists).length;
-        } catch (error) {
-          failed += batch.length;
-          console.error("Existing presentation batch conversion failed:", error);
-        }
-      }
-      toast("Existing presentations: " + converted + " converted or already available; " + failed + " failed.", failed ? "error" : "");
-      await loadResources();
-    } finally {
-      setBusy(button, false);
-    }
-  }
-
-  $("convertExistingPresentationsBtn").addEventListener("click", convertExistingPresentations);
 
   function resourceTypeLabel(type) {
     const labels = {
