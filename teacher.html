@@ -3891,84 +3891,37 @@
     preview.innerHTML=files.map(([label,file])=>'<div>'+ (file?'<img src="'+URL.createObjectURL(file)+'" alt="'+label+' avatar preview"><strong>'+label+'</strong>':label+' artwork preview')+'</div>').join("");
   }));
 
+  $("eventObjectiveSuggestions")?.addEventListener("change",event=>{
+    if(event.target.matches(".event-mission-pick")){event.target.closest(".event-mission-suggestion")?.classList.toggle("selected",event.target.checked);updateEventMissionSelection();}
+    if(event.target.matches('[data-field="type"]')){const v=event.target.closest(".event-mission-suggestion")?.querySelector('[data-field="verification"]');if(v){if(event.target.value==="teacher_verified")v.value="teacher";else if(v.value==="teacher")v.value="automatic";}}
+  });
   $("limitedEventForm")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const button=$("createLimitedEventBtn");setBusy(button,true,"Creating event…");
+    event.preventDefault();const button=$("createLimitedEventBtn");setBusy(button,true,"Creating event…");let createdEventId=null;
     try{
       const starts=new Date($("eventStartsAt").value),ends=new Date($("eventEndsAt").value);
       if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)throw new Error("Choose a valid event end time after its start time.");
-      let rewardSlug=$("eventRewardCharacter").value;
-      const avatarName=$("eventAvatarName")?.value.trim()||"";
-      const maleFile=$("eventAvatarMaleFile")?.files?.[0]||null;
-      const femaleFile=$("eventAvatarFemaleFile")?.files?.[0]||null;
+      if(!pendingEventThemeConfig)throw new Error("Generate an AI event plan first.");
+      const cards=[...$("eventObjectiveSuggestions").querySelectorAll(".event-mission-pick:checked")].map(x=>x.closest(".event-mission-suggestion"));
+      if(cards.length!==5)throw new Error("Select exactly five event missions.");
+      const objectives=cards.map((card,index)=>{const f=n=>card.querySelector('[data-field="'+n+'"]'),type=f("type").value,title=f("title").value.trim(),target=Number(f("target").value);if(!title||!Number.isInteger(target)||target<1)throw new Error("Each selected mission needs a title and a positive whole-number target.");return {title,description:f("description").value.trim(),objective_type:type,target,verification_mode:type==="teacher_verified"?"teacher":f("verification").value,mission_category:f("category").value,difficulty:f("difficulty").value,display_order:index};});
+      let rewardSlug=$("eventRewardCharacter").value;const avatarName=$("eventAvatarName")?.value.trim()||"",maleFile=$("eventAvatarMaleFile")?.files?.[0]||null,femaleFile=$("eventAvatarFemaleFile")?.files?.[0]||null;
       if(avatarName||maleFile||femaleFile){
-        if(!avatarName||!maleFile||!femaleFile)throw new Error("To create a new exclusive avatar, provide its name and both male and female PNG/WebP artwork.");
-        const uploadEventAvatar=async(file,variant)=>{
-          const ext=file.type==="image/webp"?"webp":file.type==="image/png"?"png":"";
-          if(!ext)throw new Error("Avatar artwork must be PNG or WebP.");
-          if(file.size>5*1024*1024)throw new Error("Each avatar image must be 5 MB or smaller.");
-          const safeBase=(file.name.replace(/\\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"avatar");
-          const path="avatars/"+crypto.randomUUID()+"/"+variant+"-"+safeBase+"."+ext;
-          const {error:uploadError}=await supabase.storage.from("limited-event-art").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
-          if(uploadError)throw uploadError;
-          const {data}=supabase.storage.from("limited-event-art").getPublicUrl(path);
-          return data.publicUrl;
-        };
-        const [maleUrl,femaleUrl]=await Promise.all([uploadEventAvatar(maleFile,"male"),uploadEventAvatar(femaleFile,"female")]);
-        const {data:newSlug,error:avatarError}=await supabase.rpc("create_limited_event_avatar",{
-          p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",
-          p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl
-        });
-        if(avatarError)throw avatarError;
-        rewardSlug=newSlug;
+        if(!avatarName||!maleFile||!femaleFile)throw new Error("Provide an avatar name and both male and female PNG/WebP artwork.");
+        const upload=async(file,variant)=>{const ext=file.type==="image/webp"?"webp":file.type==="image/png"?"png":"";if(!ext)throw new Error("Avatar artwork must be PNG or WebP.");if(file.size>5*1024*1024)throw new Error("Each avatar image must be 5 MB or smaller.");const base=file.name.replace(/\\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"avatar",path="avatars/"+crypto.randomUUID()+"/"+variant+"-"+base+"."+ext;const {error}=await supabase.storage.from("limited-event-art").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});if(error)throw error;return supabase.storage.from("limited-event-art").getPublicUrl(path).data.publicUrl;};
+        const [maleUrl,femaleUrl]=await Promise.all([upload(maleFile,"male"),upload(femaleFile,"female")]);
+        const {data,error}=await supabase.rpc("create_limited_event_avatar",{p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl});if(error)throw error;rewardSlug=data;
       }
       if(!rewardSlug)throw new Error("Choose an event-only avatar or create a new exclusive avatar first.");
-      const {data:created,error}=await supabase.from("limited_time_events").insert({
-        title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,
-        starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:$("eventStatus").value,created_by:currentUser.id
-      }).select("*").single();
-      if(error)throw error;
-      const {error:objectiveError}=await supabase.from("limited_time_event_objectives").insert({
-        event_id:created.id,title:$("eventObjectiveTitle").value.trim(),description:$("eventObjectiveDescription").value.trim(),
-        objective_type:$("eventObjectiveType").value,target:Number($("eventObjectiveTarget").value),
-        verification_mode:$("eventVerificationMode").value,display_order:0
-      });
-      if(objectiveError)throw objectiveError;
-      const {error:rewardError}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});
-      if(rewardError)throw rewardError;
-      $("limitedEventForm").reset();
-      $("eventObjectiveTitle").value="Complete the challenge";$("eventObjectiveTarget").value="5";
-      toast("Event created successfully.");
-      await loadLimitedEvents();
-    }catch(error){console.error(error);toast(error.message||"Could not create event.","error");}
-    finally{setBusy(button,false);}
+      const {data:created,error}=await supabase.from("limited_time_events").insert({title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:"draft",theme_config:pendingEventThemeConfig,created_by:currentUser.id}).select("*").single();
+      if(error)throw error;createdEventId=created.id;
+      const {error:oe}=await supabase.from("limited_time_event_objectives").insert(objectives.map(o=>({...o,event_id:created.id})));if(oe)throw oe;
+      const {error:re}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});if(re)throw re;
+      if($("eventStatus").value==="published"){const {error:pe}=await supabase.from("limited_time_events").update({status:"published",updated_at:new Date().toISOString()}).eq("id",created.id);if(pe)throw pe;}
+      $("limitedEventForm").reset();pendingEventThemeConfig=null;$("eventObjectiveSuggestions").innerHTML='<div class="event-mission-empty">Your next AI mission suggestions will appear here.</div>';$("eventThemePreview").innerHTML="";$("eventThemeReferences").innerHTML="";$("eventThemeMotifs").innerHTML="";$("eventAiStatus").textContent="Enter your next event details to begin.";updateEventMissionSelection();toast("Event created with five objectives.");await loadLimitedEvents();
+    }catch(error){if(createdEventId)await supabase.from("limited_time_events").delete().eq("id",createdEventId);console.error(error);toast(error.message||"Could not create event.","error");}
+    finally{setBusy(button,false);updateEventMissionSelection();}
   });
-
-
-  $("eventObjectiveType")?.addEventListener("change",()=>{
-    if($("eventObjectiveType").value==="teacher_verified") $("eventVerificationMode").value="teacher";
-    else if($("eventVerificationMode").value==="teacher") $("eventVerificationMode").value="automatic";
-  });
-  $("teacherEventList")?.addEventListener("change",event=>{
-    const form=event.target.closest(".event-add-objective");
-    if(!form||event.target.name!=="type")return;
-    const verification=form.querySelector('[name="verification"]');
-    if(event.target.value==="teacher_verified")verification.value="teacher";
-    else if(verification.value==="teacher")verification.value="automatic";
-  });
-  $("refreshEventsBtn")?.addEventListener("click",loadLimitedEvents);
-  $("teacherEventList")?.addEventListener("submit",async event=>{
-    const form=event.target.closest(".event-add-objective");if(!form)return;
-    event.preventDefault();
-    const data=new FormData(form);
-    try{
-      const {error}=await supabase.from("limited_time_event_objectives").insert({
-        event_id:form.dataset.eventId,title:String(data.get("title")||"").trim(),objective_type:data.get("type"),
-        target:Number(data.get("target")),verification_mode:data.get("verification"),description:"",display_order:teacherEventObjectives.filter(x=>x.event_id===form.dataset.eventId).length
-      });
-      if(error)throw error;toast("Objective added.");await loadLimitedEvents();
-    }catch(error){toast(error.message||"Could not add objective.","error");}
-  });
+    $("refreshEventsBtn")?.addEventListener("click",loadLimitedEvents);
   $("teacherEventList")?.addEventListener("click",async event=>{
     const button=event.target.closest("[data-event-action]");if(!button)return;
     const id=button.dataset.eventId,action=button.dataset.eventAction;
