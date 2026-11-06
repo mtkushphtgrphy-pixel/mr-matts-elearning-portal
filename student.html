@@ -3494,6 +3494,28 @@
     @media(max-width:600px){.library-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-stat-card{padding:11px}.library-stat-icon{width:32px;height:32px}.library-quick-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.library-quick-filter{padding:9px}.library-section-heading{align-items:start;flex-direction:column;gap:4px}}
 
     /* LIMITED-TIME EVENTS */
+    .limited-event-card{overflow:hidden;padding:0}
+    .limited-event-banner{min-height:176px;padding:23px 22px;color:#fff;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:linear-gradient(120deg,#6578df,#a5a9ec)}
+    .limited-event-banner:before{content:"✦";position:absolute;right:22px;top:-22px;font-size:150px;line-height:1;opacity:.17}
+    .limited-event-banner:after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.18))}
+    .limited-event-banner>*{position:relative;z-index:1}
+    .limited-event-banner h3{font:800 23px "Plus Jakarta Sans",sans-serif;margin:0 0 7px;max-width:75%}
+    .limited-event-banner p{font-size:11px;line-height:1.55;color:rgba(255,255,255,.9);margin:0;max-width:78%}
+    .limited-event-banner .limited-event-countdown{align-self:flex-start;margin-bottom:12px;background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px)}
+    .limited-event-card.water-festival .limited-event-banner{background:linear-gradient(120deg,#064e73 0%,#0284c7 48%,#0f766e 75%,#e9a23b 100%)}
+    .limited-event-card.water-festival .limited-event-banner:before{content:"🌊";font-size:115px;right:22px;top:8px;opacity:.65}
+    .limited-event-card.khmer-new-year .limited-event-banner{background:linear-gradient(120deg,#881337,#e65b35 55%,#f4b942)}
+    .limited-event-card.khmer-new-year .limited-event-banner:before{content:"🌸";font-size:112px;opacity:.65}
+    .limited-event-card.pchum-ben .limited-event-banner{background:linear-gradient(120deg,#312e81,#6d28d9,#b7791f)}
+    .limited-event-card.pchum-ben .limited-event-banner:before{content:"🪷";font-size:112px;opacity:.65}
+    .limited-event-card.halloween .limited-event-banner{background:linear-gradient(120deg,#1f1235,#6b21a8,#ea580c)}
+    .limited-event-card.halloween .limited-event-banner:before{content:"🎃";font-size:112px;opacity:.65}
+    .limited-event-card.winter-festival .limited-event-banner{background:linear-gradient(120deg,#164e63,#0284c7,#a5b4fc)}
+    .limited-event-card.winter-festival .limited-event-banner:before{content:"❄️";font-size:112px;opacity:.65}
+    .limited-event-card.science-fair .limited-event-banner{background:linear-gradient(120deg,#064e3b,#0f766e,#4f46e5)}
+    .limited-event-card.science-fair .limited-event-banner:before{content:"⚗️";font-size:112px;opacity:.65}
+    .limited-event-card-content{padding:18px}
+
     .limited-events-hero{padding:22px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;margin-bottom:16px}
     .limited-events-hero h2{font:800 21px "Plus Jakarta Sans",sans-serif;margin:0 0 6px}
     .limited-events-hero p{font-size:11px;line-height:1.6;color:rgba(255,255,255,.82);margin:0}
@@ -5388,6 +5410,16 @@
     let studentEventSubmissions=[];
     let studentEventCharacters=[];
 
+    function limitedEventTheme(title=""){
+      const value=String(title).toLowerCase();
+      if(/water festival|bon om touk|អុំទូក|boat racing/.test(value))return "water-festival";
+      if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(value))return "khmer-new-year";
+      if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(value))return "pchum-ben";
+      if(/halloween|spooky/.test(value))return "halloween";
+      if(/christmas|winter|snow/.test(value))return "winter-festival";
+      if(/science|stem|discovery|lab/.test(value))return "science-fair";
+      return "default";
+    }
     function eventObjectiveLabel(type){
       return ({quiz_completion:"Quiz completions",exam_completion:"Exam simulations",flashcard_reviews:"Flashcard reviews",topic_mastery:"Topics mastered",xp_earned:"XP earned",daily_participation:"Active days",teacher_verified:"Teacher-assigned task"})[type]||type;
     }
@@ -5447,7 +5479,7 @@
             ?'<form class="limited-event-submit" data-event-submit data-event-id="'+event.id+'" data-objective-id="'+o.id+'"><textarea name="message" maxlength="4000" placeholder="Describe your work or tell your teacher where to find it"></textarea><input name="evidence" type="url" maxlength="1000" placeholder="Optional evidence link (URL)"><button class="btn btn-primary" type="submit" '+(pending?"disabled":"")+'>'+(pending?"Submission pending review":"Submit for teacher review")+'</button></form>':'';
           return '<div class="limited-event-objective"><strong>'+escapeHTML(o.title)+'</strong><div class="limited-event-copy">'+escapeHTML(o.description||eventObjectiveLabel(o.objective_type))+'</div><div class="limited-event-track"><span style="width:'+percent+'%"></span></div><div class="limited-event-progress-label">'+(o.verification_mode==="teacher"?verified:current).toLocaleString()+' / '+targetValue.toLocaleString()+' '+(o.objective_type==="xp_earned"?"XP":eventObjectiveLabel(o.objective_type).toLowerCase())+' · '+(done?'<span class="limited-event-badge">Completed</span>':pending?"Awaiting teacher review":o.verification_mode==="both"&&autoOk?"Automatic target reached · awaiting teacher approval":percent+"% complete")+'</div>'+submissionForm+'</div>';
         }).join("");
-        return '<article class="limited-event-card"><div class="limited-event-card-head"><div><h3>'+escapeHTML(event.title)+'</h3><div class="limited-event-copy">'+escapeHTML(event.description||"Take part in this limited-time challenge.")+'</div></div><span class="limited-event-countdown">'+(new Date(event.starts_at)>new Date()?"Starts "+new Date(event.starts_at).toLocaleString():limitedEventTimeRemaining(event.ends_at))+'</span></div>'+objectiveCards+'<div class="limited-event-objective"><strong>Exclusive reward</strong>'+rewardCards+'</div></article>';
+        return '<article class="limited-event-card '+limitedEventTheme(event.title)+'"><div class="limited-event-banner"><span class="limited-event-countdown">'+(new Date(event.starts_at)>new Date()?"Starts "+new Date(event.starts_at).toLocaleString():limitedEventTimeRemaining(event.ends_at))+'</span><h3>'+escapeHTML(event.title)+'</h3><p>'+escapeHTML(event.description||"Take part in this limited-time challenge and earn an exclusive reward.")+'</p></div><div class="limited-event-card-content">'+objectiveCards+'<div class="limited-event-objective"><strong>Exclusive reward</strong>'+rewardCards+'</div></div></article>';
       }).join("");
     }
     $("#limited-event-list")?.addEventListener("submit",async event=>{
