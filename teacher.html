@@ -3875,6 +3875,18 @@
     finally{setBusy(button,false);}
   });
 
+
+  $("eventObjectiveType")?.addEventListener("change",()=>{
+    if($("eventObjectiveType").value==="teacher_verified") $("eventVerificationMode").value="teacher";
+    else if($("eventVerificationMode").value==="teacher") $("eventVerificationMode").value="automatic";
+  });
+  $("teacherEventList")?.addEventListener("change",event=>{
+    const form=event.target.closest(".event-add-objective");
+    if(!form||event.target.name!=="type")return;
+    const verification=form.querySelector('[name="verification"]');
+    if(event.target.value==="teacher_verified")verification.value="teacher";
+    else if(verification.value==="teacher")verification.value="automatic";
+  });
   $("refreshEventsBtn")?.addEventListener("click",loadLimitedEvents);
   $("teacherEventList")?.addEventListener("submit",async event=>{
     const form=event.target.closest(".event-add-objective");if(!form)return;
