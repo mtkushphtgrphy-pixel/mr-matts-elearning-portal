@@ -251,3 +251,16 @@ revoke all on function public.claim_limited_event_pass_reward(uuid,smallint,text
 grant execute on function public.claim_limited_event_pass_reward(uuid,smallint,text) to authenticated;
 revoke all on function public.set_my_avatar_frame(text) from public,anon;
 grant execute on function public.set_my_avatar_frame(text) to authenticated;
+
+-- Index the new foreign-key columns and expose only each student's own boost history.
+create index if not exists limited_event_pass_rewards_objective_idx on public.limited_time_event_pass_rewards(objective_id);
+create index if not exists student_event_pass_claims_student_idx on public.student_event_pass_reward_claims(student_id);
+create index if not exists student_event_pass_claims_variant_idx on public.student_event_pass_reward_claims(selected_variant_slug);
+create index if not exists student_unlocked_avatar_frames_frame_idx on public.student_unlocked_avatar_frames(frame_slug);
+create index if not exists student_avatar_profiles_selected_frame_idx on public.student_avatar_profiles(selected_frame_slug);
+create index if not exists student_xp_boosts_event_idx on public.student_xp_boosts(event_id);
+
+drop policy if exists "Students read own XP boosts" on public.student_xp_boosts;
+create policy "Students read own XP boosts" on public.student_xp_boosts
+for select to authenticated using (student_id=(select auth.uid()));
+grant select on public.student_xp_boosts to authenticated;
