@@ -2,7 +2,7 @@ function json(data,status=200){
   return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 }
 async function verifyTeacher(request,env){
-  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Please sign in again.");
   const headers={apikey:env.SUPABASE_ANON_KEY,Authorization:"Bearer "+token};
   const userResponse=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers});
@@ -14,12 +14,12 @@ async function verifyTeacher(request,env){
   if(!profiles.length||profiles[0].role!=="teacher")throw new Error("Only teachers can design limited-time events.");
 }
 function parseModelJSON(value){
-  const cleaned=String(value||"").replace(/^\\uFEFF/,"").replace(/```json/gi,"").replace(/```/g,"").trim();
+  const cleaned=String(value||"").replace(/^\uFEFF/,"").replace(/```json/gi,"").replace(/```/g,"").trim();
   const start=cleaned.indexOf("{");if(start<0)throw new Error("The AI returned an unreadable event plan.");
   let depth=0,inString=false,escaped=false,end=-1;
   for(let i=start;i<cleaned.length;i++){
     const ch=cleaned[i];
-    if(inString){if(escaped)escaped=false;else if(ch==="\\\\")escaped=true;else if(ch==='"')inString=false;continue;}
+    if(inString){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')inString=false;continue;}
     if(ch==='"')inString=true;else if(ch==="{")depth++;else if(ch==="}"&&--depth===0){end=i;break;}
   }
   if(end<0)throw new Error("The AI returned incomplete event-plan data.");
