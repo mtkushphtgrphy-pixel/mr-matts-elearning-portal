@@ -835,6 +835,8 @@
     }
   
     /* LIMITED-TIME EVENTS */
+.event-ai-planner{border:1px solid var(--border);border-radius:15px;padding:14px;background:linear-gradient(145deg,#f8faff,#eef3fb);margin-top:13px}.event-ai-planner-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.event-ai-planner-head strong{font:800 13px "Plus Jakarta Sans",sans-serif;color:var(--text)}.event-ai-planner-head p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.5}.event-ai-status{font-size:10px;color:var(--muted);margin-top:10px}.event-ai-status.warning{color:#9a5a00}.event-ai-status.success{color:#087a55}.event-theme-generated{margin:12px 0 8px;min-height:132px;background:linear-gradient(120deg,var(--event-primary,#155e75),var(--event-secondary,#0f766e),var(--event-accent,#f59e0b))}.event-theme-generated:before{content:"✦";font-size:90px;opacity:.22}.event-theme-generated strong{display:block;font-size:18px}.event-theme-generated small{display:block;max-width:760px;font-size:10px;line-height:1.5;margin-top:5px}.event-theme-motifs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.event-theme-motifs span{font-size:9px;padding:5px 8px;border-radius:99px;background:#fff;border:1px solid var(--border);color:var(--muted)}.event-theme-references{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.event-theme-references a{font-size:9px;color:#3559a6;background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 8px;text-decoration:none;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.event-mission-chooser{border:1px solid var(--border);border-radius:15px;padding:14px;margin-top:12px}.event-mission-count{font-size:10px;font-weight:800;border-radius:99px;padding:6px 10px;background:#edf2ff;color:#465bb0;white-space:nowrap}.event-objective-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.event-mission-suggestion{border:1px solid var(--border);border-radius:12px;padding:11px;background:#fff;min-width:0}.event-mission-suggestion.selected{border-color:#7188df;box-shadow:0 0 0 2px rgba(113,136,223,.12);background:#fbfcff}.event-mission-pick-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.event-mission-pick-row input{width:16px;height:16px;accent-color:#586ed1}.event-mission-pick-row label{font-size:10px;font-weight:800;color:var(--text)}.event-mission-suggestion label{display:block;font-size:9px;font-weight:700;color:var(--muted);margin:7px 0 4px}.event-mission-suggestion input,.event-mission-suggestion select,.event-mission-suggestion textarea{width:100%;min-width:0;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:10px}.event-mission-suggestion textarea{min-height:48px;resize:vertical}.event-mission-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px}.event-mission-empty{grid-column:1/-1;border:1px dashed var(--border);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:10px}@media(max-width:720px){.event-objective-suggestions{grid-template-columns:1fr}.event-ai-planner-head{align-items:flex-start}}
+
     .event-theme-preview{border-radius:16px;padding:17px 19px;color:#fff;min-height:116px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(120deg,#6578df,#9b9de8);margin:12px 0 16px}
     .event-theme-preview:before{content:"✦";position:absolute;right:22px;top:8px;font-size:65px;opacity:.2}
     .event-theme-preview strong{font:800 17px "Plus Jakarta Sans",sans-serif;position:relative}
@@ -1372,7 +1374,7 @@
       <div class="event-admin-grid">
         <div class="panel">
           <div class="section-heading" style="margin-top:0"><div><h2>Create an event</h2><p>Set the event window, eligible grade and exclusive character reward.</p></div></div>
-          <div class="event-theme-preview" id="teacherEventThemePreview"><div><strong id="teacherEventThemeTitle">Your event theme preview</strong><small>Visual identity adapts to the event title</small></div></div>
+          <div class="event-theme-preview" id="teacherEventThemePreview" hidden></div>
           <form id="limitedEventForm">
             <div class="event-form-grid">
               <div class="full"><label for="eventTitle">Event title *</label><input id="eventTitle" required maxlength="120" placeholder="e.g. November Knowledge Trials"></div>
@@ -1395,15 +1397,13 @@
                 </div>
               </details>
             </div>
-            <div class="event-objective-form">
-              <div class="full"><strong style="font-size:12px">First event objective</strong></div>
-              <div class="full"><label for="eventObjectiveTitle">Objective title *</label><input id="eventObjectiveTitle" required maxlength="120" value="Complete the challenge" placeholder="e.g. Complete 5 quizzes"></div>
-              <div class="full"><label for="eventObjectiveDescription">Instructions</label><input id="eventObjectiveDescription" placeholder="What should students do?"></div>
-              <div><label for="eventObjectiveType">Challenge type</label><select id="eventObjectiveType"><option value="quiz_completion">Complete quizzes</option><option value="exam_completion">Complete exam simulations</option><option value="flashcard_reviews">Review flashcards</option><option value="topic_mastery">Master topics</option><option value="xp_earned">Earn XP</option><option value="daily_participation">Participate on separate days</option><option value="teacher_verified">Special teacher-assigned task</option></select></div>
-              <div><label for="eventObjectiveTarget">Target</label><input id="eventObjectiveTarget" type="number" min="1" max="1000000" value="5" required></div>
-              <div class="full"><label for="eventVerificationMode">Verification</label><select id="eventVerificationMode"><option value="automatic">Automatic tracking</option><option value="teacher">Teacher approval</option><option value="both">Automatic tracking + teacher approval</option></select></div>
+            <div class="event-ai-planner full">
+              <div class="event-ai-planner-head"><div><strong>AI event designer</strong><p>Generate an original visual identity and eight mission ideas. Choose exactly five.</p></div><button class="btn btn-primary" type="button" id="generateEventPlanBtn">✦ Generate with AI</button></div>
+              <div id="eventAiStatus" class="event-ai-status">Enter the event title, audience and dates, then generate your plan.</div>
+              <div id="eventThemePreview" class="event-theme-preview event-theme-generated"><div><strong>Your event's visual identity</strong><small>AI will design a theme based on the event name.</small></div></div><div id="eventThemeMotifs" class="event-theme-motifs"></div><div id="eventThemeReferences" class="event-theme-references"></div>
             </div>
-            <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn"><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
+            <div class="full event-mission-chooser"><div class="event-ai-planner-head"><div><strong>Choose your five event missions</strong><p>AI provides eight suggestions. Select five and edit their names, targets and verification.</p></div><span id="eventMissionCount" class="event-mission-count">0 / 5 selected</span></div><div id="eventObjectiveSuggestions" class="event-objective-suggestions"><div class="event-mission-empty">Your AI mission suggestions will appear here.</div></div></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn" disabled><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
           </form>
         </div>
         <div class="panel">
