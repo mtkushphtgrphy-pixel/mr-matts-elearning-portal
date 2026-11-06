@@ -835,6 +835,23 @@
     }
   
     /* LIMITED-TIME EVENTS */
+    .event-theme-preview{border-radius:16px;padding:17px 19px;color:#fff;min-height:116px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(120deg,#6578df,#9b9de8);margin:12px 0 16px}
+    .event-theme-preview:before{content:"✦";position:absolute;right:22px;top:8px;font-size:65px;opacity:.2}
+    .event-theme-preview strong{font:800 17px "Plus Jakarta Sans",sans-serif;position:relative}
+    .event-theme-preview small{display:block;font-size:10px;opacity:.82;margin-top:4px}
+    .event-theme-preview.water-festival,.limited-event-card.water-festival .event-admin-hero{background:linear-gradient(120deg,#075985,#0891b2 52%,#f59e0b)}
+    .event-theme-preview.khmer-new-year{background:linear-gradient(120deg,#9f1239,#e8793e,#fbbf24)}
+    .event-theme-preview.pchum-ben{background:linear-gradient(120deg,#312e81,#7c3aed,#d97706)}
+    .event-theme-preview.halloween{background:linear-gradient(120deg,#21132f,#6b21a8,#ea580c)}
+    .event-theme-preview.winter-festival{background:linear-gradient(120deg,#164e63,#38bdf8,#c4b5fd)}
+    .event-theme-preview.science-fair{background:linear-gradient(120deg,#064e3b,#0f766e,#6366f1)}
+    .event-upload-preview{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .event-upload-preview>div{min-height:90px;background:#f8f9fc;border:1px dashed var(--border);border-radius:12px;display:grid;place-items:center;padding:8px;color:var(--muted);font-size:10px}
+    .event-upload-preview img{max-height:125px;max-width:100%;object-fit:contain}
+    .event-admin-hero{padding:16px 18px;border-radius:15px;color:white;margin-bottom:13px;background:linear-gradient(120deg,#6578df,#a5a9ec)}
+    .event-admin-hero h3{font:800 15px "Plus Jakarta Sans",sans-serif;margin:0 0 4px}
+    .event-admin-hero p{font-size:10px;margin:0;opacity:.86}
+
     .event-admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:16px;margin-bottom:18px}
     .event-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
     .event-form-grid .full{grid-column:1/-1}
@@ -1355,6 +1372,7 @@
       <div class="event-admin-grid">
         <div class="panel">
           <div class="section-heading" style="margin-top:0"><div><h2>Create an event</h2><p>Set the event window, eligible grade and exclusive character reward.</p></div></div>
+          <div class="event-theme-preview" id="teacherEventThemePreview"><div><strong id="teacherEventThemeTitle">Your event theme preview</strong><small>Visual identity adapts to the event title</small></div></div>
           <form id="limitedEventForm">
             <div class="event-form-grid">
               <div class="full"><label for="eventTitle">Event title *</label><input id="eventTitle" required maxlength="120" placeholder="e.g. November Knowledge Trials"></div>
@@ -1366,13 +1384,14 @@
               <div class="full"><label for="eventRewardCharacter">Exclusive avatar reward *</label><select id="eventRewardCharacter"><option value="">Loading avatar collection…</option></select></div>
               <details class="full" style="border:1px solid var(--border);border-radius:12px;padding:11px 13px">
                 <summary style="cursor:pointer;font-size:12px;font-weight:800">Create a new event-exclusive avatar</summary>
-                <p class="event-meta" style="margin:8px 0">New event avatars are added to the collection outside the lootbox character range. Provide direct image URLs for both variants.</p>
+                <p class="event-meta" style="margin:8px 0">New event avatars stay outside the lootbox pool. Upload male and female PNG or WebP artwork directly here.</p>
                 <div class="event-form-grid">
                   <div><label for="eventAvatarName">Avatar name</label><input id="eventAvatarName" maxlength="100" placeholder="e.g. Stormkeeper"></div>
                   <div><label for="eventAvatarSlug">Avatar slug (optional)</label><input id="eventAvatarSlug" maxlength="70" placeholder="stormkeeper"></div>
                   <div class="full"><label for="eventAvatarDescription">Avatar description</label><input id="eventAvatarDescription" maxlength="1000" placeholder="A limited-edition character…"></div>
-                  <div><label for="eventAvatarMaleUrl">Male image URL *</label><input id="eventAvatarMaleUrl" type="url" placeholder="https://…" ></div>
-                  <div><label for="eventAvatarFemaleUrl">Female image URL *</label><input id="eventAvatarFemaleUrl" type="url" placeholder="https://…"></div>
+                  <div><label for="eventAvatarMaleFile">Male avatar artwork *</label><input id="eventAvatarMaleFile" type="file" accept=".png,.webp,image/png,image/webp"></div>
+                  <div><label for="eventAvatarFemaleFile">Female avatar artwork *</label><input id="eventAvatarFemaleFile" type="file" accept=".png,.webp,image/png,image/webp"></div>
+                  <div class="full"><div id="eventAvatarUploadPreview" class="event-upload-preview"><span>♂ Male and ♀ female artwork previews will appear here.</span></div><p class="hint">PNG or WebP · maximum 5 MB per image. Files are stored securely in the portal's event artwork bucket.</p></div>
                 </div>
               </details>
             </div>
@@ -3852,12 +3871,35 @@
     target.innerHTML=teacherEvents.map(event=>{
       const objectives=teacherEventObjectives.filter(x=>x.event_id===event.id);
       const rewards=teacherEventRewards.filter(x=>x.event_id===event.id);
-      return '<article class="event-admin-card"><div class="event-admin-card-head"><div><h3>'+escapeHTML(event.title)+'</h3><div class="event-meta">'+escapeHTML(event.description||"")+'<br>'+escapeHTML(gradeLabel(event.grade_scope==='shared'?'':event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div></div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
+      const theme=limitedEventTheme(event.title);
+      return '<article class="event-admin-card '+theme+'"><div class="event-admin-hero"><h3>'+escapeHTML(event.title)+'</h3><p>'+escapeHTML(event.description||"Limited-time student challenge")+'</p></div><div class="event-admin-card-head"><div class="event-meta">'+escapeHTML(gradeLabel(event.grade_scope==='shared'?'':event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
       objectives.map(o=>'<div class="event-objective-line"><strong>'+escapeHTML(o.title)+' · '+escapeHTML(eventObjectiveTypeLabel(o.objective_type))+'</strong><span class="event-meta">Target '+Number(o.target).toLocaleString()+' · '+escapeHTML(o.verification_mode)+' verification'+(o.description?' · '+escapeHTML(o.description):'')+'</span></div>').join("")+
       '<form class="event-objective-form event-add-objective" data-event-id="'+event.id+'"><div class="full"><strong style="font-size:11px">Add another objective</strong></div><div class="full"><label>Objective title</label><input name="title" required maxlength="120" placeholder="e.g. Master 2 topics"></div><div><label>Challenge type</label><select name="type"><option value="quiz_completion">Complete quizzes</option><option value="exam_completion">Exam simulations</option><option value="flashcard_reviews">Flashcard reviews</option><option value="topic_mastery">Topic mastery</option><option value="xp_earned">Earn XP</option><option value="daily_participation">Active days</option><option value="teacher_verified">Teacher-assigned task</option></select></div><div><label>Target</label><input name="target" type="number" min="1" value="1" required></div><div class="full"><label>Verification</label><select name="verification"><option value="automatic">Automatic tracking</option><option value="teacher">Teacher approval</option><option value="both">Automatic + teacher approval</option></select></div><div class="full"><button class="btn btn-light" type="submit">Add objective</button></div></form>'+
       '<div class="event-actions"><button class="btn '+(event.status==="published"?"btn-light":"btn-success")+'" data-event-action="toggle" data-event-id="'+event.id+'">'+(event.status==="published"?"Unpublish":"Publish")+'</button><button class="btn btn-danger" data-event-action="delete" data-event-id="'+event.id+'">Delete</button></div></article>';
     }).join("");
   }
+
+  function limitedEventTheme(title=""){
+    const value=String(title).toLowerCase();
+    if(/water festival|bon om touk|អុំទូក|boat racing/.test(value))return "water-festival";
+    if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(value))return "khmer-new-year";
+    if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(value))return "pchum-ben";
+    if(/halloween|spooky/.test(value))return "halloween";
+    if(/christmas|winter|snow/.test(value))return "winter-festival";
+    if(/science|stem|discovery|lab/.test(value))return "science-fair";
+    return "default";
+  }
+  $("eventTitle")?.addEventListener("input",()=>{
+    const title=$("eventTitle").value.trim()||"Your event theme preview";
+    const preview=$("teacherEventThemePreview");if(!preview)return;
+    preview.className="event-theme-preview "+limitedEventTheme(title);
+    $("teacherEventThemeTitle").textContent=title;
+  });
+  ["eventAvatarMaleFile","eventAvatarFemaleFile"].forEach(id=>$ (id)?.addEventListener("change",()=>{
+    const preview=$("eventAvatarUploadPreview");if(!preview)return;
+    const files=[["Male", $("eventAvatarMaleFile")?.files?.[0]],["Female",$("eventAvatarFemaleFile")?.files?.[0]]];
+    preview.innerHTML=files.map(([label,file])=>'<div>'+ (file?'<img src="'+URL.createObjectURL(file)+'" alt="'+label+' avatar preview"><strong>'+label+'</strong>':label+' artwork preview')+'</div>').join("");
+  }));
 
   $("limitedEventForm")?.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -3867,10 +3909,22 @@
       if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)throw new Error("Choose a valid event end time after its start time.");
       let rewardSlug=$("eventRewardCharacter").value;
       const avatarName=$("eventAvatarName")?.value.trim()||"";
-      const maleUrl=$("eventAvatarMaleUrl")?.value.trim()||"";
-      const femaleUrl=$("eventAvatarFemaleUrl")?.value.trim()||"";
-      if(avatarName||maleUrl||femaleUrl){
-        if(!avatarName||!maleUrl||!femaleUrl)throw new Error("To create a new exclusive avatar, provide its name and both male and female image URLs.");
+      const maleFile=$("eventAvatarMaleFile")?.files?.[0]||null;
+      const femaleFile=$("eventAvatarFemaleFile")?.files?.[0]||null;
+      if(avatarName||maleFile||femaleFile){
+        if(!avatarName||!maleFile||!femaleFile)throw new Error("To create a new exclusive avatar, provide its name and both male and female PNG/WebP artwork.");
+        const uploadEventAvatar=async(file,variant)=>{
+          const ext=file.type==="image/webp"?"webp":file.type==="image/png"?"png":"";
+          if(!ext)throw new Error("Avatar artwork must be PNG or WebP.");
+          if(file.size>5*1024*1024)throw new Error("Each avatar image must be 5 MB or smaller.");
+          const safeBase=(file.name.replace(/\\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"avatar");
+          const path="avatars/"+crypto.randomUUID()+"/"+variant+"-"+safeBase+"."+ext;
+          const {error:uploadError}=await supabase.storage.from("limited-event-art").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
+          if(uploadError)throw uploadError;
+          const {data}=supabase.storage.from("limited-event-art").getPublicUrl(path);
+          return data.publicUrl;
+        };
+        const [maleUrl,femaleUrl]=await Promise.all([uploadEventAvatar(maleFile,"male"),uploadEventAvatar(femaleFile,"female")]);
         const {data:newSlug,error:avatarError}=await supabase.rpc("create_limited_event_avatar",{
           p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",
           p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl
