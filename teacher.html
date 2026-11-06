@@ -1429,7 +1429,7 @@
             <div class="event-form-grid">
               <div class="full"><label for="eventTitle">Event title *</label><input id="eventTitle" required maxlength="120" placeholder="e.g. November Knowledge Trials"></div>
               <div class="full"><label for="eventDescription">Description</label><textarea id="eventDescription" placeholder="Explain the event and how students can participate."></textarea></div>
-              <div class="full"><label for="eventBannerFile">Event hero artwork (optional)</label><input id="eventBannerFile" type="file" accept=".webp,.png,image/webp,image/png"><div id="eventBannerPreview" class="event-banner-upload-preview"></div><p class="hint">Original student-facing event artwork · WEBP, PNG or JPG · maximum 5 MB.</p></div>
+              <div class="full"><label for="eventBannerFile">Event hero artwork (optional)</label><input id="eventBannerFile" type="file" accept=".webp,.png,image/webp,image/png"><div id="eventBannerPreview" class="event-banner-upload-preview"></div><p class="hint">Original student-facing event artwork · WEBP or PNG · maximum 5 MB.</p></div>
               <div><label for="eventGrade">Eligible students</label><select id="eventGrade"><option value="shared">Both grades</option><option value="9">Grade 9 only</option><option value="11">Grade 11 only</option></select></div>
               <div><label for="eventStatus">Publishing</label><select id="eventStatus"><option value="draft">Save as draft</option><option value="published">Publish immediately</option></select></div>
               <div><label for="eventStartsAt">Starts *</label><input id="eventStartsAt" type="datetime-local" required></div>
@@ -4002,7 +4002,7 @@
     const file=$("uiDesignInspiration").files?.[0],preview=$("uiDesignInspirationPreview");
     if(!preview)return;
     if(!file){preview.hidden=true;preview.innerHTML="";return;}
-    if(!["image/webp","image/png"].includes(file.type)||file.size>4*1024*1024){
+    if(!["image/webp","image/png","image/jpeg"].includes(file.type)||file.size>4*1024*1024){
       $("uiDesignInspiration").value="";preview.hidden=true;toast("Use a WEBP, PNG or JPG image no larger than 4 MB.","error");return;
     }
     const url=URL.createObjectURL(file);preview.hidden=false;
