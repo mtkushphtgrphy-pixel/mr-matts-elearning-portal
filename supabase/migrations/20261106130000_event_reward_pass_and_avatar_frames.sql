@@ -87,6 +87,10 @@ for select to authenticated using (student_id=(select auth.uid()));
 
 drop policy if exists "Students read applicable event pass rewards" on public.limited_time_event_pass_rewards;
 drop policy if exists "Teachers manage event pass rewards" on public.limited_time_event_pass_rewards;
+drop policy if exists "Students and teachers read event pass rewards" on public.limited_time_event_pass_rewards;
+drop policy if exists "Teachers insert event pass rewards" on public.limited_time_event_pass_rewards;
+drop policy if exists "Teachers update event pass rewards" on public.limited_time_event_pass_rewards;
+drop policy if exists "Teachers delete event pass rewards" on public.limited_time_event_pass_rewards;
 create policy "Students and teachers read event pass rewards" on public.limited_time_event_pass_rewards
 for select to authenticated using (
  public.is_portal_teacher() or exists(
@@ -104,6 +108,7 @@ for delete to authenticated using (public.is_portal_teacher());
 
 drop policy if exists "Students read own event pass claims" on public.student_event_pass_reward_claims;
 drop policy if exists "Teachers read event pass claims" on public.student_event_pass_reward_claims;
+drop policy if exists "Students and teachers read event pass claims" on public.student_event_pass_reward_claims;
 create policy "Students and teachers read event pass claims" on public.student_event_pass_reward_claims
 for select to authenticated using (student_id=(select auth.uid()) or public.is_portal_teacher());
 
