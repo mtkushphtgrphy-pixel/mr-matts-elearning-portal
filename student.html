@@ -6084,7 +6084,7 @@
     }
 
     function notificationIcon(kind) {
-      return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':'📘';
+      return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':kind==='video'?'🎬':kind==='resource'?'📎':'📘';
     }
 
     function buildNotificationItems() {
@@ -6096,7 +6096,9 @@
       (resources||[]).forEach(item=>{
         const title=item.title||'New learning material';
         const category=getResourceCategory(item);
-        items.push({key:'resource:'+item.id,type:category==='quiz'?'quiz':'lesson',title:category==='quiz'?'New quiz: '+title:'New lesson: '+title,body:item.description||'Your teacher has added a new learning resource.',created_at:item.created_at,action:'resource',actionId:item.id});
+        const notificationType=category==='quiz'?'quiz':category==='pptx'?'lesson':category==='video'?'video':'resource';
+        const notificationTitle=category==='quiz'?'New quiz: ':category==='pptx'?'New lesson: ':category==='video'?'New video: ':'New resource: ';
+        items.push({key:'resource:'+item.id,type:notificationType,title:notificationTitle+title,body:item.description||'Your teacher has added a new learning resource.',created_at:item.created_at,action:'resource',actionId:item.id});
       });
       (publishedQuizzes||[]).forEach(item=>{
         items.push({key:'quiz:'+item.id,type:'quiz',title:'New quiz: '+(item.title||'Practice quiz'),body:item.description||[item.subject,item.topic].filter(Boolean).join(' · ')||'A new quiz is ready for you.',created_at:item.published_at||item.created_at,action:'quiz',actionId:item.id});
