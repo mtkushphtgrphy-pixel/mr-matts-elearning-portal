@@ -4941,7 +4941,8 @@
       const streak = Number(dailyStreakState.current_streak || 0);
 
       $("#top-streak").textContent = streak;
-      $("#tile-streak").textContent = `${streak} 🔥`;
+      const tileStreak = $("#tile-streak");
+      if (tileStreak) tileStreak.textContent = `${streak} 🔥`;
       $("#streak-large").textContent = streak;
       $("#progress-streak").textContent = `${streak} 🔥`;
 
@@ -5293,7 +5294,8 @@
       $("#scripture-reference").textContent = scripture.reference;
       $("#study-reminder").textContent = reminder;
 
-      $("#date-chip").textContent = new Intl.DateTimeFormat("en", {
+      const dateChip = $("#date-chip");
+      if (dateChip) dateChip.textContent = new Intl.DateTimeFormat("en", {
         weekday: "long",
         month: "short",
         day: "numeric",
