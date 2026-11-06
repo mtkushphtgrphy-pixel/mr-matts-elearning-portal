@@ -926,7 +926,7 @@
   @media(max-width:1050px){.ui-designer-layout{grid-template-columns:1fr}.ui-preview-frame-wrap{min-height:560px}.ui-preview-frame-wrap iframe{height:700px}}
   @media(max-width:600px){.ui-designer-safe-badge{margin-top:10px}.ui-preview-frame-wrap iframe{height:650px}.ui-preview-frame-wrap{min-height:500px}}
 
-</style>
+ .event-frame-upload img{width:130px;height:76px;object-fit:contain;background:repeating-conic-gradient(#d9dee5 0% 25%,#f8fafc 0% 50%) 50%/12px 12px;border-radius:8px} .event-frame-upload img[hidden]{display:none}</style>
 </head>
 
 <body>
@@ -1456,11 +1456,11 @@
             <div class="full event-mission-chooser"><div class="event-ai-planner-head"><div><strong>Choose your five event missions</strong><p>AI provides eight suggestions. Select five and edit their names, targets and verification.</p></div><span id="eventMissionCount" class="event-mission-count">0 / 5 selected</span></div><div id="eventObjectiveSuggestions" class="event-objective-suggestions"><div class="event-mission-empty">Your AI mission suggestions will appear here.</div></div></div>
             <div class="full event-pass-reward-editor" id="eventPassRewardEditor">
               <div class="event-ai-planner-head"><div><strong>Free Event Reward Pass · LVL 1–5</strong><p>Each completed mission unlocks one reward. LVL 6 is the final event avatar; students choose male or female, never both.</p></div></div>
-              <div class="event-pass-reward-row"><strong>LVL 1</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="50" aria-label="Level 1 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
-              <div class="event-pass-reward-row"><strong>LVL 2</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="event_ember" aria-label="Level 2 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
+              <div class="event-pass-reward-row"><strong>LVL 1</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="50" aria-label="Level 1 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small><img data-frame-preview alt="Avatar frame preview" hidden></label></div>
+              <div class="event-pass-reward-row"><strong>LVL 2</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="" aria-label="Level 2 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
               <div class="event-pass-reward-row"><strong>LVL 3</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox" selected>Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="basic" aria-label="Level 3 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
               <div class="event-pass-reward-row"><strong>LVL 4</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp" selected>Double XP</option></select><input data-pass-reward-value value="180" aria-label="Level 4 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
-              <div class="event-pass-reward-row"><strong>LVL 5</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="event_celestial" aria-label="Level 5 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
+              <div class="event-pass-reward-row"><strong>LVL 5</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="" aria-label="Level 5 reward value"><label class="event-frame-upload" data-frame-upload hidden>Frame artwork (.webp)<input data-pass-frame-file type="file" accept=".webp,image/webp"><small>Transparent WEBP recommended · max 5 MB</small></label></div>
               <p class="hint">For each Avatar frame reward, upload a transparent WEBP image. It will fit around the student avatar. Maximum 5 MB. XP uses a number; lootboxes use basic, gold, royal, legendary or prestige; double XP uses minutes (180 = 3 hours).</p>
             </div>
             <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn" disabled><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
@@ -3997,7 +3997,16 @@
       const file=row.querySelector("[data-pass-frame-file]");if(file&&select.value!=="avatar_frame")file.value="";
       return;
     }
-    const file=event.target.closest("[data-pass-frame-file]");if(file&&file.files?.[0]&&(file.files[0].type!=="image/webp"||file.files[0].size>5*1024*1024)){file.value="";toast("Avatar frame must be a WEBP image no larger than 5 MB.","error");}
+    const file=event.target.closest("[data-pass-frame-file]");
+    if(file&&file.files?.[0]){
+      const image=file.files[0],preview=row.querySelector("[data-frame-preview]");
+      if(image.type!=="image/webp"||image.size>5*1024*1024){file.value="";if(preview){preview.hidden=true;preview.removeAttribute("src");}toast("Avatar frame must be a WEBP image no larger than 5 MB.","error");return;}
+      if(preview){preview.src=URL.createObjectURL(image);preview.hidden=false;}
+    }
+  });
+  $("eventPassRewardEditor")?.querySelectorAll("[data-pass-reward-type]").forEach(select=>{
+    const row=select.closest(".event-pass-reward-row"),upload=row?.querySelector("[data-frame-upload]");
+    if(upload)upload.hidden=select.value!=="avatar_frame";
   });
   $("eventBannerFile")?.addEventListener("change",()=>{
     const file=$("eventBannerFile").files?.[0],target=$("eventBannerPreview");if(!target)return;
