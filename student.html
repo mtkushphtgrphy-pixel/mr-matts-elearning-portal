@@ -3601,6 +3601,39 @@
     .limited-event-submit textarea{min-height:64px;resize:vertical}
     .limited-event-badge{font-size:9px;font-weight:800;padding:5px 8px;border-radius:99px;background:var(--success-light);color:#2f8061}
     @media(max-width:600px){.limited-event-card-head{flex-direction:column}.limited-event-countdown{white-space:normal}}
+    .avatar-frame-collection{display:grid;gap:12px;margin:0 0 22px;padding:16px;border:1px solid rgba(215,183,119,.25);background:rgba(12,20,35,.72)}
+    .avatar-frame-collection h3{margin:0;color:#f3e6c8;font-size:17px;text-transform:uppercase;letter-spacing:.08em}
+    .avatar-frame-collection p:not(.eyebrow){margin:5px 0 0;color:#9caec4;font-size:11px}
+    .avatar-frame-selector{display:flex;gap:10px;flex-wrap:wrap}
+    .avatar-frame-choice{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:3px 9px;min-width:170px;padding:10px;border:1px solid #35445c;background:#101b2d;color:#e7edf7;text-align:left;cursor:pointer}
+    .avatar-frame-choice.active{border-color:#d6b777;box-shadow:0 0 0 1px #d6b77755}
+    .avatar-frame-choice strong,.avatar-frame-choice small{grid-column:2;font-size:10px}
+    .avatar-frame-choice small{color:#9caec4;font-size:9px}
+    .avatar-frame-preview{grid-row:1/3;width:36px;height:36px;border:3px solid var(--frame-color);border-radius:50%;box-shadow:0 0 10px var(--frame-glow)}
+    .avatar-frame-empty{color:#aab7ca;font-size:11px}
+    .event-pass-levels{display:grid;gap:8px;margin-top:12px}
+    .event-pass-level{display:grid;grid-template-columns:58px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--event-accent,#b58b49)55;border-radius:12px;background:linear-gradient(100deg,var(--event-surface,#102b3c),var(--event-background,#071a2b))}
+    .event-pass-level.ready{border-color:var(--event-accent,#f59e0b);box-shadow:0 0 14px color-mix(in srgb,var(--event-accent,#f59e0b) 18%,transparent)}
+    .event-pass-level.claimed{opacity:.8}
+    .event-pass-level-number{font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--event-accent,#f59e0b)}
+    .event-pass-level-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--event-primary,#155e75);color:white;font-size:17px}
+    .event-pass-level-copy strong,.event-pass-level-copy small{display:block}
+    .event-pass-level-copy strong{font-size:11px;color:var(--event-text,#fff)}
+    .event-pass-level-copy small{margin-top:3px;font-size:9px;color:var(--event-text,#fff);opacity:.66}
+    .event-pass-claim{padding:8px 12px;border:0;border-radius:8px;background:var(--event-accent,#f59e0b);color:#151515;font-size:9px;font-weight:900;cursor:pointer}
+    .event-pass-claim:disabled{opacity:.5;cursor:wait}
+    .event-pass-claimed,.event-pass-locked{font-size:9px;font-weight:900;color:var(--event-accent,#f59e0b)}
+    .event-pass-final{display:grid;grid-template-columns:110px 100px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:14px;border:1px solid var(--event-accent,#f59e0b);border-radius:14px;background:linear-gradient(110deg,var(--event-background,#071a2b),var(--event-primary,#155e75))}
+    .event-pass-final-art{display:grid;place-items:center;width:92px;height:100px;overflow:hidden;border:1px solid var(--event-accent,#f59e0b);border-radius:12px;background:#0004;font-size:35px;filter:grayscale(1);opacity:.7}
+    .event-pass-final.ready .event-pass-final-art{filter:none;opacity:1}
+    .event-pass-final-art img{width:100%;height:100%;object-fit:contain}
+    .event-pass-final-copy strong,.event-pass-final-copy small{display:block;color:var(--event-text,#fff)}
+    .event-pass-final-copy strong{font-size:15px}
+    .event-pass-final-copy small{margin:5px 0 9px;font-size:10px;opacity:.7}
+    .event-final-choice{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .event-final-choice label{font-size:10px;color:var(--event-text,#fff)}
+    .event-pass-track-header{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:9px;color:var(--event-accent,#f59e0b);font-weight:900}
+    @media(max-width:560px){.event-pass-level{grid-template-columns:48px 34px minmax(0,1fr)}.event-pass-level .event-pass-claim,.event-pass-level .event-pass-claimed,.event-pass-level .event-pass-locked{grid-column:3}.event-pass-final{grid-template-columns:1fr 82px}.event-pass-final-copy{grid-column:1/-1}.event-pass-final-art{grid-column:2;grid-row:1;width:78px;height:84px}}
 
 
 /* HOME DASHBOARD — dark, cyan-accented learning command centre */
@@ -4595,6 +4628,10 @@
             <button type="button" class="avatar-gender-button active" data-avatar-gender="male" aria-pressed="true">Male</button>
             <button type="button" class="avatar-gender-button" data-avatar-gender="female" aria-pressed="false">Female</button>
           </div>
+          <section class="avatar-frame-collection" aria-labelledby="avatar-frame-heading">
+            <div><p class="eyebrow">COLLECTIBLE COSMETICS</p><h3 id="avatar-frame-heading">Avatar frames</h3><p>Equip an unlocked frame around your avatar in the top-right corner.</p></div>
+            <div id="avatar-frame-selector" class="avatar-frame-selector"><span class="empty-state">Loading your frames…</span></div>
+          </section>
           <div class="character-select-layout">
             <aside class="character-roster-panel"><div class="character-roster-heading"><strong>THE ROSTER</strong><span>19 collectible heroes + RkBot</span></div><div id="avatar-collection" class="character-roster" aria-label="Available and locked characters"><div class="empty-state">Loading characters…</div></div></aside>
             <section class="character-preview-panel" id="avatar-3d-showcase" aria-live="polite">
@@ -5572,7 +5609,7 @@
 
     // -------------------------------------------------------
     // LIMITED-TIME EVENTS
-    let studentLimitedEvents=[],studentEventObjectives=[],studentEventRewards=[],studentEventProgress=[],studentEventSubmissions=[],studentEventCharacters=[],studentEventVariants=[];
+    let studentLimitedEvents=[],studentEventObjectives=[],studentEventRewards=[],studentEventProgress=[],studentEventSubmissions=[],studentEventCharacters=[],studentEventVariants=[],studentEventPassRewards=[],studentEventPassClaims=[];
     function limitedEventTheme(title=""){const v=String(title).toLowerCase();if(/water festival|bon om touk|អុំទូក|boat racing/.test(v))return "water-festival";if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(v))return "khmer-new-year";if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(v))return "pchum-ben";if(/halloween|spooky/.test(v))return "halloween";if(/christmas|winter|snow/.test(v))return "winter-festival";if(/science|stem|discovery|lab/.test(v))return "science-fair";return "default";}
     function eventObjectiveLabel(type){return ({quiz_completion:"Quiz completions",exam_completion:"Exam simulations",flashcard_reviews:"Flashcard reviews",topic_mastery:"Topics mastered",xp_earned:"XP earned",daily_participation:"Active days",teacher_verified:"Teacher-assigned task"})[type]||type;}
     function limitedEventTimeRemaining(value){const ms=new Date(value).getTime()-Date.now();if(ms<=0)return "Event ended";const days=Math.floor(ms/86400000),hours=Math.floor((ms%86400000)/3600000);return days>0?days+"d "+hours+"h remaining":hours+"h "+Math.floor((ms%3600000)/60000)+"m remaining";}
@@ -5583,8 +5620,8 @@
       try{
         const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").lte("starts_at",new Date().toISOString()).gte("ends_at",new Date().toISOString()).order("ends_at");if(error)throw error;studentLimitedEvents=events||[];
         const ids=studentLimitedEvents.map(e=>e.id);if(!ids.length){studentEventObjectives=[];studentEventRewards=[];studentEventProgress=[];studentEventSubmissions=[];studentEventCharacters=[];studentEventVariants=[];renderLimitedEvents();return;}
-        const [o,r,p,sb]=await Promise.all([supabase.from("limited_time_event_objectives").select("*").in("event_id",ids).order("display_order"),supabase.from("limited_time_event_rewards").select("*").in("event_id",ids),supabase.from("student_event_progress").select("*").eq("student_id",currentUser.id).in("event_id",ids),supabase.from("student_event_submissions").select("*").eq("student_id",currentUser.id).in("event_id",ids)]);
-        if(o.error)throw o.error;if(r.error)throw r.error;if(p.error)throw p.error;if(sb.error)throw sb.error;studentEventObjectives=o.data||[];studentEventRewards=r.data||[];studentEventProgress=p.data||[];studentEventSubmissions=sb.data||[];
+        const [o,r,p,sb,pr,pc]=await Promise.all([supabase.from("limited_time_event_objectives").select("*").in("event_id",ids).order("display_order"),supabase.from("limited_time_event_rewards").select("*").in("event_id",ids),supabase.from("student_event_progress").select("*").eq("student_id",currentUser.id).in("event_id",ids),supabase.from("student_event_submissions").select("*").eq("student_id",currentUser.id).in("event_id",ids),supabase.from("limited_time_event_pass_rewards").select("*").in("event_id",ids).order("level"),supabase.from("student_event_pass_reward_claims").select("*").eq("student_id",currentUser.id).in("event_id",ids)]);
+        if(o.error)throw o.error;if(r.error)throw r.error;if(p.error)throw p.error;if(sb.error)throw sb.error;if(pr.error)throw pr.error;if(pc.error)throw pc.error;studentEventObjectives=o.data||[];studentEventRewards=r.data||[];studentEventProgress=p.data||[];studentEventSubmissions=sb.data||[];studentEventPassRewards=pr.data||[];studentEventPassClaims=pc.data||[];
         const slugs=[...new Set(studentEventRewards.map(x=>x.character_slug))];if(slugs.length){const [chars,variants]=await Promise.all([supabase.from("avatar_characters").select("slug,name,asset_path").in("slug",slugs),supabase.from("avatar_character_variants").select("slug,character_slug,variant_code,asset_path").in("character_slug",slugs).eq("is_active",true)]);if(chars.error)throw chars.error;if(variants.error)throw variants.error;studentEventCharacters=chars.data||[];studentEventVariants=variants.data||[];}else{studentEventCharacters=[];studentEventVariants=[];}
         renderLimitedEvents();
       }catch(error){console.error("Student event load failed:",error);target.innerHTML='<div class="panel announcement-empty"><strong>Events could not be loaded</strong><p>'+escapeHTML(error.message||"Please try again later.")+'</p></div>';}
@@ -5601,12 +5638,33 @@
         const reward=r=>{const ch=studentEventCharacters.find(x=>x.slug===r.character_slug)||{},variant=studentEventVariants.find(x=>x.character_slug===r.character_slug&&x.variant_code===(typeof selectedAvatarGender!=="undefined"?selectedAvatarGender:"male"))||studentEventVariants.find(x=>x.character_slug===r.character_slug),art=variant?.asset_path||ch.asset_path||"";return {name:ch.name||"Event-exclusive avatar",art};};
         const rewardCards=rewards.map(r=>{const rw=reward(r);return '<div class="limited-event-reward '+(allComplete?"is-unlocked":"is-locked")+'">'+(rw.art?'<img src="'+escapeHTML(rw.art)+'" alt="'+escapeHTML(rw.name)+'">':'<div style="width:62px;height:76px;display:grid;place-items:center;font-size:28px">✦</div>')+'<div><strong>'+escapeHTML(rw.name)+'</strong><small>Event-exclusive character · '+(allComplete?"Unlocked in your avatar collection":"Complete all five missions to unlock")+'</small></div></div>';}).join("");
         const mainReward=rewards[0]?reward(rewards[0]):{name:"Exclusive avatar",art:""};
-        const passNodes=progress.map((x,i)=>'<div class="event-pass-node '+(x.done?"done":"")+'"><i>'+(x.done?"✓":i+1)+'</i>MISSION '+(i+1)+'</div>').join("");
         const passPercent=progress.length?Math.round(completed/5*100):0;
-        const pass= '<section class="event-battle-pass"><div class="event-pass-top"><span class="event-pass-kicker">EVENT REWARD PASS · LIMITED EDITION</span><span class="event-pass-time">'+limitedEventTimeRemaining(event.ends_at)+'</span></div><div class="event-pass-showcase"><div class="event-pass-copy"><div class="event-pass-kicker">FINAL REWARD</div><h4>'+escapeHTML(mainReward.name)+'</h4><p>'+(allComplete?"All five missions cleared. Your exclusive avatar is yours!":"Complete all five missions to reveal and unlock this event-exclusive avatar.")+'</p><div class="event-pass-count">'+completed+' / 5 MISSIONS COMPLETE</div></div><div class="event-pass-avatar '+(allComplete?"unlocked":"")+'">'+(mainReward.art?'<img src="'+escapeHTML(mainReward.art)+'" alt="'+escapeHTML(mainReward.name)+(allComplete?" unlocked avatar":" locked avatar silhouette")+'">':'<div style="font-size:70px;opacity:.6">✦</div>')+(allComplete?'<span class="event-pass-lock">REWARD UNLOCKED</span>':'<span class="event-pass-lock">🔒 LOCKED</span>')+'</div></div><div class="event-pass-track"><div class="event-pass-track-line"><div class="event-pass-track-fill" style="width:'+passPercent+'%"></div></div><div class="event-pass-nodes">'+passNodes+'</div></div><div class="event-pass-footer"><span>MISSION PROGRESS</span><span>'+passPercent+'% COMPLETE</span></div></section>';
+        const rewardLabels={xp:v=>'+'+v+' XP',lootbox:v=>String(v).toUpperCase()+' LOOTBOX',avatar_frame:v=>(avatarFrameCatalog.find(f=>f.slug===v)?.name||'AVATAR FRAME'),double_xp:v=>'2× XP · '+Math.round(Number(v)/60*10)/10+' H'};
+        const passLevels=progress.map((x,i)=>{
+          const level=i+1,reward=studentEventPassRewards.find(r=>Number(r.level)===level),claimed=studentEventPassClaims.some(c=>Number(c.level)===level&&c.event_id===event.id),label=reward?rewardLabels[reward.reward_type]?.(reward.reward_value)||reward.reward_value:'Reward pending';
+          const action=x.done&&!claimed?'<button type="button" class="event-pass-claim" data-event-pass-claim data-event-id="'+event.id+'" data-level="'+level+'">CLAIM</button>':claimed?'<span class="event-pass-claimed">✓ CLAIMED</span>':'<span class="event-pass-locked">🔒 LOCKED</span>';
+          return '<article class="event-pass-level '+(claimed?'claimed':x.done?'ready':'locked')+'"><div class="event-pass-level-number">LVL '+level+'</div><div class="event-pass-level-icon">'+(reward?.reward_type==='xp'?'✦':reward?.reward_type==='lootbox'?'▣':reward?.reward_type==='double_xp'?'⚡':'◇')+'</div><div class="event-pass-level-copy"><strong>'+escapeHTML(label)+'</strong><small>Mission '+level+' · '+(x.done?'Completed':x.pending?'Awaiting review':'Complete the mission to unlock')+'</small></div>'+action+'</article>';
+        }).join("");
+        const finalClaim=studentEventPassClaims.find(c=>Number(c.level)===6&&c.event_id===event.id);
+        const finalGender=finalClaim?.reward_payload?.gender||null;
+        const finalLevel=finalClaim?'<span class="event-pass-claimed">✓ CLAIMED · '+escapeHTML(finalGender||'ONE VERSION')+'</span>':allComplete?'<div class="event-final-choice"><label><input type="radio" name="event-avatar-gender-'+event.id+'" value="male" checked> Male</label><label><input type="radio" name="event-avatar-gender-'+event.id+'" value="female"> Female</label><button type="button" class="event-pass-claim final" data-event-pass-claim data-event-id="'+event.id+'" data-level="6">REVEAL FINAL AVATAR</button></div>':'<span class="event-pass-locked">🔒 COMPLETE ALL FIVE MISSIONS</span>';
+        const pass= '<section class="event-battle-pass"><div class="event-pass-top"><span class="event-pass-kicker">FREE EVENT REWARD PASS</span><span class="event-pass-time">'+limitedEventTimeRemaining(event.ends_at)+'</span></div><div class="event-pass-track-header"><strong>REWARD PROGRESSION</strong><span>'+completed+' / 5 MISSIONS COMPLETE</span></div><div class="event-pass-levels">'+passLevels+'</div><article class="event-pass-final '+(allComplete?'ready':'locked')+'"><div class="event-pass-level-number">LVL 6 · FINAL REWARD</div><div class="event-pass-final-art">'+(mainReward.art?'<img src="'+escapeHTML(mainReward.art)+'" alt="Exclusive event avatar reward">':'✦')+'</div><div class="event-pass-final-copy"><strong>'+escapeHTML(mainReward.name)+'</strong><small>Choose one version only. The other version will remain unavailable.</small>'+finalLevel+'</div></article><div class="event-pass-footer"><span>EVENT PROGRESS</span><span>'+passPercent+'% COMPLETE</span></div></section>';
         return '<article class="limited-event-card '+limitedEventTheme(event.title)+' event-layout-'+layout+'" style="'+style+'"><div class="limited-event-banner" data-motif="'+escapeHTML(motif)+'" style="background:linear-gradient(125deg,var(--event-primary),var(--event-secondary),var(--event-accent))"><span class="limited-event-countdown">'+limitedEventTimeRemaining(event.ends_at)+'</span><h3>'+escapeHTML(theme.theme_name||event.title)+'</h3><p>'+escapeHTML(event.description||theme.art_direction||"Complete the event missions to earn an exclusive avatar.")+'</p></div><div class="limited-event-card-content"><div class="event-missions-heading"><strong>MISSIONS</strong><small>'+completed+' / 5 completed</small></div>'+missionCards+pass+'<div class="limited-event-objective"><strong>Reward collection</strong>'+rewardCards+'</div></div></article>';
       }).join("");
     }
+    $("#limited-event-list")?.addEventListener("click",async event=>{
+      const button=event.target.closest("[data-event-pass-claim]");if(!button)return;
+      const eventId=button.dataset.eventId,level=Number(button.dataset.level);button.disabled=true;
+      try{
+        let gender=null;
+        if(level===6){const chosen=document.querySelector('input[name="event-avatar-gender-'+eventId+'"]:checked');gender=chosen?.value||null;if(!gender)throw new Error("Choose either the male or female avatar version.");}
+        const {data,error}=await supabase.rpc("claim_limited_event_pass_reward",{p_event_id:eventId,p_level:level,p_avatar_gender:gender});if(error)throw error;
+        showToast(level===6?"Your exclusive avatar has been revealed and added to your collection.":"LVL "+level+" reward claimed!");
+        await loadLimitedEvents();
+        if(level===6||data?.reward_type==="avatar_frame")await loadAchievements();
+        const {data:xpData}=await supabase.rpc("get_my_xp_summary");if(xpData){const summary=Array.isArray(xpData)?xpData[0]:xpData;const top=$("#top-xp");if(top)top.textContent=Number(summary?.total_xp||0).toLocaleString();}
+      }catch(error){showToast(error.message||"Could not claim this event reward.");button.disabled=false;}
+    });
     $("#limited-event-list")?.addEventListener("submit",async event=>{
       const form=event.target.closest("[data-event-submit]");if(!form)return;
       event.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;
@@ -6754,6 +6812,9 @@
     let unlockedCharacterSlugs = new Set();
     let selectedAvatar = null;
     let selectedAvatarGender = "male";
+    let avatarFrameCatalog=[];
+    let unlockedAvatarFrameSlugs=new Set();
+    let selectedAvatarFrameSlug=null;
     let currentStudentXp = 0;
     let unlockedVariantSlugs = new Set();
     let lootboxStatus = {xp_balance:0,xp_total:0,owned_variants:[]};
@@ -6971,7 +7032,7 @@
           .select('slug,character_slug,variant_code,display_name,description,asset_path,display_order')
           .eq('is_active',true).order('display_order'),
         supabase.from('student_avatar_profiles')
-          .select('selected_character_slug,selected_variant_slug')
+          .select('selected_character_slug,selected_variant_slug,selected_frame_slug')
           .eq('student_id',uid).maybeSingle(),
         supabase.from('student_unlocked_character_variants')
           .select('variant_slug').eq('student_id',uid),
@@ -6988,6 +7049,14 @@
       avatarVariants=optionalResults[2]?.error?[]:(optionalResults[2]?.data||[]);
       selectedAvatar=optionalResults[3]?.error?null:(optionalResults[3]?.data||null);
       unlockedVariantSlugs=new Set(optionalResults[4]?.error?[]:(optionalResults[4]?.data||[]).map(x=>x.variant_slug));
+      selectedAvatarFrameSlug=selectedAvatar?.selected_frame_slug||null;
+      const frameResults=await Promise.all([
+        supabase.from('avatar_frames').select('slug,name,description,border_color,glow_color,border_width_px,display_order').eq('is_active',true).order('display_order'),
+        supabase.from('student_unlocked_avatar_frames').select('frame_slug').eq('student_id',uid)
+      ]);
+      avatarFrameCatalog=frameResults[0]?.error?[]:(frameResults[0]?.data||[]);
+      unlockedAvatarFrameSlugs=new Set(frameResults[1]?.error?[]:(frameResults[1]?.data||[]).map(x=>x.frame_slug));
+      if(frameResults.some(x=>x.error))console.warn('Avatar frame collection could not be fully loaded.',frameResults.map(x=>x.error).filter(Boolean));
 
       if(!optionalResults[5]?.error&&optionalResults[5]?.data){
         const summary=Array.isArray(optionalResults[5].data)?optionalResults[5].data[0]:optionalResults[5].data;
@@ -7004,7 +7073,7 @@
       selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
       previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
       updateAvatarGenderButtons();
-
+      renderAvatarFrames();
       renderAchievements();
 
       const progressIssueFinal=personalProgressError
@@ -7032,6 +7101,31 @@
       }
     }
 
+    function applyAvatarFrame(){
+      const avatar=$('#avatar');if(!avatar)return;
+      const frame=avatarFrameCatalog.find(x=>x.slug===selectedAvatarFrameSlug&&unlockedAvatarFrameSlugs.has(x.slug));
+      if(!frame){avatar.style.border='';avatar.style.boxShadow='';avatar.style.outline='';return;}
+      avatar.style.border=Math.max(1,Number(frame.border_width_px)||3)+'px solid '+frame.border_color;
+      avatar.style.boxShadow='0 0 0 2px rgba(5,9,20,.8),0 0 13px '+frame.glow_color+', inset 0 0 8px '+frame.glow_color+'55';
+      avatar.style.outline='1px solid '+frame.glow_color;
+    }
+    function renderAvatarFrames(){
+      const target=$('#avatar-frame-selector');if(!target)return;
+      const owned=avatarFrameCatalog.filter(frame=>unlockedAvatarFrameSlugs.has(frame.slug));
+      if(!owned.length){target.innerHTML='<span class="avatar-frame-empty">No event frames unlocked yet. Complete event missions to collect your first frame.</span>';return;}
+      target.innerHTML='<button type="button" class="avatar-frame-choice '+(!selectedAvatarFrameSlug?'active':'')+'" data-equip-frame=""><span class="avatar-frame-preview" style="--frame-color:#64748b;--frame-glow:#64748b"></span><strong>No frame</strong><small>Remove equipped frame</small></button>'+owned.map(frame=>'<button type="button" class="avatar-frame-choice '+(selectedAvatarFrameSlug===frame.slug?'active':'')+'" data-equip-frame="'+escapeHTML(frame.slug)+'"><span class="avatar-frame-preview" style="--frame-color:'+escapeHTML(frame.border_color)+';--frame-glow:'+escapeHTML(frame.glow_color)+'"></span><strong>'+escapeHTML(frame.name)+'</strong><small>'+escapeHTML(frame.description||'Event collectible')+'</small></button>').join('');
+      applyAvatarFrame();
+    }
+    $('#avatar-frame-selector')?.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-equip-frame]');if(!button)return;
+      button.disabled=true;
+      try{
+        const slug=button.dataset.equipFrame||null;
+        const {error}=await supabase.rpc('set_my_avatar_frame',{p_frame_slug:slug});if(error)throw error;
+        selectedAvatarFrameSlug=slug;if(selectedAvatar)selectedAvatar.selected_frame_slug=slug;
+        renderAvatarFrames();showToast(slug?'Avatar frame equipped.':'Avatar frame removed.');
+      }catch(error){showToast(error.message||'Could not equip that frame.');button.disabled=false;}
+    });
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
@@ -7041,6 +7135,7 @@
         attachAvatarSpriteFallbacks($('#avatar'));
         $('#avatar').className='avatar avatar-base';
         $('#avatar').setAttribute('aria-label','Equipped avatar: '+(avatarCharacters.find(x=>x.slug===headerCharacterSlug)?.name||'Student avatar'));
+        applyAvatarFrame();
       }
       const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
       const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
