@@ -8,3 +8,5 @@ drop policy if exists "Teachers delete avatar frames" on public.avatar_frames;
 create policy "Teachers insert avatar frames" on public.avatar_frames for insert to authenticated with check (public.is_portal_teacher());
 create policy "Teachers update avatar frames" on public.avatar_frames for update to authenticated using (public.is_portal_teacher()) with check (public.is_portal_teacher());
 create policy "Teachers delete avatar frames" on public.avatar_frames for delete to authenticated using (public.is_portal_teacher());
+
+grant insert,update,delete on public.avatar_frames to authenticated;
