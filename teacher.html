@@ -1516,7 +1516,7 @@
             <button type="button" data-ui-prompt="Create an ancient fantasy festival event with ornate borders, rich jewel colours, glowing relic motifs, quest cards and an exclusive character reward showcase.">Fantasy quest festival</button>
           </div>
           <button class="btn btn-primary" id="generateStudentUIDesignBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate design</button>
-          <p class="ui-design-status" id="uiDesignStatus" aria-live="polite">Choose a grade and describe the design you want.</p>
+          <p class="ui-design-status" id="uiDesignStatus" aria-live="polite">Choose an event audience and describe the Events tab experience you want.</p>
           <div id="uiDesignSummary" class="ui-design-summary" hidden></div>
           <div id="uiDesignNotes" class="ui-design-notes"></div>
           <div class="ui-design-actions">
@@ -4059,8 +4059,8 @@
     currentStudentUIDesign = null;
     uiDesignApproval.disabled = true;
     uiDesignApproval.innerHTML = "<i class='fa-solid fa-check'></i> Approve concept";
-    $("uiDesignApprovalStatus").textContent = "The brief changed. Generate a fresh concept before approving.";
-    uiDesignStatus.textContent = "Your prompt or grade changed. Generate a new design to preview the updated brief.";
+    $("uiDesignApprovalStatus").textContent = "The event design brief changed. Generate a fresh Events tab concept before approving.";
+    uiDesignStatus.textContent = "Your prompt or event audience changed. Generate a new event design to preview the updated brief.";
   }
   uiDesignPrompt?.addEventListener("input", invalidateStudentUIDesignApproval);
   uiDesignGrade?.addEventListener("change", invalidateStudentUIDesignApproval);
