@@ -7064,7 +7064,7 @@
       unlockedVariantSlugs=new Set(optionalResults[4]?.error?[]:(optionalResults[4]?.data||[]).map(x=>x.variant_slug));
       selectedAvatarFrameSlug=selectedAvatar?.selected_frame_slug||null;
       const frameResults=await Promise.all([
-        supabase.from('avatar_frames').select('slug,name,description,border_color,glow_color,border_width_px,display_order').eq('is_active',true).order('display_order'),
+        supabase.from('avatar_frames').select('slug,name,description,border_color,glow_color,border_width_px,display_order,image_url').eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_avatar_frames').select('frame_slug').eq('student_id',uid)
       ]);
       avatarFrameCatalog=frameResults[0]?.error?[]:(frameResults[0]?.data||[]);
@@ -7117,7 +7117,15 @@
     function applyAvatarFrame(){
       const avatar=$('#avatar');if(!avatar)return;
       const frame=avatarFrameCatalog.find(x=>x.slug===selectedAvatarFrameSlug&&unlockedAvatarFrameSlugs.has(x.slug));
-      if(!frame){avatar.style.border='';avatar.style.boxShadow='';avatar.style.outline='';return;}
+      const overlay=avatar.querySelector('.avatar-frame-image-overlay');
+      if(!frame){overlay?.remove();avatar.classList.remove('has-image-avatar-frame');avatar.style.border='';avatar.style.boxShadow='';avatar.style.outline='';return;}
+      if(frame.image_url){
+        avatar.style.border='2px solid transparent';avatar.style.boxShadow='none';avatar.style.outline='none';avatar.classList.add('has-image-avatar-frame');
+        let img=overlay;if(!img){img=document.createElement('img');img.className='avatar-frame-image-overlay';img.alt='';img.setAttribute('aria-hidden','true');avatar.appendChild(img);}
+        if(img.src!==frame.image_url)img.src=frame.image_url;
+        return;
+      }
+      overlay?.remove();avatar.classList.remove('has-image-avatar-frame');
       avatar.style.border=Math.max(1,Number(frame.border_width_px)||3)+'px solid '+frame.border_color;
       avatar.style.boxShadow='0 0 0 2px rgba(5,9,20,.8),0 0 13px '+frame.glow_color+', inset 0 0 8px '+frame.glow_color+'55';
       avatar.style.outline='1px solid '+frame.glow_color;
@@ -7126,7 +7134,7 @@
       const target=$('#avatar-frame-selector');if(!target)return;
       const owned=avatarFrameCatalog.filter(frame=>unlockedAvatarFrameSlugs.has(frame.slug));
       if(!owned.length){target.innerHTML='<span class="avatar-frame-empty">No event frames unlocked yet. Complete event missions to collect your first frame.</span>';return;}
-      target.innerHTML='<button type="button" class="avatar-frame-choice '+(!selectedAvatarFrameSlug?'active':'')+'" data-equip-frame=""><span class="avatar-frame-preview" style="--frame-color:#64748b;--frame-glow:#64748b"></span><strong>No frame</strong><small>Remove equipped frame</small></button>'+owned.map(frame=>'<button type="button" class="avatar-frame-choice '+(selectedAvatarFrameSlug===frame.slug?'active':'')+'" data-equip-frame="'+escapeHTML(frame.slug)+'"><span class="avatar-frame-preview" style="--frame-color:'+escapeHTML(frame.border_color)+';--frame-glow:'+escapeHTML(frame.glow_color)+'"></span><strong>'+escapeHTML(frame.name)+'</strong><small>'+escapeHTML(frame.description||'Event collectible')+'</small></button>').join('');
+      target.innerHTML='<button type="button" class="avatar-frame-choice '+(!selectedAvatarFrameSlug?'active':'')+'" data-equip-frame=""><span class="avatar-frame-preview" style="--frame-color:#64748b;--frame-glow:#64748b"></span><strong>No frame</strong><small>Remove equipped frame</small></button>'+owned.map(frame=>'<button type="button" class="avatar-frame-choice '+(selectedAvatarFrameSlug===frame.slug?'active':'')+'" data-equip-frame="'+escapeHTML(frame.slug)+'">'+(frame.image_url?'<img class="avatar-frame-preview-image" src="'+escapeHTML(frame.image_url)+'" alt="">':'<span class="avatar-frame-preview" style="--frame-color:'+escapeHTML(frame.border_color)+';--frame-glow:'+escapeHTML(frame.glow_color)+'"></span>')+'<strong>'+escapeHTML(frame.name)+'</strong><small>'+escapeHTML(frame.description||'Event collectible')+'</small></button>').join('');
       applyAvatarFrame();
     }
     $('#avatar-frame-selector')?.addEventListener('click',async event=>{
@@ -8976,5 +8984,5 @@
       }
     },30000);
   </script>
-</body>
+<style>.avatar.has-image-avatar-frame{position:relative;overflow:visible;isolation:isolate}.avatar.has-image-avatar-frame>svg,.avatar.has-image-avatar-frame>img:not(.avatar-frame-image-overlay){position:relative;z-index:1}.avatar-frame-image-overlay{position:absolute;z-index:3;pointer-events:none;left:-24%;top:-24%;width:148%;height:148%;object-fit:contain;max-width:none;max-height:none}.avatar-frame-preview-image{grid-row:1/3;width:40px;height:40px;object-fit:contain;display:block}</style></body>
 </html>
