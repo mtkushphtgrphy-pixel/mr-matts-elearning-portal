@@ -3900,7 +3900,8 @@
     const files=[["Male", $("eventAvatarMaleFile")?.files?.[0]],["Female",$("eventAvatarFemaleFile")?.files?.[0]]];
     preview.innerHTML=files.map(([label,file])=>'<div>'+ (file?'<img src="'+URL.createObjectURL(file)+'" alt="'+label+' avatar preview"><strong>'+label+'</strong>':label+' artwork preview')+'</div>').join("");
   }));
-\n  $("limitedEventForm")?.addEventListener("submit",async event=>{
+
+  $("limitedEventForm")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const button=$("createLimitedEventBtn");setBusy(button,true,"Creating event…");
     try{
