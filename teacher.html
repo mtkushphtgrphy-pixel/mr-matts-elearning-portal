@@ -3865,20 +3865,16 @@
     }
   }
 
-  function renderTeacherEventList(characterNames=new Map()) {
-    const target=$("teacherEventList");
-    if(!teacherEvents.length){target.innerHTML='<div class="empty-state">No events yet. Create your first limited-time event above.</div>';return;}
+  function renderTeacherEventList(characterNames=new Map()){
+    const target=$("teacherEventList");if(!teacherEvents.length){target.innerHTML='<div class="empty-state">No events yet. Create your first limited-time event above.</div>';return;}
     target.innerHTML=teacherEvents.map(event=>{
-      const objectives=teacherEventObjectives.filter(x=>x.event_id===event.id);
-      const rewards=teacherEventRewards.filter(x=>x.event_id===event.id);
-      const theme=limitedEventTheme(event.title);
-      return '<article class="event-admin-card '+theme+'"><div class="event-admin-hero"><h3>'+escapeHTML(event.title)+'</h3><p>'+escapeHTML(event.description||"Limited-time student challenge")+'</p></div><div class="event-admin-card-head"><div class="event-meta">'+escapeHTML(gradeLabel(event.grade_scope==='shared'?'':event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
-      objectives.map(o=>'<div class="event-objective-line"><strong>'+escapeHTML(o.title)+' · '+escapeHTML(eventObjectiveTypeLabel(o.objective_type))+'</strong><span class="event-meta">Target '+Number(o.target).toLocaleString()+' · '+escapeHTML(o.verification_mode)+' verification'+(o.description?' · '+escapeHTML(o.description):'')+'</span></div>').join("")+
-      '<form class="event-objective-form event-add-objective" data-event-id="'+event.id+'"><div class="full"><strong style="font-size:11px">Add another objective</strong></div><div class="full"><label>Objective title</label><input name="title" required maxlength="120" placeholder="e.g. Master 2 topics"></div><div><label>Challenge type</label><select name="type"><option value="quiz_completion">Complete quizzes</option><option value="exam_completion">Exam simulations</option><option value="flashcard_reviews">Flashcard reviews</option><option value="topic_mastery">Topic mastery</option><option value="xp_earned">Earn XP</option><option value="daily_participation">Active days</option><option value="teacher_verified">Teacher-assigned task</option></select></div><div><label>Target</label><input name="target" type="number" min="1" value="1" required></div><div class="full"><label>Verification</label><select name="verification"><option value="automatic">Automatic tracking</option><option value="teacher">Teacher approval</option><option value="both">Automatic + teacher approval</option></select></div><div class="full"><button class="btn btn-light" type="submit">Add objective</button></div></form>'+
+      const objectives=teacherEventObjectives.filter(x=>x.event_id===event.id),rewards=teacherEventRewards.filter(x=>x.event_id===event.id),p=event.theme_config?.palette||{};
+      const safe=v=>/^#[0-9a-f]{6}$/i.test(String(v||""))?v:null,colors=[safe(p.primary),safe(p.secondary),safe(p.accent)].filter(Boolean),bg=colors.length>=2?'background:linear-gradient(120deg,'+colors.join(",")+')':"";
+      return '<article class="event-admin-card"><div class="event-admin-hero" style="'+bg+'"><h3>'+escapeHTML(event.theme_config?.theme_name||event.title)+'</h3><p>'+escapeHTML(event.description||event.theme_config?.art_direction||"Limited-time student challenge")+'</p></div><div class="event-admin-card-head"><div class="event-meta">'+escapeHTML(gradeLabel(event.grade_scope==="shared"?"":event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>'+objectives.length+'/5 missions · Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
+      objectives.map((o,i)=>'<div class="event-objective-line"><strong>'+String(i+1).padStart(2,"0")+' · '+escapeHTML(o.title)+' · '+escapeHTML(eventObjectiveTypeLabel(o.objective_type))+'</strong><span class="event-meta">'+escapeHTML(o.mission_category||"Challenge")+' · '+escapeHTML(o.difficulty||"Medium")+' · Target '+Number(o.target).toLocaleString()+' · '+escapeHTML(o.verification_mode)+' verification'+(o.description?' · '+escapeHTML(o.description):"")+'</span></div>').join("")+
       '<div class="event-actions"><button class="btn '+(event.status==="published"?"btn-light":"btn-success")+'" data-event-action="toggle" data-event-id="'+event.id+'">'+(event.status==="published"?"Unpublish":"Publish")+'</button><button class="btn btn-danger" data-event-action="delete" data-event-id="'+event.id+'">Delete</button></div></article>';
     }).join("");
   }
-
   function limitedEventTheme(title=""){
     const value=String(title).toLowerCase();
     if(/water festival|bon om touk|អុំទូក|boat racing/.test(value))return "water-festival";
