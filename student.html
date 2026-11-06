@@ -5672,7 +5672,7 @@
         let gender=null;
         if(level===6){const chosen=document.querySelector('input[name="event-avatar-gender-'+eventId+'"]:checked');gender=chosen?.value||null;if(!gender)throw new Error("Choose either the male or female avatar version.");}
         const {data,error}=await supabase.rpc("claim_limited_event_pass_reward",{p_event_id:eventId,p_level:level,p_avatar_gender:gender});if(error)throw error;
-        showToast(level===6?"Your exclusive avatar has been revealed and added to your collection.":"LVL "+level+" reward claimed!");
+        showToast(level===6?"Your exclusive avatar has been revealed and added to your collection.":data?.reward_type==="double_xp"?"Double XP activated for "+Math.round(Number(data.reward_value)/60*10)/10+" hours!":"LVL "+level+" reward claimed!");
         await loadLimitedEvents();
         if(level===6||data?.reward_type==="avatar_frame")await loadAchievements();
         const {data:xpData}=await supabase.rpc("get_my_xp_summary");if(xpData){const summary=Array.isArray(xpData)?xpData[0]:xpData;const top=$("#top-xp");if(top)top.textContent=Number(summary?.total_xp||0).toLocaleString();}
