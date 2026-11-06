@@ -275,3 +275,7 @@ drop policy if exists "Students read own XP boosts" on public.student_xp_boosts;
 create policy "Students read own XP boosts" on public.student_xp_boosts
 for select to authenticated using (student_id=(select auth.uid()));
 grant select on public.student_xp_boosts to authenticated;
+
+-- These are internal helpers; only security-definer functions should invoke them.
+revoke all on function public._apply_student_xp(uuid,text,text,integer,jsonb) from public,anon,authenticated;
+revoke all on function public.grant_limited_event_rewards(uuid,uuid) from public,anon,authenticated;
