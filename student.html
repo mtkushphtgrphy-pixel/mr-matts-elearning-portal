@@ -477,6 +477,37 @@
       align-items: center;
       gap: 18px;
     }
+    .notification-anchor{position:relative;display:flex;align-items:center}
+    .notification-bell{position:relative;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:19px;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+    .notification-bell:hover{transform:translateY(-1px);border-color:var(--primary)}
+    .notification-bell:focus-visible,.notification-tab:focus-visible,.notification-mark-all:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+    .notification-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border:2px solid var(--surface);border-radius:20px;background:#dc3545;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
+    .notification-badge[hidden]{display:none}
+    .notification-popover{position:absolute;z-index:120;top:calc(100% + 12px);right:-8px;width:min(420px,calc(100vw - 28px));max-height:min(72vh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 18px 55px rgba(20,30,45,.22);color:var(--text)}
+    .notification-popover[hidden]{display:none}
+    .notification-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 17px 12px;border-bottom:1px solid var(--line)}
+    .notification-head h3{font-size:15px;margin:0;font-family:"Plus Jakarta Sans",sans-serif}
+    .notification-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+    .notification-mark-all{border:0;background:transparent;color:var(--primary);font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .notification-tabs{display:flex;gap:6px;padding:11px 14px;border-bottom:1px solid var(--line)}
+    .notification-tab{border:0;border-radius:20px;padding:7px 12px;background:var(--surface-soft);color:var(--muted);font-size:10px;font-weight:800;cursor:pointer}
+    .notification-tab.active{background:var(--primary-light);color:var(--primary)}
+    .notification-list{overflow:auto;padding:7px 10px 12px}
+    .notification-group-label{padding:10px 7px 6px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .notification-item{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 7px;align-items:start;gap:10px;padding:11px 9px;border-radius:13px;cursor:pointer;transition:background .15s ease}
+    .notification-item:hover{background:var(--surface-soft)}
+    .notification-item.unread{background:var(--primary-light)}
+    .notification-item-icon{width:35px;height:35px;border-radius:12px;background:var(--surface-soft);display:grid;place-items:center;font-size:15px}
+    .notification-item-copy{min-width:0}
+    .notification-item-copy strong{display:block;font-size:11px;line-height:1.4;margin:1px 0 3px}
+    .notification-item-copy p{font-size:10px;line-height:1.45;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .notification-item-copy small{display:block;margin-top:5px;color:var(--muted);font-size:9px}
+    .notification-unread-dot{width:7px;height:7px;border-radius:50%;background:#dc3545;margin-top:5px}
+    .notification-item:not(.unread) .notification-unread-dot{background:transparent}
+    .notification-empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:11px}
+    .notification-empty strong{display:block;color:var(--text);font-size:12px;margin-bottom:5px}
+    @media(max-width:700px){.notification-popover{position:fixed;top:72px;right:12px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 92px)}}
+    
 
     .search-box {
       width: 240px;
@@ -3754,6 +3785,18 @@
             <input id="global-search" type="search" placeholder="Search materials..." aria-label="Search materials">
           </label>
 
+          <div class="notification-anchor" id="notification-anchor">
+            <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">♧<span id="notification-badge" class="notification-badge" hidden>0</span></button>
+            <section id="notification-popover" class="notification-popover" aria-label="Notifications" hidden>
+              <div class="notification-head"><div><h3>Notifications</h3><p id="notification-summary">Your latest classroom updates</p></div><button type="button" id="notification-mark-all" class="notification-mark-all">Mark all as read</button></div>
+              <div class="notification-tabs" role="tablist" aria-label="Filter notifications">
+                <button type="button" class="notification-tab active" data-notification-filter="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="notification-tab" data-notification-filter="week" role="tab" aria-selected="false">This week</button>
+                <button type="button" class="notification-tab" data-notification-filter="lastweek" role="tab" aria-selected="false">Last week</button>
+              </div>
+              <div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
+            </section>
+          </div>
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
 
           <div class="streak-pill" title="Your learning streak">
@@ -6015,6 +6058,146 @@
       renderAnnouncements();
     }
 
+    let notificationItems = [];
+    let notificationReads = new Set();
+    let notificationFilter = 'all';
+    let notificationBusy = false;
+
+    function notificationDateLabel(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+    }
+
+    function notificationGroup(value) {
+      const date = new Date(value);
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      const startYesterday = new Date(startToday); startYesterday.setDate(startYesterday.getDate()-1);
+      const startWeek = new Date(startToday); startWeek.setDate(startWeek.getDate()-7);
+      const startLastWeek = new Date(startToday); startLastWeek.setDate(startLastWeek.getDate()-14);
+      if (date >= startToday) return 'Today';
+      if (date >= startWeek) return 'This week';
+      if (date >= startLastWeek) return 'Last week';
+      return 'Earlier';
+    }
+
+    function notificationIcon(kind) {
+      return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':'📘';
+    }
+
+    function buildNotificationItems() {
+      const items=[];
+      (announcements||[]).forEach(item=>{
+        const isEvent=/event|limited|deadline/i.test(String(item.announcement_type||''))||!!item.due_date;
+        items.push({key:'announcement:'+item.id,type:isEvent?'event':'announcement',title:item.title||'Class announcement',body:item.message||'Your teacher has posted an update.',created_at:item.created_at,action:'announcement',actionId:item.id,priority:item.priority,due_date:item.due_date});
+      });
+      (resources||[]).forEach(item=>{
+        const title=item.title||'New learning material';
+        const category=getResourceCategory(item);
+        items.push({key:'resource:'+item.id,type:category==='quiz'?'quiz':'lesson',title:category==='quiz'?'New quiz: '+title:'New lesson: '+title,body:item.description||'Your teacher has added a new learning resource.',created_at:item.created_at,action:'resource',actionId:item.id});
+      });
+      (publishedQuizzes||[]).forEach(item=>{
+        items.push({key:'quiz:'+item.id,type:'quiz',title:'New quiz: '+(item.title||'Practice quiz'),body:item.description||[item.subject,item.topic].filter(Boolean).join(' · ')||'A new quiz is ready for you.',created_at:item.published_at||item.created_at,action:'quiz',actionId:item.id});
+      });
+      return items.filter(item=>item.created_at&&!Number.isNaN(new Date(item.created_at).getTime()))
+        .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    }
+
+    async function loadNotifications() {
+      const {data,error}=await supabase.from('student_notification_reads')
+        .select('notification_key,read_at').eq('student_id',currentUser.id);
+      if(error)throw error;
+      notificationReads=new Set((data||[]).map(row=>row.notification_key));
+      notificationItems=buildNotificationItems();
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const badge=$('#notification-badge'),host=$('#notification-list');
+      const unread=notificationItems.filter(item=>!notificationReads.has(item.key)).length;
+      if(badge){badge.textContent=unread>99?'99+':String(unread);badge.hidden=unread===0;}
+      const summary=$('#notification-summary');
+      if(summary)summary.textContent=unread?unread+' unread update'+(unread===1?'':'s'):'You’re all caught up';
+      if(!host)return;
+      const now=Date.now(),week=7*86400000,lastWeek=14*86400000;
+      const filtered=notificationItems.filter(item=>{
+        const age=now-new Date(item.created_at).getTime();
+        if(notificationFilter==='week')return age>=0&&age<week;
+        if(notificationFilter==='lastweek')return age>=week&&age<lastWeek;
+        return true;
+      });
+      if(!filtered.length){host.innerHTML='<div class="notification-empty"><strong>You’re all caught up</strong>No classroom updates in this time period.</div>';return;}
+      const groups=['Today','This week','Last week','Earlier'];
+      host.innerHTML=groups.map(group=>{
+        const rows=filtered.filter(item=>notificationGroup(item.created_at)===group);
+        if(!rows.length)return '';
+        return '<div class="notification-group-label">'+group+'</div>'+rows.map(item=>{
+          const unreadItem=!notificationReads.has(item.key);
+          return '<button type="button" class="notification-item '+(unreadItem?'unread':'')+'" data-notification-key="'+escapeHTML(item.key)+'" data-notification-action="'+item.action+'" data-notification-id="'+escapeHTML(item.actionId)+'">'+
+            '<span class="notification-item-icon">'+notificationIcon(item.type)+'</span><span class="notification-item-copy"><strong>'+escapeHTML(item.title)+'</strong><p>'+escapeHTML(item.body)+'</p><small>'+notificationDateLabel(item.created_at)+(item.due_date?' · Due '+new Date(item.due_date+'T00:00:00').toLocaleDateString():'')+'</small></span><span class="notification-unread-dot" aria-hidden="true"></span></button>';
+        }).join('');
+      }).join('');
+    }
+
+    async function markNotificationRead(key) {
+      if(!key||notificationReads.has(key))return;
+      const {error}=await supabase.from('student_notification_reads').upsert(
+        {student_id:currentUser.id,notification_key:key,read_at:new Date().toISOString()},
+        {onConflict:'student_id,notification_key'}
+      );
+      if(error){console.warn('Could not mark notification as read:',error);return;}
+      notificationReads.add(key);renderNotifications();
+    }
+
+    async function markAllNotificationsRead() {
+      const unread=notificationItems.filter(item=>!notificationReads.has(item.key));
+      if(!unread.length)return;
+      const now=new Date().toISOString();
+      const rows=unread.map(item=>({student_id:currentUser.id,notification_key:item.key,read_at:now}));
+      const {error}=await supabase.from('student_notification_reads').upsert(rows,{onConflict:'student_id,notification_key'});
+      if(error){showToast('Could not update notifications. Please try again.');console.error(error);return;}
+      rows.forEach(row=>notificationReads.add(row.notification_key));renderNotifications();
+    }
+
+    function openNotificationTarget(item) {
+      if(!item)return;
+      if(item.action==='resource'){switchPage('library');openResource(item.actionId);}
+      else if(item.action==='announcement')switchPage('announcements');
+      else if(item.action==='quiz')switchPage('quizzes');
+    }
+
+    function setupNotificationControls() {
+      const bell=$('#notification-bell'),popover=$('#notification-popover');
+      bell?.addEventListener('click',async()=>{
+        const opening=popover.hidden;
+        popover.hidden=!opening;bell.setAttribute('aria-expanded',String(opening));
+        if(opening){try{await loadNotifications();}catch(error){console.warn('Notifications could not be refreshed:',error);}}
+      });
+      $('#notification-mark-all')?.addEventListener('click',markAllNotificationsRead);
+      document.querySelectorAll('[data-notification-filter]').forEach(button=>button.addEventListener('click',()=>{
+        notificationFilter=button.dataset.notificationFilter;
+        document.querySelectorAll('[data-notification-filter]').forEach(tab=>{
+          const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));
+        });
+        renderNotifications();
+      }));
+      $('#notification-list')?.addEventListener('click',async event=>{
+        const button=event.target.closest('[data-notification-key]');
+        if(!button)return;
+        const item=notificationItems.find(row=>row.key===button.dataset.notificationKey);
+        await markNotificationRead(button.dataset.notificationKey);
+        $('#notification-popover').hidden=true;bell?.setAttribute('aria-expanded','false');
+        openNotificationTarget(item);
+      });
+      document.addEventListener('click',event=>{
+        if(!event.target.closest('#notification-anchor')){popover.hidden=true;bell?.setAttribute('aria-expanded','false');}
+      });
+      document.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&!popover.hidden){popover.hidden=true;bell?.setAttribute('aria-expanded','false');bell?.focus();}
+      });
+    }
+
     async function loadPublishedQuizzes() {
       const { data, error } = await supabase.from('quizzes')
         .select('id,title,grade,subject,topic,description,status,created_at,published_at')
@@ -7623,6 +7806,8 @@
           }
         }));
 
+        try { await loadNotifications(); } catch(error) { console.warn('Notifications could not be loaded:',error); }
+        setupNotificationControls();
         renderFlashcardResourceOptions();
         initialiseExamPage();
         renderQuoteAndReminder();
@@ -7903,8 +8088,12 @@
             .limit(4);
           if(awardError)throw awardError;
           const rows=awardRows||[];
-          const achievementSlugs=rows.filter(item=>item.source_type==="achievement").map(item=>item.source_key);
           const achievementNames=new Map(achievementDefinitions.map(item=>[item.slug,item.name]));
+          const achievementRows=rows.filter(item=>item.source_type==="achievement");
+          const achievementSlugs=[...new Set(achievementRows.map(item=>{
+            const key=String(item.source_key||"");
+            return [...achievementNames.keys()].sort((a,b)=>b.length-a.length).find(slug=>key===slug||key.startsWith(slug+":"))||null;
+          }).filter(Boolean))];
           if(achievementSlugs.length){
             const {data:definitions,error:definitionError}=await supabase.from("achievement_definitions").select("slug,name").in("slug",achievementSlugs);
             if(!definitionError)(definitions||[]).forEach(item=>achievementNames.set(item.slug,item.name));
@@ -7913,7 +8102,7 @@
           recent.innerHTML=rows.length?rows.map(item=>{
             const isLootboxXp=item.source_type==="customization"&&String(item.source_key||"").startsWith("lootbox-xp:");
             const label=item.source_type==="achievement"
-              ?"Achievement: "+(achievementNames.get(item.source_key)||String(item.source_key||"Completed milestone").replace(/[_-]+/g," "))
+              ? "Achievement unlocked: "+(achievementNames.get([...achievementNames.keys()].sort((a,b)=>b.length-a.length).find(slug=>String(item.source_key||"")===slug||String(item.source_key||"").startsWith(slug+":"))||"")||"Learning milestone")
               :isLootboxXp?"Lootbox XP prize":(sourceLabels[item.source_type]||"Learning reward");
             return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
           }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
