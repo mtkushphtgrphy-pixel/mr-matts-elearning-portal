@@ -3492,6 +3492,32 @@
     .library-result-count{font-size:10px;color:var(--muted);white-space:nowrap}
     @media(max-width:900px){.library-quick-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:600px){.library-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-stat-card{padding:11px}.library-stat-icon{width:32px;height:32px}.library-quick-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.library-quick-filter{padding:9px}.library-section-heading{align-items:start;flex-direction:column;gap:4px}}
+
+    /* LIMITED-TIME EVENTS */
+    .limited-events-hero{padding:22px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;margin-bottom:16px}
+    .limited-events-hero h2{font:800 21px "Plus Jakarta Sans",sans-serif;margin:0 0 6px}
+    .limited-events-hero p{font-size:11px;line-height:1.6;color:rgba(255,255,255,.82);margin:0}
+    .limited-event-list{display:grid;gap:14px}
+    .limited-event-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}
+    .limited-event-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .limited-event-card h3{font:800 17px "Plus Jakarta Sans",sans-serif;margin:0 0 6px}
+    .limited-event-copy{font-size:11px;line-height:1.6;color:var(--muted)}
+    .limited-event-countdown{font-size:10px;font-weight:800;color:var(--primary);white-space:nowrap;background:var(--primary-light);padding:6px 9px;border-radius:99px}
+    .limited-event-objective{padding:13px 0;border-top:1px solid var(--line);margin-top:12px}
+    .limited-event-objective strong{font-size:12px}
+    .limited-event-track{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:9px 0 5px}
+    .limited-event-track span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--success));border-radius:inherit}
+    .limited-event-progress-label{font-size:10px;color:var(--muted)}
+    .limited-event-reward{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+    .limited-event-reward img{width:62px;height:76px;object-fit:contain;border-radius:10px}
+    .limited-event-reward strong{display:block;font-size:12px}
+    .limited-event-reward small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .limited-event-submit{display:grid;gap:8px;margin-top:10px}
+    .limited-event-submit textarea,.limited-event-submit input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--text);font:inherit;font-size:11px}
+    .limited-event-submit textarea{min-height:64px;resize:vertical}
+    .limited-event-badge{font-size:9px;font-weight:800;padding:5px 8px;border-radius:99px;background:var(--success-light);color:#2f8061}
+    @media(max-width:600px){.limited-event-card-head{flex-direction:column}.limited-event-countdown{white-space:normal}}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3757,6 +3783,7 @@
       <nav class="side-nav" aria-label="Main navigation">
         <button class="nav-button active" data-page="dashboard" data-tooltip="Home" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Home</span></button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-text">Announcements</span></button>
+        <button class="nav-button" data-page="events" data-tooltip="Limited-Time Events" aria-label="Limited-Time Events"><span class="nav-icon" aria-hidden="true">✦</span><span class="nav-text">Events</span></button>
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
         <button class="nav-button" data-page="library" data-tooltip="Resource Library" aria-label="Resource Library"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Resource Library</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
@@ -4203,6 +4230,14 @@
           </div>
           <div id="mistakes-list" class="mistakes-list"><div class="empty-state">Loading your notebook…</div></div>
         </div>
+      </section>
+
+
+      <!-- LIMITED-TIME EVENTS -->
+      <section id="page-events" class="page-view">
+        <div class="page-heading"><p class="eyebrow">SEASONAL CHALLENGES · EXCLUSIVE REWARDS</p><h1>Limited-Time Events</h1><p>Take on special challenges before time runs out and earn avatars that are exclusive to these events.</p></div>
+        <div class="limited-events-hero"><h2>Earn something extraordinary</h2><p>Complete event objectives, track your progress and unlock exclusive characters. Some challenges require Mr. Matt's approval.</p></div>
+        <div id="limited-event-list" class="limited-event-list"><div class="panel announcement-empty"><strong>Loading events…</strong><p>Checking which events are available for your grade.</p></div></div>
       </section>
 
       <!-- ACHIEVEMENTS & AVATARS -->
@@ -5342,8 +5377,94 @@
       renderCalendar();
     }
 
+
+    // -------------------------------------------------------
+    // LIMITED-TIME EVENTS
+    // -------------------------------------------------------
+    let studentLimitedEvents=[];
+    let studentEventObjectives=[];
+    let studentEventRewards=[];
+    let studentEventProgress=[];
+    let studentEventSubmissions=[];
+    let studentEventCharacters=[];
+
+    function eventObjectiveLabel(type){
+      return ({quiz_completion:"Quiz completions",exam_completion:"Exam simulations",flashcard_reviews:"Flashcard reviews",topic_mastery:"Topics mastered",xp_earned:"XP earned",daily_participation:"Active days",teacher_verified:"Teacher-assigned task"})[type]||type;
+    }
+    function limitedEventTimeRemaining(value){
+      const ms=new Date(value).getTime()-Date.now();
+      if(ms<=0)return "Event ended";
+      const days=Math.floor(ms/86400000),hours=Math.floor((ms%86400000)/3600000);
+      return days>0?days+"d "+hours+"h remaining":hours+"h "+Math.floor((ms%3600000)/60000)+"m remaining";
+    }
+    async function loadLimitedEvents(){
+      const target=$("#limited-event-list");if(!target)return;
+      target.innerHTML='<div class="panel announcement-empty"><strong>Loading events…</strong><p>Preparing your challenges and rewards.</p></div>';
+      try{
+        const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").gte("ends_at",new Date().toISOString()).order("ends_at");
+        if(error)throw error;
+        studentLimitedEvents=events||[];
+        const ids=studentLimitedEvents.map(e=>e.id);
+        if(!ids.length){studentEventObjectives=[];studentEventRewards=[];studentEventProgress=[];studentEventSubmissions=[];studentEventCharacters=[];renderLimitedEvents();return;}
+        const [o,r,p,sb]=await Promise.all([
+          supabase.from("limited_time_event_objectives").select("*").in("event_id",ids).order("display_order"),
+          supabase.from("limited_time_event_rewards").select("*").in("event_id",ids),
+          supabase.from("student_event_progress").select("*").eq("student_id",currentUser.id).in("event_id",ids),
+          supabase.from("student_event_submissions").select("*").eq("student_id",currentUser.id).in("event_id",ids)
+        ]);
+        if(o.error)throw o.error;if(r.error)throw r.error;if(p.error)throw p.error;if(sb.error)throw sb.error;
+        studentEventObjectives=o.data||[];studentEventRewards=r.data||[];studentEventProgress=p.data||[];studentEventSubmissions=sb.data||[];
+        const slugs=[...new Set(studentEventRewards.map(x=>x.character_slug))];
+        if(slugs.length){const chars=await supabase.from("avatar_characters").select("slug,name,asset_path").in("slug",slugs);if(chars.error)throw chars.error;studentEventCharacters=chars.data||[];}
+        else studentEventCharacters=[];
+        renderLimitedEvents();
+      }catch(error){console.error("Student event load failed:",error);target.innerHTML='<div class="panel announcement-empty"><strong>Events could not be loaded</strong><p>'+escapeHTML(error.message||"Please try again later.")+'</p></div>';}
+    }
+    function renderLimitedEvents(){
+      const target=$("#limited-event-list");if(!target)return;
+      if(!studentLimitedEvents.length){target.innerHTML='<div class="panel announcement-empty"><div class="empty-icon">✦</div><strong>No active events right now</strong><p>Check back soon for new challenges and exclusive avatar rewards.</p></div>';return;}
+      target.innerHTML=studentLimitedEvents.map(event=>{
+        const objectives=studentEventObjectives.filter(o=>o.event_id===event.id);
+        const rewards=studentEventRewards.filter(r=>r.event_id===event.id);
+        const complete=objectives.length>0&&objectives.every(o=>{
+          const p=studentEventProgress.find(x=>x.objective_id===o.id);
+          return (o.verification_mode==="teacher"||o.verification_mode==="both"?Number(p?.verified_value||0)>=Number(o.target):true)
+            &&(o.verification_mode==="automatic"||o.verification_mode==="both"?Number(p?.current_value||0)>=Number(o.target):true);
+        });
+        const rewardCards=rewards.map(r=>{
+          const c=studentEventCharacters.find(x=>x.slug===r.character_slug)||{};
+          return '<div class="limited-event-reward">'+(c.asset_path?'<img src="'+escapeHTML(c.asset_path)+'" alt="'+escapeHTML(c.name||"Exclusive avatar")+'">':'<div style="width:62px;height:76px;display:grid;place-items:center;font-size:28px">✦</div>')+'<div><strong>'+escapeHTML(c.name||"Exclusive avatar")+'</strong><small>Event-exclusive character · '+(complete?"Requirements completed":"Locked until event completion")+'</small></div></div>';
+        }).join("");
+        const objectiveCards=objectives.map(o=>{
+          const p=studentEventProgress.find(x=>x.objective_id===o.id)||{};
+          const current=Number(p.current_value||0),verified=Number(p.verified_value||0),targetValue=Number(o.target);
+          const autoOk=o.verification_mode==="teacher"||current>=targetValue,teacherOk=o.verification_mode==="automatic"||verified>=targetValue;
+          const done=autoOk&&teacherOk;
+          const pending=studentEventSubmissions.some(x=>x.objective_id===o.id&&x.status==="pending");
+          const shown=o.verification_mode==="teacher"?verified:current;
+          const percent=Math.min(100,Math.round(shown/targetValue*100));
+          const submissionForm=(o.verification_mode==="teacher"||o.verification_mode==="both")&&!done
+            ?'<form class="limited-event-submit" data-event-submit data-event-id="'+event.id+'" data-objective-id="'+o.id+'"><textarea name="message" maxlength="4000" placeholder="Describe your work or tell your teacher where to find it"></textarea><input name="evidence" type="url" maxlength="1000" placeholder="Optional evidence link (URL)"><button class="btn btn-primary" type="submit" '+(pending?"disabled":"")+'>'+(pending?"Submission pending review":"Submit for teacher review")+'</button></form>':'';
+          return '<div class="limited-event-objective"><strong>'+escapeHTML(o.title)+'</strong><div class="limited-event-copy">'+escapeHTML(o.description||eventObjectiveLabel(o.objective_type))+'</div><div class="limited-event-track"><span style="width:'+percent+'%"></span></div><div class="limited-event-progress-label">'+(o.verification_mode==="teacher"?verified:current).toLocaleString()+' / '+targetValue.toLocaleString()+' '+(o.objective_type==="xp_earned"?"XP":eventObjectiveLabel(o.objective_type).toLowerCase())+' · '+(done?'<span class="limited-event-badge">Completed</span>':pending?"Awaiting teacher review":o.verification_mode==="both"&&autoOk?"Automatic target reached · awaiting teacher approval":percent+"% complete")+'</div>'+submissionForm+'</div>';
+        }).join("");
+        return '<article class="limited-event-card"><div class="limited-event-card-head"><div><h3>'+escapeHTML(event.title)+'</h3><div class="limited-event-copy">'+escapeHTML(event.description||"Take part in this limited-time challenge.")+'</div></div><span class="limited-event-countdown">'+(new Date(event.starts_at)>new Date()?"Starts "+new Date(event.starts_at).toLocaleString():limitedEventTimeRemaining(event.ends_at))+'</span></div>'+objectiveCards+'<div class="limited-event-objective"><strong>Exclusive reward</strong>'+rewardCards+'</div></article>';
+      }).join("");
+    }
+    $("#limited-event-list")?.addEventListener("submit",async event=>{
+      const form=event.target.closest("[data-event-submit]");if(!form)return;
+      event.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;
+      const data=new FormData(form);
+      try{
+        const {error}=await supabase.rpc("submit_limited_event_work",{
+          p_event_id:form.dataset.eventId,p_objective_id:form.dataset.objectiveId,
+          p_message:String(data.get("message")||""),p_evidence_url:String(data.get("evidence")||"")
+        });
+        if(error)throw error;showToast("Your work was submitted for teacher review.");await loadLimitedEvents();
+      }catch(error){showToast(error.message||"Could not submit your work.");button.disabled=false;}
+    });
+
     function setPage(page) {
-      const validPages = ["dashboard", "lessons", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop"];
+      const validPages = ["dashboard", "lessons", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "events"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -5370,7 +5491,8 @@
         library: "Resource library",
         flashcards: "Flashcards",
         customize: "Customize",
-        shop: "Shop"
+        shop: "Shop",
+        events: "Limited-Time Events"
       };
 
       $("#breadcrumb-course").textContent = labels[page];
@@ -5378,6 +5500,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "classmates") loadClassmates();
       if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
+      if (page === "events") loadLimitedEvents();
       // Avatar art is now previewed directly in the animated carousel.
     }
 
