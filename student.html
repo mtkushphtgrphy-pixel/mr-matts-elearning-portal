@@ -497,8 +497,7 @@
 
     .search-box input {
       border: 0;
-      outline: 0;
-      background: transparent;
+      outline: 0;      background: transparent;
       width: 100%;
       color: var(--text);
       font-size: 12px;
@@ -997,8 +996,7 @@
     /* STUDY REMINDER */
 
     .reminder-card {
-      background: var(--accent-light);
-      border-radius: var(--radius);
+      background: var(--accent-light);      border-radius: var(--radius);
       padding: 19px;
       display: flex;
       align-items: flex-start;
@@ -1497,8 +1495,7 @@
       font-size: 10px;
       color: var(--muted);
       line-height: 1.6;
-      margin-top: 17px;
-    }
+      margin-top: 17px;    }
 
     .activity-history {
       display: flex;
@@ -1764,8 +1761,18 @@
     .mastery-list,.mistakes-list { display:flex; flex-direction:column; gap:11px; }
     .pptx-mastery-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:16px;align-items:start;margin:17px 0}
     .pptx-mastery-panel,.mastery-tip-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
-    .pptx-mastery-list{display:grid;gap:10px}
-    .pptx-mastery-row{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft)}
+    .pptx-mastery-list{display:grid;gap:12px}
+    .pptx-mastery-unit{border:1px solid var(--line);border-radius:14px;background:var(--surface-soft);overflow:hidden}
+    .pptx-mastery-unit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 8px;color:var(--text);font:800 12px 'Plus Jakarta Sans',sans-serif}
+    .pptx-mastery-unit-heading small{color:var(--muted);font:600 9px 'DM Sans',sans-serif}
+    .pptx-mastery-unit[open]>.pptx-mastery-unit-summary{border-bottom:1px solid var(--line)}
+    .pptx-mastery-unit-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;color:var(--text);font:800 12px 'Plus Jakarta Sans',sans-serif}
+    .pptx-mastery-unit-summary::-webkit-details-marker{display:none}
+    .pptx-mastery-unit-summary:after{content:'⌄';font-size:17px;color:var(--muted);transition:transform .18s ease}
+    .pptx-mastery-unit[open]>.pptx-mastery-unit-summary:after{transform:rotate(180deg)}
+    .pptx-mastery-unit-summary small{margin-left:auto;color:var(--muted);font:600 9px 'DM Sans',sans-serif}
+    .pptx-mastery-unit-content{display:grid;gap:9px;padding:11px}
+    .pptx-mastery-row{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
     .pptx-mastery-row-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
     .pptx-mastery-row-top strong{font-size:11px;line-height:1.5;color:var(--text)}
     .pptx-mastery-score{font-size:11px;font-weight:800;white-space:nowrap;color:var(--primary)}
@@ -1997,8 +2004,7 @@
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
     .avatar-card.locked{opacity:.76;filter:saturate(.48)}
     .avatar-card.locked .avatar-art{position:relative;filter:grayscale(.88);background:linear-gradient(145deg,#e5e8ed,#d5dbe3)}
-    .avatar-lock-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 12px;border-radius:20px;background:rgba(35,43,56,.82);color:#fff;font-size:10px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
-    .avatar-card.locked select,.avatar-card.locked .avatar-preview-button{opacity:.55;cursor:not-allowed}
+    .avatar-lock-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 12px;border-radius:20px;background:rgba(35,43,56,.82);color:#fff;font-size:10px;font-weight:900;letter-spacing:.12em;white-space:nowrap}    .avatar-card.locked select,.avatar-card.locked .avatar-preview-button{opacity:.55;cursor:not-allowed}
     .avatar-card.locked .avatar-lock-note{display:grid;gap:7px;margin:10px 0!important;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);font-size:10px!important;line-height:1.5}
     .avatar-card.locked .avatar-lock-note strong{color:var(--text);font-size:11px}
     .avatar-card.locked .avatar-lock-note span{color:var(--muted)}
@@ -2497,8 +2503,7 @@
     body.dark-mode .activity-card.brown { background:var(--accent-light); color:var(--accent-contrast); }
     body.dark-mode .activity-card.green { background:var(--success-light); color:var(--accent-contrast); }
     body.dark-mode .progress-tile:nth-child(1) { background:var(--primary-light); color:var(--primary-dark); }
-    body.dark-mode .progress-tile:nth-child(2),
-    body.dark-mode .progress-tile:nth-child(3) { background:var(--accent-light); color:var(--accent-contrast); }
+    body.dark-mode .progress-tile:nth-child(2),    body.dark-mode .progress-tile:nth-child(3) { background:var(--accent-light); color:var(--accent-contrast); }
     body.dark-mode .quote-card,
     body.dark-mode .btn-primary,
     body.dark-mode .palette-preview-primary { background:var(--primary); color:var(--primary-contrast); }
@@ -2997,8 +3002,7 @@
     .character-unlock-note small{font-size:10px;font-weight:800;color:#dce8f6}
     .character-unlock-progress{height:7px;border-radius:8px;background:#344762;overflow:hidden}
     .character-unlock-progress span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#e6a943,#f6d47c)}
-    .character-preview-footer .btn-primary{background:#f0bd5a;border-color:#f0bd5a;color:#17243a;font-weight:900}
-    .character-preview-footer .btn-primary:hover{background:#ffd47b;border-color:#ffd47b}
+    .character-preview-footer .btn-primary{background:#f0bd5a;border-color:#f0bd5a;color:#17243a;font-weight:900}    .character-preview-footer .btn-primary:hover{background:#ffd47b;border-color:#ffd47b}
     #avatar-equip-button:disabled{opacity:.42;cursor:not-allowed;background:#52647b;border-color:#52647b;color:#d5deea}
     .character-select-panel .avatar-tier-guide,.character-select-panel .avatar-carousel-controls,.character-select-panel .avatar-swipe-hint{display:none!important}
     .character-teleport-snapshot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:4;pointer-events:none;image-rendering:pixelated;transform-origin:50% 70%;animation:characterPixelTeleport .42s steps(6,end) forwards}
@@ -3497,8 +3501,7 @@
 #page-shop .lootbox-heading p:not(.eyebrow){color:#bac2e6!important}
 #page-shop .lootbox-heading .eyebrow{color:#bda9e9!important}
 #page-shop .lootbox-wallet>div{background:linear-gradient(145deg,#1b2047,#10142f)!important;border-color:#55488d!important;box-shadow:inset 0 1px #ffffff18,0 8px 20px #0003}
-#page-shop .lootbox-wallet small{color:#aebbd0!important}
-#page-shop .lootbox-wallet strong{color:#f8d990!important}
+#page-shop .lootbox-wallet small{color:#aebbd0!important}#page-shop .lootbox-wallet strong{color:#f8d990!important}
 #page-shop .lootbox-grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))!important;gap:12px!important}
 #page-shop .lootbox-card{background:linear-gradient(155deg,#20234d,#10152f 78%)!important;border:1px solid #554b86!important;box-shadow:inset 0 1px #ffffff18,0 10px 26px #0005!important}
 #page-shop .lootbox-card:hover{border-color:#d4a3ff!important;box-shadow:0 0 22px #9b4cff55!important}
@@ -3997,8 +4000,7 @@
 
       <!-- QUIZZES -->
       <section id="page-quizzes" class="page-view">
-        <div class="page-heading">
-          <p class="eyebrow">TEST YOUR KNOWLEDGE</p>
+        <div class="page-heading">          <p class="eyebrow">TEST YOUR KNOWLEDGE</p>
           <h1>Past quizzes</h1>
           <p>Practise what you have learned and strengthen your understanding.</p>
         </div>
@@ -4497,8 +4499,7 @@
 
     // Short, original reflections on NIV passages (not direct Bible quotations).
     // Keeping these separate from the external quote-of-the-day avoids mixing sources.
-    const scriptureReflections = [
-      {
+    const scriptureReflections = [      {
         text: "Wisdom begins with reverence for God and a willingness to learn.",
         reference: "Proverbs 1:7 · NIV reflection"
       },
@@ -4862,7 +4863,24 @@
         $("#mastery-tip-copy").textContent = "Once lesson presentations and practice questions are available, this space will show which topics need another look.";
         return;
       }
-      target.innerHTML = rows.map(item => {
+
+      // Extract unit numbers from lesson titles (for example, "Unit 4 Periodicity L6").
+      // Keep the current single-unit view simple; only introduce accordions when a
+      // second distinct unit is published.
+      const grouped = new Map();
+      rows.forEach(item => {
+        const match = item.title.match(/\\bunit\\s*[-:]?\\s*(\\d+)\\b/i);
+        const key = match ? String(Number(match[1])) : "other";
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      });
+      const unitKeys = [...grouped.keys()].sort((a,b) => {
+        if (a === "other") return 1;
+        if (b === "other") return -1;
+        return Number(a)-Number(b);
+      });
+      const multipleUnits = unitKeys.length > 1;
+      const renderLesson = item => {
         const opened = activityData.openedPresentations.some(id => String(id) === String(item.resource.id));
         const assessed = item.percent !== null && item.attempted > 0;
         const mastered = assessed && item.percent >= 80 && item.attempted >= 5;
@@ -4874,10 +4892,23 @@
           <div class="progress-track"><div class="progress-fill" style="width:${assessed ? item.percent : 0}%"></div></div>
           <div class="pptx-mastery-meta"><span>${assessed ? item.record.questions_correct + "/" + item.attempted + " questions correct" : "Practise questions for this lesson to build a score"}</span><span>${status}</span></div>
         </article>`;
+      };
+      target.innerHTML = unitKeys.map(key => {
+        const lessons = grouped.get(key);
+        const label = key === "other" ? "Other lessons" : "Unit " + key;
+        if (!multipleUnits) {
+          return `<div class="pptx-mastery-unit-single">
+            <div class="pptx-mastery-unit-heading"><span>${label}</span><small>${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}</small></div>
+            <div class="pptx-mastery-unit-content">${lessons.map(renderLesson).join("")}</div>
+          </div>`;
+        }
+        return `<details class="pptx-mastery-unit" ${key === unitKeys[0] ? "open" : ""}>
+          <summary class="pptx-mastery-unit-summary"><span>${label}</span><small>${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}</small></summary>
+          <div class="pptx-mastery-unit-content">${lessons.map(renderLesson).join("")}</div>
+        </details>`;
       }).join("");
 
       const assessedRows = rows.filter(item => item.percent !== null && item.attempted > 0);
-      const masteredCount = assessedRows.filter(item => item.percent >= 80 && item.attempted >= 5).length;
       const overall = assessedRows.length ? Math.round(assessedRows.reduce((sum,item)=>sum+item.percent,0)/assessedRows.length) : null;
       const weakest = [...assessedRows].sort((a,b)=>a.percent-b.percent)[0];
       if (!assessedRows.length) {
@@ -4997,8 +5028,7 @@
       const cacheKey = `mr-matt-zenquotes-${today}`;
       const cached = localStorage.getItem(cacheKey);
 
-      if (cached) {
-        try {
+      if (cached) {        try {
           const quote = JSON.parse(cached);
           if (quote && quote.q && quote.a) {
             displayInspirationalQuote(quote);
@@ -5497,8 +5527,7 @@
               Please check your connection or download the file instead.
             </div>
           </div>
-        `;
-      }
+        `;      }
 
       renderAll();
     }
@@ -5997,8 +6026,7 @@
         Object.entries(savedAnswers).forEach(([questionId, response]) => {
           if (!response || typeof response !== 'object') return;
           quizResponses.push({
-            id: attempt.id + ':' + questionId,
-            attempt_id: attempt.id,
+            id: attempt.id + ':' + questionId,            attempt_id: attempt.id,
             question_id: questionId,
             try_count: Number(response.attempts || 0),
             is_correct: response.correct === true,
@@ -6497,7 +6525,6 @@
         $('#avatar-unlock-count').textContent='Collection unavailable';
       }
     }
-
     function renderAchievements(){
       const earned=new Map(studentAchievementRows.map(x=>[x.achievement_slug,x]));
       const displayAchievements=achievementDefinitions;
@@ -6997,8 +7024,7 @@
         p_activity_type: activityType,
         p_description: description,
         // resource_id is intentionally omitted by the server migration because
-        // the portal's content UUIDs are not guaranteed to match that FK target.
-        p_resource_id: null,
+        // the portal's content UUIDs are not guaranteed to match that FK target.        p_resource_id: null,
         p_quiz_id: quizId
       });
       if (error) {
@@ -7497,8 +7523,7 @@
       return true;
     }
 
-    // Database-connected student portal initialiser.
-    async function initialisePortal() {
+    // Database-connected student portal initialiser.    async function initialisePortal() {
       try {
         const { data: sessionData, error: sessionError } = await withStartupTimeout(
           supabase.auth.getSession(), 'Your sign-in session', 12000
@@ -7997,8 +8022,7 @@
         let sourceText="",sourceTitle="";
         if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
         else if(selectedId){const resource=findResource(selectedId);if(!resource)throw new Error("The selected lesson is no longer available.");sourceTitle=resource.title;const url=await createSignedUrl(resource,false);const response=await fetch(url);if(!response.ok)throw new Error("Could not download the selected lesson.");const blob=await response.blob();const sourceExt=getFileExtension(resource);const sourceName=resource.file_name||((resource.title||'lesson')+'.'+sourceExt);const sourceFile=new File([blob],sourceName);sourceText=await extractFlashcardSource(sourceFile);}
-        if(selectedMistakes.length) {
-          const mistakeSource=selectedMistakes.map((item,index)=>{
+        if(selectedMistakes.length) {          const mistakeSource=selectedMistakes.map((item,index)=>{
             const choices=safeOptions(item.question_options).map(option=>option.label).join(" | ");
             return [
               "Question "+(index+1)+": "+(item.question_prompt||""),
