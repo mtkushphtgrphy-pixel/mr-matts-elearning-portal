@@ -1453,6 +1453,15 @@
               <div id="eventThemePreview" class="event-theme-preview event-theme-generated"><div><strong>Your event's visual identity</strong><small>AI will design a theme based on the event name.</small></div></div><div id="eventThemeMotifs" class="event-theme-motifs"></div><div id="eventThemeReferences" class="event-theme-references"></div>
             </div>
             <div class="full event-mission-chooser"><div class="event-ai-planner-head"><div><strong>Choose your five event missions</strong><p>AI provides eight suggestions. Select five and edit their names, targets and verification.</p></div><span id="eventMissionCount" class="event-mission-count">0 / 5 selected</span></div><div id="eventObjectiveSuggestions" class="event-objective-suggestions"><div class="event-mission-empty">Your AI mission suggestions will appear here.</div></div></div>
+            <div class="full event-pass-reward-editor" id="eventPassRewardEditor">
+              <div class="event-ai-planner-head"><div><strong>Free Event Reward Pass · LVL 1–5</strong><p>Each completed mission unlocks one reward. LVL 6 is the final event avatar; students choose male or female, never both.</p></div></div>
+              <div class="event-pass-reward-row"><strong>LVL 1</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="50" aria-label="Level 1 reward value"></div>
+              <div class="event-pass-reward-row"><strong>LVL 2</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="event_ember" aria-label="Level 2 reward value"></div>
+              <div class="event-pass-reward-row"><strong>LVL 3</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox" selected>Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="basic" aria-label="Level 3 reward value"></div>
+              <div class="event-pass-reward-row"><strong>LVL 4</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame">Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp" selected>Double XP</option></select><input data-pass-reward-value value="180" aria-label="Level 4 reward value"></div>
+              <div class="event-pass-reward-row"><strong>LVL 5</strong><select data-pass-reward-type><option value="xp">XP</option><option value="avatar_frame" selected>Avatar frame</option><option value="lootbox">Free lootbox</option><option value="double_xp">Double XP</option></select><input data-pass-reward-value value="event_celestial" aria-label="Level 5 reward value"></div>
+              <p class="hint">XP uses a number; frames use event_ember, event_frost, event_royal or event_celestial; lootboxes use basic, gold, royal, legendary or prestige; double XP uses minutes (180 = 3 hours).</p>
+            </div>
             <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn" disabled><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
           </form>
         </div>
@@ -1508,6 +1517,10 @@
           <div class="section-heading" style="margin-top:0"><div><h2>Event experience brief</h2><p>Describe the event hub you want students to see: its visual identity, mission cards, exclusive reward showcase and progress experience. Only the Events tab is in scope.</p></div></div>
           <label for="uiDesignGrade">Event audience</label>
           <select class="field" id="uiDesignGrade"><option value="shared">Both grades</option><option value="9">Grade 9 · Biology</option><option value="11">Grade 11 · Chemistry</option></select>
+          <label for="uiDesignInspiration">Upload visual inspiration</label>
+          <input class="field" id="uiDesignInspiration" type="file" accept=".webp,.png,.jpg,.jpeg,image/webp,image/png,image/jpeg">
+          <p class="hint">WEBP, PNG or JPG · maximum 4 MB. This is a temporary AI reference and is not published to students.</p>
+          <div id="uiDesignInspirationPreview" class="ui-design-inspiration-preview" hidden></div>
           <label for="uiDesignPrompt">Your design prompt</label>
           <textarea class="field" id="uiDesignPrompt" rows="7" maxlength="1800" placeholder="Example: Create a premium limited-time event hub with a dramatic seasonal banner, five mission cards, a collectible avatar reward showcase, glowing progress indicators and a distinct visual identity that feels like a special in-game event."></textarea>
           <div class="ui-design-examples">
@@ -3973,6 +3986,16 @@
   function invalidateEventPlan(){pendingEventThemeConfig=null;const target=$("eventObjectiveSuggestions");if(target)target.innerHTML='<div class="event-mission-empty">Event details changed. Generate a fresh AI plan.</div>';const status=$("eventAiStatus");if(status){status.className="event-ai-status";status.textContent="Event details changed — generate a fresh AI plan.";}const refs=$("eventThemeReferences");if(refs)refs.innerHTML="";updateEventMissionSelection();}
   ["eventTitle","eventDescription","eventGrade","eventStartsAt","eventEndsAt"].forEach(id=>$(id)?.addEventListener(id==="eventTitle"||id==="eventDescription"?"input":"change",invalidateEventPlan));
   $("generateEventPlanBtn")?.addEventListener("click",async()=>{const title=$("eventTitle")?.value.trim()||"",starts=$("eventStartsAt")?.value,ends=$("eventEndsAt")?.value;if(title.length<3){toast("Enter an event title first.","error");return;}if(!starts||!ends||new Date(ends)<=new Date(starts)){toast("Choose valid event dates first.","error");return;}const button=$("generateEventPlanBtn");setBusy(button,true,"Designing event…");const status=$("eventAiStatus");if(status)status.textContent="AI is designing the event and drafting mission options…";try{const {data:sd,error:se}=await supabase.auth.getSession();if(se)throw se;const token=sd?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");const response=await fetch("/api/event-design",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:$("eventDescription").value.trim(),gradeScope:$("eventGrade").value,startsAt:new Date(starts).toISOString(),endsAt:new Date(ends).toISOString()})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"AI event design failed.");if(!Array.isArray(result.objectives)||result.objectives.length<8)throw new Error("AI did not return enough missions.");renderEventMissionSuggestions(result.objectives);renderEventTheme(result.theme,result.references,result.searchConfigured);if(status){status.className="event-ai-status "+(result.searchConfigured?"success":"warning");status.textContent=result.objectives.length+" mission ideas generated · choose exactly 5. "+(result.searchConfigured?(result.references?.length||0)+" UI inspiration results found.":"AI theme generated; external UI search is waiting for BRAVE_SEARCH_API_KEY.");}updateEventMissionSelection();}catch(error){console.error(error);if(status){status.className="event-ai-status warning";status.textContent=error.message||"Could not generate event plan.";}toast(error.message||"AI event design failed.","error");}finally{setBusy(button,false);}});
+  $("uiDesignInspiration")?.addEventListener("change",()=>{
+    const file=$("uiDesignInspiration").files?.[0],preview=$("uiDesignInspirationPreview");
+    if(!preview)return;
+    if(!file){preview.hidden=true;preview.innerHTML="";return;}
+    if(!["image/webp","image/png","image/jpeg"].includes(file.type)||file.size>4*1024*1024){
+      $("uiDesignInspiration").value="";preview.hidden=true;toast("Use a WEBP, PNG or JPG image no larger than 4 MB.","error");return;
+    }
+    const url=URL.createObjectURL(file);preview.hidden=false;
+    preview.innerHTML='<img src="'+url+'" alt="Uploaded event design inspiration"><span><strong>'+escapeHTML(file.name)+'</strong><small>Temporary AI visual reference</small></span>';
+  });
   ["eventAvatarMaleFile","eventAvatarFemaleFile"].forEach(id=>$ (id)?.addEventListener("change",()=>{
     const preview=$("eventAvatarUploadPreview");if(!preview)return;
     const files=[["Male", $("eventAvatarMaleFile")?.files?.[0]],["Female",$("eventAvatarFemaleFile")?.files?.[0]]];
@@ -4002,7 +4025,19 @@
       if(!rewardSlug)throw new Error("Choose an event-only avatar or create a new exclusive avatar first.");
       const {data:created,error}=await supabase.from("limited_time_events").insert({title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:"draft",theme_config:pendingEventThemeConfig,created_by:currentUser.id}).select("*").single();
       if(error)throw error;createdEventId=created.id;
-      const {error:oe}=await supabase.from("limited_time_event_objectives").insert(objectives.map(o=>({...o,event_id:created.id})));if(oe)throw oe;
+      const {data:createdObjectives,error:oe}=await supabase.from("limited_time_event_objectives").insert(objectives.map(o=>({...o,event_id:created.id}))).select("id,display_order");if(oe)throw oe;
+      const passRows=[...$("eventPassRewardEditor").querySelectorAll(".event-pass-reward-row")].map((row,index)=>{
+        const type=row.querySelector("[data-pass-reward-type]").value,value=row.querySelector("[data-pass-reward-value]").value.trim();
+        if(!value)throw new Error("Enter a reward for every Event Pass level.");
+        if(type==="xp"&&(!/^\\d+$/.test(value)||Number(value)<1||Number(value)>10000))throw new Error("XP rewards must be between 1 and 10,000.");
+        if(type==="double_xp"&&(!/^\\d+$/.test(value)||Number(value)<15||Number(value)>720))throw new Error("Double XP duration must be 15–720 minutes.");
+        if(type==="lootbox"&&!["basic","gold","royal","legendary","prestige"].includes(value))throw new Error("Choose a valid lootbox slug.");
+        if(type==="avatar_frame"&&!["event_ember","event_frost","event_royal","event_celestial"].includes(value))throw new Error("Choose a valid event avatar frame.");
+        const objective=createdObjectives.find(x=>Number(x.display_order)===index);
+        if(!objective)throw new Error("Could not map an Event Pass reward to its mission.");
+        return {event_id:created.id,level:index+1,objective_id:objective.id,reward_type:type,reward_value:value,reward_config:{}};
+      });
+      const {error:pre}=await supabase.from("limited_time_event_pass_rewards").insert(passRows);if(pre)throw pre;
       const {error:re}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});if(re)throw re;
       if($("eventStatus").value==="published"){const {error:pe}=await supabase.from("limited_time_events").update({status:"published",updated_at:new Date().toISOString()}).eq("id",created.id);if(pe)throw pe;}
       $("limitedEventForm").reset();pendingEventThemeConfig=null;$("eventObjectiveSuggestions").innerHTML='<div class="event-mission-empty">Your next AI mission suggestions will appear here.</div>';$("eventThemePreview").innerHTML="";$("eventThemeReferences").innerHTML="";$("eventThemeMotifs").innerHTML="";$("eventAiStatus").textContent="Enter your next event details to begin.";updateEventMissionSelection();toast("Event created with five objectives.");await loadLimitedEvents();
@@ -4094,10 +4129,16 @@
       if (sessionError) throw sessionError;
       const token = sessionData?.session?.access_token;
       if (!token) throw new Error("Your session has expired. Please sign in again.");
+      const inspirationFile=$("uiDesignInspiration")?.files?.[0]||null;
+      let inspirationImage=null;
+      if(inspirationFile){
+        if(!["image/webp","image/png","image/jpeg"].includes(inspirationFile.type)||inspirationFile.size>4*1024*1024)throw new Error("Use a WEBP, PNG or JPG inspiration image no larger than 4 MB.");
+        inspirationImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the inspiration image."));reader.readAsDataURL(inspirationFile);});
+      }
       const response = await fetch("/api/student-ui-design", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-        body: JSON.stringify({ audience: uiDesignGrade.value, prompt, scope: "student_events_tab" })
+        body: JSON.stringify({ audience: uiDesignGrade.value, prompt, scope: "student_events_tab", inspirationImage })
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || "AI design generation failed.");
