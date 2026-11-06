@@ -107,7 +107,7 @@ function repairJSONStringEscapes(input) {
 
 function extractJSON(response) {
   const cleaned = String(response || "")
-    .replace(/^\\uFEFF/, "")
+    .replace(/^\uFEFF/, "")
     .replace(/```json/gi, "")
     .replace(/```/g, "")
     .trim();
