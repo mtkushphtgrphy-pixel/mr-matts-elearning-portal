@@ -1429,7 +1429,7 @@
             <div class="event-form-grid">
               <div class="full"><label for="eventTitle">Event title *</label><input id="eventTitle" required maxlength="120" placeholder="e.g. November Knowledge Trials"></div>
               <div class="full"><label for="eventDescription">Description</label><textarea id="eventDescription" placeholder="Explain the event and how students can participate."></textarea></div>
-              <div class="full"><label for="eventBannerFile">Event hero artwork (optional)</label><input id="eventBannerFile" type="file" accept=".webp,.png,.jpg,.jpeg,image/webp,image/png,image/jpeg"><div id="eventBannerPreview" class="event-banner-upload-preview"></div><p class="hint">Original student-facing event artwork · WEBP, PNG or JPG · maximum 5 MB.</p></div>
+              <div class="full"><label for="eventBannerFile">Event hero artwork (optional)</label><input id="eventBannerFile" type="file" accept=".webp,.png,image/webp,image/png"><div id="eventBannerPreview" class="event-banner-upload-preview"></div><p class="hint">Original student-facing event artwork · WEBP, PNG or JPG · maximum 5 MB.</p></div>
               <div><label for="eventGrade">Eligible students</label><select id="eventGrade"><option value="shared">Both grades</option><option value="9">Grade 9 only</option><option value="11">Grade 11 only</option></select></div>
               <div><label for="eventStatus">Publishing</label><select id="eventStatus"><option value="draft">Save as draft</option><option value="published">Publish immediately</option></select></div>
               <div><label for="eventStartsAt">Starts *</label><input id="eventStartsAt" type="datetime-local" required></div>
@@ -3987,17 +3987,22 @@
   function invalidateEventPlan(){pendingEventThemeConfig=null;const target=$("eventObjectiveSuggestions");if(target)target.innerHTML='<div class="event-mission-empty">Event details changed. Generate a fresh AI plan.</div>';const status=$("eventAiStatus");if(status){status.className="event-ai-status";status.textContent="Event details changed — generate a fresh AI plan.";}const refs=$("eventThemeReferences");if(refs)refs.innerHTML="";updateEventMissionSelection();}
   ["eventTitle","eventDescription","eventGrade","eventStartsAt","eventEndsAt"].forEach(id=>$(id)?.addEventListener(id==="eventTitle"||id==="eventDescription"?"input":"change",invalidateEventPlan));
   $("generateEventPlanBtn")?.addEventListener("click",async()=>{const title=$("eventTitle")?.value.trim()||"",starts=$("eventStartsAt")?.value,ends=$("eventEndsAt")?.value;if(title.length<3){toast("Enter an event title first.","error");return;}if(!starts||!ends||new Date(ends)<=new Date(starts)){toast("Choose valid event dates first.","error");return;}const button=$("generateEventPlanBtn");setBusy(button,true,"Designing event…");const status=$("eventAiStatus");if(status)status.textContent="AI is designing the event and drafting mission options…";try{const {data:sd,error:se}=await supabase.auth.getSession();if(se)throw se;const token=sd?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");const response=await fetch("/api/event-design",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:$("eventDescription").value.trim(),gradeScope:$("eventGrade").value,startsAt:new Date(starts).toISOString(),endsAt:new Date(ends).toISOString()})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"AI event design failed.");if(!Array.isArray(result.objectives)||result.objectives.length<8)throw new Error("AI did not return enough missions.");renderEventMissionSuggestions(result.objectives);renderEventTheme(result.theme,result.references,result.searchConfigured);if(status){status.className="event-ai-status "+(result.searchConfigured?"success":"warning");status.textContent=result.objectives.length+" mission ideas generated · choose exactly 5. "+(result.searchConfigured?(result.references?.length||0)+" UI inspiration results found.":"AI theme generated; external UI search is waiting for BRAVE_SEARCH_API_KEY.");}updateEventMissionSelection();}catch(error){console.error(error);if(status){status.className="event-ai-status warning";status.textContent=error.message||"Could not generate event plan.";}toast(error.message||"AI event design failed.","error");}finally{setBusy(button,false);}});
+  $("eventPassRewardEditor")?.addEventListener("change",event=>{
+    const select=event.target.closest("[data-pass-reward-type]");if(!select)return;
+    const input=select.closest(".event-pass-reward-row")?.querySelector("[data-pass-reward-value]");if(!input)return;
+    input.value=({xp:"50",avatar_frame:"event_ember",lootbox:"basic",double_xp:"180"})[select.value]||"";
+  });
   $("eventBannerFile")?.addEventListener("change",()=>{
     const file=$("eventBannerFile").files?.[0],target=$("eventBannerPreview");if(!target)return;
     if(!file){target.innerHTML="";return;}
-    if(!["image/webp","image/png","image/jpeg"].includes(file.type)||file.size>5*1024*1024){$("eventBannerFile").value="";target.textContent="Choose a WEBP, PNG or JPG image up to 5 MB.";return;}
+    if(!["image/webp","image/png"].includes(file.type)||file.size>5*1024*1024){$("eventBannerFile").value="";target.textContent="Choose a WEBP, PNG or JPG image up to 5 MB.";return;}
     const url=URL.createObjectURL(file);target.innerHTML='<img src="'+url+'" alt="Event hero artwork preview"><span>'+escapeHTML(file.name)+'</span>';
   });
   $("uiDesignInspiration")?.addEventListener("change",()=>{
     const file=$("uiDesignInspiration").files?.[0],preview=$("uiDesignInspirationPreview");
     if(!preview)return;
     if(!file){preview.hidden=true;preview.innerHTML="";return;}
-    if(!["image/webp","image/png","image/jpeg"].includes(file.type)||file.size>4*1024*1024){
+    if(!["image/webp","image/png"].includes(file.type)||file.size>4*1024*1024){
       $("uiDesignInspiration").value="";preview.hidden=true;toast("Use a WEBP, PNG or JPG image no larger than 4 MB.","error");return;
     }
     const url=URL.createObjectURL(file);preview.hidden=false;
@@ -4033,8 +4038,8 @@
       let eventBannerUrl=null;
       const bannerFile=$("eventBannerFile")?.files?.[0]||null;
       if(bannerFile){
-        if(!["image/webp","image/png","image/jpeg"].includes(bannerFile.type)||bannerFile.size>5*1024*1024)throw new Error("Event hero artwork must be WEBP, PNG or JPG and no larger than 5 MB.");
-        const ext=bannerFile.type==="image/webp"?"webp":bannerFile.type==="image/png"?"png":"jpg";
+        if(!["image/webp","image/png"].includes(bannerFile.type)||bannerFile.size>5*1024*1024)throw new Error("Event hero artwork must be WEBP or PNG and no larger than 5 MB.");
+        const ext=bannerFile.type==="image/webp"?"webp":"png";
         const path="banners/"+crypto.randomUUID()+"/event-hero."+ext;
         const {error:uploadError}=await supabase.storage.from("limited-event-art").upload(path,bannerFile,{contentType:bannerFile.type,upsert:false,cacheControl:"31536000"});
         if(uploadError)throw uploadError;
@@ -4046,8 +4051,8 @@
       const passRows=[...$("eventPassRewardEditor").querySelectorAll(".event-pass-reward-row")].map((row,index)=>{
         const type=row.querySelector("[data-pass-reward-type]").value,value=row.querySelector("[data-pass-reward-value]").value.trim();
         if(!value)throw new Error("Enter a reward for every Event Pass level.");
-        if(type==="xp"&&(!/^\\d+$/.test(value)||Number(value)<1||Number(value)>10000))throw new Error("XP rewards must be between 1 and 10,000.");
-        if(type==="double_xp"&&(!/^\\d+$/.test(value)||Number(value)<15||Number(value)>720))throw new Error("Double XP duration must be 15–720 minutes.");
+        if(type==="xp"&&(!/^\d+$/.test(value)||Number(value)<1||Number(value)>10000))throw new Error("XP rewards must be between 1 and 10,000.");
+        if(type==="double_xp"&&(!/^\d+$/.test(value)||Number(value)<15||Number(value)>720))throw new Error("Double XP duration must be 15–720 minutes.");
         if(type==="lootbox"&&!["basic","gold","royal","legendary","prestige"].includes(value))throw new Error("Choose a valid lootbox slug.");
         if(type==="avatar_frame"&&!["event_ember","event_frost","event_royal","event_celestial"].includes(value))throw new Error("Choose a valid event avatar frame.");
         const objective=createdObjectives.find(x=>Number(x.display_order)===index);
@@ -4154,7 +4159,7 @@
       const inspirationFile=$("uiDesignInspiration")?.files?.[0]||null;
       let inspirationImage=null;
       if(inspirationFile){
-        if(!["image/webp","image/png","image/jpeg"].includes(inspirationFile.type)||inspirationFile.size>4*1024*1024)throw new Error("Use a WEBP, PNG or JPG inspiration image no larger than 4 MB.");
+        if(!["image/webp","image/png"].includes(inspirationFile.type)||inspirationFile.size>4*1024*1024)throw new Error("Use a WEBP, PNG or JPG inspiration image no larger than 4 MB.");
         inspirationImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the inspiration image."));reader.readAsDataURL(inspirationFile);});
       }
       const response = await fetch("/api/student-ui-design", {
