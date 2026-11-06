@@ -32,6 +32,10 @@ create table if not exists public.student_unlocked_avatar_frames (
 alter table public.student_avatar_profiles
   add column if not exists selected_frame_slug text references public.avatar_frames(slug);
 
+alter table public.student_xp_ledger drop constraint if exists student_xp_ledger_source_type_check;
+alter table public.student_xp_ledger add constraint student_xp_ledger_source_type_check
+check (source_type = any (array['quiz','exam','flashcard','achievement','customization','teacher_adjustment','event_reward','daily_login','daily_streak','recovery']));
+
 create table if not exists public.limited_time_event_pass_rewards (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references public.limited_time_events(id) on delete cascade,
@@ -133,7 +137,7 @@ declare v_inserted integer;v_awarded_xp integer;v_details jsonb:=coalesce(p_deta
 begin
  if p_student_id is null or p_source_key is null or length(trim(p_source_key))=0 then raise exception 'A student and unique XP source are required'; end if;
  if p_xp is null or p_xp<=0 then return false; end if;
- if p_source_type not in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','daily_login','daily_streak','recovery') then raise exception 'Unsupported XP source'; end if;
+ if p_source_type not in ('quiz','exam','flashcard','achievement','customization','teacher_adjustment','event_reward','daily_login','daily_streak','recovery') then raise exception 'Unsupported XP source'; end if;
  if not exists(select 1 from public.profiles p where p.id=p_student_id and p.role::text='student' and p.grade in (9,11)) then raise exception 'Eligible student profile not found'; end if;
  if coalesce(v_details->>'skip_double_xp','false')<>'true' then
    select max(b.multiplier) into v_multiplier from public.student_xp_boosts b
@@ -205,7 +209,7 @@ begin
  case v_reward.reward_type
   when 'xp' then
    v_xp:=greatest(1,least(10000,coalesce(nullif(v_reward.reward_value,'')::integer,50)));
-   perform public._apply_student_xp(v_uid,'teacher_adjustment','event-pass:'||p_event_id::text||':lvl:'||p_level,v_xp,jsonb_build_object('event_id',p_event_id,'event_level',p_level,'skip_double_xp',true,'reward_type','event_pass'));
+   perform public._apply_student_xp(v_uid,'event_reward','event-pass:'||p_event_id::text||':lvl:'||p_level,v_xp,jsonb_build_object('event_id',p_event_id,'event_level',p_level,'skip_double_xp',true,'reward_type','event_pass'));
   when 'lootbox' then
    if not exists(select 1 from public.avatar_lootbox_catalog where chest_slug=v_reward.reward_value and is_active=true) then raise exception 'The configured lootbox is unavailable'; end if;
    insert into public.student_lootbox_inventory(student_id,chest_slug,quantity,updated_at) values(v_uid,v_reward.reward_value,1,now())
