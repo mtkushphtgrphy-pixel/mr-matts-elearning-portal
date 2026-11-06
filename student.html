@@ -6474,6 +6474,7 @@
         const progressResult=await supabase.from('student_achievements')
           .select('achievement_slug,progress,unlocked_at')
           .eq('student_id',uid)
+          .order('achievement_slug')
           .range(from,from+progressPageSize-1);
         if(progressResult.error){personalProgressError=progressResult.error;break;}
         const page=progressResult.data||[];
@@ -6568,7 +6569,7 @@
       }
       const visibleSlugs=new Set(displayAchievements.map(a=>a.slug));
       const unlockedCount=studentAchievementRows.filter(x=>visibleSlugs.has(x.achievement_slug)&&x.unlocked_at).length;
-      $('#achievement-unlock-count').textContent=unlockedCount+' / '+displayAchievements.length+' unlocked';
+      $('#achievement-unlock-count').textContent=unlockedCount.toLocaleString()+' / '+displayAchievements.length.toLocaleString()+' achievements';
       const collectionRewards=[{count:25,chest:'Basic Chest'},{count:100,chest:'Gold Chest'},{count:500,chest:'Gold Chest'}];
       const nextCollectionReward=collectionRewards.find(reward=>unlockedCount<reward.count);
       const collectionMessage=nextCollectionReward
