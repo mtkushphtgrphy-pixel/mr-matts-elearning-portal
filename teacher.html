@@ -1364,6 +1364,17 @@
               <div><label for="eventStartsAt">Starts *</label><input id="eventStartsAt" type="datetime-local" required></div>
               <div><label for="eventEndsAt">Ends *</label><input id="eventEndsAt" type="datetime-local" required></div>
               <div class="full"><label for="eventRewardCharacter">Exclusive avatar reward *</label><select id="eventRewardCharacter" required><option value="">Loading avatar collection…</option></select></div>
+              <details class="full" style="border:1px solid var(--border);border-radius:12px;padding:11px 13px">
+                <summary style="cursor:pointer;font-size:12px;font-weight:800">Create a new event-exclusive avatar</summary>
+                <p class="event-meta" style="margin:8px 0">New event avatars are added to the collection outside the lootbox character range. Provide direct image URLs for both variants.</p>
+                <div class="event-form-grid">
+                  <div><label for="eventAvatarName">Avatar name</label><input id="eventAvatarName" maxlength="100" placeholder="e.g. Stormkeeper"></div>
+                  <div><label for="eventAvatarSlug">Avatar slug (optional)</label><input id="eventAvatarSlug" maxlength="70" placeholder="stormkeeper"></div>
+                  <div class="full"><label for="eventAvatarDescription">Avatar description</label><input id="eventAvatarDescription" maxlength="1000" placeholder="A limited-edition character…"></div>
+                  <div><label for="eventAvatarMaleUrl">Male image URL *</label><input id="eventAvatarMaleUrl" type="url" placeholder="https://…" ></div>
+                  <div><label for="eventAvatarFemaleUrl">Female image URL *</label><input id="eventAvatarFemaleUrl" type="url" placeholder="https://…"></div>
+                </div>
+              </details>
             </div>
             <div class="event-objective-form">
               <div class="full"><strong style="font-size:12px">First event objective</strong></div>
@@ -3790,7 +3801,7 @@
     try {
       const [eventsResult, charsResult, submissionsResult] = await Promise.all([
         supabase.from("limited_time_events").select("*").order("created_at",{ascending:false}),
-        supabase.from("avatar_characters").select("slug,name,asset_path").eq("is_active",true).order("display_order"),
+        supabase.from("avatar_characters").select("slug,name,asset_path,display_order").eq("is_active",true).gt("display_order",19).neq("slug","rkbot").order("display_order"),
         supabase.from("student_event_submissions").select("*").eq("status","pending").order("created_at",{ascending:true})
       ]);
       if(eventsResult.error) throw eventsResult.error;
@@ -3826,7 +3837,7 @@
         return '<article class="event-submission-card"><strong>'+escapeHTML(p.display_name||p.username||"Student")+'</strong><div class="event-meta">Grade '+escapeHTML(p.grade||"—")+' · '+escapeHTML(e.title||"Event")+' · '+escapeHTML(o.title||"Task")+'<br>'+escapeHTML(formatDate(sub.created_at))+'</div><p style="font-size:12px;margin:9px 0">'+escapeHTML(sub.message||"No message supplied")+'</p>'+(sub.evidence_url?'<p class="event-meta"><a href="'+escapeHTML(sub.evidence_url)+'" target="_blank" rel="noopener">Open submitted evidence</a></p>':'')+'<div class="event-actions"><button class="btn btn-success" data-event-review="'+sub.id+'" data-approve="true">Approve</button><button class="btn btn-danger" data-event-review="'+sub.id+'" data-approve="false">Reject</button></div></article>';
       }).join(""):'<div class="empty-state">No submissions awaiting review.</div>';
       const rewardSelect=$("eventRewardCharacter");
-      if(rewardSelect) rewardSelect.innerHTML='<option value="">Choose an exclusive avatar</option>'+teacherEventCharacters.map(c=>'<option value="'+escapeHTML(c.slug)+'">'+escapeHTML(c.name)+' · '+escapeHTML(c.slug)+'</option>').join("");
+      if(rewardSelect) rewardSelect.innerHTML='<option value="">Choose an event-only avatar or create one below</option>'+teacherEventCharacters.filter(c=>Number(c.display_order)>19&&c.slug!=="rkbot").map(c=>'<option value="'+escapeHTML(c.slug)+'">'+escapeHTML(c.name)+' · '+escapeHTML(c.slug)+'</option>').join("");
     } catch(error) {
       console.error("Limited events load failed:",error);
       if(list) list.innerHTML='<div class="empty-state">Could not load events: '+escapeHTML(error.message)+'</div>';
@@ -3854,6 +3865,20 @@
     try{
       const starts=new Date($("eventStartsAt").value),ends=new Date($("eventEndsAt").value);
       if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)throw new Error("Choose a valid event end time after its start time.");
+      let rewardSlug=$("eventRewardCharacter").value;
+      const avatarName=$("eventAvatarName")?.value.trim()||"";
+      const maleUrl=$("eventAvatarMaleUrl")?.value.trim()||"";
+      const femaleUrl=$("eventAvatarFemaleUrl")?.value.trim()||"";
+      if(avatarName||maleUrl||femaleUrl){
+        if(!avatarName||!maleUrl||!femaleUrl)throw new Error("To create a new exclusive avatar, provide its name and both male and female image URLs.");
+        const {data:newSlug,error:avatarError}=await supabase.rpc("create_limited_event_avatar",{
+          p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",
+          p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl
+        });
+        if(avatarError)throw avatarError;
+        rewardSlug=newSlug;
+      }
+      if(!rewardSlug)throw new Error("Choose an event-only avatar or create a new exclusive avatar first.");
       const {data:created,error}=await supabase.from("limited_time_events").insert({
         title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,
         starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:$("eventStatus").value,created_by:currentUser.id
@@ -3865,7 +3890,7 @@
         verification_mode:$("eventVerificationMode").value,display_order:0
       });
       if(objectiveError)throw objectiveError;
-      const {error:rewardError}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:$("eventRewardCharacter").value});
+      const {error:rewardError}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});
       if(rewardError)throw rewardError;
       $("limitedEventForm").reset();
       $("eventObjectiveTitle").value="Complete the challenge";$("eventObjectiveTarget").value="5";
