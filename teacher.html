@@ -3995,7 +3995,7 @@
   $("eventBannerFile")?.addEventListener("change",()=>{
     const file=$("eventBannerFile").files?.[0],target=$("eventBannerPreview");if(!target)return;
     if(!file){target.innerHTML="";return;}
-    if(!["image/webp","image/png"].includes(file.type)||file.size>5*1024*1024){$("eventBannerFile").value="";target.textContent="Choose a WEBP, PNG or JPG image up to 5 MB.";return;}
+    if(!["image/webp","image/png"].includes(file.type)||file.size>5*1024*1024){$("eventBannerFile").value="";target.textContent="Choose a WEBP or PNG image up to 5 MB.";return;}
     const url=URL.createObjectURL(file);target.innerHTML='<img src="'+url+'" alt="Event hero artwork preview"><span>'+escapeHTML(file.name)+'</span>';
   });
   $("uiDesignInspiration")?.addEventListener("change",()=>{
