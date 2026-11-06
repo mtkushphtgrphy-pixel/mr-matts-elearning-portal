@@ -1,6 +1,6 @@
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});}
 async function verifyTeacher(request,env){
-  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Please sign in again.");
   const headers={apikey:env.SUPABASE_ANON_KEY,Authorization:"Bearer "+token};
   const userResponse=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers});
@@ -12,7 +12,7 @@ async function verifyTeacher(request,env){
   if(!profiles.length||profiles[0].role!=="teacher")throw new Error("Only teachers can use the event tab designer.");
 }
 function parseModelJSON(value){
-  const cleaned=String(value||"").replace(/^\\uFEFF/,"").replace(/```json/gi,"").replace(/```/g,"").trim();
+  const cleaned=String(value||"").replace(/^\uFEFF/,"").replace(/```json/gi,"").replace(/```/g,"").trim();
   const start=cleaned.indexOf("{");if(start<0)throw new Error("The AI returned an unreadable event design.");
   let depth=0,inString=false,escaped=false,end=-1;
   for(let i=start;i<cleaned.length;i++){const ch=cleaned[i];if(inString){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')inString=false;continue;}if(ch==='"')inString=true;else if(ch==="{")depth++;else if(ch==="}"&&--depth===0){end=i;break;}}
@@ -34,7 +34,7 @@ export async function onRequestPost({request,env}){
     if(prompt.length<8)throw new Error("Describe the Events tab design you want (at least 8 characters).");
     const audienceContext=audience==="9"?"Grade 9 Biology students; retain an age-appropriate, readable event experience.":audience==="11"?"Grade 11 Chemistry students; retain a polished, mature event experience.":"A shared event experience for Grade 9 Biology and Grade 11 Chemistry students.";
     const system="You are a senior game UI and product designer. Design ONLY a dedicated limited-time Events tab inside a secondary-school learning portal. The result must look like a special event destination, visually distinct from ordinary dashboard, lesson, quiz and settings pages. Return valid JSON only. Never output HTML, JavaScript, CSS, URLs, scripts, student data or executable instructions.";
-    const user="Design a distinctive student Events tab based on this teacher brief.\\n\\nSCOPE: ONLY the student Limited-Time Events tab. Do not redesign the portal dashboard or any other tab.\\nAUDIENCE: "+audienceContext+"\\nTEACHER DESIGN BRIEF: "+prompt+"\\n\\nThe Events tab contains: a seasonal/event hero banner, event countdown, five mission/objective cards with progress, an exclusive avatar reward showcase / event pass, and reward status. Make the visual language immersive and recognisably different from normal learning pages while keeping text readable, accessible and mobile responsive.\\n\\nReturn exactly one JSON object with keys: concept_name, design_summary, event_title, event_subtitle, layout_style, card_style, motif, palette, design_notes. layout_style must be one of festival_celebration, futuristic_game, comic_action, ancient_ornate, nature_expedition, minimal_tech, dark_fantasy, academic_arcade. card_style must be one of soft, sharp, ornate. palette must contain primary, secondary, accent, background, surface and text as six-digit hex colours. design_notes must contain 3 to 5 concise event-specific visual notes. Avoid generic dashboard layouts. The event hub must feel like a limited-edition game/festival experience.";
+    const user="Design a distinctive student Events tab based on this teacher brief.\n\nSCOPE: ONLY the student Limited-Time Events tab. Do not redesign the portal dashboard or any other tab.\nAUDIENCE: "+audienceContext+"\nTEACHER DESIGN BRIEF: "+prompt+"\n\nThe Events tab contains: a seasonal/event hero banner, event countdown, five mission/objective cards with progress, an exclusive avatar reward showcase / event pass, and reward status. Make the visual language immersive and recognisably different from normal learning pages while keeping text readable, accessible and mobile responsive.\n\nReturn exactly one JSON object with keys: concept_name, design_summary, event_title, event_subtitle, layout_style, card_style, motif, palette, design_notes. layout_style must be one of festival_celebration, futuristic_game, comic_action, ancient_ornate, nature_expedition, minimal_tech, dark_fantasy, academic_arcade. card_style must be one of soft, sharp, ornate. palette must contain primary, secondary, accent, background, surface and text as six-digit hex colours. design_notes must contain 3 to 5 concise event-specific visual notes. Avoid generic dashboard layouts. The event hub must feel like a limited-edition game/festival experience.";
     const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:1050,temperature:0.55});
     const raw=parseModelJSON(result?.response),p=raw.palette||{};
     const allowed=(v,list,f)=>list.includes(v)?v:f;
