@@ -3602,6 +3602,97 @@
     .limited-event-badge{font-size:9px;font-weight:800;padding:5px 8px;border-radius:99px;background:var(--success-light);color:#2f8061}
     @media(max-width:600px){.limited-event-card-head{flex-direction:column}.limited-event-countdown{white-space:normal}}
 
+
+/* HOME DASHBOARD — dark, cyan-accented learning command centre */
+#page-dashboard.home-redesign{padding:0!important;background:#050914;color:#edf6ff;min-height:100%}
+#page-dashboard.home-redesign .home-shell{--home-bg:#050914;--home-card:#07101f;--home-line:rgba(111,205,229,.42);--home-cyan:#16d9ed;--home-cyan2:#08a9d0;--home-muted:#9aa9bf;max-width:1660px;margin:0 auto;padding:clamp(20px,3vw,44px);background:radial-gradient(ellipse at 75% 0%,rgba(12,67,94,.18),transparent 36%),#050914;color:#edf6ff;min-height:calc(100vh - 90px);font-family:"Plus Jakarta Sans","DM Sans",sans-serif}
+#page-dashboard.home-redesign .home-welcome-row{display:flex;align-items:center;justify-content:space-between;gap:28px;margin:0 0 24px}
+#page-dashboard.home-redesign .home-welcome-copy{min-width:0}
+#page-dashboard.home-redesign .home-eyebrow{margin:0 0 9px;color:#5bd9e9;font-size:10px;font-weight:800;letter-spacing:.19em}
+#page-dashboard.home-redesign .home-welcome-copy h1{margin:0;color:#f5f8ff;font-size:clamp(27px,3vw,42px);font-weight:800;letter-spacing:-.045em}
+#page-dashboard.home-redesign .home-welcome-copy h1 span:first-child{color:var(--home-cyan)}
+#page-dashboard.home-redesign .home-wave{color:var(--home-cyan);font-size:.8em}
+#page-dashboard.home-redesign .home-welcome-copy>p:last-child{margin:9px 0 0;color:#9aa9bf;font-size:15px}
+#page-dashboard.home-redesign .home-quote-card{display:flex;align-items:flex-start;gap:14px;width:min(390px,38%);padding:17px 20px;border:1px solid rgba(103,151,191,.22);border-radius:16px;background:linear-gradient(145deg,rgba(8,18,35,.96),rgba(5,12,25,.96));box-shadow:0 12px 35px rgba(0,0,0,.16)}
+#page-dashboard.home-redesign .home-quote-mark{font:800 42px/1 Georgia;color:var(--home-cyan)}
+#page-dashboard.home-redesign .home-quote-card blockquote{margin:0;color:#cbd7e8;font-size:13px;line-height:1.6}
+#page-dashboard.home-redesign .home-quote-card cite{display:block;margin-top:7px;color:#8293aa;font-size:11px;font-style:normal}
+#page-dashboard.home-redesign .home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#page-dashboard.home-redesign .home-feature-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:440px;padding:23px 24px 22px;border:1px solid var(--home-line);border-radius:19px;background:linear-gradient(155deg,rgba(8,20,38,.98),rgba(4,11,23,.99));box-shadow:0 15px 40px rgba(0,0,0,.2);overflow:hidden}
+#page-dashboard.home-redesign .home-card-heading{display:flex;align-items:center;gap:10px;min-height:30px}
+#page-dashboard.home-redesign .home-card-heading h2{margin:0;color:#eef6ff;font-size:17px;font-weight:700}
+#page-dashboard.home-redesign .home-card-icon{display:grid;place-items:center;width:29px;height:29px;color:var(--home-cyan);font-size:23px}
+#page-dashboard.home-redesign .home-card-menu{margin-left:auto;color:#8190a8;letter-spacing:3px;font-size:14px}
+#page-dashboard.home-redesign .home-xp-ring{display:grid;place-items:center;width:min(74%,260px);aspect-ratio:1;margin:28px auto 20px;border-radius:50%;background:conic-gradient(var(--home-cyan) 0deg 245deg,rgba(64,110,145,.26) 245deg 360deg);padding:8px;box-shadow:0 0 35px rgba(22,217,237,.08)}
+#page-dashboard.home-redesign .home-xp-ring-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#07101f;border:1px solid rgba(80,173,204,.16);text-align:center}
+#page-dashboard.home-redesign .home-xp-ring-inner small{color:#8fa1b9;font-size:10px;letter-spacing:.15em}
+#page-dashboard.home-redesign .home-xp-ring-inner strong{margin:6px 0;color:#f4f8ff;font-size:clamp(22px,2vw,30px);font-weight:800}
+#page-dashboard.home-redesign .home-xp-ring-inner>span{color:var(--home-cyan);font-size:15px;font-weight:700}
+#page-dashboard.home-redesign .home-xp-ring-inner i{margin-top:8px;color:var(--home-cyan);font-size:24px;font-style:normal}
+#page-dashboard.home-redesign .home-xp-caption{text-align:center;color:#e9f2fc;font-size:14px}
+#page-dashboard.home-redesign .home-xp-caption b{color:var(--home-cyan)}
+#page-dashboard.home-redesign .home-xp-next{text-align:center;color:#94a4ba;font-size:12px;margin:10px 0 16px}
+#page-dashboard.home-redesign .home-card-link{margin:auto auto 0;padding:9px 14px;border:1px solid rgba(22,217,237,.28);border-radius:9px;background:rgba(8,45,64,.25);color:#a9f4fb;font-weight:700;cursor:pointer}
+#page-dashboard.home-redesign .home-card-link span{margin-left:8px}
+#page-dashboard.home-redesign .home-streak-total{display:flex;align-items:baseline;gap:9px;margin:30px 0 0}
+#page-dashboard.home-redesign .home-streak-total strong{color:var(--home-cyan);font-size:42px;line-height:1;font-weight:800}
+#page-dashboard.home-redesign .home-streak-total span{color:#f0f5fd;font-size:23px;font-weight:700}
+#page-dashboard.home-redesign .home-streak-caption{min-height:18px;margin:8px 0 22px;color:#9eacc0;font-size:12px}
+#page-dashboard.home-redesign .home-heatmap-wrap{display:grid;grid-template-columns:27px minmax(0,1fr);gap:9px;align-items:stretch;margin-top:2px}
+#page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:5px;color:#8d9cb1;font-size:10px}
+#page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center}
+#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
+#page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#10253a;border:1px solid rgba(72,139,170,.08)}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:#07506a}.home-heat-cell.level-2{background:#087e9e}.home-heat-cell.level-3{background:#08b3cf}.home-heat-cell.level-4{background:#23e0ec}
+#page-dashboard.home-redesign .home-heatmap-scale{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:21px;color:#8d9cb1;font-size:10px}
+#page-dashboard.home-redesign .home-heatmap-scale i{width:15px;height:15px;border-radius:3px;background:#10253a}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:#07506a}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:#087e9e}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:#23e0ec}
+#page-dashboard.home-redesign .home-streak-week-legacy{display:none}
+#page-dashboard.home-redesign .home-next-art{position:relative;display:grid;place-items:center;min-height:180px;margin:17px 0 15px;overflow:hidden;background:radial-gradient(ellipse,rgba(8,100,133,.17),transparent 65%)}
+#page-dashboard.home-redesign .home-next-orbit{position:absolute;width:190px;height:130px;border:1px solid rgba(22,217,237,.16);border-radius:50%;transform:perspective(160px) rotateX(62deg);box-shadow:0 0 0 22px rgba(22,217,237,.025),0 0 0 44px rgba(22,217,237,.02)}
+#page-dashboard.home-redesign .home-next-symbol{position:relative;color:#22d9ed;font-size:100px;font-weight:300;text-shadow:0 0 35px rgba(22,217,237,.42)}
+#page-dashboard.home-redesign .home-next-art>span{position:absolute;bottom:8px;color:#60879e;font-size:8px;letter-spacing:.22em}
+#page-dashboard.home-redesign .home-next-copy{margin-top:auto}
+#page-dashboard.home-redesign .home-next-copy small{color:#6ccbdc;font-size:9px;letter-spacing:.15em;font-weight:800}
+#page-dashboard.home-redesign .home-next-copy h3{margin:7px 0;color:#f3f7ff;font-size:22px;line-height:1.25}
+#page-dashboard.home-redesign .home-next-copy p{margin:0;color:#9eacc0;font-size:13px;line-height:1.6;min-height:40px}
+#page-dashboard.home-redesign .home-start-button{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;margin-top:18px;padding:14px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#12d8e8,#0aa8d2);color:#04101c;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(8,187,215,.16)}
+#page-dashboard.home-redesign .home-start-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#page-dashboard.home-redesign .home-lower-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:18px;margin-top:20px}
+#page-dashboard.home-redesign .home-quick-panel,#page-dashboard.home-redesign .home-rewards-panel,#page-dashboard.home-redesign .home-recent-panel{padding:20px;border:1px solid rgba(103,151,191,.2);border-radius:16px;background:#07101f}
+#page-dashboard.home-redesign .home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#page-dashboard.home-redesign .home-section-heading h2{margin:0;color:#eff6ff;font-size:17px}
+#page-dashboard.home-redesign .home-section-heading .home-eyebrow{margin-bottom:5px}
+#page-dashboard.home-redesign .home-text-link{border:0;background:none;color:#5bd9e9;font-size:11px;font-weight:700;cursor:pointer}
+#page-dashboard.home-redesign .home-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#page-dashboard.home-redesign .home-quick-actions button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px 12px;border:1px solid rgba(103,151,191,.18);border-radius:12px;background:#0a192b;color:#eaf4ff;text-align:left;cursor:pointer}
+#page-dashboard.home-redesign .home-quick-actions button>span{color:var(--home-cyan);font-size:20px}
+#page-dashboard.home-redesign .home-quick-actions strong{font-size:12px}
+#page-dashboard.home-redesign .home-quick-actions small{color:#91a3bb;font-size:10px;line-height:1.4}
+#page-dashboard.home-redesign .home-progress-footer{margin-top:22px;padding-top:17px;border-top:1px solid rgba(103,151,191,.16)}
+#page-dashboard.home-redesign .home-progress-footer .home-section-heading{margin-bottom:11px}
+#page-dashboard.home-redesign .home-progress-footer .home-section-heading>strong{color:var(--home-cyan);font-size:16px}
+#page-dashboard.home-redesign .home-progress-track{height:7px;overflow:hidden;border-radius:8px;background:#14263b}
+#page-dashboard.home-redesign .home-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#12c9df,#24e5ed)}
+#page-dashboard.home-redesign .home-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#91a3bb;font-size:10px}
+#page-dashboard.home-redesign .home-side-panel{display:grid;align-content:start;gap:18px;min-width:0}
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-list{border-color:rgba(103,151,191,.18)}
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row{font-size:11px}
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row span{color:#a5b5ca}
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row strong{color:#42dce9}
+#page-dashboard.home-redesign .home-recent-panel .recent-item{border-color:rgba(103,151,191,.16)}
+#page-dashboard.home-redesign .home-recent-panel .recent-info strong{color:#eaf4ff}
+#page-dashboard.home-redesign .home-recent-panel .recent-info small{color:#91a3bb}
+#page-dashboard.home-redesign .home-bottom-note{display:flex;justify-content:center;align-items:center;gap:12px;margin:27px 0 4px;color:#9baac0;font-size:14px}
+#page-dashboard.home-redesign .home-bottom-note span{color:var(--home-cyan);font-size:27px}
+#page-dashboard.home-redesign .home-hidden-compat{display:none!important}
+#page-dashboard.home-redesign .home-feature-card button:focus-visible,#page-dashboard.home-redesign button:focus-visible{outline:2px solid #28ddeb;outline-offset:3px}
+@media(max-width:1100px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-next-card{grid-column:1/-1;min-height:360px}#page-dashboard.home-redesign .home-next-art{min-height:120px}}
+@media(max-width:760px){#page-dashboard.home-redesign .home-shell{padding:18px 13px 26px}#page-dashboard.home-redesign .home-welcome-row{align-items:stretch;flex-direction:column;gap:16px}#page-dashboard.home-redesign .home-quote-card{width:100%}#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:1fr;gap:12px}#page-dashboard.home-redesign .home-feature-card{min-height:390px;padding:19px}#page-dashboard.home-redesign .home-next-card{grid-column:auto}#page-dashboard.home-redesign .home-lower-grid{grid-template-columns:1fr}#page-dashboard.home-redesign .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-streak-heatmap{grid-template-rows:repeat(7,17px);gap:4px}#page-dashboard.home-redesign .home-heatmap-wrap{gap:6px}#page-dashboard.home-redesign .home-bottom-note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#page-dashboard.home-redesign *{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3933,175 +4024,81 @@
       </header>
 
       <!-- DASHBOARD -->
-      <section id="page-dashboard" class="page-view active">
-        <div class="content-grid">
-          <div class="left-column">
-
-            <section class="welcome-panel">
-              <div class="welcome-copy">
-                <p class="eyebrow" id="today-label">YOUR LEARNING SPACE</p>
-                <h1>Welcome back, <span id="welcome-name">Student</span> <span aria-hidden="true">👋</span></h1>
-                <p>Keep learning, keep growing. Every small step counts.</p>
-              </div>
-              <div class="date-chip" id="date-chip">Today</div>
-            </section>
-
-            <section>
-              <div class="section-heading">
-                <div>
-                  <p class="eyebrow">YOUR CLASSROOM</p>
-                  <h2>Your activities</h2>
-                </div>
-                <button class="text-button" data-open-page="library">View all →</button>
-              </div>
-
-              <div class="activity-grid">
-                <article class="activity-card blue">
-                  <div class="activity-card-top">
-                    <div class="activity-icon">▤</div>
-                    <button class="round-arrow" data-open-page="library" aria-label="Open presentations">↗</button>
-                  </div>
-                  <div>
-                    <div class="activity-label">Lesson materials</div>
-                    <h3>Presentations</h3>
-                    <p id="dashboard-ppt-count">0 available slides</p>
-                  </div>
-                </article>
-
-                <article class="activity-card violet">
-                  <div class="activity-card-top">
-                    <div class="activity-icon">✓</div>
-                    <button class="round-arrow" data-open-page="quizzes" aria-label="Open quizzes">↗</button>
-                  </div>
-                  <div>
-                    <div class="activity-label">Test your knowledge</div>
-                    <h3>Past quizzes</h3>
-                    <p id="dashboard-quiz-count">0 quizzes available</p>
-                  </div>
-                </article>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="section-heading">
-                <div>
-                  <p class="eyebrow">YOUR LEARNING JOURNEY</p>
-                  <h2>Learning progress</h2>
-                </div>
-                <button class="text-button" data-open-page="progress">Details →</button>
-              </div>
-
-              <div class="progress-overview">
-                <div class="progress-tile">
-                  <small>Presentations opened</small>
-                  <strong id="tile-opened">0</strong>
-                  <span id="tile-total">0 available</span>
-                </div>
-                <div class="progress-tile">
-                  <small>Completion</small>
-                  <strong id="tile-percent">0%</strong>
-                  <span>Presentation progress</span>
-                </div>
-                <div class="progress-tile">
-                  <small>Daily streak</small>
-                  <strong id="tile-streak">0 🔥</strong>
-                  <span>Consecutive days</span>
-                </div>
-              </div>
-
-              <div class="presentation-progress">
-                <div class="progress-title-row">
-                  <strong>Presentation completion</strong>
-                  <span id="dashboard-percent">0%</span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" id="dashboard-progress-bar"></div>
-                </div>
-                <div class="progress-foot">
-                  <span id="dashboard-completed-label">0 presentations opened</span>
-                  <span id="dashboard-total-label">0 total</span>
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <div class="section-heading">
-                <div>
-                  <p class="eyebrow">FRESH FROM THE CLASSROOM</p>
-                  <h2>Recently added</h2>
-                </div>
-                <button class="text-button" data-open-page="library">View all →</button>
-              </div>
-              <div id="recent-list" class="recent-list"></div>
-            </section>
-
+      <section id="page-dashboard" class="page-view active home-redesign">
+        <div class="home-shell">
+          <div class="home-welcome-row">
+            <div class="home-welcome-copy">
+              <p class="home-eyebrow" id="today-label">YOUR LEARNING SPACE</p>
+              <h1>Welcome back, <span id="welcome-name">Student</span><span class="home-wave" aria-hidden="true"> ✦</span></h1>
+              <p>Let’s keep your learning momentum going.</p>
+            </div>
+            <aside class="home-quote-card">
+              <span class="home-quote-mark">“</span>
+              <div><blockquote id="daily-quote">A little progress each day adds up to big results.</blockquote><cite id="quote-reference">— Your learning journey</cite></div>
+            </aside>
           </div>
 
-          <div class="right-column">
-
-            <section class="quote-card">
-              <p class="eyebrow">QUOTE OF THE DAY</p>
-              <blockquote id="daily-quote">A little progress each day adds up to big results.</blockquote>
-              <cite id="quote-reference">— Loading today's inspiration...</cite>
-              <a class="quote-source" href="https://zenquotes.io/" target="_blank" rel="noopener noreferrer">Inspirational quotes by ZenQuotes</a>
-            </section>
-
-            <section class="xp-summary-card">
-              <div class="xp-summary-top">
-                <div><p class="eyebrow">YOUR PROGRESS</p><h3>Recent rewards</h3></div>
-                <span class="xp-summary-icon" aria-hidden="true">✦</span>
+          <div class="home-feature-grid">
+            <article class="home-feature-card home-xp-card">
+              <div class="home-card-heading"><span class="home-card-icon">⬡</span><h2>XP Progress</h2><span class="home-card-menu" aria-hidden="true">•••</span></div>
+              <div class="home-xp-ring" id="home-xp-ring">
+                <div class="home-xp-ring-inner"><small>YOUR RANK</small><strong id="home-rank">Basic</strong><span id="home-xp-total">0 XP</span><i id="home-rank-symbol">✦</i></div>
               </div>
-              <div id="student-xp-recent" class="xp-recent-list"><span>Loading your rewards…</span></div>
-            </section>
+              <div class="home-xp-caption"><strong id="home-rank-caption">Basic rank</strong><span> · </span><b id="home-rank-progress">0 XP</b></div>
+              <p class="home-xp-next" id="home-xp-next">Keep learning to unlock your next rank.</p>
+              <button class="home-card-link" type="button" data-open-page="progress">View progress <span>→</span></button>
+            </article>
 
-            <section class="scripture-card">
-              <p class="eyebrow">A MOMENT IN SCRIPTURE</p>
-              <blockquote id="scripture-reflection">Wisdom begins with reverence for God and a willingness to learn.</blockquote>
-              <cite id="scripture-reference">Proverbs 1:7 · NIV reflection</cite>
-            </section>
-
-            <section class="reminder-card">
-              <div class="reminder-icon">✦</div>
-              <div>
-                <h3>A friendly reminder</h3>
-                <p id="study-reminder">Take a little time today to revisit something you learned in class. Even 15 minutes can make a difference!</p>
+            <article class="home-feature-card home-streak-card">
+              <div class="home-card-heading"><span class="home-card-icon">♨</span><h2>Learning Streak</h2><span class="home-card-menu" aria-hidden="true">•••</span></div>
+              <div class="home-streak-total"><strong id="streak-large">0</strong><span>day streak</span></div>
+              <p class="home-streak-caption" id="streak-caption">Start your streak today!</p>
+              <div class="home-heatmap-wrap">
+                <div class="home-heatmap-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                <div id="home-streak-heatmap" class="home-streak-heatmap" aria-label="Learning activity over the last 12 weeks"></div>
               </div>
-            </section>
+              <div class="home-heatmap-scale"><span>Less</span><i></i><i></i><i></i><i></i><span>More</span></div>
+              <div id="streak-week" class="home-streak-week-legacy" aria-hidden="true"></div>
+            </article>
 
-            <section class="panel calendar-card">
-              <div class="calendar-header">
-                <strong id="calendar-month">November 2026</strong>
-                <div class="calendar-controls">
-                  <button id="calendar-prev" aria-label="Previous month">‹</button>
-                  <button id="calendar-next" aria-label="Next month">›</button>
-                </div>
-              </div>
-              <div class="calendar-grid" id="calendar-grid"></div>
-            </section>
+            <article class="home-feature-card home-next-card">
+              <div class="home-card-heading"><span class="home-card-icon">▤</span><h2>Next Up</h2><span class="home-card-menu" aria-hidden="true">•••</span></div>
+              <div class="home-next-art" aria-hidden="true"><div class="home-next-orbit"></div><div class="home-next-symbol">∑</div><span>LEARN · PRACTISE · MASTER</span></div>
+              <div class="home-next-copy"><small>READY WHEN YOU ARE</small><h3 id="home-next-title">Explore your lessons</h3><p id="home-next-description">Pick up where you left off or discover a new topic in your classroom.</p></div>
+              <button class="home-start-button" id="home-next-button" type="button" data-open-page="lessons">Start learning <span>→</span></button>
+            </article>
+          </div>
 
-            <section class="streak-card">
-              <div class="streak-card-header">
-                <h3>Your learning streak</h3>
-                <span class="big-fire">🔥</span>
+          <div class="home-lower-grid">
+            <section class="home-quick-panel">
+              <div class="home-section-heading"><div><p class="home-eyebrow">YOUR CLASSROOM</p><h2>Keep the momentum</h2></div><button class="home-text-link" type="button" data-open-page="lessons">Explore lessons →</button></div>
+              <div class="home-quick-actions">
+                <button type="button" data-open-page="library"><span>▤</span><strong>Presentations</strong><small id="dashboard-ppt-count">0 available</small></button>
+                <button type="button" data-open-page="quizzes"><span>✓</span><strong>Quizzes</strong><small id="dashboard-quiz-count">0 available</small></button>
+                <button type="button" data-open-page="exams"><span>◈</span><strong>Exam simulations</strong><small>Practise under timed conditions</small></button>
+                <button type="button" data-open-page="revision"><span>↻</span><strong>My revision</strong><small>Review and strengthen topics</small></button>
               </div>
-              <div class="streak-number"><span id="streak-large">0</span> days</div>
-              <div class="streak-caption" id="streak-caption">Start your streak today!</div>
-              <div class="streak-week" id="streak-week"></div>
-            </section>
-
-            <section class="panel">
-              <div class="section-heading">
-                <div>
-                  <p class="eyebrow">CLASS UPDATES</p>
-                  <h2>Announcements</h2>
-                </div>
-                <button class="text-button" data-open-page="announcements">View →</button>
-              </div>
-              <div id="dashboard-announcement-list" class="announcement-list">
-                <div class="announcement-empty"><div class="empty-icon">✉</div><strong>Loading announcements…</strong><p>Checking for classroom updates.</p></div>
+              <div class="home-progress-footer">
+                <div class="home-section-heading"><div><p class="home-eyebrow">LEARNING JOURNEY</p><h2>Presentation progress</h2></div><strong id="dashboard-percent">0%</strong></div>
+                <div class="home-progress-track"><span id="dashboard-progress-bar"></span></div>
+                <div class="home-progress-meta"><span id="dashboard-completed-label">0 presentations opened</span><span id="dashboard-total-label">0 total</span></div>
+                <div class="home-hidden-compat" aria-hidden="true"><span id="tile-opened">0</span><span id="tile-total">0</span><span id="tile-percent">0%</span><span id="progress-streak">0</span><span id="large-percent">0%</span><span id="large-progress-bar"></span><span id="large-completed"></span><span id="large-total"></span></div>
               </div>
             </section>
+            <aside class="home-side-panel">
+              <section class="home-rewards-panel"><div class="home-section-heading"><div><p class="home-eyebrow">RECENT REWARDS</p><h2>Your XP gains</h2></div><span class="home-card-icon">✧</span></div><div id="student-xp-recent" class="xp-recent-list"><span>Loading your rewards…</span></div></section>
+              <section class="home-recent-panel"><div class="home-section-heading"><div><p class="home-eyebrow">FRESH FROM CLASS</p><h2>Recently added</h2></div><button class="home-text-link" type="button" data-open-page="library">View all →</button></div><div id="recent-list" class="recent-list"></div></section>
+            </aside>
+          </div>
 
+          <div class="home-bottom-note"><span>ϟ</span> Small steps today, big progress tomorrow.</div>
+
+          <div class="home-hidden-compat" aria-hidden="true">
+            <span id="calendar-month">November 2026</span><div id="calendar-grid"></div>
+            <button id="calendar-prev" type="button"></button><button id="calendar-next" type="button"></button>
+            <span id="streak-large-legacy"></span><span id="study-reminder"></span>
+            <span id="scripture-reflection"></span><span id="scripture-reference"></span>
+            <div id="dashboard-announcement-list"></div>
           </div>
         </div>
       </section>
@@ -4892,6 +4889,7 @@
           : "Earn " + remainingXp + " more XP today to reach your 200 XP streak goal.";
 
       renderStreakWeek();
+      renderHomeHeatmap();
     }
 
     function renderStreakWeek() {
@@ -5100,6 +5098,46 @@
       if (tipCopy && overall !== null) tipCopy.dataset.overallMastery = String(overall);
     }
 
+
+    function renderHomeXpCard() {
+      const total=Math.max(0,Number(currentStudentXp||xpSummary?.total_xp||0));
+      const rank=getXpRank(total);
+      const next=[...XP_RANKS].reverse().find(item=>item.min>total);
+      const nextThreshold=next?next.min:rank.min;
+      const span=next?Math.max(1,nextThreshold-rank.min):1;
+      const progress=next?Math.max(0,Math.min(100,((total-rank.min)/span)*100)):100;
+      const ring=$("#home-xp-ring");if(ring)ring.style.background="conic-gradient(#16d9ed "+(progress*3.6)+"deg,rgba(64,110,145,.26) "+(progress*3.6)+"deg 360deg)";
+      const set=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
+      set("home-rank",rank.name);set("home-xp-total",total.toLocaleString()+" XP");set("home-rank-caption",rank.name+" rank");set("home-rank-progress",total.toLocaleString()+" XP");
+      set("home-xp-next",next?(Math.max(0,nextThreshold-total)).toLocaleString()+" XP to "+next.name:"You have reached the highest rank.");
+    }
+
+    function renderHomeHeatmap() {
+      const grid=$("#home-streak-heatmap");if(!grid)return;
+      const today=localDateKey(),[year,month,day]=today.split("-").map(Number);
+      const end=new Date(Date.UTC(year,month-1,day)),weekday=(end.getUTCDay()+6)%7;
+      end.setUTCDate(end.getUTCDate()-weekday);
+      const start=new Date(end);start.setUTCDate(start.getUTCDate()-83);
+      const activity=new Set([...(activityData.activityDays||[]),...(dailyStreakState.claimed_dates||[])]);
+      const cells=[];
+      for(let week=0;week<12;week++)for(let dow=0;dow<7;dow++){
+        const d=new Date(start);d.setUTCDate(start.getUTCDate()+week*7+dow);
+        const key=d.toISOString().slice(0,10),done=activity.has(key);
+        cells.push('<span class="home-heat-cell '+(done?'level-3':'')+'" title="'+key+(done?' · learning activity':'')+'"></span>');
+      }
+      grid.innerHTML=cells.join("");
+    }
+
+    function renderHomeNextUp() {
+      const next=(resources||[]).find(item=>getResourceCategory(item)==="pptx")||(resources||[]).find(item=>getResourceCategory(item)==="quiz")||(resources||[])[0];
+      const title=$("#home-next-title"),description=$("#home-next-description"),button=$("#home-next-button");
+      if(!next){if(title)title.textContent=profile?.grade===9?"Explore Biology lessons":"Explore Chemistry lessons";if(description)description.textContent="Your teacher’s published learning materials will appear here. Start by exploring your lesson hub.";if(button){button.removeAttribute("data-preview-id");button.dataset.openPage="lessons";button.innerHTML='Explore lessons <span>→</span>';}return;}
+      const category=getResourceCategory(next),label=category==="pptx"?"Presentation":category==="quiz"?"Quiz":category.toUpperCase();
+      if(title)title.textContent=next.title||"Continue learning";
+      if(description)description.textContent=(next.subject|| (profile?.grade===9?"Biology":"Chemistry"))+" · "+label+". "+(next.description||"Open this resource and build your understanding.");
+      if(button){button.removeAttribute("data-open-page");button.dataset.previewId=String(next.id);button.innerHTML='Start learning <span>→</span>';}
+    }
+
     function renderProgress() {
       const total = getPresentations().length;
       const opened = getOpenedPresentationCount();
@@ -5259,6 +5297,7 @@
     }
 
     function renderRecent() {
+      renderHomeNextUp();
       const container = $("#recent-list");
       const latest = [...resources]
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
@@ -8263,6 +8302,7 @@
         const topRank=$("#top-rank"); if(topRank) topRank.textContent=rank.name;
         const topPill=$("#top-xp-pill"); if(topPill) topPill.title=rank.name+" rank · "+xpTotal.toLocaleString()+" XP";
         if(avatarCharacters.length)renderCharacterSelect();
+        renderHomeXpCard();
         const recent=$("#student-xp-recent");
         if(recent) {
           const {data:awardRows,error:awardError}=await supabase.from("student_xp_ledger")
