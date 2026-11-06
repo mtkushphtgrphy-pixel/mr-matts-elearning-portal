@@ -5401,7 +5401,7 @@
       const target=$("#limited-event-list");if(!target)return;
       target.innerHTML='<div class="panel announcement-empty"><strong>Loading events…</strong><p>Preparing your challenges and rewards.</p></div>';
       try{
-        const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").gte("ends_at",new Date().toISOString()).order("ends_at");
+        const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").lte("starts_at",new Date().toISOString()).gte("ends_at",new Date().toISOString()).order("ends_at");
         if(error)throw error;
         studentLimitedEvents=events||[];
         const ids=studentLimitedEvents.map(e=>e.id);
