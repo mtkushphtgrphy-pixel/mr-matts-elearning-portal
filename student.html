@@ -3494,6 +3494,68 @@
     @media(max-width:600px){.library-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-stat-card{padding:11px}.library-stat-icon{width:32px;height:32px}.library-quick-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.library-quick-filter{padding:9px}.library-section-heading{align-items:start;flex-direction:column;gap:4px}}
 
     /* LIMITED-TIME EVENTS */
+    
+    .event-layout-festival_celebration .limited-event-banner{border-bottom:5px double color-mix(in srgb,var(--event-accent) 65%,transparent)}
+    .event-layout-futuristic_game .limited-event-banner{border-radius:4px;clip-path:polygon(0 0,100% 0,100% 88%,94% 100%,0 100%);letter-spacing:.02em}
+    .event-layout-futuristic_game .event-battle-pass{border-radius:5px;box-shadow:0 0 24px color-mix(in srgb,var(--event-primary) 28%,transparent)}
+    .event-layout-futuristic_game .event-mission-card{border-radius:6px}
+    .event-layout-comic_action .limited-event-banner{clip-path:polygon(0 0,100% 0,100% 90%,96% 100%,0 93%);border-bottom:4px solid var(--event-accent)}
+    .event-layout-comic_action .event-pass-copy h4{text-transform:uppercase;letter-spacing:-.04em}
+    .event-layout-ancient_ornate .limited-event-banner{border:5px double color-mix(in srgb,var(--event-accent) 70%,transparent);border-bottom-width:3px}
+    .event-layout-ancient_ornate .event-battle-pass{border:3px double var(--event-accent);border-radius:8px}
+    .event-layout-nature_expedition .limited-event-banner{border-radius:28px 28px 12px 12px}
+    .event-layout-nature_expedition .event-mission-card{border-radius:20px;background:color-mix(in srgb,var(--event-secondary) 8%,var(--event-surface))}
+    .event-layout-nature_expedition .event-battle-pass{border-radius:28px 10px 28px 10px}
+    .event-layout-minimal_tech .limited-event-banner:before{opacity:.08}
+    .event-layout-minimal_tech .event-battle-pass:before,.event-layout-minimal_tech .event-battle-pass:after{display:none}
+    .event-layout-minimal_tech .event-mission-card{border-radius:8px;box-shadow:none}
+    .event-layout-dark_fantasy .event-battle-pass{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--event-primary) 65%,#080611),#080611 78%)}
+    .event-layout-dark_fantasy .event-pass-avatar:before{background:radial-gradient(circle,color-mix(in srgb,var(--event-accent) 60%,transparent),transparent 72%)}
+    .event-layout-academic_arcade .limited-event-banner{border-bottom:2px dashed var(--event-accent)}
+    .event-layout-academic_arcade .event-mission-card{border-style:dashed;border-radius:10px}
+\n    .limited-event-card{padding:0;overflow:hidden;background:var(--event-surface,var(--surface));color:var(--event-text,var(--text))}
+    .limited-event-banner{min-height:178px;padding:22px 23px;background:linear-gradient(125deg,var(--event-primary,#155e75),var(--event-secondary,#0f766e),var(--event-accent,#f59e0b));}
+    .limited-event-banner:before{content:attr(data-motif);font-size:86px;right:22px;top:10px;opacity:.2;max-width:42%;text-align:right}
+    .limited-event-card-content{padding:18px}
+    .event-missions-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:2px 0 11px}
+    .event-missions-heading strong{font:800 13px "Plus Jakarta Sans",sans-serif}
+    .event-missions-heading small{font-size:9px;color:var(--muted)}
+    .event-mission-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border:1px solid color-mix(in srgb,var(--event-primary,#155e75) 18%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--event-surface,var(--surface)) 92%,var(--event-primary,#155e75));margin:8px 0}
+    .event-mission-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--event-primary,#155e75) 14%,transparent);font-size:17px}
+    .event-mission-title{font-size:11px;font-weight:800;line-height:1.35}
+    .event-mission-description{font-size:9px;line-height:1.5;color:var(--muted);margin-top:3px}
+    .event-mission-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+    .event-mission-tags span{font-size:8px;padding:3px 6px;border-radius:99px;background:color-mix(in srgb,var(--event-primary,#155e75) 9%,transparent);color:var(--muted)}
+    .event-mission-state{font-size:8px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:5px 7px;border-radius:99px;background:#edf1f5;color:#64748b;white-space:nowrap}
+    .event-mission-state.done{background:#dcfce7;color:#15803d}
+    .event-mission-card .limited-event-track{height:6px;margin:8px 0 4px}
+    .event-mission-card .limited-event-track span{background:linear-gradient(90deg,var(--event-primary,#155e75),var(--event-accent,#f59e0b))}
+    .event-mission-card .limited-event-progress-label{font-size:8px}
+    .event-battle-pass{position:relative;overflow:hidden;margin-top:17px;border-radius:18px;padding:17px;background:linear-gradient(145deg,var(--event-background,#071a2b),color-mix(in srgb,var(--event-primary,#155e75) 62%,#071a2b));color:var(--event-text,#fff);border:1px solid color-mix(in srgb,var(--event-accent,#f59e0b) 35%,transparent)}
+    .event-battle-pass:before,.event-battle-pass:after{content:"";position:absolute;border:1px solid color-mix(in srgb,var(--event-accent,#f59e0b) 28%,transparent);border-radius:50%;width:250px;height:250px;pointer-events:none}
+    .event-battle-pass:before{right:-105px;top:-150px}.event-battle-pass:after{left:-150px;bottom:-190px}
+    .event-pass-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
+    .event-pass-kicker{font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--event-accent,#f59e0b)}
+    .event-pass-time{font-size:9px;color:color-mix(in srgb,var(--event-text,#fff) 75%,transparent)}
+    .event-pass-showcase{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,42%);gap:8px;align-items:center;min-height:185px;padding:12px 4px 6px}
+    .event-pass-copy h4{font:900 20px "Plus Jakarta Sans",sans-serif;line-height:1.12;margin:8px 0;color:var(--event-text,#fff)}
+    .event-pass-copy p{font-size:9px;line-height:1.55;color:color-mix(in srgb,var(--event-text,#fff) 75%,transparent);max-width:280px}
+    .event-pass-count{font-size:10px;font-weight:900;color:var(--event-accent,#f59e0b);margin-top:12px}
+    .event-pass-avatar{position:relative;display:grid;place-items:center;min-height:175px;isolation:isolate}
+    .event-pass-avatar:before{content:"";position:absolute;width:145px;height:145px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--event-accent,#f59e0b) 45%,transparent),transparent 70%);z-index:-1}
+    .event-pass-avatar img{width:100%;height:174px;max-width:175px;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 0 18px rgba(255,255,255,.2));opacity:.78}
+    .event-pass-avatar.unlocked img{filter:none;opacity:1}.limited-event-reward.is-locked img{filter:brightness(0);opacity:.68}.limited-event-reward.is-unlocked img{filter:none;opacity:1}
+    .event-pass-lock{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:900;letter-spacing:.1em;padding:6px 9px;border-radius:99px;background:var(--event-accent,#f59e0b);color:#1e293b;white-space:nowrap}
+    .event-pass-track{position:relative;z-index:1;margin-top:7px;padding:14px 6px 4px;border-top:1px solid color-mix(in srgb,var(--event-text,#fff) 18%,transparent)}
+    .event-pass-track-line{height:4px;background:color-mix(in srgb,var(--event-text,#fff) 18%,transparent);border-radius:99px;position:absolute;left:18px;right:18px;top:22px}
+    .event-pass-track-fill{height:100%;width:var(--pass-progress,0%);background:var(--event-accent,#f59e0b);border-radius:99px}
+    .event-pass-nodes{display:grid;grid-template-columns:repeat(5,1fr);position:relative;z-index:1}
+    .event-pass-node{text-align:center;font-size:8px;color:color-mix(in srgb,var(--event-text,#fff) 70%,transparent)}
+    .event-pass-node i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;margin:0 auto 5px;background:#253c4a;border:2px solid color-mix(in srgb,var(--event-text,#fff) 28%,transparent);font-style:normal;font-size:8px;font-weight:900}
+    .event-pass-node.done i{background:var(--event-accent,#f59e0b);border-color:var(--event-accent,#f59e0b);color:#17212b}
+    .event-pass-footer{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;font-size:8px;color:color-mix(in srgb,var(--event-text,#fff) 68%,transparent);margin-top:12px}
+    @media(max-width:600px){.event-pass-showcase{grid-template-columns:minmax(0,1fr) 120px;min-height:160px}.event-pass-avatar img{height:145px}.event-pass-copy h4{font-size:17px}.event-mission-card{grid-template-columns:34px minmax(0,1fr)}.event-mission-icon{width:32px;height:32px}.event-mission-state{grid-column:2;justify-self:start}}
+
     .limited-event-card{overflow:hidden;padding:0}
     .limited-event-banner{min-height:176px;padding:23px 22px;color:#fff;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:linear-gradient(120deg,#6578df,#a5a9ec)}
     .limited-event-banner:before{content:"✦";position:absolute;right:22px;top:-22px;font-size:150px;line-height:1;opacity:.17}
@@ -5402,84 +5464,39 @@
 
     // -------------------------------------------------------
     // LIMITED-TIME EVENTS
-    // -------------------------------------------------------
-    let studentLimitedEvents=[];
-    let studentEventObjectives=[];
-    let studentEventRewards=[];
-    let studentEventProgress=[];
-    let studentEventSubmissions=[];
-    let studentEventCharacters=[];
-
-    function limitedEventTheme(title=""){
-      const value=String(title).toLowerCase();
-      if(/water festival|bon om touk|អុំទូក|boat racing/.test(value))return "water-festival";
-      if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(value))return "khmer-new-year";
-      if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(value))return "pchum-ben";
-      if(/halloween|spooky/.test(value))return "halloween";
-      if(/christmas|winter|snow/.test(value))return "winter-festival";
-      if(/science|stem|discovery|lab/.test(value))return "science-fair";
-      return "default";
-    }
-    function eventObjectiveLabel(type){
-      return ({quiz_completion:"Quiz completions",exam_completion:"Exam simulations",flashcard_reviews:"Flashcard reviews",topic_mastery:"Topics mastered",xp_earned:"XP earned",daily_participation:"Active days",teacher_verified:"Teacher-assigned task"})[type]||type;
-    }
-    function limitedEventTimeRemaining(value){
-      const ms=new Date(value).getTime()-Date.now();
-      if(ms<=0)return "Event ended";
-      const days=Math.floor(ms/86400000),hours=Math.floor((ms%86400000)/3600000);
-      return days>0?days+"d "+hours+"h remaining":hours+"h "+Math.floor((ms%3600000)/60000)+"m remaining";
-    }
+    let studentLimitedEvents=[],studentEventObjectives=[],studentEventRewards=[],studentEventProgress=[],studentEventSubmissions=[],studentEventCharacters=[],studentEventVariants=[];
+    function limitedEventTheme(title=""){const v=String(title).toLowerCase();if(/water festival|bon om touk|អុំទូក|boat racing/.test(v))return "water-festival";if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(v))return "khmer-new-year";if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(v))return "pchum-ben";if(/halloween|spooky/.test(v))return "halloween";if(/christmas|winter|snow/.test(v))return "winter-festival";if(/science|stem|discovery|lab/.test(v))return "science-fair";return "default";}
+    function eventObjectiveLabel(type){return ({quiz_completion:"Quiz completions",exam_completion:"Exam simulations",flashcard_reviews:"Flashcard reviews",topic_mastery:"Topics mastered",xp_earned:"XP earned",daily_participation:"Active days",teacher_verified:"Teacher-assigned task"})[type]||type;}
+    function limitedEventTimeRemaining(value){const ms=new Date(value).getTime()-Date.now();if(ms<=0)return "Event ended";const days=Math.floor(ms/86400000),hours=Math.floor((ms%86400000)/3600000);return days>0?days+"d "+hours+"h remaining":hours+"h "+Math.floor((ms%3600000)/60000)+"m remaining";}
+    function eventObjectiveIcon(type){return ({quiz_completion:"✦",exam_completion:"◈",flashcard_reviews:"▤",topic_mastery:"◆",xp_earned:"⬡",daily_participation:"◷",teacher_verified:"✎"})[type]||"✦";}
+    function eventThemeStyle(theme){const p=theme?.palette||{},safe=v=>/^#[0-9a-f]{6}$/i.test(String(v||""))?v:null;const values={primary:safe(p.primary)||"#155e75",secondary:safe(p.secondary)||"#0f766e",accent:safe(p.accent)||"#f59e0b",background:safe(p.background)||"#071a2b",surface:safe(p.surface)||"#102b3c",text:safe(p.text)||"#f8fafc"};return Object.entries(values).map(([k,v])=>"--event-"+k+":"+v).join(";");}
     async function loadLimitedEvents(){
-      const target=$("#limited-event-list");if(!target)return;
-      target.innerHTML='<div class="panel announcement-empty"><strong>Loading events…</strong><p>Preparing your challenges and rewards.</p></div>';
+      const target=$("#limited-event-list");if(!target)return;target.innerHTML='<div class="panel announcement-empty"><strong>Loading events…</strong><p>Preparing your challenges and rewards.</p></div>';
       try{
-        const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").lte("starts_at",new Date().toISOString()).gte("ends_at",new Date().toISOString()).order("ends_at");
-        if(error)throw error;
-        studentLimitedEvents=events||[];
-        const ids=studentLimitedEvents.map(e=>e.id);
-        if(!ids.length){studentEventObjectives=[];studentEventRewards=[];studentEventProgress=[];studentEventSubmissions=[];studentEventCharacters=[];renderLimitedEvents();return;}
-        const [o,r,p,sb]=await Promise.all([
-          supabase.from("limited_time_event_objectives").select("*").in("event_id",ids).order("display_order"),
-          supabase.from("limited_time_event_rewards").select("*").in("event_id",ids),
-          supabase.from("student_event_progress").select("*").eq("student_id",currentUser.id).in("event_id",ids),
-          supabase.from("student_event_submissions").select("*").eq("student_id",currentUser.id).in("event_id",ids)
-        ]);
-        if(o.error)throw o.error;if(r.error)throw r.error;if(p.error)throw p.error;if(sb.error)throw sb.error;
-        studentEventObjectives=o.data||[];studentEventRewards=r.data||[];studentEventProgress=p.data||[];studentEventSubmissions=sb.data||[];
-        const slugs=[...new Set(studentEventRewards.map(x=>x.character_slug))];
-        if(slugs.length){const chars=await supabase.from("avatar_characters").select("slug,name,asset_path").in("slug",slugs);if(chars.error)throw chars.error;studentEventCharacters=chars.data||[];}
-        else studentEventCharacters=[];
+        const {data:events,error}=await supabase.from("limited_time_events").select("*").eq("status","published").lte("starts_at",new Date().toISOString()).gte("ends_at",new Date().toISOString()).order("ends_at");if(error)throw error;studentLimitedEvents=events||[];
+        const ids=studentLimitedEvents.map(e=>e.id);if(!ids.length){studentEventObjectives=[];studentEventRewards=[];studentEventProgress=[];studentEventSubmissions=[];studentEventCharacters=[];studentEventVariants=[];renderLimitedEvents();return;}
+        const [o,r,p,sb]=await Promise.all([supabase.from("limited_time_event_objectives").select("*").in("event_id",ids).order("display_order"),supabase.from("limited_time_event_rewards").select("*").in("event_id",ids),supabase.from("student_event_progress").select("*").eq("student_id",currentUser.id).in("event_id",ids),supabase.from("student_event_submissions").select("*").eq("student_id",currentUser.id).in("event_id",ids)]);
+        if(o.error)throw o.error;if(r.error)throw r.error;if(p.error)throw p.error;if(sb.error)throw sb.error;studentEventObjectives=o.data||[];studentEventRewards=r.data||[];studentEventProgress=p.data||[];studentEventSubmissions=sb.data||[];
+        const slugs=[...new Set(studentEventRewards.map(x=>x.character_slug))];if(slugs.length){const [chars,variants]=await Promise.all([supabase.from("avatar_characters").select("slug,name,asset_path").in("slug",slugs),supabase.from("avatar_character_variants").select("slug,character_slug,variant_code,asset_path").in("character_slug",slugs).eq("is_active",true)]);if(chars.error)throw chars.error;if(variants.error)throw variants.error;studentEventCharacters=chars.data||[];studentEventVariants=variants.data||[];}else{studentEventCharacters=[];studentEventVariants=[];}
         renderLimitedEvents();
       }catch(error){console.error("Student event load failed:",error);target.innerHTML='<div class="panel announcement-empty"><strong>Events could not be loaded</strong><p>'+escapeHTML(error.message||"Please try again later.")+'</p></div>';}
     }
     function renderLimitedEvents(){
-      const target=$("#limited-event-list");if(!target)return;
-      if(!studentLimitedEvents.length){target.innerHTML='<div class="panel announcement-empty"><div class="empty-icon">✦</div><strong>No active events right now</strong><p>Check back soon for new challenges and exclusive avatar rewards.</p></div>';return;}
+      const target=$("#limited-event-list");if(!target)return;if(!studentLimitedEvents.length){target.innerHTML='<div class="panel announcement-empty"><div class="empty-icon">✦</div><strong>No active events right now</strong><p>Check back soon for new challenges and exclusive avatar rewards.</p></div>';return;}
       target.innerHTML=studentLimitedEvents.map(event=>{
-        const objectives=studentEventObjectives.filter(o=>o.event_id===event.id);
-        const rewards=studentEventRewards.filter(r=>r.event_id===event.id);
-        const complete=objectives.length>0&&objectives.every(o=>{
-          const p=studentEventProgress.find(x=>x.objective_id===o.id);
-          return (o.verification_mode==="teacher"||o.verification_mode==="both"?Number(p?.verified_value||0)>=Number(o.target):true)
-            &&(o.verification_mode==="automatic"||o.verification_mode==="both"?Number(p?.current_value||0)>=Number(o.target):true);
-        });
-        const rewardCards=rewards.map(r=>{
-          const c=studentEventCharacters.find(x=>x.slug===r.character_slug)||{};
-          return '<div class="limited-event-reward">'+(c.asset_path?'<img src="'+escapeHTML(c.asset_path)+'" alt="'+escapeHTML(c.name||"Exclusive avatar")+'">':'<div style="width:62px;height:76px;display:grid;place-items:center;font-size:28px">✦</div>')+'<div><strong>'+escapeHTML(c.name||"Exclusive avatar")+'</strong><small>Event-exclusive character · '+(complete?"Requirements completed":"Locked until event completion")+'</small></div></div>';
+        const objectives=studentEventObjectives.filter(o=>o.event_id===event.id).slice(0,5),rewards=studentEventRewards.filter(r=>r.event_id===event.id),theme=event.theme_config||{},palette=theme.palette||{},style=eventThemeStyle(theme),motif=(theme.visual_motifs||[])[0]||"✦",layouts=["festival_celebration","futuristic_game","comic_action","ancient_ornate","nature_expedition","minimal_tech","dark_fantasy","academic_arcade"],layout=layouts.includes(theme.layout_style)?theme.layout_style:"festival_celebration";
+        const progress=objectives.map(o=>{const p=studentEventProgress.find(x=>x.objective_id===o.id)||{},current=Number(p.current_value||0),verified=Number(p.verified_value||0),t=Number(o.target)||1,autoOk=o.verification_mode==="teacher"||current>=t,teacherOk=o.verification_mode==="automatic"||verified>=t;return {o,p,current,verified,t,done:autoOk&&teacherOk,pending:studentEventSubmissions.some(x=>x.objective_id===o.id&&x.status==="pending")};});
+        const completed=progress.filter(x=>x.done).length,allComplete=progress.length===5&&completed===5;
+        const missionCards=progress.map((x,i)=>{const {o,current,verified,t,done,pending}=x,shown=o.verification_mode==="teacher"?verified:current,percent=Math.min(100,Math.round(shown/t*100)),submission=(o.verification_mode==="teacher"||o.verification_mode==="both")&&!done?'<form class="limited-event-submit" data-event-submit data-event-id="'+event.id+'" data-objective-id="'+o.id+'"><textarea name="message" maxlength="4000" placeholder="Describe your work or tell your teacher where to find it"></textarea><input name="evidence" type="url" maxlength="1000" placeholder="Optional evidence link (URL)"><button class="btn btn-primary" type="submit" '+(pending?"disabled":"")+' >'+(pending?"Submission pending review":"Submit for teacher review")+'</button></form>':"";
+          return '<article class="event-mission-card"><div class="event-mission-icon">'+eventObjectiveIcon(o.objective_type)+'</div><div><div class="event-mission-title">'+String(i+1).padStart(2,"0")+' · '+escapeHTML(o.title)+'</div><div class="event-mission-description">'+escapeHTML(o.description||eventObjectiveLabel(o.objective_type))+'</div><div class="event-mission-tags"><span>'+escapeHTML(o.mission_category||"Challenge")+'</span><span>'+escapeHTML(o.difficulty||"Medium")+'</span><span>'+escapeHTML(eventObjectiveLabel(o.objective_type))+'</span></div><div class="limited-event-track"><span style="width:'+percent+'%"></span></div><div class="limited-event-progress-label">'+(o.verification_mode==="both"?current+" / "+t+" automatic · "+verified+" / "+t+" teacher":shown+" / "+t)+' · '+(done?"Mission completed":pending?"Awaiting teacher review":percent+"% complete")+(o.objective_type==="xp_earned"?" XP":"")+'</div>'+submission+'</div><span class="event-mission-state '+(done?"done":"")+'">'+(done?"Done":pending?"Review":"Active")+'</span></article>';
         }).join("");
-        const objectiveCards=objectives.map(o=>{
-          const p=studentEventProgress.find(x=>x.objective_id===o.id)||{};
-          const current=Number(p.current_value||0),verified=Number(p.verified_value||0),targetValue=Number(o.target);
-          const autoOk=o.verification_mode==="teacher"||current>=targetValue,teacherOk=o.verification_mode==="automatic"||verified>=targetValue;
-          const done=autoOk&&teacherOk;
-          const pending=studentEventSubmissions.some(x=>x.objective_id===o.id&&x.status==="pending");
-          const shown=o.verification_mode==="teacher"?verified:current;
-          const percent=Math.min(100,Math.round(shown/targetValue*100));
-          const submissionForm=(o.verification_mode==="teacher"||o.verification_mode==="both")&&!done
-            ?'<form class="limited-event-submit" data-event-submit data-event-id="'+event.id+'" data-objective-id="'+o.id+'"><textarea name="message" maxlength="4000" placeholder="Describe your work or tell your teacher where to find it"></textarea><input name="evidence" type="url" maxlength="1000" placeholder="Optional evidence link (URL)"><button class="btn btn-primary" type="submit" '+(pending?"disabled":"")+'>'+(pending?"Submission pending review":"Submit for teacher review")+'</button></form>':'';
-          return '<div class="limited-event-objective"><strong>'+escapeHTML(o.title)+'</strong><div class="limited-event-copy">'+escapeHTML(o.description||eventObjectiveLabel(o.objective_type))+'</div><div class="limited-event-track"><span style="width:'+percent+'%"></span></div><div class="limited-event-progress-label">'+(o.verification_mode==="teacher"?verified:current).toLocaleString()+' / '+targetValue.toLocaleString()+' '+(o.objective_type==="xp_earned"?"XP":eventObjectiveLabel(o.objective_type).toLowerCase())+' · '+(done?'<span class="limited-event-badge">Completed</span>':pending?"Awaiting teacher review":o.verification_mode==="both"&&autoOk?"Automatic target reached · awaiting teacher approval":percent+"% complete")+'</div>'+submissionForm+'</div>';
-        }).join("");
-        return '<article class="limited-event-card '+limitedEventTheme(event.title)+'"><div class="limited-event-banner"><span class="limited-event-countdown">'+(new Date(event.starts_at)>new Date()?"Starts "+new Date(event.starts_at).toLocaleString():limitedEventTimeRemaining(event.ends_at))+'</span><h3>'+escapeHTML(event.title)+'</h3><p>'+escapeHTML(event.description||"Take part in this limited-time challenge and earn an exclusive reward.")+'</p></div><div class="limited-event-card-content">'+objectiveCards+'<div class="limited-event-objective"><strong>Exclusive reward</strong>'+rewardCards+'</div></div></article>';
+        const reward=r=>{const ch=studentEventCharacters.find(x=>x.slug===r.character_slug)||{},variant=studentEventVariants.find(x=>x.character_slug===r.character_slug&&x.variant_code===(typeof selectedAvatarGender!=="undefined"?selectedAvatarGender:"male"))||studentEventVariants.find(x=>x.character_slug===r.character_slug),art=variant?.asset_path||ch.asset_path||"";return {name:ch.name||"Event-exclusive avatar",art};};
+        const rewardCards=rewards.map(r=>{const rw=reward(r);return '<div class="limited-event-reward '+(allComplete?"is-unlocked":"is-locked")+'">'+(rw.art?'<img src="'+escapeHTML(rw.art)+'" alt="'+escapeHTML(rw.name)+'">':'<div style="width:62px;height:76px;display:grid;place-items:center;font-size:28px">✦</div>')+'<div><strong>'+escapeHTML(rw.name)+'</strong><small>Event-exclusive character · '+(allComplete?"Unlocked in your avatar collection":"Complete all five missions to unlock")+'</small></div></div>';}).join("");
+        const mainReward=rewards[0]?reward(rewards[0]):{name:"Exclusive avatar",art:""};
+        const passNodes=progress.map((x,i)=>'<div class="event-pass-node '+(x.done?"done":"")+'"><i>'+(x.done?"✓":i+1)+'</i>MISSION '+(i+1)+'</div>').join("");
+        const passPercent=progress.length?Math.round(completed/5*100):0;
+        const pass= '<section class="event-battle-pass"><div class="event-pass-top"><span class="event-pass-kicker">EVENT REWARD PASS · LIMITED EDITION</span><span class="event-pass-time">'+limitedEventTimeRemaining(event.ends_at)+'</span></div><div class="event-pass-showcase"><div class="event-pass-copy"><div class="event-pass-kicker">FINAL REWARD</div><h4>'+escapeHTML(mainReward.name)+'</h4><p>'+(allComplete?"All five missions cleared. Your exclusive avatar is yours!":"Complete all five missions to reveal and unlock this event-exclusive avatar.")+'</p><div class="event-pass-count">'+completed+' / 5 MISSIONS COMPLETE</div></div><div class="event-pass-avatar '+(allComplete?"unlocked":"")+'">'+(mainReward.art?'<img src="'+escapeHTML(mainReward.art)+'" alt="'+escapeHTML(mainReward.name)+(allComplete?" unlocked avatar":" locked avatar silhouette")+'">':'<div style="font-size:70px;opacity:.6">✦</div>')+(allComplete?'<span class="event-pass-lock">REWARD UNLOCKED</span>':'<span class="event-pass-lock">🔒 LOCKED</span>')+'</div></div><div class="event-pass-track"><div class="event-pass-track-line"><div class="event-pass-track-fill" style="width:'+passPercent+'%"></div></div><div class="event-pass-nodes">'+passNodes+'</div></div><div class="event-pass-footer"><span>MISSION PROGRESS</span><span>'+passPercent+'% COMPLETE</span></div></section>';
+        return '<article class="limited-event-card '+limitedEventTheme(event.title)+' event-layout-'+layout+'" style="'+style+'"><div class="limited-event-banner" data-motif="'+escapeHTML(motif)+'" style="background:linear-gradient(125deg,var(--event-primary),var(--event-secondary),var(--event-accent))"><span class="limited-event-countdown">'+limitedEventTimeRemaining(event.ends_at)+'</span><h3>'+escapeHTML(theme.theme_name||event.title)+'</h3><p>'+escapeHTML(event.description||theme.art_direction||"Complete the event missions to earn an exclusive avatar.")+'</p></div><div class="limited-event-card-content"><div class="event-missions-heading"><strong>MISSIONS</strong><small>'+completed+' / 5 completed</small></div>'+missionCards+pass+'<div class="limited-event-objective"><strong>Reward collection</strong>'+rewardCards+'</div></div></article>';
       }).join("");
     }
     $("#limited-event-list")?.addEventListener("submit",async event=>{

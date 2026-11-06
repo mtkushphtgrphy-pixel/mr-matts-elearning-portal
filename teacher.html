@@ -835,6 +835,23 @@
     }
   
     /* LIMITED-TIME EVENTS */
+
+
+    .event-layout-futuristic_game .event-admin-hero{border-radius:4px;clip-path:polygon(0 0,100% 0,100% 88%,94% 100%,0 100%)}
+    .event-layout-comic_action .event-admin-hero{border-radius:4px 18px 4px 18px}
+    .event-layout-ancient_ornate .event-admin-hero{border:4px double #e2bd71}
+    .event-layout-nature_expedition .event-admin-hero{border-radius:22px 8px 22px 8px}
+    .event-layout-minimal_tech .event-admin-hero{border-radius:6px}
+    .event-layout-academic_arcade .event-admin-hero{border:2px dashed #e2bd71}
+\n    #eventThemePreview[data-layout-style="futuristic_game"]{border-radius:5px;clip-path:polygon(0 0,100% 0,100% 88%,94% 100%,0 100%)}
+    #eventThemePreview[data-layout-style="comic_action"]{border-radius:4px 18px 4px 18px;transform:skewX(-1deg)}
+    #eventThemePreview[data-layout-style="ancient_ornate"]{border:5px double var(--event-accent);border-radius:8px}
+    #eventThemePreview[data-layout-style="nature_expedition"]{border-radius:28px 10px 28px 10px}
+    #eventThemePreview[data-layout-style="minimal_tech"]{border-radius:6px}
+    #eventThemePreview[data-layout-style="dark_fantasy"]{box-shadow:inset 0 0 35px rgba(0,0,0,.3)}
+    #eventThemePreview[data-layout-style="academic_arcade"]{border:2px dashed var(--event-accent);border-radius:10px}
+\n    .event-ai-planner{border:1px solid var(--border);border-radius:15px;padding:14px;background:linear-gradient(145deg,#f8faff,#eef3fb);margin-top:13px}.event-ai-planner-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.event-ai-planner-head strong{font:800 13px "Plus Jakarta Sans",sans-serif;color:var(--text)}.event-ai-planner-head p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.5}.event-ai-status{font-size:10px;color:var(--muted);margin-top:10px}.event-ai-status.warning{color:#9a5a00}.event-ai-status.success{color:#087a55}.event-theme-generated{margin:12px 0 8px;min-height:132px;background:linear-gradient(120deg,var(--event-primary,#155e75),var(--event-secondary,#0f766e),var(--event-accent,#f59e0b))}.event-theme-generated:before{content:"✦";font-size:90px;opacity:.22}.event-theme-generated strong{display:block;font-size:18px}.event-theme-generated small{display:block;max-width:760px;font-size:10px;line-height:1.5;margin-top:5px}.event-theme-motifs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.event-theme-motifs span{font-size:9px;padding:5px 8px;border-radius:99px;background:#fff;border:1px solid var(--border);color:var(--muted)}.event-theme-references{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.event-theme-references a{font-size:9px;color:#3559a6;background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 8px;text-decoration:none;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.event-mission-chooser{border:1px solid var(--border);border-radius:15px;padding:14px;margin-top:12px}.event-mission-count{font-size:10px;font-weight:800;border-radius:99px;padding:6px 10px;background:#edf2ff;color:#465bb0;white-space:nowrap}.event-objective-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.event-mission-suggestion{border:1px solid var(--border);border-radius:12px;padding:11px;background:#fff;min-width:0}.event-mission-suggestion.selected{border-color:#7188df;box-shadow:0 0 0 2px rgba(113,136,223,.12);background:#fbfcff}.event-mission-pick-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.event-mission-pick-row input{width:16px;height:16px;accent-color:#586ed1}.event-mission-pick-row label{font-size:10px;font-weight:800;color:var(--text)}.event-mission-suggestion label{display:block;font-size:9px;font-weight:700;color:var(--muted);margin:7px 0 4px}.event-mission-suggestion input,.event-mission-suggestion select,.event-mission-suggestion textarea{width:100%;min-width:0;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:10px}.event-mission-suggestion textarea{min-height:48px;resize:vertical}.event-mission-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px}.event-mission-empty{grid-column:1/-1;border:1px dashed var(--border);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:10px}@media(max-width:720px){.event-objective-suggestions{grid-template-columns:1fr}.event-ai-planner-head{align-items:flex-start}}
+
     .event-theme-preview{border-radius:16px;padding:17px 19px;color:#fff;min-height:116px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(120deg,#6578df,#9b9de8);margin:12px 0 16px}
     .event-theme-preview:before{content:"✦";position:absolute;right:22px;top:8px;font-size:65px;opacity:.2}
     .event-theme-preview strong{font:800 17px "Plus Jakarta Sans",sans-serif;position:relative}
@@ -1372,7 +1389,7 @@
       <div class="event-admin-grid">
         <div class="panel">
           <div class="section-heading" style="margin-top:0"><div><h2>Create an event</h2><p>Set the event window, eligible grade and exclusive character reward.</p></div></div>
-          <div class="event-theme-preview" id="teacherEventThemePreview"><div><strong id="teacherEventThemeTitle">Your event theme preview</strong><small>Visual identity adapts to the event title</small></div></div>
+          <div class="event-theme-preview" id="teacherEventThemePreview" hidden></div>
           <form id="limitedEventForm">
             <div class="event-form-grid">
               <div class="full"><label for="eventTitle">Event title *</label><input id="eventTitle" required maxlength="120" placeholder="e.g. November Knowledge Trials"></div>
@@ -1395,15 +1412,13 @@
                 </div>
               </details>
             </div>
-            <div class="event-objective-form">
-              <div class="full"><strong style="font-size:12px">First event objective</strong></div>
-              <div class="full"><label for="eventObjectiveTitle">Objective title *</label><input id="eventObjectiveTitle" required maxlength="120" value="Complete the challenge" placeholder="e.g. Complete 5 quizzes"></div>
-              <div class="full"><label for="eventObjectiveDescription">Instructions</label><input id="eventObjectiveDescription" placeholder="What should students do?"></div>
-              <div><label for="eventObjectiveType">Challenge type</label><select id="eventObjectiveType"><option value="quiz_completion">Complete quizzes</option><option value="exam_completion">Complete exam simulations</option><option value="flashcard_reviews">Review flashcards</option><option value="topic_mastery">Master topics</option><option value="xp_earned">Earn XP</option><option value="daily_participation">Participate on separate days</option><option value="teacher_verified">Special teacher-assigned task</option></select></div>
-              <div><label for="eventObjectiveTarget">Target</label><input id="eventObjectiveTarget" type="number" min="1" max="1000000" value="5" required></div>
-              <div class="full"><label for="eventVerificationMode">Verification</label><select id="eventVerificationMode"><option value="automatic">Automatic tracking</option><option value="teacher">Teacher approval</option><option value="both">Automatic tracking + teacher approval</option></select></div>
+            <div class="event-ai-planner full">
+              <div class="event-ai-planner-head"><div><strong>AI event designer</strong><p>Generate an original visual identity and eight mission ideas. Choose exactly five.</p></div><button class="btn btn-primary" type="button" id="generateEventPlanBtn">✦ Generate with AI</button></div>
+              <div id="eventAiStatus" class="event-ai-status">Enter the event title, audience and dates, then generate your plan.</div>
+              <div id="eventThemePreview" class="event-theme-preview event-theme-generated"><div><strong>Your event's visual identity</strong><small>AI will design a theme based on the event name.</small></div></div><div id="eventThemeMotifs" class="event-theme-motifs"></div><div id="eventThemeReferences" class="event-theme-references"></div>
             </div>
-            <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn"><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
+            <div class="full event-mission-chooser"><div class="event-ai-planner-head"><div><strong>Choose your five event missions</strong><p>AI provides eight suggestions. Select five and edit their names, targets and verification.</p></div><span id="eventMissionCount" class="event-mission-count">0 / 5 selected</span></div><div id="eventObjectiveSuggestions" class="event-objective-suggestions"><div class="event-mission-empty">Your AI mission suggestions will appear here.</div></div></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" type="submit" id="createLimitedEventBtn" disabled><i class="fa-solid fa-calendar-plus"></i> Create Event</button></div>
           </form>
         </div>
         <div class="panel">
@@ -3865,120 +3880,63 @@
     }
   }
 
-  function renderTeacherEventList(characterNames=new Map()) {
-    const target=$("teacherEventList");
-    if(!teacherEvents.length){target.innerHTML='<div class="empty-state">No events yet. Create your first limited-time event above.</div>';return;}
+  function renderTeacherEventList(characterNames=new Map()){
+    const target=$("teacherEventList");if(!teacherEvents.length){target.innerHTML='<div class="empty-state">No events yet. Create your first limited-time event above.</div>';return;}
     target.innerHTML=teacherEvents.map(event=>{
-      const objectives=teacherEventObjectives.filter(x=>x.event_id===event.id);
-      const rewards=teacherEventRewards.filter(x=>x.event_id===event.id);
-      const theme=limitedEventTheme(event.title);
-      return '<article class="event-admin-card '+theme+'"><div class="event-admin-hero"><h3>'+escapeHTML(event.title)+'</h3><p>'+escapeHTML(event.description||"Limited-time student challenge")+'</p></div><div class="event-admin-card-head"><div class="event-meta">'+escapeHTML(gradeLabel(event.grade_scope==='shared'?'':event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
-      objectives.map(o=>'<div class="event-objective-line"><strong>'+escapeHTML(o.title)+' · '+escapeHTML(eventObjectiveTypeLabel(o.objective_type))+'</strong><span class="event-meta">Target '+Number(o.target).toLocaleString()+' · '+escapeHTML(o.verification_mode)+' verification'+(o.description?' · '+escapeHTML(o.description):'')+'</span></div>').join("")+
-      '<form class="event-objective-form event-add-objective" data-event-id="'+event.id+'"><div class="full"><strong style="font-size:11px">Add another objective</strong></div><div class="full"><label>Objective title</label><input name="title" required maxlength="120" placeholder="e.g. Master 2 topics"></div><div><label>Challenge type</label><select name="type"><option value="quiz_completion">Complete quizzes</option><option value="exam_completion">Exam simulations</option><option value="flashcard_reviews">Flashcard reviews</option><option value="topic_mastery">Topic mastery</option><option value="xp_earned">Earn XP</option><option value="daily_participation">Active days</option><option value="teacher_verified">Teacher-assigned task</option></select></div><div><label>Target</label><input name="target" type="number" min="1" value="1" required></div><div class="full"><label>Verification</label><select name="verification"><option value="automatic">Automatic tracking</option><option value="teacher">Teacher approval</option><option value="both">Automatic + teacher approval</option></select></div><div class="full"><button class="btn btn-light" type="submit">Add objective</button></div></form>'+
+      const objectives=teacherEventObjectives.filter(x=>x.event_id===event.id),rewards=teacherEventRewards.filter(x=>x.event_id===event.id),p=event.theme_config?.palette||{},layouts=["festival_celebration","futuristic_game","comic_action","ancient_ornate","nature_expedition","minimal_tech","dark_fantasy","academic_arcade"],layout=layouts.includes(event.theme_config?.layout_style)?event.theme_config.layout_style:"festival_celebration";
+      const safe=v=>/^#[0-9a-f]{6}$/i.test(String(v||""))?v:null,colors=[safe(p.primary),safe(p.secondary),safe(p.accent)].filter(Boolean),bg=colors.length>=2?'background:linear-gradient(120deg,'+colors.join(",")+')':"";
+      return '<article class="event-admin-card event-layout-'+layout+'"><div class="event-admin-hero" style="'+bg+'"><h3>'+escapeHTML(event.theme_config?.theme_name||event.title)+'</h3><p>'+escapeHTML(event.description||event.theme_config?.art_direction||"Limited-time student challenge")+'</p></div><div class="event-admin-card-head"><div class="event-meta">'+escapeHTML(gradeLabel(event.grade_scope==="shared"?"":event.grade_scope))+' · '+escapeHTML(formatDate(event.starts_at))+' – '+escapeHTML(formatDate(event.ends_at))+'<br>'+objectives.length+'/5 missions · Reward: '+escapeHTML(rewards.map(r=>characterNames.get(r.character_slug)||r.character_slug).join(", ")||"No avatar assigned")+'</div><span class="event-status '+escapeHTML(event.status)+'">'+escapeHTML(event.status)+'</span></div>'+
+      objectives.map((o,i)=>'<div class="event-objective-line"><strong>'+String(i+1).padStart(2,"0")+' · '+escapeHTML(o.title)+' · '+escapeHTML(eventObjectiveTypeLabel(o.objective_type))+'</strong><span class="event-meta">'+escapeHTML(o.mission_category||"Challenge")+' · '+escapeHTML(o.difficulty||"Medium")+' · Target '+Number(o.target).toLocaleString()+' · '+escapeHTML(o.verification_mode)+' verification'+(o.description?' · '+escapeHTML(o.description):"")+'</span></div>').join("")+
       '<div class="event-actions"><button class="btn '+(event.status==="published"?"btn-light":"btn-success")+'" data-event-action="toggle" data-event-id="'+event.id+'">'+(event.status==="published"?"Unpublish":"Publish")+'</button><button class="btn btn-danger" data-event-action="delete" data-event-id="'+event.id+'">Delete</button></div></article>';
     }).join("");
   }
-
-  function limitedEventTheme(title=""){
-    const value=String(title).toLowerCase();
-    if(/water festival|bon om touk|អុំទូក|boat racing/.test(value))return "water-festival";
-    if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(value))return "khmer-new-year";
-    if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(value))return "pchum-ben";
-    if(/halloween|spooky/.test(value))return "halloween";
-    if(/christmas|winter|snow/.test(value))return "winter-festival";
-    if(/science|stem|discovery|lab/.test(value))return "science-fair";
-    return "default";
-  }
-  $("eventTitle")?.addEventListener("input",()=>{
-    const title=$("eventTitle").value.trim()||"Your event theme preview";
-    const preview=$("teacherEventThemePreview");if(!preview)return;
-    preview.className="event-theme-preview "+limitedEventTheme(title);
-    $("teacherEventThemeTitle").textContent=title;
-  });
+  function limitedEventTheme(title=""){const v=String(title).toLowerCase();if(/water festival|bon om touk|អុំទូក|boat racing/.test(v))return "water-festival";if(/khmer new year|chol chhnam thmey|ចូលឆ្នាំ/.test(v))return "khmer-new-year";if(/pchum ben|ភ្ជុំបិណ្ឌ/.test(v))return "pchum-ben";if(/halloween|spooky/.test(v))return "halloween";if(/christmas|winter|snow/.test(v))return "winter-festival";if(/science|stem|discovery|lab/.test(v))return "science-fair";return "default";}
+  let pendingEventThemeConfig=null;
+  const eventTypeOptions=[["quiz_completion","Complete quizzes"],["exam_completion","Exam simulations"],["flashcard_reviews","Flashcard reviews"],["topic_mastery","Topic mastery"],["xp_earned","Earn XP"],["daily_participation","Active days"],["teacher_verified","Teacher task"]];
+  const eventTypeOptionsHTML=selected=>eventTypeOptions.map(([v,l])=>'<option value="'+v+'" '+(selected===v?"selected":"")+' >'+l+'</option>').join("");
+  function updateEventMissionSelection(){const n=$("eventObjectiveSuggestions")?.querySelectorAll(".event-mission-pick:checked").length||0,el=$("eventMissionCount");if(el){el.textContent=n+" / 5 selected";el.style.background=n===5?"#e4f7ee":"#edf2ff";el.style.color=n===5?"#087a55":"#465bb0";}const btn=$("createLimitedEventBtn");if(btn)btn.disabled=n!==5||!pendingEventThemeConfig;}
+  function renderEventMissionSuggestions(items){const target=$("eventObjectiveSuggestions");if(!target)return;target.innerHTML=(items||[]).map((o,i)=>{const checked=i<5;return '<article class="event-mission-suggestion '+(checked?"selected":"")+'"><div class="event-mission-pick-row"><input class="event-mission-pick" id="eventMissionPick'+i+'" type="checkbox" '+(checked?"checked":"")+'><label for="eventMissionPick'+i+'">MISSION '+String(i+1).padStart(2,"0")+'</label><span class="event-meta" style="margin-left:auto">'+escapeHTML(o.difficulty||"Medium")+'</span></div><label>Mission name</label><input data-field="title" maxlength="120" value="'+escapeHTML(o.title||"")+'"><label>Instructions</label><textarea data-field="description" maxlength="500">'+escapeHTML(o.description||"")+'</textarea><div class="event-mission-meta"><div><label>Activity</label><select data-field="type">'+eventTypeOptionsHTML(o.objective_type)+'</select></div><div><label>Target</label><input data-field="target" type="number" min="1" value="'+Math.max(1,Number(o.target)||1)+'"></div><div><label>Verification</label><select data-field="verification"><option value="automatic" '+(o.verification_mode==="automatic"?"selected":"")+' >Automatic</option><option value="teacher" '+(o.verification_mode==="teacher"?"selected":"")+' >Teacher approval</option><option value="both" '+(o.verification_mode==="both"?"selected":"")+' >Both</option></select></div><div><label>Difficulty</label><select data-field="difficulty"><option value="Easy" '+(o.difficulty==="Easy"?"selected":"")+' >Easy</option><option value="Medium" '+(o.difficulty==="Medium"?"selected":"")+' >Medium</option><option value="Hard" '+(o.difficulty==="Hard"?"selected":"")+' >Hard</option></select></div></div><label>Category</label><select data-field="category"><option value="Practice" '+(o.category==="Practice"?"selected":"")+' >Practice</option><option value="Mastery" '+(o.category==="Mastery"?"selected":"")+' >Mastery</option><option value="Participation" '+(o.category==="Participation"?"selected":"")+' >Participation</option><option value="Challenge" '+(o.category==="Challenge"?"selected":"")+' >Challenge</option><option value="Teacher task" '+(o.category==="Teacher task"?"selected":"")+' >Teacher task</option></select></article>';}).join("");updateEventMissionSelection();}
+  function renderEventTheme(theme,references=[],searchConfigured=false){pendingEventThemeConfig={...theme,references};const p=theme?.palette||{},safe=v=>/^#[0-9a-f]{6}$/i.test(String(v||""))?v:"#155e75",preview=$("eventThemePreview");if(preview){preview.dataset.layoutStyle=theme.layout_style||"festival_celebration";preview.style.setProperty("--event-primary",safe(p.primary));preview.style.setProperty("--event-secondary",safe(p.secondary));preview.style.setProperty("--event-accent",safe(p.accent));preview.innerHTML='<div><strong>'+escapeHTML(theme.theme_name||$("eventTitle").value)+'</strong><small>'+escapeHTML(theme.art_direction||"")+'</small></div>';}const motifs=$("eventThemeMotifs");if(motifs)motifs.innerHTML=(theme.visual_motifs||[]).map(x=>'<span>'+escapeHTML(x)+'</span>').join("");const refs=$("eventThemeReferences");if(refs){refs.innerHTML=(references||[]).map(x=>'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer" title="'+escapeHTML(x.description||x.title)+'">'+escapeHTML(x.title||"UI reference")+'</a>').join("")+(searchConfigured?"":'<span class="event-meta">UI reference search needs BRAVE_SEARCH_API_KEY in Cloudflare Pages settings.</span>');}}
+  function invalidateEventPlan(){pendingEventThemeConfig=null;const target=$("eventObjectiveSuggestions");if(target)target.innerHTML='<div class="event-mission-empty">Event details changed. Generate a fresh AI plan.</div>';const status=$("eventAiStatus");if(status){status.className="event-ai-status";status.textContent="Event details changed — generate a fresh AI plan.";}const refs=$("eventThemeReferences");if(refs)refs.innerHTML="";updateEventMissionSelection();}
+  ["eventTitle","eventDescription","eventGrade","eventStartsAt","eventEndsAt"].forEach(id=>$(id)?.addEventListener(id==="eventTitle"||id==="eventDescription"?"input":"change",invalidateEventPlan));
+  $("generateEventPlanBtn")?.addEventListener("click",async()=>{const title=$("eventTitle")?.value.trim()||"",starts=$("eventStartsAt")?.value,ends=$("eventEndsAt")?.value;if(title.length<3){toast("Enter an event title first.","error");return;}if(!starts||!ends||new Date(ends)<=new Date(starts)){toast("Choose valid event dates first.","error");return;}const button=$("generateEventPlanBtn");setBusy(button,true,"Designing event…");const status=$("eventAiStatus");if(status)status.textContent="AI is designing the event and drafting mission options…";try{const {data:sd,error:se}=await supabase.auth.getSession();if(se)throw se;const token=sd?.session?.access_token;if(!token)throw new Error("Your session has expired. Please sign in again.");const response=await fetch("/api/event-design",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:$("eventDescription").value.trim(),gradeScope:$("eventGrade").value,startsAt:new Date(starts).toISOString(),endsAt:new Date(ends).toISOString()})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"AI event design failed.");if(!Array.isArray(result.objectives)||result.objectives.length<8)throw new Error("AI did not return enough missions.");renderEventMissionSuggestions(result.objectives);renderEventTheme(result.theme,result.references,result.searchConfigured);if(status){status.className="event-ai-status "+(result.searchConfigured?"success":"warning");status.textContent=result.objectives.length+" mission ideas generated · choose exactly 5. "+(result.searchConfigured?(result.references?.length||0)+" UI inspiration results found.":"AI theme generated; external UI search is waiting for BRAVE_SEARCH_API_KEY.");}updateEventMissionSelection();}catch(error){console.error(error);if(status){status.className="event-ai-status warning";status.textContent=error.message||"Could not generate event plan.";}toast(error.message||"AI event design failed.","error");}finally{setBusy(button,false);}});
   ["eventAvatarMaleFile","eventAvatarFemaleFile"].forEach(id=>$ (id)?.addEventListener("change",()=>{
     const preview=$("eventAvatarUploadPreview");if(!preview)return;
     const files=[["Male", $("eventAvatarMaleFile")?.files?.[0]],["Female",$("eventAvatarFemaleFile")?.files?.[0]]];
     preview.innerHTML=files.map(([label,file])=>'<div>'+ (file?'<img src="'+URL.createObjectURL(file)+'" alt="'+label+' avatar preview"><strong>'+label+'</strong>':label+' artwork preview')+'</div>').join("");
   }));
 
+  $("eventObjectiveSuggestions")?.addEventListener("change",event=>{
+    if(event.target.matches(".event-mission-pick")){event.target.closest(".event-mission-suggestion")?.classList.toggle("selected",event.target.checked);updateEventMissionSelection();}
+    if(event.target.matches('[data-field="type"]')){const v=event.target.closest(".event-mission-suggestion")?.querySelector('[data-field="verification"]');if(v){if(event.target.value==="teacher_verified")v.value="teacher";else if(v.value==="teacher")v.value="automatic";}}
+  });
   $("limitedEventForm")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const button=$("createLimitedEventBtn");setBusy(button,true,"Creating event…");
+    event.preventDefault();const button=$("createLimitedEventBtn");setBusy(button,true,"Creating event…");let createdEventId=null;
     try{
       const starts=new Date($("eventStartsAt").value),ends=new Date($("eventEndsAt").value);
       if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts)throw new Error("Choose a valid event end time after its start time.");
-      let rewardSlug=$("eventRewardCharacter").value;
-      const avatarName=$("eventAvatarName")?.value.trim()||"";
-      const maleFile=$("eventAvatarMaleFile")?.files?.[0]||null;
-      const femaleFile=$("eventAvatarFemaleFile")?.files?.[0]||null;
+      if(!pendingEventThemeConfig)throw new Error("Generate an AI event plan first.");
+      const cards=[...$("eventObjectiveSuggestions").querySelectorAll(".event-mission-pick:checked")].map(x=>x.closest(".event-mission-suggestion"));
+      if(cards.length!==5)throw new Error("Select exactly five event missions.");
+      const objectives=cards.map((card,index)=>{const f=n=>card.querySelector('[data-field="'+n+'"]'),type=f("type").value,title=f("title").value.trim(),target=Number(f("target").value);if(!title||!Number.isInteger(target)||target<1)throw new Error("Each selected mission needs a title and a positive whole-number target.");return {title,description:f("description").value.trim(),objective_type:type,target,verification_mode:type==="teacher_verified"?"teacher":f("verification").value,mission_category:f("category").value,difficulty:f("difficulty").value,display_order:index};});
+      let rewardSlug=$("eventRewardCharacter").value;const avatarName=$("eventAvatarName")?.value.trim()||"",maleFile=$("eventAvatarMaleFile")?.files?.[0]||null,femaleFile=$("eventAvatarFemaleFile")?.files?.[0]||null;
       if(avatarName||maleFile||femaleFile){
-        if(!avatarName||!maleFile||!femaleFile)throw new Error("To create a new exclusive avatar, provide its name and both male and female PNG/WebP artwork.");
-        const uploadEventAvatar=async(file,variant)=>{
-          const ext=file.type==="image/webp"?"webp":file.type==="image/png"?"png":"";
-          if(!ext)throw new Error("Avatar artwork must be PNG or WebP.");
-          if(file.size>5*1024*1024)throw new Error("Each avatar image must be 5 MB or smaller.");
-          const safeBase=(file.name.replace(/\\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"avatar");
-          const path="avatars/"+crypto.randomUUID()+"/"+variant+"-"+safeBase+"."+ext;
-          const {error:uploadError}=await supabase.storage.from("limited-event-art").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});
-          if(uploadError)throw uploadError;
-          const {data}=supabase.storage.from("limited-event-art").getPublicUrl(path);
-          return data.publicUrl;
-        };
-        const [maleUrl,femaleUrl]=await Promise.all([uploadEventAvatar(maleFile,"male"),uploadEventAvatar(femaleFile,"female")]);
-        const {data:newSlug,error:avatarError}=await supabase.rpc("create_limited_event_avatar",{
-          p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",
-          p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl
-        });
-        if(avatarError)throw avatarError;
-        rewardSlug=newSlug;
+        if(!avatarName||!maleFile||!femaleFile)throw new Error("Provide an avatar name and both male and female PNG/WebP artwork.");
+        const upload=async(file,variant)=>{const ext=file.type==="image/webp"?"webp":file.type==="image/png"?"png":"";if(!ext)throw new Error("Avatar artwork must be PNG or WebP.");if(file.size>5*1024*1024)throw new Error("Each avatar image must be 5 MB or smaller.");const base=file.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"avatar",path="avatars/"+crypto.randomUUID()+"/"+variant+"-"+base+"."+ext;const {error}=await supabase.storage.from("limited-event-art").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"31536000"});if(error)throw error;return supabase.storage.from("limited-event-art").getPublicUrl(path).data.publicUrl;};
+        const [maleUrl,femaleUrl]=await Promise.all([upload(maleFile,"male"),upload(femaleFile,"female")]);
+        const {data,error}=await supabase.rpc("create_limited_event_avatar",{p_name:avatarName,p_slug:$("eventAvatarSlug")?.value.trim()||"",p_description:$("eventAvatarDescription")?.value.trim()||"",p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl});if(error)throw error;rewardSlug=data;
       }
       if(!rewardSlug)throw new Error("Choose an event-only avatar or create a new exclusive avatar first.");
-      const {data:created,error}=await supabase.from("limited_time_events").insert({
-        title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,
-        starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:$("eventStatus").value,created_by:currentUser.id
-      }).select("*").single();
-      if(error)throw error;
-      const {error:objectiveError}=await supabase.from("limited_time_event_objectives").insert({
-        event_id:created.id,title:$("eventObjectiveTitle").value.trim(),description:$("eventObjectiveDescription").value.trim(),
-        objective_type:$("eventObjectiveType").value,target:Number($("eventObjectiveTarget").value),
-        verification_mode:$("eventVerificationMode").value,display_order:0
-      });
-      if(objectiveError)throw objectiveError;
-      const {error:rewardError}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});
-      if(rewardError)throw rewardError;
-      $("limitedEventForm").reset();
-      $("eventObjectiveTitle").value="Complete the challenge";$("eventObjectiveTarget").value="5";
-      toast("Event created successfully.");
-      await loadLimitedEvents();
-    }catch(error){console.error(error);toast(error.message||"Could not create event.","error");}
-    finally{setBusy(button,false);}
+      const {data:created,error}=await supabase.from("limited_time_events").insert({title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),grade_scope:$("eventGrade").value,starts_at:starts.toISOString(),ends_at:ends.toISOString(),status:"draft",theme_config:pendingEventThemeConfig,created_by:currentUser.id}).select("*").single();
+      if(error)throw error;createdEventId=created.id;
+      const {error:oe}=await supabase.from("limited_time_event_objectives").insert(objectives.map(o=>({...o,event_id:created.id})));if(oe)throw oe;
+      const {error:re}=await supabase.from("limited_time_event_rewards").insert({event_id:created.id,character_slug:rewardSlug});if(re)throw re;
+      if($("eventStatus").value==="published"){const {error:pe}=await supabase.from("limited_time_events").update({status:"published",updated_at:new Date().toISOString()}).eq("id",created.id);if(pe)throw pe;}
+      $("limitedEventForm").reset();pendingEventThemeConfig=null;$("eventObjectiveSuggestions").innerHTML='<div class="event-mission-empty">Your next AI mission suggestions will appear here.</div>';$("eventThemePreview").innerHTML="";$("eventThemeReferences").innerHTML="";$("eventThemeMotifs").innerHTML="";$("eventAiStatus").textContent="Enter your next event details to begin.";updateEventMissionSelection();toast("Event created with five objectives.");await loadLimitedEvents();
+    }catch(error){if(createdEventId)await supabase.from("limited_time_events").delete().eq("id",createdEventId);console.error(error);toast(error.message||"Could not create event.","error");}
+    finally{setBusy(button,false);updateEventMissionSelection();}
   });
-
-
-  $("eventObjectiveType")?.addEventListener("change",()=>{
-    if($("eventObjectiveType").value==="teacher_verified") $("eventVerificationMode").value="teacher";
-    else if($("eventVerificationMode").value==="teacher") $("eventVerificationMode").value="automatic";
-  });
-  $("teacherEventList")?.addEventListener("change",event=>{
-    const form=event.target.closest(".event-add-objective");
-    if(!form||event.target.name!=="type")return;
-    const verification=form.querySelector('[name="verification"]');
-    if(event.target.value==="teacher_verified")verification.value="teacher";
-    else if(verification.value==="teacher")verification.value="automatic";
-  });
-  $("refreshEventsBtn")?.addEventListener("click",loadLimitedEvents);
-  $("teacherEventList")?.addEventListener("submit",async event=>{
-    const form=event.target.closest(".event-add-objective");if(!form)return;
-    event.preventDefault();
-    const data=new FormData(form);
-    try{
-      const {error}=await supabase.from("limited_time_event_objectives").insert({
-        event_id:form.dataset.eventId,title:String(data.get("title")||"").trim(),objective_type:data.get("type"),
-        target:Number(data.get("target")),verification_mode:data.get("verification"),description:"",display_order:teacherEventObjectives.filter(x=>x.event_id===form.dataset.eventId).length
-      });
-      if(error)throw error;toast("Objective added.");await loadLimitedEvents();
-    }catch(error){toast(error.message||"Could not add objective.","error");}
-  });
+    $("refreshEventsBtn")?.addEventListener("click",loadLimitedEvents);
   $("teacherEventList")?.addEventListener("click",async event=>{
     const button=event.target.closest("[data-event-action]");if(!button)return;
     const id=button.dataset.eventId,action=button.dataset.eventAction;
