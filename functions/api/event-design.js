@@ -80,7 +80,7 @@ Return valid JSON only:
       {role:"user",content:prompt}
     ],max_tokens:3500,temperature:0.35});
     const parsed=parseModelJSON(result?.response);
-    if(!Array.isArray(parsed.objectives)||parsed.objectives.length<5)throw new Error("The AI did not return enough mission suggestions. Please try again.");
+    if(!Array.isArray(parsed.objectives)||parsed.objectives.length<8)throw new Error("The AI did not return enough mission suggestions. Please try again.");
     const objectives=parsed.objectives.slice(0,8).map((o,i)=>{
       const type=allowedTypes.includes(o.objective_type)?o.objective_type:"quiz_completion";
       const mode=type==="teacher_verified"?"teacher":["automatic","teacher","both"].includes(o.verification_mode)?o.verification_mode:"automatic";
