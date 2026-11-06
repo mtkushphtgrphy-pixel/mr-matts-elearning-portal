@@ -50,20 +50,113 @@ async function verifyTeacher(request, env) {
   return user;
 }
 
+function repairJSONStringEscapes(input) {
+  // Repair invalid backslash escapes emitted inside JSON strings by the AI.
+  // Valid JSON escapes are preserved; a literal backslash is doubled.
+  let output = "";
+  let inString = false;
+
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+
+    if (!inString) {
+      output += char;
+      if (char === '"') inString = true;
+      continue;
+    }
+
+    if (char === '"') {
+      output += char;
+      inString = false;
+      continue;
+    }
+
+    if (char === "\\") {
+      const next = input[i + 1];
+      if (next === '"' || next === "\\" || next === "/" ||
+          next === "b" || next === "f" || next === "n" ||
+          next === "r" || next === "t") {
+        output += char + next;
+        i++;
+        continue;
+      }
+      if (next === "u" && /^[0-9a-fA-F]{4}$/.test(input.slice(i + 2, i + 6))) {
+        output += input.slice(i, i + 6);
+        i += 5;
+        continue;
+      }
+      output += "\\\\";
+      continue;
+    }
+
+    // Raw control characters are not allowed inside JSON strings.
+    const code = char.charCodeAt(0);
+    if (code < 0x20) {
+      output += code === 0x0a ? "\\n" :
+                code === 0x0d ? "\\r" :
+                code === 0x09 ? "\\t" :
+                "\\u" + code.toString(16).padStart(4, "0");
+      continue;
+    }
+
+    output += char;
+  }
+
+  return output;
+}
+
 function extractJSON(response) {
   const cleaned = String(response || "")
+    .replace(/^\\uFEFF/, "")
     .replace(/```json/gi, "")
     .replace(/```/g, "")
     .trim();
 
   const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-
-  if (start === -1 || end === -1) {
-    throw new Error("The AI returned an invalid response. Please try again.");
+  if (start === -1) {
+    throw new Error("The AI returned an invalid response without a JSON object. Please try again.");
   }
 
-  return JSON.parse(cleaned.slice(start, end + 1));
+  // Find the matching outer brace without being confused by braces in strings.
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let end = -1;
+
+  for (let i = start; i < cleaned.length; i++) {
+    const char = cleaned[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === "{") depth++;
+    else if (char === "}" && --depth === 0) {
+      end = i;
+      break;
+    }
+  }
+
+  if (end === -1) {
+    throw new Error("The AI returned incomplete JSON. Please try generating the quiz again.");
+  }
+
+  const jsonText = cleaned.slice(start, end + 1);
+  try {
+    return JSON.parse(jsonText);
+  } catch (firstError) {
+    try {
+      return JSON.parse(repairJSONStringEscapes(jsonText));
+    } catch (repairError) {
+      console.error("AI quiz JSON parsing failed:", {
+        originalError: firstError.message,
+        repairedError: repairError.message
+      });
+      throw new Error("The AI generated malformed quiz data that could not be repaired. Please generate the quiz again.");
+    }
+  }
 }
 
 export async function onRequestPost({ request, env }) {
