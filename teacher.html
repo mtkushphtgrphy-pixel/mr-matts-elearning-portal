@@ -4054,6 +4054,17 @@
     button.addEventListener("click", () => { uiDesignPrompt.value = button.dataset.uiPrompt || ""; });
   });
 
+  function invalidateStudentUIDesignApproval() {
+    if (!currentStudentUIDesign) return;
+    currentStudentUIDesign = null;
+    uiDesignApproval.disabled = true;
+    uiDesignApproval.innerHTML = "<i class='fa-solid fa-check'></i> Approve concept";
+    $("uiDesignApprovalStatus").textContent = "The brief changed. Generate a fresh concept before approving.";
+    uiDesignStatus.textContent = "Your prompt or grade changed. Generate a new design to preview the updated brief.";
+  }
+  uiDesignPrompt?.addEventListener("input", invalidateStudentUIDesignApproval);
+  uiDesignGrade?.addEventListener("change", invalidateStudentUIDesignApproval);
+
   function renderStudentUIDesignPreview(design, grade) {
     const p = design.palette;
     const biology = grade === "9";
