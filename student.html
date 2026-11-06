@@ -3693,6 +3693,72 @@
 @media(max-width:760px){#page-dashboard.home-redesign .home-shell{padding:18px 13px 26px}#page-dashboard.home-redesign .home-welcome-row{align-items:stretch;flex-direction:column;gap:16px}#page-dashboard.home-redesign .home-quote-card{width:100%}#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:1fr;gap:12px}#page-dashboard.home-redesign .home-feature-card{min-height:390px;padding:19px}#page-dashboard.home-redesign .home-next-card{grid-column:auto}#page-dashboard.home-redesign .home-lower-grid{grid-template-columns:1fr}#page-dashboard.home-redesign .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-streak-heatmap{grid-template-rows:repeat(7,17px);gap:4px}#page-dashboard.home-redesign .home-heatmap-wrap{gap:6px}#page-dashboard.home-redesign .home-bottom-note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#page-dashboard.home-redesign *{scroll-behavior:auto!important;transition:none!important}}
 
+/* Bind the reference layout to the student's saved theme and surface palette. */
+#page-dashboard.home-redesign .home-shell{
+  --home-cyan:var(--primary);
+  --home-cyan2:var(--accent);
+  background:radial-gradient(ellipse at 78% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 38%),var(--page)!important;
+  color:var(--text)!important;
+}
+#page-dashboard.home-redesign .home-welcome-copy h1,
+#page-dashboard.home-redesign .home-card-heading h2,
+#page-dashboard.home-redesign .home-streak-total span,
+#page-dashboard.home-redesign .home-next-copy h3,
+#page-dashboard.home-redesign .home-section-heading h2,
+#page-dashboard.home-redesign .home-quick-actions button,
+#page-dashboard.home-redesign .home-xp-caption,
+#page-dashboard.home-redesign .home-quote-card blockquote{color:var(--text)!important}
+#page-dashboard.home-redesign .home-welcome-copy>p:last-child,
+#page-dashboard.home-redesign .home-quote-card cite,
+#page-dashboard.home-redesign .home-streak-caption,
+#page-dashboard.home-redesign .home-next-copy p,
+#page-dashboard.home-redesign .home-quick-actions small,
+#page-dashboard.home-redesign .home-progress-meta,
+#page-dashboard.home-redesign .home-xp-next,
+#page-dashboard.home-redesign .home-bottom-note{color:var(--muted)!important}
+#page-dashboard.home-redesign .home-feature-card,
+#page-dashboard.home-redesign .home-quick-panel,
+#page-dashboard.home-redesign .home-rewards-panel,
+#page-dashboard.home-redesign .home-recent-panel{
+  background:var(--surface)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+  box-shadow:var(--shadow)!important;
+}
+#page-dashboard.home-redesign .home-quote-card,
+#page-dashboard.home-redesign .home-quick-actions button{
+  background:var(--surface-soft)!important;
+  border-color:var(--line)!important;
+}
+#page-dashboard.home-redesign .home-xp-ring{background:conic-gradient(var(--primary) 0deg 245deg,color-mix(in srgb,var(--line) 75%,transparent) 245deg 360deg)!important;box-shadow:0 0 30px color-mix(in srgb,var(--primary) 12%,transparent)!important}
+#page-dashboard.home-redesign .home-xp-ring-inner{background:var(--surface)!important;border-color:var(--line)!important}
+#page-dashboard.home-redesign .home-xp-ring-inner small,
+#page-dashboard.home-redesign .home-heatmap-labels,
+#page-dashboard.home-redesign .home-heatmap-scale{color:var(--muted)!important}
+#page-dashboard.home-redesign .home-heat-cell{background:var(--surface-soft)!important;border-color:var(--line)!important}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:color-mix(in srgb,var(--primary) 28%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-2{background:color-mix(in srgb,var(--primary) 48%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-3{background:color-mix(in srgb,var(--primary) 72%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-4{background:var(--primary)!important}
+#page-dashboard.home-redesign .home-heatmap-scale i{background:var(--surface-soft)!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:color-mix(in srgb,var(--primary) 28%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:color-mix(in srgb,var(--primary) 55%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:var(--primary)!important}
+#page-dashboard.home-redesign .home-next-art{background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 17%,transparent),transparent 68%)!important}
+#page-dashboard.home-redesign .home-next-orbit{border-color:color-mix(in srgb,var(--primary) 35%,transparent)!important}
+#page-dashboard.home-redesign .home-start-button{background:linear-gradient(100deg,var(--primary),var(--accent))!important;color:var(--primary-contrast,#fff)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 18%,transparent)!important}
+#page-dashboard.home-redesign .home-card-link,
+#page-dashboard.home-redesign .home-text-link{color:var(--primary)!important}
+#page-dashboard.home-redesign .home-card-link{background:var(--surface-soft)!important;border-color:var(--line)!important}
+#page-dashboard.home-redesign .home-progress-track{background:var(--surface-soft)!important}
+#page-dashboard.home-redesign .home-progress-track span{background:linear-gradient(90deg,var(--primary),var(--accent))!important}
+#page-dashboard.home-redesign .home-recent-panel .recent-item,
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-list{border-color:var(--line)!important}
+#page-dashboard.home-redesign .home-recent-panel .recent-info strong{color:var(--text)!important}
+#page-dashboard.home-redesign .home-recent-panel .recent-info small,
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row span{color:var(--muted)!important}
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row strong{color:var(--primary)!important}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
