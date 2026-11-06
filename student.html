@@ -497,8 +497,7 @@
 
     .search-box input {
       border: 0;
-      outline: 0;      background: transparent;
-      width: 100%;
+      outline: 0;      background: transparent;      width: 100%;
       color: var(--text);
       font-size: 12px;
     }
@@ -997,8 +996,7 @@
 
     .reminder-card {
       background: var(--accent-light);      border-radius: var(--radius);
-      padding: 19px;
-      display: flex;
+      padding: 19px;      display: flex;
       align-items: flex-start;
       gap: 13px;
     }
@@ -1497,8 +1495,7 @@
       line-height: 1.6;
       margin-top: 17px;    }
 
-    .activity-history {
-      display: flex;
+    .activity-history {      display: flex;
       flex-direction: column;
       gap: 10px;
     }
@@ -1997,8 +1994,7 @@
     .achievement-symbol{width:40px;height:40px;border-radius:13px;background:var(--primary-light);display:grid;place-items:center;font-size:21px;flex:0 0 auto}
     .achievement-card h3,.avatar-card h3{font-size:13px;margin:0 0 3px}
     .achievement-card p,.avatar-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
-    .achievement-progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0 6px}
-    .achievement-progress span{display:block;height:100%;background:var(--success);border-radius:20px}
+    .achievement-progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0 6px}    .achievement-progress span{display:block;height:100%;background:var(--success);border-radius:20px}
     .achievement-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
     .achievement-xp-reward{color:var(--success);font-weight:800;white-space:nowrap}
     .avatar-card.selected{border:2px solid var(--primary);padding:14px}
@@ -2497,8 +2493,7 @@
     body.dark-mode input:not([type="color"]):not([type="range"]),
     body.dark-mode select,
     body.dark-mode textarea { background:var(--surface-soft); color:var(--text); border-color:var(--line); }
-    body.dark-mode .nav-button.active { background:var(--primary-light); color:var(--primary-dark); }
-    body.dark-mode .activity-card.blue { background:var(--primary-light); color:var(--primary-dark); }
+    body.dark-mode .nav-button.active { background:var(--primary-light); color:var(--primary-dark); }    body.dark-mode .activity-card.blue { background:var(--primary-light); color:var(--primary-dark); }
     body.dark-mode .activity-card.violet,
     body.dark-mode .activity-card.brown { background:var(--accent-light); color:var(--accent-contrast); }
     body.dark-mode .activity-card.green { background:var(--success-light); color:var(--accent-contrast); }
@@ -2997,8 +2992,7 @@
     .character-preview-panel .avatar-showcase-art img{max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,0,.34))}
     .character-preview-panel .avatar-showcase-art svg{filter:drop-shadow(0 18px 18px rgba(0,0,0,.34))}
     .character-preview-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 12px;border:1px solid #344762;border-radius:10px;background:#1d3048}
-    .character-unlock-note{display:grid;gap:5px;font-size:11px;line-height:1.5;color:#aebed1}
-    .character-unlock-note strong{font-size:9px;letter-spacing:.13em;color:#f0bd5a}
+    .character-unlock-note{display:grid;gap:5px;font-size:11px;line-height:1.5;color:#aebed1}    .character-unlock-note strong{font-size:9px;letter-spacing:.13em;color:#f0bd5a}
     .character-unlock-note small{font-size:10px;font-weight:800;color:#dce8f6}
     .character-unlock-progress{height:7px;border-radius:8px;background:#344762;overflow:hidden}
     .character-unlock-progress span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#e6a943,#f6d47c)}
@@ -3497,8 +3491,7 @@
 #page-shop.lootbox-page{background:linear-gradient(145deg,#0c1029,#171039 55%,#0a0e25)!important;border:1px solid #60469b!important;border-radius:22px!important;padding:22px!important;box-shadow:0 0 35px #7c3dff20,inset 0 1px #ffffff16}
 #page-shop .lootbox-heading{width:100%;}
 #page-shop .lootbox-wallet{margin-left:auto;flex:0 0 auto;justify-content:flex-end;align-self:flex-start;}
-#page-shop .lootbox-heading h1{font-size:clamp(26px,3vw,38px)!important;color:#fff!important;text-shadow:0 0 20px #a35cff70}
-#page-shop .lootbox-heading p:not(.eyebrow){color:#bac2e6!important}
+#page-shop .lootbox-heading h1{font-size:clamp(26px,3vw,38px)!important;color:#fff!important;text-shadow:0 0 20px #a35cff70}#page-shop .lootbox-heading p:not(.eyebrow){color:#bac2e6!important}
 #page-shop .lootbox-heading .eyebrow{color:#bda9e9!important}
 #page-shop .lootbox-wallet>div{background:linear-gradient(145deg,#1b2047,#10142f)!important;border-color:#55488d!important;box-shadow:inset 0 1px #ffffff18,0 8px 20px #0003}
 #page-shop .lootbox-wallet small{color:#aebbd0!important}#page-shop .lootbox-wallet strong{color:#f8d990!important}
@@ -3997,7 +3990,6 @@
           </article>
         </div>
       </section>
-
       <!-- QUIZZES -->
       <section id="page-quizzes" class="page-view">
         <div class="page-heading">          <p class="eyebrow">TEST YOUR KNOWLEDGE</p>
@@ -4497,8 +4489,7 @@
     // Supabase is authoritative for the daily reward and consecutive streak.
     let dailyStreakState = { current_streak: 0, claimed_dates: [], local_date: null, status: "pending" };
 
-    // Short, original reflections on NIV passages (not direct Bible quotations).
-    // Keeping these separate from the external quote-of-the-day avoids mixing sources.
+    // Short, original reflections on NIV passages (not direct Bible quotations).    // Keeping these separate from the external quote-of-the-day avoids mixing sources.
     const scriptureReflections = [      {
         text: "Wisdom begins with reverence for God and a willingness to learn.",
         reference: "Proverbs 1:7 · NIV reflection"
@@ -4879,7 +4870,7 @@
         if (b === "other") return -1;
         return Number(a)-Number(b);
       });
-      const multipleUnits = unitKeys.length > 1;
+      const multipleUnits = unitKeys.filter(key => key !== "other").length > 1;
       const renderLesson = item => {
         const opened = activityData.openedPresentations.some(id => String(id) === String(item.resource.id));
         const assessed = item.percent !== null && item.attempted > 0;
@@ -4997,7 +4988,6 @@
 
       $("#calendar-grid").innerHTML = cells.join("");
     }
-
     function dailyIndex(dateKey, length) {
       // A stable date-based index, shared by students in Phnom Penh.
       const numericDate = Number(dateKey.replaceAll("-", ""));
@@ -5497,8 +5487,7 @@
                 const refreshedUrl = await createSignedUrl(resource, false);
                 currentSignedUrl = refreshedUrl;
                 const source = videoPlayer.querySelector("source");
-                if (source) source.src = refreshedUrl;
-                else videoPlayer.src = refreshedUrl;
+                if (source) source.src = refreshedUrl;                else videoPlayer.src = refreshedUrl;
                 videoPlayer.load();
                 return;
               } catch (refreshError) {
@@ -5997,8 +5986,7 @@
         .order('created_at', { ascending: false });
       if (error) throw error;
       announcements = data || [];
-      renderAnnouncements();
-    }
+      renderAnnouncements();    }
 
     async function loadPublishedQuizzes() {
       const { data, error } = await supabase.from('quizzes')
@@ -6497,8 +6485,7 @@
 
       errors.forEach(issue=>console.warn('Achievement data query failed ('+issue.name+'):',issue.error));
       currentStudentXp=Number(xpSummary?.total_xp||0);
-      selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";
-      previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
+      selectedAvatarGender=avatarVariants.find(v=>v.slug===selectedAvatar?.selected_variant_slug)?.variant_code||"male";      previewCharacterSlug=selectedAvatar?.selected_character_slug||"explorer";
       updateAvatarGenderButtons();
 
       renderAchievements();
@@ -6997,8 +6984,7 @@
       }
     }
 
-    async function loadRemoteActivity() {
-      const { data, error } = await supabase.from('student_activity')
+    async function loadRemoteActivity() {      const { data, error } = await supabase.from('student_activity')
         .select('id,activity_type,description,resource_id,quiz_id,created_at')
         .eq('student_id', currentUser.id).order('created_at', { ascending: false }).limit(1000);
       if (error) throw error;
@@ -7497,8 +7483,7 @@
     function withStartupTimeout(promise, label, timeoutMs = 12000) {
       let timer;
       return Promise.race([
-        promise,
-        new Promise((_, reject) => {
+        promise,        new Promise((_, reject) => {
           timer = setTimeout(() => reject(new Error(label + ' did not respond within ' + (timeoutMs / 1000) + ' seconds.')), timeoutMs);
         })
       ]).finally(() => clearTimeout(timer));
@@ -7997,8 +7982,7 @@
       const ext=(file.name.split(".").pop()||"").toLowerCase();
       if(ext==="txt") return await file.text();
       if(ext==="pptx") {
-        if(!window.JSZip) throw new Error("The PowerPoint text reader did not load. Refresh and try again.");
-        const zip=await JSZip.loadAsync(file);const slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)?.[1])-Number(b.match(/slide(\d+)/i)?.[1]));
+        if(!window.JSZip) throw new Error("The PowerPoint text reader did not load. Refresh and try again.");        const zip=await JSZip.loadAsync(file);const slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)?.[1])-Number(b.match(/slide(\d+)/i)?.[1]));
         const parts=[];
         for(const name of slides){const xml=await zip.files[name].async("text");const doc=new DOMParser().parseFromString(xml,"application/xml");const texts=[...doc.getElementsByTagName("a:t")].map(n=>n.textContent.trim()).filter(Boolean);if(texts.length)parts.push(texts.join(" "));}
         return parts.join("\n");
@@ -8329,25 +8313,3 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         stopActiveTimer();
-      } else {
-        startActiveTimer();
-      }
-    });
-
-    window.addEventListener("focus", () => {
-      if (!activeTimer) startActiveTimer();
-    });
-
-    window.addEventListener("blur", stopActiveTimer);
-
-    initialisePortal();
-    // If maintenance is enabled while a student is already signed in, show the gate promptly.
-    setInterval(async()=> {
-      if(!$("#maintenance-screen").hidden)return;
-      if(await checkPortalMaintenance()) {
-        stopActiveTimer();
-      }
-    },30000);
-  </script>
-</body>
-</html>
