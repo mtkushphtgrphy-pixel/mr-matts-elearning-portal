@@ -15,7 +15,7 @@ function parseModelJSON(value){
   const cleaned=String(value||"").replace(/^\\uFEFF/,"").replace(/```json/gi,"").replace(/```/g,"").trim();
   const start=cleaned.indexOf("{");if(start<0)throw new Error("The AI returned an unreadable event design.");
   let depth=0,inString=false,escaped=false,end=-1;
-  for(let i=start;i<cleaned.length;i++){const ch=cleaned[i];if(inString){if(escaped)escaped=false;else if(ch==="\\\\")escaped=true;else if(ch==='"')inString=false;continue;}if(ch==='"')inString=true;else if(ch==="{")depth++;else if(ch==="}"&&--depth===0){end=i;break;}}
+  for(let i=start;i<cleaned.length;i++){const ch=cleaned[i];if(inString){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')inString=false;continue;}if(ch==='"')inString=true;else if(ch==="{")depth++;else if(ch==="}"&&--depth===0){end=i;break;}}
   if(end<0)throw new Error("The AI returned incomplete event design data.");
   return JSON.parse(cleaned.slice(start,end+1));
 }
