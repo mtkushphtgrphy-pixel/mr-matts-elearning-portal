@@ -1762,6 +1762,22 @@
     .exam-score { font-size:34px; font-weight:800; color:var(--primary); }
     @media(max-width:640px) { .exam-settings-grid { grid-template-columns:1fr; } .exam-settings-grid .full { grid-column:auto; } }
     .mastery-list,.mistakes-list { display:flex; flex-direction:column; gap:11px; }
+    .pptx-mastery-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:16px;align-items:start;margin:17px 0}
+    .pptx-mastery-panel,.mastery-tip-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+    .pptx-mastery-list{display:grid;gap:10px}
+    .pptx-mastery-row{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft)}
+    .pptx-mastery-row-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
+    .pptx-mastery-row-top strong{font-size:11px;line-height:1.5;color:var(--text)}
+    .pptx-mastery-score{font-size:11px;font-weight:800;white-space:nowrap;color:var(--primary)}
+    .pptx-mastery-row .progress-track{height:7px}
+    .pptx-mastery-meta{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:var(--muted);font-size:9px}
+    .mastery-tip-panel{position:sticky;top:18px;background:var(--surface-soft)}
+    .mastery-tip-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-light);font-size:18px;margin-bottom:12px}
+    .mastery-tip-panel h3{font:800 14px 'Plus Jakarta Sans',sans-serif;color:var(--text);margin:0 0 9px}
+    .mastery-tip-panel p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+    .mastery-tip-panel strong{color:var(--text)}
+    @media(max-width:850px){.pptx-mastery-layout{grid-template-columns:1fr}.mastery-tip-panel{position:static;grid-row:1}}
+
     .mastery-item { padding:13px; border:1px solid var(--line); border-radius:13px; background:var(--surface-soft); }
     .mastery-item-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:9px; }
     .mastery-item-head strong { font-size:11px; }
@@ -4059,6 +4075,20 @@
             Your completion percentage is calculated from the number of published PowerPoint presentations you have opened. For example, opening 3 out of 5 presentations gives you 60% completion. This measures presentation engagement, not quiz scores or exam performance.
           </div>
         </div>
+        <div class="pptx-mastery-layout">
+          <section class="pptx-mastery-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">LESSON-BY-LESSON MASTERY</p><h2>Presentation topics</h2><p class="progress-note">Each published PPTX is tracked as its own topic, not grouped into a whole unit.</p></div>
+            </div>
+            <div id="pptx-mastery-list" class="pptx-mastery-list"><div class="empty-state">Loading your lesson mastery…</div></div>
+          </section>
+          <aside class="mastery-tip-panel" aria-live="polite">
+            <div class="mastery-tip-icon">✦</div>
+            <p class="eyebrow">YOUR NEXT BEST STEP</p>
+            <h3 id="mastery-tip-title">Personal study tip</h3>
+            <p id="mastery-tip-copy">Complete practice questions linked to your lesson presentations to receive a useful revision recommendation here.</p>
+          </aside>
+        </div>
 
         <div class="panel quiz-progress-panel">
           <div class="section-heading">
@@ -4798,6 +4828,72 @@
       return Math.round((getOpenedPresentationCount() / total) * 100);
     }
 
+    function getPptxMasteryRows() {
+      const lessons = getPptxTopicResources();
+      const records = Array.isArray(topicMastery) ? topicMastery : [];
+      const normalise = value => String(value || "").toLowerCase()
+        .replace(/\\.(pptx|ppt)$/i, "").replace(/[^a-z0-9]+/g, " ").trim();
+      return lessons.map(resource => {
+        const title = String(resource.title || "Untitled lesson").replace(/\\.(pptx|ppt)$/i, "").trim();
+        const key = normalise(title);
+        const matches = records.map(record => {
+          const topic = normalise(record.topic);
+          const exact = topic === key || topic.includes(key) || key.includes(topic);
+          const a = new Set(key.split(/\\s+/).filter(word => word.length > 2));
+          const b = new Set(topic.split(/\\s+/).filter(word => word.length > 2));
+          const overlap = [...a].filter(word => b.has(word)).length / Math.max(1, Math.min(a.size, b.size));
+          return { record, score: exact ? 1 : overlap };
+        }).filter(item => item.score >= .6)
+          .sort((a,b) => b.score-a.score);
+        const record = matches[0]?.record || null;
+        const attempted = Number(record?.questions_attempted || 0);
+        const percent = record ? Math.max(0,Math.min(100,Number(record.mastery_percent)||0)) : null;
+        return { resource, title, record, attempted, percent };
+      });
+    }
+
+    function renderPptxMastery() {
+      const target = $("#pptx-mastery-list");
+      if (!target) return;
+      const rows = getPptxMasteryRows();
+      if (!rows.length) {
+        target.innerHTML = '<div class="empty-state"><strong>No lesson presentations yet</strong>Your teacher’s published PPTX lessons will appear here individually.</div>';
+        $("#mastery-tip-title").textContent = "Ready when you are";
+        $("#mastery-tip-copy").textContent = "Once lesson presentations and practice questions are available, this space will show which topics need another look.";
+        return;
+      }
+      target.innerHTML = rows.map(item => {
+        const opened = activityData.openedPresentations.some(id => String(id) === String(item.resource.id));
+        const assessed = item.percent !== null && item.attempted > 0;
+        const mastered = assessed && item.percent >= 80 && item.attempted >= 5;
+        const status = !assessed ? (opened ? "Opened · not assessed yet" : "Not started") :
+          mastered ? "Mastered ✓" : item.percent < 60 ? "Needs revision" : "Developing";
+        const score = assessed ? item.percent.toFixed(0) + "%" : "—";
+        return `<article class="pptx-mastery-row">
+          <div class="pptx-mastery-row-top"><strong>${escapeHTML(item.title)}</strong><span class="pptx-mastery-score">${score}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${assessed ? item.percent : 0}%"></div></div>
+          <div class="pptx-mastery-meta"><span>${assessed ? item.record.questions_correct + "/" + item.attempted + " questions correct" : "Practise questions for this lesson to build a score"}</span><span>${status}</span></div>
+        </article>`;
+      }).join("");
+
+      const assessedRows = rows.filter(item => item.percent !== null && item.attempted > 0);
+      const masteredCount = assessedRows.filter(item => item.percent >= 80 && item.attempted >= 5).length;
+      const overall = assessedRows.length ? Math.round(assessedRows.reduce((sum,item)=>sum+item.percent,0)/assessedRows.length) : null;
+      const weakest = [...assessedRows].sort((a,b)=>a.percent-b.percent)[0];
+      if (!assessedRows.length) {
+        $("#mastery-tip-title").textContent = "Build your first topic score";
+        $("#mastery-tip-copy").textContent = "Open a lesson PPTX, then complete its related practice questions. Your topic-by-topic mastery scores and revision tips will appear here.";
+      } else if (weakest && weakest.percent < 80) {
+        $("#mastery-tip-title").textContent = "Freshen up on " + weakest.title;
+        $("#mastery-tip-copy").textContent = "You’re currently at " + weakest.percent.toFixed(0) + "% for this lesson. Revisit the presentation, review the questions you missed, then try the related quiz again. Aim for at least 80% across 5 or more questions to master it.";
+      } else {
+        $("#mastery-tip-title").textContent = "Excellent topic mastery!";
+        $("#mastery-tip-copy").textContent = "You have mastered all assessed lesson topics. Keep your knowledge fresh by revisiting presentations and attempting mixed practice questions.";
+      }
+      const tipCopy = $("#mastery-tip-copy");
+      if (tipCopy && overall !== null) tipCopy.dataset.overallMastery = String(overall);
+    }
+
     function renderProgress() {
       const total = getPresentations().length;
       const opened = getOpenedPresentationCount();
@@ -4820,6 +4916,7 @@
       $("#large-progress-bar").style.width = `${percent}%`;
       $("#large-completed").textContent = `${opened} presentations opened`;
       $("#large-total").textContent = `${total} presentations available`;
+      renderPptxMastery();
     }
 
     function renderCalendar() {
