@@ -6177,7 +6177,7 @@
         if(opening){
           try{
             if(Date.now()-lastNotificationRefresh>60000){
-              await Promise.all([loadResources(),loadPublishedQuizzes(),loadAnnouncements()]);
+              await Promise.allSettled([loadResources(),loadPublishedQuizzes(),loadAnnouncements()]);
               lastNotificationRefresh=Date.now();
             }
             await loadNotifications();
