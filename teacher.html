@@ -4164,8 +4164,15 @@
       const inspirationFile=$("uiDesignInspiration")?.files?.[0]||null;
       let inspirationImage=null;
       if(inspirationFile){
-        if(!["image/webp","image/png"].includes(inspirationFile.type)||inspirationFile.size>4*1024*1024)throw new Error("Use a WEBP, PNG or JPG inspiration image no larger than 4 MB.");
-        inspirationImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the inspiration image."));reader.readAsDataURL(inspirationFile);});
+        if(!["image/webp","image/png","image/jpeg"].includes(inspirationFile.type)||inspirationFile.size>4*1024*1024)throw new Error("Use a WEBP, PNG or JPG inspiration image no larger than 4 MB.");
+        if(typeof createImageBitmap==="function"){
+          const bitmap=await createImageBitmap(inspirationFile),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+          const context=canvas.getContext("2d");if(!context)throw new Error("Your browser could not prepare the inspiration image.");
+          context.drawImage(bitmap,0,0,canvas.width,canvas.height);inspirationImage=canvas.toDataURL("image/jpeg",0.88);bitmap.close?.();
+        }else{
+          inspirationImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the inspiration image."));reader.readAsDataURL(inspirationFile);});
+        }
       }
       const response = await fetch("/api/student-ui-design", {
         method: "POST",
