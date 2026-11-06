@@ -3786,7 +3786,7 @@
           </label>
 
           <div class="notification-anchor" id="notification-anchor">
-            <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">♧<span id="notification-badge" class="notification-badge" hidden>0</span></button>
+            <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">🔔<span id="notification-badge" class="notification-badge" hidden>0</span></button>
             <section id="notification-popover" class="notification-popover" aria-label="Notifications" hidden>
               <div class="notification-head"><div><h3>Notifications</h3><p id="notification-summary">Your latest classroom updates</p></div><button type="button" id="notification-mark-all" class="notification-mark-all">Mark all as read</button></div>
               <div class="notification-tabs" role="tablist" aria-label="Filter notifications">
@@ -6062,6 +6062,7 @@
     let notificationReads = new Set();
     let notificationFilter = 'all';
     let notificationBusy = false;
+    let lastNotificationRefresh = 0;
 
     function notificationDateLabel(value) {
       const date = new Date(value);
@@ -6100,8 +6101,9 @@
       (publishedQuizzes||[]).forEach(item=>{
         items.push({key:'quiz:'+item.id,type:'quiz',title:'New quiz: '+(item.title||'Practice quiz'),body:item.description||[item.subject,item.topic].filter(Boolean).join(' · ')||'A new quiz is ready for you.',created_at:item.published_at||item.created_at,action:'quiz',actionId:item.id});
       });
-      return items.filter(item=>item.created_at&&!Number.isNaN(new Date(item.created_at).getTime()))
-        .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      const recentCutoff=Date.now()-30*86400000;
+      return items.filter(item=>item.created_at&&!Number.isNaN(new Date(item.created_at).getTime())&&new Date(item.created_at).getTime()>=recentCutoff)
+        .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100);
     }
 
     async function loadNotifications() {
@@ -6162,9 +6164,9 @@
 
     function openNotificationTarget(item) {
       if(!item)return;
-      if(item.action==='resource'){switchPage('library');openResource(item.actionId);}
-      else if(item.action==='announcement')switchPage('announcements');
-      else if(item.action==='quiz')switchPage('quizzes');
+      if(item.action==='resource'){setPage('library');openResource(item.actionId);}
+      else if(item.action==='announcement')setPage('announcements');
+      else if(item.action==='quiz')setPage('quizzes');
     }
 
     function setupNotificationControls() {
@@ -6172,7 +6174,15 @@
       bell?.addEventListener('click',async()=>{
         const opening=popover.hidden;
         popover.hidden=!opening;bell.setAttribute('aria-expanded',String(opening));
-        if(opening){try{await loadNotifications();}catch(error){console.warn('Notifications could not be refreshed:',error);}}
+        if(opening){
+          try{
+            if(Date.now()-lastNotificationRefresh>60000){
+              await Promise.all([loadResources(),loadPublishedQuizzes(),loadAnnouncements()]);
+              lastNotificationRefresh=Date.now();
+            }
+            await loadNotifications();
+          }catch(error){console.warn('Notifications could not be refreshed:',error);}
+        }
       });
       $('#notification-mark-all')?.addEventListener('click',markAllNotificationsRead);
       document.querySelectorAll('[data-notification-filter]').forEach(button=>button.addEventListener('click',()=>{
