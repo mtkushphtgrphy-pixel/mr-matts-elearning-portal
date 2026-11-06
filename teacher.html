@@ -892,7 +892,41 @@
     @media(max-width:900px){.event-admin-grid{grid-template-columns:1fr}}
     @media(max-width:520px){.event-form-grid,.event-objective-form{grid-template-columns:1fr}.event-form-grid .full,.event-objective-form .full{grid-column:auto}.event-admin-card-head{flex-direction:column}}
 
-  </style>
+  
+  /* AI Student UI Designer */
+  .ui-designer-safe-badge{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:99px;background:#e8f5ee;color:#27724e;font-size:11px;font-weight:800}
+  .ui-designer-layout{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:18px;align-items:start}
+  .ui-designer-controls{display:flex;flex-direction:column;gap:11px}
+  .ui-designer-controls label{font-size:11px;font-weight:800;color:var(--text);margin-top:5px}
+  .ui-designer-controls textarea{resize:vertical;line-height:1.6}
+  .ui-design-examples{display:flex;flex-wrap:wrap;gap:7px}
+  .ui-design-examples button{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:99px;padding:7px 10px;font-size:10px;font-weight:700}
+  .ui-design-examples button:hover{border-color:var(--primary);color:var(--primary)}
+  .ui-design-status{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+  .ui-design-summary{padding:13px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;line-height:1.65}
+  .ui-design-summary strong{display:block;margin-bottom:5px;font-size:13px}
+  .ui-design-notes{display:grid;gap:6px;font-size:11px;color:var(--muted)}
+  .ui-design-notes:empty{display:none}
+  .ui-design-notes div{display:flex;gap:7px;align-items:flex-start}
+  .ui-design-notes i{color:var(--success);margin-top:2px}
+  .ui-design-actions{border-top:1px solid var(--border);padding-top:13px;display:grid;gap:8px}
+  .ui-design-actions span{font-size:10px;line-height:1.5;color:var(--muted)}
+  .ui-designer-preview-panel{min-width:0}
+  .ui-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  .ui-preview-heading h2{font-size:16px;margin:0 0 4px}
+  .ui-preview-heading p{font-size:11px;color:var(--muted);margin:0}
+  .ui-preview-demo-label{font-size:9px;font-weight:900;letter-spacing:1px;color:#8a641e;background:#fff1cf;padding:7px 10px;border-radius:99px}
+  .ui-preview-frame-wrap{width:100%;min-height:650px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#f1f4f8;display:grid;place-items:center}
+  .ui-preview-frame-wrap iframe{display:block;width:100%;height:760px;border:0;background:#f1f4f8}
+  .ui-preview-empty{display:grid;justify-items:center;gap:10px;padding:40px;text-align:center;color:var(--muted)}
+  .ui-preview-empty i{font-size:34px;color:var(--primary)}
+  .ui-preview-empty strong{font-size:14px;color:var(--text)}
+  .ui-preview-empty span{font-size:11px}
+  .ui-preview-disclaimer{font-size:10px;line-height:1.6;color:var(--muted);margin:10px 2px 0}
+  @media(max-width:1050px){.ui-designer-layout{grid-template-columns:1fr}.ui-preview-frame-wrap{min-height:560px}.ui-preview-frame-wrap iframe{height:700px}}
+  @media(max-width:600px){.ui-designer-safe-badge{margin-top:10px}.ui-preview-frame-wrap iframe{height:650px}.ui-preview-frame-wrap{min-height:500px}}
+
+</style>
 </head>
 
 <body>
@@ -918,6 +952,7 @@
     <button class="nav-item" data-page="quizzes"><i class="fa-solid fa-clipboard-question"></i> Quiz Builder</button>
     <button class="nav-item" data-page="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
     <button class="nav-item" data-page="events"><i class="fa-solid fa-calendar-star"></i> Limited-Time Events</button>
+    <button class="nav-item" data-page="ui-designer"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Student UI Designer</button>
     <button class="nav-item" data-page="maintenance"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Mode</button>
 
     <div class="sidebar-bottom">
@@ -1458,6 +1493,44 @@
         </div>
         <div class="resource-grid" id="announcementList">
           <div class="empty-state">Loading announcements...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI STUDENT UI DESIGNER -->
+    <section class="page" id="page-ui-designer">
+      <div class="welcome">
+        <div><h1>AI Student UI Designer</h1><p class="subtitle">Explore a visual redesign before anything changes in the live student portal.</p></div>
+        <span class="ui-designer-safe-badge"><i class="fa-solid fa-shield-halved"></i> Preview only · Live UI unchanged</span>
+      </div>
+      <div class="ui-designer-layout">
+        <div class="panel ui-designer-controls">
+          <div class="section-heading" style="margin-top:0"><div><h2>Design brief</h2><p>Describe the look and feel you want. The AI returns a design direction and palette, not executable code.</p></div></div>
+          <label for="uiDesignGrade">Preview grade</label>
+          <select class="field" id="uiDesignGrade"><option value="9">Grade 9 · Biology</option><option value="11">Grade 11 · Chemistry</option></select>
+          <label for="uiDesignPrompt">Your design prompt</label>
+          <textarea class="field" id="uiDesignPrompt" rows="7" maxlength="1800" placeholder="Example: Make the dashboard feel like a premium sci-fi learning command centre. Keep it clean and easy to navigate, with a strong welcome panel, compact progress cards and subtle animations."></textarea>
+          <div class="ui-design-examples">
+            <button type="button" data-ui-prompt="Create a premium, modern learning dashboard with a calm visual hierarchy, elegant rounded cards, clearer progress indicators and a polished mobile navigation.">Modern and polished</button>
+            <button type="button" data-ui-prompt="Create a futuristic academic command centre with subtle science-inspired details, refined dark surfaces, glowing accents and excellent readability.">Futuristic command centre</button>
+            <button type="button" data-ui-prompt="Make the student dashboard friendlier and more motivating, with warm visual details, clear milestones, encouraging progress cards and simple navigation.">Friendly and motivating</button>
+          </div>
+          <button class="btn btn-primary" id="generateStudentUIDesignBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate design</button>
+          <p class="ui-design-status" id="uiDesignStatus" aria-live="polite">Choose a grade and describe the design you want.</p>
+          <div id="uiDesignSummary" class="ui-design-summary" hidden></div>
+          <div id="uiDesignNotes" class="ui-design-notes"></div>
+          <div class="ui-design-actions">
+            <button class="btn btn-light" id="approveStudentUIDesignBtn" type="button" disabled><i class="fa-solid fa-check"></i> Approve concept</button>
+            <span id="uiDesignApprovalStatus">Approval does not publish or overwrite student.html.</span>
+          </div>
+        </div>
+        <div class="panel ui-designer-preview-panel">
+          <div class="ui-preview-heading"><div><h2>Student dashboard preview</h2><p>Interactive visual mock-up with fictional demo data.</p></div><span class="ui-preview-demo-label">DEMO</span></div>
+          <div class="ui-preview-frame-wrap" id="uiPreviewFrameWrap">
+            <div class="ui-preview-empty"><i class="fa-solid fa-display"></i><strong>Your design will appear here</strong><span>Generate a concept to preview the dashboard.</span></div>
+            <iframe id="studentUIDesignPreview" title="Student dashboard design concept preview" sandbox="allow-scripts" hidden></iframe>
+          </div>
+          <p class="ui-preview-disclaimer">This is a safe, isolated design mock-up, not a live student session. It does not access student records, XP balances, achievements or Supabase data.</p>
         </div>
       </div>
     </section>
@@ -3964,6 +4037,89 @@
       await loadLimitedEvents();
     }catch(error){toast(error.message||"Could not review submission.","error");button.disabled=false;}
   });
+
+
+  // -------------------------------------------------------
+  // AI STUDENT UI DESIGNER — SAFE CONCEPT PREVIEW
+  // -------------------------------------------------------
+  let currentStudentUIDesign = null;
+  const uiDesignGrade = $("uiDesignGrade");
+  const uiDesignPrompt = $("uiDesignPrompt");
+  const uiDesignStatus = $("uiDesignStatus");
+  const uiDesignFrame = $("studentUIDesignPreview");
+  const uiDesignEmpty = document.querySelector(".ui-preview-empty");
+  const uiDesignApproval = $("approveStudentUIDesignBtn");
+
+  document.querySelectorAll("[data-ui-prompt]").forEach(button => {
+    button.addEventListener("click", () => { uiDesignPrompt.value = button.dataset.uiPrompt || ""; });
+  });
+
+  function renderStudentUIDesignPreview(design, grade) {
+    const p = design.palette;
+    const biology = grade === "9";
+    const subject = biology ? "Biology" : "Chemistry";
+    const topic = biology ? "Cell Biology" : "Atomic Structure";
+    const progress = biology ? "68%" : "74%";
+    const xp = biology ? "12,450" : "28,760";
+    const radius = design.radius === "pill" ? "28px" : design.radius === "soft" ? "13px" : "20px";
+    const shadow = design.card_style === "elevated" ? "0 14px 34px rgba(15,35,60,.14)" : design.card_style === "glass" ? "0 10px 28px rgba(15,35,60,.10)" : "0 5px 20px rgba(15,35,60,.055)";
+    const nav = design.navigation_style === "compact" ? "gap:4px;padding:8px 10px;border-radius:9px" : design.navigation_style === "icon_rail" ? "gap:10px;padding:13px 10px;border-radius:14px" : "gap:9px;padding:11px 13px;border-radius:99px";
+    const bg = design.background_style === "subtle_glow" ? "radial-gradient(circle at 80% 0%, "+p.secondary+"55, transparent 36%),"+p.background : design.background_style === "layered" ? "linear-gradient(145deg,"+p.background+","+p.secondary+"33)" : p.background;
+    const density = design.density === "spacious" ? "22px" : design.density === "compact" ? "12px" : "17px";
+    const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+
+      '*{box-sizing:border-box}body{margin:0;background:'+bg+';color:'+p.text+';font-family:Inter,system-ui,sans-serif;padding:17px;font-size:13px}button{font:inherit;cursor:pointer}.shell{max-width:1120px;margin:auto;display:grid;grid-template-columns:180px minmax(0,1fr);gap:15px}.side,.card,.welcome{background:'+p.surface+';border:1px solid '+p.primary+'22;border-radius:'+radius+';box-shadow:'+shadow+'}.side{padding:17px 12px;min-height:600px}.brand{font-weight:900;font-size:14px;margin:4px 5px 25px;display:flex;gap:8px;align-items:center}.brand i{background:'+p.primary+';color:white;padding:10px;border-radius:12px}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:'+p.text+';text-align:left;display:flex;align-items:center;'+nav+';font-size:11px;font-weight:700;opacity:.72}.nav button.active,.nav button:hover{background:'+p.primary+';color:white;opacity:1}.profile{border-top:1px solid '+p.primary+'22;margin-top:30px;padding:15px 5px;display:flex;gap:8px;align-items:center;font-size:11px}.avatar{width:34px;height:34px;border-radius:12px;background:'+p.secondary+';display:grid;place-items:center;font-weight:900}.main{min-width:0}.top{display:flex;justify-content:space-between;align-items:center;margin:2px 0 16px;gap:10px}.muted{opacity:.65;font-size:11px}.top button{border:1px solid '+p.primary+'33;background:'+p.surface+';color:'+p.text+';border-radius:12px;padding:9px 11px}.welcome{padding:'+density+';display:flex;justify-content:space-between;align-items:center;gap:15px;background:linear-gradient(120deg,'+p.surface+','+p.secondary+'30)}.eyebrow{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:'+p.primary+';font-weight:900}.welcome h1{font-size:clamp(20px,3vw,30px);line-height:1.15;margin:8px 0}.welcome p{margin:0;opacity:.68;font-size:11px;line-height:1.5}.welcome .cta{background:'+p.primary+';color:white;border:0;border-radius:13px;padding:11px 14px;font-weight:800;font-size:10px;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}.card{padding:'+density+';min-width:0}.stat small{font-size:10px;opacity:.65}.stat strong{display:block;font-size:22px;margin-top:7px}.stat em{font-style:normal;font-size:10px;color:'+p.accent+';font-weight:800}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}.card h3{font-size:13px;margin:0 0 12px}.bar{height:8px;background:'+p.primary+'20;border-radius:99px;overflow:hidden;margin:12px 0}.bar span{display:block;width:'+progress+';height:100%;background:'+p.primary+';border-radius:99px}.lesson{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid '+p.primary+'18}.lesson-icon{width:34px;height:34px;display:grid;place-items:center;background:'+p.secondary+'44;border-radius:11px}.lesson strong{font-size:11px;display:block}.lesson small{font-size:9px;opacity:.62}.quote{background:'+p.primary+';color:white;border-radius:'+radius+';padding:17px;margin-top:12px;font-size:12px;line-height:1.6}.quote small{display:block;opacity:.72;margin-top:8px;font-size:9px}.mini-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.mini-tabs button{border:1px solid '+p.primary+'33;background:'+p.surface+';color:'+p.text+';border-radius:99px;padding:8px 11px;font-size:10px}.mini-tabs button.active{background:'+p.primary+';color:white}.tab-message{font-size:11px;opacity:.68;min-height:18px}@media(max-width:680px){body{padding:9px}.shell{grid-template-columns:1fr}.side{min-height:0;padding:10px}.brand{margin:2px 4px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.profile{display:none}.stats{gap:6px}.stat strong{font-size:17px}.grid{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.welcome .cta{white-space:normal}}'+
+      '</style></head><body><div class="shell"><aside class="side"><div class="brand"><i>✦</i> MR. MATT’S PORTAL</div><nav class="nav"><button class="active">⌂ &nbsp; Overview</button><button>▤ &nbsp; Lessons</button><button>▣ &nbsp; Quizzes</button><button>✧ &nbsp; Achievements</button><button>♙ &nbsp; Classmates</button><button>⚙ &nbsp; Customize</button><button>♜ &nbsp; Shop</button></nav><div class="profile"><div class="avatar">S</div><div><b>Sample Student</b><br><small>Grade '+grade+'</small></div></div></aside><main class="main"><div class="top"><span class="muted">STUDENT WORKSPACE / '+subject.toUpperCase()+'</span><button>☾ &nbsp; Theme</button></div><section class="welcome"><div><div class="eyebrow">GRADE '+grade+' · '+subject.toUpperCase()+'</div><h1>'+escapeHTML(design.hero_title)+'</h1><p>'+escapeHTML(design.hero_subtitle)+'</p></div><button class="cta">Continue learning →</button></section><section class="stats"><div class="card stat"><small>Lifetime XP</small><strong>'+xp+'</strong><em>↗ Growing steadily</em></div><div class="card stat"><small>Current rank</small><strong>Gold</strong><em>Next milestone ahead</em></div><div class="card stat"><small>Learning streak</small><strong>12 days</strong><em>Keep it going</em></div></section><div class="grid"><section class="card"><h3>Learning progress</h3><div class="muted">'+topic+' mastery</div><div class="bar"><span></span></div><div class="muted">'+progress+' complete · Sample progress only</div><div class="lesson"><div class="lesson-icon">✧</div><div><strong>'+topic+'</strong><small>Continue your latest lesson</small></div></div><div class="lesson"><div class="lesson-icon">▤</div><div><strong>Practice and review</strong><small>Build confidence with targeted questions</small></div></div></section><section class="card"><h3>Quick access</h3><div class="lesson"><div class="lesson-icon">▣</div><div><strong>Quizzes</strong><small>Test your understanding</small></div></div><div class="lesson"><div class="lesson-icon">✦</div><div><strong>Achievements</strong><small>Track your milestones</small></div></div><div class="lesson"><div class="lesson-icon">♜</div><div><strong>Avatar shop</strong><small>Explore your collection</small></div></div></section></div><div class="quote">“Small steps every day lead to remarkable progress.”<small>DAILY MOTIVATION</small></div><div class="mini-tabs"><button class="active" data-tab="Overview">Overview</button><button data-tab="Lessons">Lessons</button><button data-tab="Achievements">Achievements</button><button data-tab="Customize">Customize</button></div><div class="tab-message" id="tabMessage">Overview preview selected.</div></main></div><script>document.querySelectorAll(".mini-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".mini-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("tabMessage").textContent=b.dataset.tab+" preview selected. This is sample UI only.";}));document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("tabMessage").textContent=b.textContent.trim()+" section preview selected.";}));</script></body></html>';
+    uiDesignFrame.srcdoc = html;
+    uiDesignFrame.hidden = false;
+    if (uiDesignEmpty) uiDesignEmpty.hidden = true;
+  }
+
+  $("generateStudentUIDesignBtn")?.addEventListener("click", async () => {
+    const prompt = uiDesignPrompt?.value.trim() || "";
+    if (prompt.length < 8) { toast("Describe the design you want first.", "error"); return; }
+    const button = $("generateStudentUIDesignBtn");
+    setBusy(button, true, "Designing preview…");
+    uiDesignStatus.textContent = "Cloudflare Workers AI is creating a visual direction…";
+    uiDesignApproval.disabled = true;
+    $("uiDesignApprovalStatus").textContent = "Review the preview before approving the concept.";
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error("Your session has expired. Please sign in again.");
+      const response = await fetch("/api/student-ui-design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ grade: uiDesignGrade.value, prompt })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "AI design generation failed.");
+      currentStudentUIDesign = result.design;
+      renderStudentUIDesignPreview(currentStudentUIDesign, uiDesignGrade.value);
+      $("uiDesignSummary").hidden = false;
+      $("uiDesignSummary").innerHTML = "<strong>" + escapeHTML(result.design.concept_name) + "</strong>" + escapeHTML(result.design.design_summary) + "<div style='margin-top:9px;font-size:10px;color:var(--muted)'>Palette: " + Object.values(result.design.palette).map(color => "<span style='display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:middle;margin-right:4px;background:" + escapeHTML(color) + "' title='" + escapeHTML(color) + "'></span>").join("") + "</div>";
+      $("uiDesignNotes").innerHTML = (result.design.design_notes || []).map(note => "<div><i class='fa-solid fa-check'></i><span>" + escapeHTML(note) + "</span></div>").join("");
+      uiDesignStatus.textContent = "Design generated. Review the visual preview and approve the concept if you like it.";
+      uiDesignApproval.disabled = false;
+      uiDesignApproval.innerHTML = "<i class='fa-solid fa-check'></i> Approve concept";
+    } catch (error) {
+      console.error("Student UI design error:", error);
+      uiDesignStatus.textContent = error.message || "Could not generate the design.";
+      toast(error.message || "AI design generation failed.", "error");
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  uiDesignApproval?.addEventListener("click", () => {
+    if (!currentStudentUIDesign) return;
+    uiDesignApproval.disabled = true;
+    uiDesignApproval.innerHTML = "<i class='fa-solid fa-check-double'></i> Concept approved";
+    $("uiDesignApprovalStatus").textContent = "Approved for implementation. The live student dashboard is still unchanged until the design is integrated and published.";
+    uiDesignStatus.textContent = "Concept approved. This proposal is ready for the next implementation step.";
+    toast("Student UI concept approved. Live student.html remains unchanged.");
+  });
+
 
   // -------------------------------------------------------
   // INITIALISE
