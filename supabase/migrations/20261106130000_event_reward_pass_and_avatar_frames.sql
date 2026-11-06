@@ -86,24 +86,26 @@ create policy "Students read own unlocked avatar frames" on public.student_unloc
 for select to authenticated using (student_id=(select auth.uid()));
 
 drop policy if exists "Students read applicable event pass rewards" on public.limited_time_event_pass_rewards;
-create policy "Students read applicable event pass rewards" on public.limited_time_event_pass_rewards
-for select to authenticated using (
- exists(select 1 from public.limited_time_events e join public.profiles p on p.id=(select auth.uid())
- where e.id=event_id and e.status='published' and now() between e.starts_at and e.ends_at
- and p.role::text='student' and (e.grade_scope='shared' or e.grade_scope=p.grade::text))
-);
-
 drop policy if exists "Teachers manage event pass rewards" on public.limited_time_event_pass_rewards;
-create policy "Teachers manage event pass rewards" on public.limited_time_event_pass_rewards
-for all to authenticated using (public.is_portal_teacher()) with check (public.is_portal_teacher());
+create policy "Students and teachers read event pass rewards" on public.limited_time_event_pass_rewards
+for select to authenticated using (
+ public.is_portal_teacher() or exists(
+  select 1 from public.limited_time_events e join public.profiles p on p.id=(select auth.uid())
+  where e.id=event_id and e.status='published' and now() between e.starts_at and e.ends_at
+   and p.role::text='student' and (e.grade_scope='shared' or e.grade_scope=p.grade::text)
+ )
+);
+create policy "Teachers insert event pass rewards" on public.limited_time_event_pass_rewards
+for insert to authenticated with check (public.is_portal_teacher());
+create policy "Teachers update event pass rewards" on public.limited_time_event_pass_rewards
+for update to authenticated using (public.is_portal_teacher()) with check (public.is_portal_teacher());
+create policy "Teachers delete event pass rewards" on public.limited_time_event_pass_rewards
+for delete to authenticated using (public.is_portal_teacher());
 
 drop policy if exists "Students read own event pass claims" on public.student_event_pass_reward_claims;
-create policy "Students read own event pass claims" on public.student_event_pass_reward_claims
-for select to authenticated using (student_id=(select auth.uid()));
-
 drop policy if exists "Teachers read event pass claims" on public.student_event_pass_reward_claims;
-create policy "Teachers read event pass claims" on public.student_event_pass_reward_claims
-for select to authenticated using (public.is_portal_teacher());
+create policy "Students and teachers read event pass claims" on public.student_event_pass_reward_claims
+for select to authenticated using (student_id=(select auth.uid()) or public.is_portal_teacher());
 
 grant select on public.avatar_frames,public.student_unlocked_avatar_frames,public.limited_time_event_pass_rewards,public.student_event_pass_reward_claims to authenticated;
 grant select,insert,update,delete on public.limited_time_event_pass_rewards to authenticated;
