@@ -65,6 +65,7 @@ Return valid JSON only:
  "objectives":[{"title":"","description":"","objective_type":"quiz_completion","target":3,"verification_mode":"automatic","category":"Practice","difficulty":"Easy"}],
  "theme":{
   "theme_name":"",
+  "layout_style":"festival_celebration",
   "art_direction":"",
   "visual_motifs":["",""],
   "texture_and_shapes":"",
@@ -105,8 +106,10 @@ Return valid JSON only:
       surface:cleanHex(rawPalette.surface,fallbackPalette.surface),
       text:cleanHex(rawPalette.text,fallbackPalette.text)
     };
+    const allowedLayouts=["festival_celebration","futuristic_game","comic_action","ancient_ornate","nature_expedition","minimal_tech","dark_fantasy","academic_arcade"];
     const theme={
       theme_name:String(rawTheme.theme_name||title).slice(0,100),
+      layout_style:allowedLayouts.includes(rawTheme.layout_style)?rawTheme.layout_style:"festival_celebration",
       art_direction:String(rawTheme.art_direction||"An original event-specific visual identity.").slice(0,1200),
       visual_motifs:Array.isArray(rawTheme.visual_motifs)?rawTheme.visual_motifs.slice(0,8).map(x=>String(x).slice(0,80)):[],
       texture_and_shapes:String(rawTheme.texture_and_shapes||"Layered shapes and subtle texture.").slice(0,500),
