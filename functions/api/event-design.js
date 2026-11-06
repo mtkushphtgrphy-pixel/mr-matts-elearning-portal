@@ -56,7 +56,7 @@ Each suggestion must map to a real portal activity. Do not invent app features, 
 title (short, exciting mission name), description (clear student-facing instruction), objective_type, target (positive integer), verification_mode, category (Practice, Mastery, Participation, Challenge, or Teacher task), difficulty (Easy, Medium, or Hard).
 Avoid duplicate objectives or duplicate objective types unless needed for a sensible variety.
 
-ALSO CREATE AN ORIGINAL, EVENT-SPECIFIC UI ART DIRECTION. Do not just choose a generic gradient. Read the title and infer its cultural/seasonal/subject context. Describe distinctive motifs, composition, textures, icon style, typography mood, background treatment, and how the missions/battle-pass reward showcase should feel. It must be implementable with CSS and the event avatar artwork. Do not copy a named game or artist.
+ALSO CREATE AN ORIGINAL, EVENT-SPECIFIC UI ART DIRECTION. Do not just choose a generic gradient. Read the title and infer its cultural/seasonal/subject context. Describe distinctive motifs, composition, textures, icon style, typography mood, background treatment, and how the missions/battle-pass reward showcase should feel. It must be implementable with CSS and the event avatar artwork. Do not copy a named game or artist. Choose layout_style from this list based on the event: festival_celebration, futuristic_game, comic_action, ancient_ornate, nature_expedition, minimal_tech, dark_fantasy, academic_arcade.
 Return a palette with six-digit hex values for primary, secondary, accent, background, surface, and text. Ensure readable contrast.
 Create a concise web search query for finding battle-pass / mission-screen UI inspiration related to this exact event title, but do not instruct us to copy any design.
 
