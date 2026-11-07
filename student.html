@@ -9700,9 +9700,12 @@
   #page-dashboard.home-redesign .home-xp-card,
   #page-dashboard.home-redesign .home-next-card,
   #page-dashboard.home-redesign .home-streak-card{
-    grid-column:1!important;grid-row:auto!important;
+    grid-column:1!important;
     height:auto!important;min-height:0!important;padding:18px 16px!important;
   }
+  #page-dashboard.home-redesign .home-xp-card{grid-row:1!important}
+  #page-dashboard.home-redesign .home-next-card{grid-row:2!important}
+  #page-dashboard.home-redesign .home-streak-card{grid-row:3!important}
   #page-dashboard.home-redesign .home-xp-card .home-xp-ring{width:min(72vw,190px)!important;margin:8px auto!important}
   #page-dashboard.home-redesign .home-next-card .home-next-art{height:125px!important;min-height:125px!important}
   #page-dashboard.home-redesign .home-streak-card .home-heatmap-wrap{gap:9px!important}
@@ -9743,7 +9746,7 @@
   #preview-modal .quiz-notes-pane[hidden]{display:none!important}
 }
 @media(max-width:480px){
-  #preview-modal .modal-backdrop{padding:4px!important}
+  #preview-modal{padding:4px!important}
   #preview-modal .quiz-workspace{padding:8px!important}
   #preview-modal .quiz-main-pane,#preview-modal .quiz-notes-pane{padding:12px!important}
   #preview-modal .quiz-notes-pane iframe{height:70dvh!important;min-height:500px!important}
