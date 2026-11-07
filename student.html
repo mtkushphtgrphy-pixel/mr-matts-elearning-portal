@@ -1796,7 +1796,7 @@
     .pptx-mastery-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:16px;align-items:start;margin:17px 0}
     .pptx-mastery-panel,.mastery-tip-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
     .pptx-mastery-list{display:grid;gap:12px}
-    .student-quiz-generator{margin:4px 0 16px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}
+    .student-quiz-generator{margin:4px 0 16px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
     .student-quiz-generator-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .student-quiz-generator-head strong,.student-generated-quiz-history>strong{font:800 12px 'Plus Jakarta Sans',sans-serif;color:var(--text)}
     .student-quiz-generator-head p{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0;max-width:620px}
@@ -4134,10 +4134,7 @@
           <button class="lesson-hub-card lesson-presentations" type="button" data-open-page="library"><span class="lesson-hub-icon">▱</span><span class="lesson-hub-copy"><small>LESSON MATERIALS</small><strong>Presentations</strong><em>Open your class slides and resources.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-review" type="button" data-open-page="revision"><span class="lesson-hub-icon">↻</span><span class="lesson-hub-copy"><small>LEARN FROM MISTAKES</small><strong>Review</strong><em>Revisit difficult questions and topics.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-subjects" type="button" data-open-page="subjects"><span class="lesson-hub-icon">⌘</span><span class="lesson-hub-copy"><small>YOUR CLASSROOM</small><strong>My subject</strong><em>Explore your enrolled subject.</em></span><span class="lesson-hub-arrow">↗</span></button>
-          <buttt-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="student-generated-quiz-history"><strong>Your generated quizzes:</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
-          </div>
+          <button class="lesson-hub-card lesson-generate-quiz" type="button" data-open-page="generate-quiz"><span class="lesson-hub-icon">✦</span><span class="lesson-hub-copy"><small>PERSONALISED PRACTICE</small><strong>Generate Quiz</strong><em>Create a fresh quiz from one of your lesson presentations.</em></span><span class="lesson-hub-arrow">↗</span></button>
         </div>
       </section>
 
@@ -4149,23 +4146,20 @@
           <p>Build a new set of questions from one of your published PPTX lessons. Your quiz score updates that lesson's mastery.</p>
         </div>
         <div class="student-quiz-generator">
-
-            <div class="student-quiz-generator-head">
-              <div><strong>Generate a fresh lesson quiz</strong><p>Build a new set of questions from one of your published PPTX lessons. Your quiz score updates that lesson's mastery.</p></div>
-              
+          <div class="student-quiz-generator-head">
+            <div><strong>Generate a fresh lesson quiz</strong><p>Choose a lesson, question count and difficulty to create your own practice quiz.</p></div>
+          </div>
+          <div id="student-quiz-generator-form" class="student-quiz-generator-form">
+            <div class="student-quiz-generator-fields">
+              <label>Lesson PPTX<select id="student-quiz-resource" class="field"><option value="">Choose a lesson presentation</option></select></label>
+              <label>Number of questions<select id="student-quiz-count" class="field"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></label>
+              <label>Difficulty<select id="student-quiz-difficulty" class="field"><option value="mixed">Mixed</option><option value="foundations">Foundations</option><option value="standard">Standard</option><option value="challenging">Challenging</option></select></label>
             </div>
-            <div id="student-quiz-generator-form" class="student-quiz-generator-form">
-              <div class="student-quiz-generator-fields">
-                <label>Lesson PPTX<select id="student-quiz-resource" class="field"><option value="">Choose a lesson presentation</option></select></label>
-                <label>Number of questions<select id="student-quiz-count" class="field"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></label>
-                <label>Difficulty<select id="student-quiz-difficulty" class="field"><option value="mixed">Mixed</option><option value="foundations">Foundations</option><option value="standard">Standard</option><option value="challenging">Challenging</option></select></label>
-              </div>
-              <p class="student-quiz-generator-goal">Mastery target: <strong>80%</strong> after at least <strong>5 assessed questions</strong> for this lesson. Grade 11 questions follow IB Chemistry standards; Grade 9 questions follow IGCSE Biology standards. New questions are checked against your earlier generated quizzes for this PPTX.</p>
-              <div class="student-quiz-generator-actions"><button type="button" class="btn btn-primary" id="student-quiz-generate-submit">Create my quiz</button><button type="button" class="btn btn-light" id="student-quiz-generate-cancel">Cancel</button></div>
-              <p id="student-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="student-generated-quiz-history"><strong>Your generated quizzes:</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
-
+            <p class="student-quiz-generator-goal">Mastery target: <strong>80%</strong> after at least <strong>5 assessed questions</strong> for this lesson. Grade 11 questions follow IB Chemistry standards; Grade 9 questions follow IGCSE Biology standards. New questions are checked against your earlier generated quizzes for this PPTX.</p>
+            <div class="student-quiz-generator-actions"><button type="button" class="btn btn-primary" id="student-quiz-generate-submit">Create my quiz</button><button type="button" class="btn btn-light" id="student-quiz-generate-cancel">Back to Lessons</button></div>
+            <p id="student-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="student-generated-quiz-history"><strong>Your generated quizzes:</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
         </div>
       </section>
 
@@ -8179,8 +8173,7 @@
       if (!panel.hidden) renderStudentQuizResourceOptions();
     });
     $('#student-quiz-generate-cancel')?.addEventListener('click', () => {
-      const panel = $('#student-quiz-generator-form');
-      if (panel) panel.hidden = true;
+      document.querySelector('[data-open-page="lessons"]')?.click();
     });
     $('#student-quiz-generate-submit')?.addEventListener('click', generateStudentQuiz);
     $('#student-generated-quiz-list')?.addEventListener('click', event => {
