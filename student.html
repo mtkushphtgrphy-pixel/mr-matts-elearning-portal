@@ -4839,6 +4839,19 @@
   <div id="periodic-table-modal" class="periodic-table-overlay" role="dialog" aria-modal="true" aria-labelledby="periodic-table-title"><section class="periodic-table-dialog"><header class="periodic-table-head"><strong id="periodic-table-title">Periodic Table of the Elements</strong><button type="button" id="periodic-table-close" class="periodic-table-close" aria-label="Close periodic table">×</button></header><div class="periodic-table-body"><div id="periodic-table-grid" class="periodic-table-grid"></div><p class="periodic-table-note">Close this window to return to your quiz. Your progress is saved.</p></div></section></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script>
+    // Failsafe for module/CDN errors that happen before the application code runs.
+    // This prevents an endless spinner and gives students a usable recovery action.
+    window.setTimeout(() => {
+      const loading = document.getElementById("loading-screen");
+      const portal = document.getElementById("portal");
+      const maintenance = document.getElementById("maintenance-screen");
+      if (loading && !loading.classList.contains("hidden") &&
+          portal?.classList.contains("hidden") && (!maintenance || maintenance.hidden)) {
+        loading.innerHTML = '<div class="loading-card"><div class="loading-mark">MM</div><strong>Your learning space did not start</strong><p>The student app could not finish loading. This can happen if a required script or connection is blocked. Please refresh the page. If it happens again, send Mr. Matt a screenshot of this message.</p><button class="btn btn-primary" onclick="location.reload()">Refresh portal</button></div>';
+      }
+    }, 45000);
+  </script>
   <script type="module">
     import { supabase } from "./supabase.js";
 
