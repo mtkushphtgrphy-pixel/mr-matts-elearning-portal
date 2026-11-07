@@ -3781,6 +3781,39 @@
 .brain-dump-ai-suggestion{padding:9px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}
 .brain-dump-ai-suggestion button{align-self:flex-start;font-size:10px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface);color:var(--text);cursor:pointer}
 
+
+
+/* Brain Dump: give the concept map the full content width and make it the main workspace. */
+#page-brain-dump{width:100%;max-width:none;box-sizing:border-box}
+#page-brain-dump .page-heading,
+#page-brain-dump .brain-dump-toolbar,
+#page-brain-dump .brain-dump-workspace{width:100%;max-width:none;box-sizing:border-box}
+#page-brain-dump .brain-dump-workspace{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;
+  align-items:stretch!important;
+}
+#page-brain-dump .brain-dump-map-panel{
+  grid-row:1!important;
+  width:100%;min-width:0;min-height:0!important;
+  padding:clamp(14px,1.8vw,24px)!important;
+}
+#page-brain-dump .brain-dump-map{
+  width:100%;height:calc(100vh - 390px);
+  min-height:560px;max-height:1100px;
+  box-sizing:border-box;padding:24px;
+}
+#page-brain-dump .brain-dump-add-panel{grid-row:2!important}
+#page-brain-dump .brain-dump-guide{grid-row:3!important;grid-column:1!important}
+#page-brain-dump .brain-dump-node-list{max-height:260px}
+@media(max-width:760px){
+  #page-brain-dump .brain-dump-map{
+    height:62dvh;min-height:440px;max-height:none;padding:12px;
+  }
+  #page-brain-dump .brain-dump-map-panel{padding:12px!important}
+}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
