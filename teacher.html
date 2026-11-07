@@ -2963,7 +2963,11 @@
       $("quizDescription").value = quiz.description || "";
     }
 
-    $("quizGrade").onchange = () => renderQuizMasteryResourceOptions($("quizGrade").value);
+    const quizGradeSelect = $("quizGrade");
+    if (quizGradeSelect && quizGradeSelect.dataset.masteryLinkBound !== "true") {
+      quizGradeSelect.dataset.masteryLinkBound = "true";
+      quizGradeSelect.addEventListener("change", () => renderQuizMasteryResourceOptions(quizGradeSelect.value));
+    }
     renderQuizMasteryResourceOptions($("quizGrade").value);
     showModal("quizModal");
   }
