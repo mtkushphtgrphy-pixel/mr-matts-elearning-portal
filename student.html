@@ -7228,22 +7228,48 @@
     }
 
     async function loadAchievementDefinitionsForGrade(grade){
-      const pageSize=500;
-      const rows=[];
-      for(let from=0; ; from+=pageSize){
-        const to=from+pageSize-1;
-        const result=await supabase.from('achievement_definitions')
-          .select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward')
-          .in('grade_scope',['shared',String(grade)])
-          .neq('condition_type','legacy_mastered_topics')
-          .order('category').order('threshold').order('slug')
-          .range(from,to);
+      // Fetch the first two 1,000-row pages concurrently. The old 500-row
+      // sequential paging made dashboard startup wait on several slow round trips.
+      const pageSize=1000;
+      const fetchPage=(from)=>supabase.from('achievement_definitions')
+        .select('slug,name,description,category,difficulty,threshold,reward_skin_tier,grade_scope,xp_reward')
+        .in('grade_scope',['shared',String(grade)])
+        .neq('condition_type','legacy_mastered_topics')
+        .order('category').order('threshold').order('slug')
+        .range(from,from+pageSize-1);
+      const [firstResult,secondResult]=await Promise.all([fetchPage(0),fetchPage(pageSize)]);
+      if(firstResult.error)throw Object.assign(new Error(describeAchievementQueryError(firstResult.error)),{databaseError:firstResult.error});
+      if(secondResult.error)throw Object.assign(new Error(describeAchievementQueryError(secondResult.error)),{databaseError:secondResult.error});
+      const rows=[...(firstResult.data||[]),...(secondResult.data||[])];
+      for(let from=pageSize*2;(secondResult.data||[]).length===pageSize;from+=pageSize){
+        const result=await fetchPage(from);
         if(result.error)throw Object.assign(new Error(describeAchievementQueryError(result.error)),{databaseError:result.error});
         const page=result.data||[];
         rows.push(...page);
         if(page.length<pageSize)break;
       }
       return rows;
+    }
+
+    async function loadStudentAchievementProgress(uid){
+      const pageSize=1000;
+      const fetchPage=(from)=>supabase.from('student_achievements')
+        .select('achievement_slug,progress,unlocked_at')
+        .eq('student_id',uid)
+        .order('achievement_slug')
+        .range(from,from+pageSize-1);
+      const [firstResult,secondResult]=await Promise.all([fetchPage(0),fetchPage(pageSize)]);
+      if(firstResult.error)return {rows:[],error:firstResult.error};
+      if(secondResult.error)return {rows:firstResult.data||[],error:secondResult.error};
+      const rows=[...(firstResult.data||[]),...(secondResult.data||[])];
+      for(let from=pageSize*2;(secondResult.data||[]).length===pageSize;from+=pageSize){
+        const result=await fetchPage(from);
+        if(result.error)return {rows,error:result.error};
+        const page=result.data||[];
+        rows.push(...page);
+        if(page.length<pageSize)break;
+      }
+      return {rows,error:null};
     }
 
     async function loadAchievements() {
@@ -7258,10 +7284,19 @@
         'achievement completion summary'
       ];
 
-      // Load the catalogue independently and page it so Supabase's 1,000-row
-      // response cap cannot silently truncate the achievement list.
+      // Load the grade catalogue and this student's progress together.
+      // Both use 1,000-row pages and parallel first-page requests to avoid the
+      // sequential 500-row round trips that were timing out dashboard startup.
+      let progressRows=[];
+      let personalProgressError=null;
       try{
-        achievementDefinitions=await loadAchievementDefinitionsForGrade(profile.grade);
+        const [definitions,progressResult]=await Promise.all([
+          loadAchievementDefinitionsForGrade(profile.grade),
+          loadStudentAchievementProgress(uid)
+        ]);
+        achievementDefinitions=definitions;
+        progressRows=progressResult.rows;
+        personalProgressError=progressResult.error;
       }catch(error){
         console.error('Achievement catalogue query failed:',error);
         const detail=error.databaseError?describeAchievementQueryError(error.databaseError):(error.message||String(error));
@@ -7272,33 +7307,13 @@
         return;
       }
 
-      // Paint the complete catalogue immediately. Progress and collection requests
-      // can finish later without holding the achievement list behind a slow query.
-      studentAchievementRows=[];
+      // Paint the complete catalogue immediately; optional avatar data follows.
+      studentAchievementRows=personalProgressError?[]:progressRows;
       avatarCharacters=[];
       unlockedCharacterSlugs=new Set();
       avatarVariants=[];
       selectedAvatar=null;
       unlockedVariantSlugs=new Set();
-      renderAchievements();
-
-      // Page personal achievement records as well: the catalogue can exceed
-      // Supabase's default 1,000-row response cap for active students.
-      const progressRows=[];
-      let personalProgressError=null;
-      const progressPageSize=500;
-      for(let from=0; ; from+=progressPageSize){
-        const progressResult=await supabase.from('student_achievements')
-          .select('achievement_slug,progress,unlocked_at')
-          .eq('student_id',uid)
-          .order('achievement_slug')
-          .range(from,from+progressPageSize-1);
-        if(progressResult.error){personalProgressError=progressResult.error;break;}
-        const page=progressResult.data||[];
-        progressRows.push(...page);
-        if(page.length<progressPageSize)break;
-      }
-      studentAchievementRows=personalProgressError?[]:progressRows;
       renderAchievements();
 
       // Optional avatar/collection requests are deliberately started only after the
@@ -8549,7 +8564,7 @@
         ];
         await Promise.all(startupTasks.map(async ([label, task]) => {
           try {
-            await withStartupTimeout(task, label);
+            await withStartupTimeout(task, label, label === 'achievements' ? 30000 : 12000);
           } catch (error) {
             console.warn('Dashboard startup: ' + label + ' could not be loaded:', error);
             startupIssues.push(label);
@@ -9629,6 +9644,109 @@
  #page-dashboard.home-redesign .home-heat-cell{width:min(100%,38px)!important;font-size:11px!important}
  #page-dashboard.home-redesign .home-heatmap-scale{gap:5px!important;flex-wrap:wrap}
  #page-dashboard.home-redesign .home-heatmap-scale i{width:19px!important;height:19px!important}
+}
+
+
+/* Dashboard: XP and Next Up share a compact left column; streak spans both rows. */
+#page-dashboard.home-redesign .home-feature-grid{
+  display:grid!important;
+  grid-template-columns:minmax(270px,.82fr) minmax(0,1.38fr)!important;
+  grid-template-rows:repeat(2,minmax(270px,1fr))!important;
+  align-items:stretch!important;
+  gap:16px!important;
+}
+#page-dashboard.home-redesign .home-xp-card{
+  grid-column:1!important;grid-row:1!important;
+  min-height:0!important;height:100%!important;padding:20px!important;
+}
+#page-dashboard.home-redesign .home-next-card{
+  grid-column:1!important;grid-row:2!important;
+  min-height:0!important;height:100%!important;padding:20px!important;
+}
+#page-dashboard.home-redesign .home-streak-card{
+  grid-column:2!important;grid-row:1 / span 2!important;
+  min-height:0!important;height:100%!important;padding:clamp(20px,2.2vw,30px)!important;
+}
+#page-dashboard.home-redesign .home-xp-card .home-xp-ring{
+  width:min(100%,190px)!important;max-width:190px!important;margin:7px auto 8px!important;
+}
+#page-dashboard.home-redesign .home-xp-card .home-xp-ring-inner{padding:9px!important}
+#page-dashboard.home-redesign .home-xp-card .home-xp-ring-inner strong{font-size:clamp(19px,1.8vw,25px)!important;margin:4px 0!important}
+#page-dashboard.home-redesign .home-xp-card .home-xp-ring-inner>span{font-size:12px!important}
+#page-dashboard.home-redesign .home-xp-card .home-xp-next{margin:5px 0!important;font-size:11px!important;line-height:1.35}
+#page-dashboard.home-redesign .home-xp-card .home-card-link{margin-top:auto}
+#page-dashboard.home-redesign .home-next-card .home-next-art{height:105px!important;min-height:105px!important;margin:5px 0 8px!important}
+#page-dashboard.home-redesign .home-next-card .home-next-copy{margin:4px 0 8px!important}
+#page-dashboard.home-redesign .home-next-card .home-next-copy h3{font-size:clamp(14px,1.25vw,18px)!important}
+#page-dashboard.home-redesign .home-next-card .home-next-copy p{font-size:11px!important;line-height:1.45!important}
+#page-dashboard.home-redesign .home-next-card .home-start-button{margin-top:auto}
+#page-dashboard.home-redesign .home-streak-card .home-heatmap-wrap{max-width:100%!important}
+#page-dashboard.home-redesign .home-streak-card .home-heat-cell{width:min(100%,46px)!important}
+@media(max-width:1050px) and (min-width:761px){
+  #page-dashboard.home-redesign .home-feature-grid{
+    grid-template-columns:minmax(230px,.78fr) minmax(0,1.22fr)!important;
+    grid-template-rows:repeat(2,minmax(250px,1fr))!important;gap:13px!important;
+  }
+  #page-dashboard.home-redesign .home-xp-card,
+  #page-dashboard.home-redesign .home-next-card{padding:16px!important}
+  #page-dashboard.home-redesign .home-streak-card{padding:18px!important}
+  #page-dashboard.home-redesign .home-streak-card .home-heat-cell{width:min(100%,38px)!important;font-size:11px!important}
+}
+@media(max-width:760px){
+  #page-dashboard.home-redesign .home-feature-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:none!important;gap:13px!important;
+  }
+  #page-dashboard.home-redesign .home-xp-card,
+  #page-dashboard.home-redesign .home-next-card,
+  #page-dashboard.home-redesign .home-streak-card{
+    grid-column:1!important;grid-row:auto!important;
+    height:auto!important;min-height:0!important;padding:18px 16px!important;
+  }
+  #page-dashboard.home-redesign .home-xp-card .home-xp-ring{width:min(72vw,190px)!important;margin:8px auto!important}
+  #page-dashboard.home-redesign .home-next-card .home-next-art{height:125px!important;min-height:125px!important}
+  #page-dashboard.home-redesign .home-streak-card .home-heatmap-wrap{gap:9px!important}
+  #page-dashboard.home-redesign .home-streak-card .home-heat-cell{width:min(100%,38px)!important}
+}
+
+/* Need Notes+ on phones: give the PDF a real scrollable viewport inside the modal. */
+#preview-modal .quiz-workspace{
+  height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#preview-modal .quiz-notes-pane{
+  min-height:0;min-width:0;overflow:visible;
+}
+#preview-modal .quiz-notes-pane iframe{
+  display:block;width:100%;height:62vh;min-height:420px;max-height:none;
+  flex:0 0 auto;touch-action:pan-y;background:#fff;
+}
+@media(max-width:850px){
+  #preview-modal .modal:has(.quiz-workspace){height:94dvh;max-height:94dvh}
+  #preview-modal .modal-body:has(.quiz-workspace){min-height:0;overflow:hidden}
+  #preview-modal .quiz-workspace{
+    display:flex!important;flex-direction:column!important;
+    height:100%!important;min-height:0!important;overflow-y:auto!important;
+    padding:10px!important;gap:12px!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y;
+  }
+  #preview-modal .quiz-main-pane{flex:0 0 auto}
+  #preview-modal .quiz-notes-pane{
+    display:flex!important;flex:0 0 auto;min-height:0!important;
+    height:auto!important;max-height:none!important;padding:14px!important;
+  }
+  #preview-modal .quiz-notes-pane iframe{
+    height:68dvh!important;min-height:480px!important;max-height:720px!important;
+    flex:0 0 auto!important;overflow:auto!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+  }
+  #preview-modal .quiz-notes-pane[hidden]{display:none!important}
+}
+@media(max-width:480px){
+  #preview-modal .modal-backdrop{padding:4px!important}
+  #preview-modal .quiz-workspace{padding:8px!important}
+  #preview-modal .quiz-main-pane,#preview-modal .quiz-notes-pane{padding:12px!important}
+  #preview-modal .quiz-notes-pane iframe{height:70dvh!important;min-height:500px!important}
 }
 </style></body>
 </html>
