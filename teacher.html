@@ -1270,6 +1270,10 @@
 
       <div class="panel">
         <div class="toolbar" style="margin-top:0">
+          <div class="quiz-source-switch" role="group" aria-label="Quiz source">
+            <button type="button" class="btn btn-primary btn-small" id="teacherQuizzesView">Teacher's quizzes</button>
+            <button type="button" class="btn btn-light btn-small" id="studentQuizzesView">Student's quizzes</button>
+          </div>
           <input class="field" id="quizSearch" placeholder="Search quizzes...">
           <select class="select" id="quizGradeFilter">
             <option value="">All Grades</option>
@@ -2803,13 +2807,14 @@
   // QUIZ BUILDER
   // -------------------------------------------------------
 
+  let quizSourceView = "teacher";
+
   async function loadQuizzes() {
     const container = $("quizList");
 
     const { data, error } = await supabase
       .from("quizzes")
       .select("*")
-      .eq("created_by", currentUser.id)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -2829,6 +2834,8 @@
     const status = $("quizStatusFilter").value;
 
     const filtered = quizzes.filter(quiz => {
+      const isStudentQuiz = quiz.is_student_generated === true;
+      if (quizSourceView === "student" ? !isStudentQuiz : isStudentQuiz) return false;
       const text = `${quiz.title || ""} ${quiz.subject || ""} ${quiz.topic || ""}`.toLowerCase();
       const matchesSearch = text.includes(search);
       const matchesGrade = !grade || String(quiz.grade) === grade;
@@ -2856,11 +2863,11 @@
         </div>
         <p><i class="fa-regular fa-calendar"></i> ${formatDate(quiz.created_at)}</p>
         <div class="card-actions">
-          <button class="btn btn-light btn-small" data-quiz-action="edit" data-id="${quiz.id}"><i class="fa-solid fa-pen"></i> Edit</button>
-          <button class="btn ${quiz.status === "published" ? "btn-light" : "btn-success"} btn-small" data-quiz-action="toggle" data-id="${quiz.id}">
-            ${quiz.status === "published" ? "Unpublish" : "Publish"}
-          </button>
-          <button class="btn btn-danger btn-small" data-quiz-action="delete" data-id="${quiz.id}"><i class="fa-solid fa-trash"></i></button>
+          ${quiz.is_student_generated === true
+            ? '<span class="tag">Created by a student · Read only</span>'
+            : `<button class="btn btn-light btn-small" data-quiz-action="edit" data-id="${quiz.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button class="btn ${quiz.status === "published" ? "btn-light" : "btn-success"} btn-small" data-quiz-action="toggle" data-id="${quiz.id}">${quiz.status === "published" ? "Unpublish" : "Publish"}</button>
+              <button class="btn btn-danger btn-small" data-quiz-action="delete" data-id="${quiz.id}"><i class="fa-solid fa-trash"></i></button>`}
         </div>
       </article>
     `).join("");
@@ -2877,6 +2884,18 @@
     });
   }
 
+  $("teacherQuizzesView").addEventListener("click", () => {
+    quizSourceView = "teacher";
+    $("teacherQuizzesView").className = "btn btn-primary btn-small";
+    $("studentQuizzesView").className = "btn btn-light btn-small";
+    renderQuizzes();
+  });
+  $("studentQuizzesView").addEventListener("click", () => {
+    quizSourceView = "student";
+    $("studentQuizzesView").className = "btn btn-primary btn-small";
+    $("teacherQuizzesView").className = "btn btn-light btn-small";
+    renderQuizzes();
+  });
   $("quizSearch").addEventListener("input", renderQuizzes);
   $("quizGradeFilter").addEventListener("change", renderQuizzes);
   $("quizStatusFilter").addEventListener("change", renderQuizzes);
