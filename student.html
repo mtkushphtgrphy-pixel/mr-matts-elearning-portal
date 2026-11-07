@@ -7808,13 +7808,13 @@
           <div id="db-quiz-presentation-placeholder" class="study-pane-placeholder">${presentations.length ? 'Choose a PDF study note to view beside your quiz.' : 'No published PDFs are available for this subject yet.'}</div>
           <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
         </aside>
-      </div>
+      </div>`;
       // Reattach the same iframe and placeholder to the newly rendered pane.
       // This preserves the loaded PDF, current page, and zoom across questions.
       const newNotesFrame = $('#db-quiz-presentation-frame');
       const newNotesPlaceholder = $('#db-quiz-presentation-placeholder');
       if (existingNotesFrame && newNotesFrame) newNotesFrame.replaceWith(existingNotesFrame);
-      if (existingNotesPlaceholder && newNotesPlaceholder) newNotesPlaceholder.replaceWith(existingNotesPlaceholder);`;
+      if (existingNotesPlaceholder && newNotesPlaceholder) newNotesPlaceholder.replaceWith(existingNotesPlaceholder);
       const notes = $('#quiz-notes');
       notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
       notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
