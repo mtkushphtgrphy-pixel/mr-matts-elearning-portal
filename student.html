@@ -1781,6 +1781,7 @@
     .exam-timer { font-weight:800; font-variant-numeric:tabular-nums; padding:9px 13px; border-radius:10px; background:var(--surface-soft); }
     .exam-timer.expired { color:#b54735; background:#fff0e9; }
     .exam-question { border:1px solid var(--line); border-radius:15px; padding:20px; margin:16px 0; }
+    .exam-question #exam-short-answer { display:block; width:100%; min-width:100%; max-width:100%; min-height:260px; box-sizing:border-box; padding:14px 16px; line-height:1.6; resize:vertical; margin:14px 0 0; }
     .exam-question h3 { font-size:15px; line-height:1.65; margin:12px 0 20px; white-space:pre-wrap; }
     .exam-question-meta { color:var(--muted); font-size:10px; display:flex; gap:10px; flex-wrap:wrap; }
     .exam-choice { width:100%; display:flex; align-items:flex-start; gap:10px; text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--text); padding:13px 14px; border-radius:11px; margin:7px 0; cursor:pointer; line-height:1.5; }
@@ -3583,10 +3584,10 @@
 #page-dashboard.home-redesign .home-streak-total strong{color:var(--home-cyan);font-size:42px;line-height:1;font-weight:800}
 #page-dashboard.home-redesign .home-streak-total span{color:#f0f5fd;font-size:23px;font-weight:700}
 #page-dashboard.home-redesign .home-streak-caption{min-height:18px;margin:8px 0 22px;color:#9eacc0;font-size:12px}
-#page-dashboard.home-redesign .home-heatmap-wrap{display:grid;grid-template-columns:27px minmax(0,1fr);gap:9px;align-items:stretch;margin-top:2px}
-#page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:5px;color:#8d9cb1;font-size:10px}
-#page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center}
-#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-auto-flow:column;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
+#page-dashboard.home-redesign .home-heatmap-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:2px}
+#page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;color:#8d9cb1;font-size:10px;text-align:center}
+#page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center;justify-content:center}
+#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(12,18px);gap:5px}
 #page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#e8edf2;border:1px solid rgba(72,139,170,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .15s ease,transform .15s ease}
 #page-dashboard.home-redesign .home-heat-cell.level-1{background:#b7d9f2;border-color:#78afd8}
 #page-dashboard.home-redesign .home-heat-cell.level-2{background:#70b8e8;border-color:#398fc9}
@@ -3642,7 +3643,7 @@
 #page-dashboard.home-redesign .home-hidden-compat{display:none!important}
 #page-dashboard.home-redesign .home-feature-card button:focus-visible,#page-dashboard.home-redesign button:focus-visible{outline:2px solid #28ddeb;outline-offset:3px}
 @media(max-width:1100px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-next-card{grid-column:1/-1;min-height:360px}#page-dashboard.home-redesign .home-next-art{min-height:120px}}
-@media(max-width:760px){#page-dashboard.home-redesign .home-shell{padding:18px 13px 26px}#page-dashboard.home-redesign .home-welcome-row{align-items:stretch;flex-direction:column;gap:16px}#page-dashboard.home-redesign .home-quote-card{width:100%}#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:1fr;gap:12px}#page-dashboard.home-redesign .home-feature-card{min-height:390px;padding:19px}#page-dashboard.home-redesign .home-next-card{grid-column:auto}#page-dashboard.home-redesign .home-lower-grid{grid-template-columns:1fr}#page-dashboard.home-redesign .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-streak-heatmap{grid-template-rows:repeat(7,17px);gap:4px}#page-dashboard.home-redesign .home-heatmap-wrap{gap:6px}#page-dashboard.home-redesign .home-bottom-note{font-size:12px}}
+@media(max-width:760px){#page-dashboard.home-redesign .home-shell{padding:18px 13px 26px}#page-dashboard.home-redesign .home-welcome-row{align-items:stretch;flex-direction:column;gap:16px}#page-dashboard.home-redesign .home-quote-card{width:100%}#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:1fr;gap:12px}#page-dashboard.home-redesign .home-feature-card{min-height:390px;padding:19px}#page-dashboard.home-redesign .home-next-card{grid-column:auto}#page-dashboard.home-redesign .home-lower-grid{grid-template-columns:1fr}#page-dashboard.home-redesign .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#page-dashboard.home-redesign .home-streak-heatmap{grid-template-rows:repeat(12,16px);gap:4px}#page-dashboard.home-redesign .home-heatmap-wrap{gap:6px}#page-dashboard.home-redesign .home-bottom-note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#page-dashboard.home-redesign *{scroll-behavior:auto!important;transition:none!important}}
 
 /* Bind the reference layout to the student's saved theme and surface palette. */
@@ -5239,12 +5240,12 @@
       const grid = $("#home-streak-heatmap");
       if (!grid) return;
       const { start } = getHomeHeatmapRange();
-      // Set the layout explicitly so every browser renders 12 week-columns
-      // with Monday-to-Sunday rows, regardless of inherited dashboard styles.
+      // Render one week per horizontal row: Monday through Sunday,
+      // then continue with week 2 on the next line.
       grid.style.display = "grid";
-      grid.style.gridAutoFlow = "column";
-      grid.style.gridTemplateColumns = "repeat(12, minmax(0, 1fr))";
-      grid.style.gridTemplateRows = "repeat(7, 18px)";
+      grid.style.gridAutoFlow = "row";
+      grid.style.gridTemplateColumns = "repeat(7, minmax(0, 1fr))";
+      grid.style.gridTemplateRows = "repeat(12, 18px)";
       grid.style.gap = "5px";
       grid.style.width = "100%";
       grid.style.minWidth = "0";
@@ -6967,7 +6968,7 @@
       if(isChoice){
         const choices=type==='true_false'&&!options.length?[{value:'True',label:'True'},{value:'False',label:'False'}]:options;
         control=choices.length?choices.map((o,i)=>'<button type="button" class="exam-choice '+(String(saved)===String(o.value)?'selected':'')+'" data-exam-choice="'+escapeHTML(o.value)+'"><span class="exam-choice-letter">'+escapeHTML(o.value)+'</span><span>'+escapeHTML(o.label)+'</span></button>').join(''):'<p class="progress-note">The answer choices for this question could not be loaded. Please contact your teacher.</p>';
-      }else control='<textarea id="exam-short-answer" class="field" rows="4" placeholder="Write your answer here…">'+escapeHTML(saved)+'</textarea>';
+      }else control='<textarea id="exam-short-answer" class="field" rows="12" placeholder="Write your answer here…">'+escapeHTML(saved)+'</textarea>';
       const skipped=examSkippedQuestions.has(String(q.id)) || saved==="I don't know";
       const progress=Math.round((examQuestionIndex+1)/activeExam.questions.length*100);
       $('#exam-runner').innerHTML='<div class="exam-runner-head"><div><p class="eyebrow">'+escapeHTML(activeExam.exam_style||'Exam')+' · '+escapeHTML(activeExam.subject||'Science')+'</p><strong>Question '+(examQuestionIndex+1)+' of '+activeExam.questions.length+'</strong></div><div class="exam-timer" id="exam-timer">'+formatExamTime(examRemainingSeconds())+'</div></div>'+
