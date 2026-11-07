@@ -3586,7 +3586,7 @@
 #page-dashboard.home-redesign .home-heatmap-wrap{display:grid;grid-template-columns:27px minmax(0,1fr);gap:9px;align-items:stretch;margin-top:2px}
 #page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:5px;color:#8d9cb1;font-size:10px}
 #page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center}
-#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
+#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-auto-flow:column;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
 #page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#e8edf2;border:1px solid rgba(72,139,170,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .15s ease,transform .15s ease}
 #page-dashboard.home-redesign .home-heat-cell.level-1{background:#b7d9f2;border-color:#78afd8}
 #page-dashboard.home-redesign .home-heat-cell.level-2{background:#70b8e8;border-color:#398fc9}
@@ -5110,9 +5110,14 @@
         const status = !assessed ? (opened ? "Opened · not assessed yet" : "Not started") :
           mastered ? "Mastered ✓" : item.percent < 60 ? "Needs revision" : "Developing";
         const score = assessed ? item.percent.toFixed(0) + "%" : "—";
+        // A single question is only an early indicator, not demonstrated mastery.
+        // Scale the visual fill up across the first five assessed questions.
+        const evidenceAdjustedProgress = assessed
+          ? Math.min(item.percent, (item.attempted / 5) * 100)
+          : 0;
         return `<article class="pptx-mastery-row">
           <div class="pptx-mastery-row-top"><strong>${escapeHTML(item.title)}</strong><span class="pptx-mastery-score">${score}</span></div>
-          <div class="progress-track"><div class="progress-fill" style="width:${assessed ? item.percent : 0}%"></div></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${evidenceAdjustedProgress}%"></div></div>
           <div class="pptx-mastery-meta"><span>${assessed ? item.record.questions_correct + "/" + item.attempted + " questions correct" : "Practise questions for this lesson to build a score"}</span><span>${status}</span></div>
         </article>`;
       };
@@ -8780,10 +8785,12 @@
           const rows=awardRows||[];
           const achievementNames=new Map(achievementDefinitions.map(item=>[item.slug,item.name]));
           const achievementRows=rows.filter(item=>item.source_type==="achievement");
-          const achievementSlugs=[...new Set(achievementRows.map(item=>{
-            const key=String(item.source_key||"");
-            return [...achievementNames.keys()].sort((a,b)=>b.length-a.length).find(slug=>key===slug||key.startsWith(slug+":"))||null;
-          }).filter(Boolean))];
+          // The ledger key stores the achievement slug before the colon-delimited
+          // unique award suffix. Resolve that slug directly even if the full
+          // achievement catalogue has not finished loading on the dashboard.
+          const achievementSlugs=[...new Set(achievementRows.map(item=>
+            String(item.source_key||"").split(":")[0].trim()
+          ).filter(Boolean))];
           if(achievementSlugs.length){
             const {data:definitions,error:definitionError}=await supabase.from("achievement_definitions").select("slug,name").in("slug",achievementSlugs);
             if(!definitionError)(definitions||[]).forEach(item=>achievementNames.set(item.slug,item.name));
@@ -8791,8 +8798,11 @@
           const sourceLabels={quiz:"Quiz completed",exam:"Exam simulation completed",flashcard:"Flashcard study",customization:"Avatar customization",recovery:"Review question resolved",teacher_adjustment:"Teacher reward",event_reward:"Event pass reward",daily_streak:"Daily streak",daily_login:"Daily login bonus"};
           recent.innerHTML=rows.length?rows.map(item=>{
             const isLootboxXp=item.source_type==="customization"&&String(item.source_key||"").startsWith("lootbox-xp:");
+            const achievementSlug=String(item.source_key||"").split(":")[0].trim();
+            const achievementName=achievementNames.get(achievementSlug);
+            const readableFallback=achievementSlug.replace(/[_-]+/g," ").replace(/\b\w/g,char=>char.toUpperCase());
             const label=item.source_type==="achievement"
-              ? "Achievement unlocked: "+(achievementNames.get([...achievementNames.keys()].sort((a,b)=>b.length-a.length).find(slug=>String(item.source_key||"")===slug||String(item.source_key||"").startsWith(slug+":"))||"")||"Learning milestone")
+              ? "Achievement unlocked: "+(achievementName||readableFallback||"Achievement")
               :isLootboxXp?"Lootbox XP prize":(sourceLabels[item.source_type]||"Learning reward");
             return '<div class="xp-recent-row"><span>'+escapeHTML(label)+'</span><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>+'+Number(item.xp_awarded||0).toLocaleString()+' XP</strong></div>';
           }).join(""):'<div class="xp-recent-empty">Your first reward will appear here.</div>';
