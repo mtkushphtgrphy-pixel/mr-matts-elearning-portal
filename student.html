@@ -5939,6 +5939,13 @@
 
       $("#breadcrumb-course").textContent = labels[page];
       closeStudentMobileNav();
+      // On desktop, selecting a destination tucks the glass sidebar off-canvas.
+      if (window.matchMedia("(min-width: 761px)").matches) {
+        document.querySelector("#portal")?.classList.add("sidebar-hidden");
+        const menuButton = document.querySelector("#studentDesktopMenuBtn");
+        menuButton?.setAttribute("aria-expanded", "false");
+        menuButton?.setAttribute("aria-label", "Show navigation sidebar");
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "generate-quiz") { renderStudentQuizResourceOptions(); loadStudentGeneratedQuizzes().catch(error => showToast(error.message || "Could not load your generated quizzes.")); }
       if (page === "brain-dump") loadBrainDumpMap().catch(error => showToast(error.message || "Could not load your Brain Dump."));
@@ -10149,6 +10156,111 @@ body.dark-mode #page-dashboard.home-redesign .home-shell:before{opacity:.12;back
 }
 @media(prefers-reduced-motion:reduce){
   #page-dashboard.home-redesign .home-quick-actions button{transition:none!important}
+}
+
+/* STUDENT EXPERIENCE 2.0 — Aurora glass / kinetic geometry */
+:root{
+  --glass-fill:color-mix(in srgb,var(--surface) 76%,transparent);
+  --glass-edge:color-mix(in srgb,var(--text) 13%,transparent);
+  --glass-shadow:0 18px 55px rgba(25,38,62,.10),inset 0 1px 0 rgba(255,255,255,.42);
+}
+body{background:var(--page);overflow-x:hidden}
+body:before,body:after{
+  content:"";position:fixed;z-index:0;pointer-events:none;display:block;
+  width:clamp(190px,27vw,420px);height:clamp(190px,27vw,420px);
+  border:1px solid color-mix(in srgb,var(--primary) 22%,transparent);
+  border-radius:34% 66% 58% 42% / 40% 42% 58% 60%;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,#8bd8df 13%,transparent));
+  box-shadow:inset 0 0 70px color-mix(in srgb,var(--primary) 8%,transparent),0 0 90px color-mix(in srgb,var(--accent) 10%,transparent);
+  backdrop-filter:blur(1px);opacity:.55;
+  animation:student-geo-drift 26s ease-in-out infinite alternate;
+}
+body:before{top:9vh;right:-12vw;transform:rotate(24deg)}
+body:after{bottom:-18vh;left:-12vw;width:clamp(150px,20vw,310px);height:clamp(150px,20vw,310px);border-radius:50% 50% 18% 82% / 54% 28% 72% 46%;animation-delay:-11s;animation-duration:32s}
+@keyframes student-geo-drift{
+  0%{translate:0 0;rotate:-8deg;scale:.92}
+  50%{translate:-32px 24px;rotate:9deg;scale:1.05}
+  100%{translate:20px -28px;rotate:19deg;scale:.96}
+}
+.app-shell{position:relative;z-index:1;isolation:isolate}
+#portal{overflow:clip}
+.sidebar{
+  background:color-mix(in srgb,var(--surface) 70%,transparent)!important;
+  border:1px solid var(--glass-edge)!important;
+  box-shadow:var(--glass-shadow)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  backdrop-filter:blur(24px) saturate(155%);
+  transition:flex-basis .48s cubic-bezier(.22,.8,.2,1),width .48s cubic-bezier(.22,.8,.2,1),
+    padding .48s cubic-bezier(.22,.8,.2,1),margin .48s cubic-bezier(.22,.8,.2,1),
+    transform .48s cubic-bezier(.22,.8,.2,1),opacity .28s ease!important;
+  will-change:transform,flex-basis;
+}
+.sidebar .brand-mark{box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 26%,transparent)}
+.sidebar .nav-button{transition:background .22s ease,color .22s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease}
+.sidebar .nav-button:hover{transform:translateX(3px) scale(1.04)}
+.sidebar .nav-button.active{box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.2)}
+@media(min-width:761px){
+  #portal.sidebar-hidden #student-sidebar{
+    display:flex!important;width:0!important;min-width:0!important;flex:0 0 0!important;
+    padding-left:0!important;padding-right:0!important;margin-right:-18px!important;
+    border-width:0!important;opacity:0;transform:translateX(-115%);pointer-events:none;
+  }
+  #portal:not(.sidebar-hidden) #student-sidebar{transform:translateX(0);opacity:1}
+  #portal .main-area{transition:width .48s cubic-bezier(.22,.8,.2,1),flex .48s cubic-bezier(.22,.8,.2,1),transform .42s ease}
+}
+.desktop-sidebar-toggle{
+  background:var(--glass-fill)!important;border:1px solid var(--glass-edge)!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  transition:transform .25s ease,background .25s ease,box-shadow .25s ease!important;
+}
+.desktop-sidebar-toggle:hover{transform:translateY(-2px) rotate(-4deg);box-shadow:0 10px 26px rgba(25,38,62,.14)}
+/* Glass surfaces throughout the portal; existing Biology/Chemistry palettes remain intact. */
+#portal .resource-card,#portal .panel,#portal .quote-card,#portal .scripture-card,
+#portal .reminder-card,#portal .streak-card,#portal .welcome-panel,
+#portal .activity-card,#portal .progress-tile,#portal .xp-summary-card,
+#portal .study-pane,#portal .home-feature-card,#portal .home-quick-panel,
+#portal .home-rewards-panel,#portal .home-recent-panel,#portal .home-quote-card,
+#portal .home-quick-actions button,#portal .announcement-card,#portal .lesson-card,
+#portal .flashcard-card,#portal .exam-card,#portal .quiz-card,#portal .achievement-card,
+#portal .customize-card,#portal .shop-card{
+  background:var(--glass-fill)!important;border:1px solid var(--glass-edge)!important;
+  box-shadow:var(--glass-shadow)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+}
+#portal .home-shell{
+  background:
+    radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) 29%,transparent),transparent 36%),
+    radial-gradient(ellipse at 88% 17%,color-mix(in srgb,#81d6df 25%,transparent),transparent 34%),
+    radial-gradient(ellipse at 58% 94%,color-mix(in srgb,#f3b9d0 22%,transparent),transparent 37%),
+    color-mix(in srgb,var(--page) 82%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 20px 65px rgba(35,48,65,.06);
+  overflow:hidden;
+}
+#portal .home-shell:after{
+  content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 40deg at 50% 50%,transparent 0 22%,rgba(255,255,255,.14) 27%,transparent 34% 62%,rgba(255,255,255,.10) 69%,transparent 76%);
+  animation:student-aurora-turn 48s linear infinite;
+}
+@keyframes student-aurora-turn{to{transform:rotate(360deg)}}
+#portal .page-view.active{animation:student-page-arrive .52s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 12%}
+@keyframes student-page-arrive{
+  from{opacity:0;transform:translate3d(0,18px,0) scale(.992);filter:blur(5px)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+#portal .resource-card,#portal .home-feature-card,#portal .home-quick-panel,
+#portal .home-rewards-panel,#portal .home-recent-panel{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+#portal .resource-card:hover,#portal .home-feature-card:hover{transform:translateY(-4px);box-shadow:0 22px 50px rgba(25,38,62,.14)!important}
+@media(max-width:760px){
+  body:before{top:18vh;right:-34vw;opacity:.35}
+  body:after{left:-30vw;bottom:-12vh;opacity:.3}
+  .sidebar{background:color-mix(in srgb,var(--surface) 82%,transparent)!important}
+  #portal .page-view.active{animation-duration:.38s}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before,body:after,#portal .home-shell:after{animation:none!important}
+  #portal .page-view.active{animation:none!important}
+  .sidebar,.desktop-sidebar-toggle,#portal .resource-card{transition:none!important}
 }
 
 </style></body>
