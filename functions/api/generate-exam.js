@@ -81,7 +81,7 @@ export async function onRequestPost({request,env}){
   const grade=Number(profiles[0].grade);if(![9,11].includes(grade))throw new Error("AI exam generation is available for Grade 9 and Grade 11 only.");
   const body=await request.json();const count=Math.max(5,Math.min(20,Number(body.questionCount)||10));
   const duration=body.durationSeconds===null?null:Math.max(60,Math.min(14400,Number(body.durationSeconds)||3600));
-  const topics=Array.isArray(body.topics)?body.topics.map(x=>String(x).trim()).filter(Boolean).slice(0,12):[];
+  const topics=Array.isArray(body.topics)?body.topics.map(x=>String(x).trim()).filter(Boolean).slice(0,7):[];
   const difficulty=["mixed","easy","standard","challenging"].includes(body.difficulty)?body.difficulty:"mixed";
   const subject=grade===9?"biology":"chemistry",style=grade===9?"IGCSE":"IB";
   const brief=grade===9
