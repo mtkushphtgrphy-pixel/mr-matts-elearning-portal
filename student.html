@@ -8350,14 +8350,14 @@
           ${hintText}${feedbackHtml}
           <div class="quiz-runner-actions">
             ${!quizAnswerLocked && (!shownFeedback || !shownFeedback.correct) ? `<button class="btn btn-primary" id="quiz-submit-answer" ${quizAnswerLocked ? 'disabled' : ''}>${shownFeedback && !shownFeedback.correct ? 'Try again' : 'Check answer'}</button>` : ''}
-            ${shownFeedback && (shownFeedback.correct || shownFeedback.skipped || (shownFeedback.savedToMistakes && activeQuestionAttemptCount >= 2)) ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : ''}
+            ${shownFeedback && (shownFeedback.correct || shownFeedback.skipped || (shownFeedback.savedToMistakes && (!singleRetryQuizIds.has(String(activeQuiz?.id)) || activeQuestionAttemptCount >= 2))) ? `<button class="btn btn-primary" id="quiz-next-question">${activeQuestionIndex === activeQuizQuestions.length - 1 ? 'Finish quiz ✓' : 'Next question →'}</button>` : ''}
             <button class="btn btn-light" id="quiz-previous-question" ${activeQuestionIndex === 0 ? 'disabled' : ''}>← Back</button>
             ${!shownFeedback && !quizAnswerLocked ? '<button class="btn btn-light" id="quiz-skip-question">I don’t know</button>' : ''}
             <button class="btn btn-light" id="quiz-show-hint">Show hint</button>
             <button class="btn btn-light" id="quiz-periodic-table">Periodic table</button>
             <button class="btn btn-light" id="quiz-toggle-notes" aria-expanded="${activeNotesVisible ? 'true' : 'false'}">${activeNotesVisible ? 'Hide Need Notes+' : 'Need Notes+'}</button>
           </div>
-          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">You have one retry after an incorrect answer. Your first mistake is saved to My Mistakes, and the explanation appears after you answer correctly.</p>
+          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">${singleRetryQuizIds.has(String(activeQuiz?.id)) ? "You have one retry after an incorrect answer. Your first mistake is saved to My Mistakes." : "Incorrect answers are saved to My Mistakes. Continue to the next question when prompted."} The explanation appears after you answer correctly.</p>
           <label class="eyebrow" for="quiz-notes" style="display:block;margin-top:18px">MY PERSONAL NOTES</label>
           <textarea id="quiz-notes" class="quiz-notes-input quiz-personal-notes" placeholder="Write your own reminders here…"></textarea>
         </section>
