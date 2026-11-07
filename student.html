@@ -5259,7 +5259,7 @@
           const active = homeHeatmapActivityDates.has(key);
           const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
           const title = key + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity");
-          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" style="display:block;width:100%;min-height:18px;box-sizing:border-box" title="' + title + '" aria-label="' + title + '" role="img"></span>');
+          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" style="display:block;width:100%;min-height:18px;box-sizing:border-box;grid-row:' + (week + 1) + ';grid-column:' + (dow + 1) + '" title="' + title + '" aria-label="' + title + '" role="img"></span>');
         }
       }
       grid.innerHTML = cells.join("");
@@ -9440,5 +9440,15 @@
   #page-dashboard.home-redesign .home-xp-ring-inner{padding:10px}
 }
 
+
+/* Dashboard alignment + explicit heatmap placement: week one begins at the top. */
+#page-dashboard.home-redesign .home-shell{width:100%;max-width:1840px;box-sizing:border-box}
+#page-dashboard.home-redesign .home-welcome-row,
+#page-dashboard.home-redesign .home-feature-grid,
+#page-dashboard.home-redesign .home-lower-grid{width:100%;max-width:none;box-sizing:border-box;margin-left:0;margin-right:0}
+#page-dashboard.home-redesign .home-feature-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#page-dashboard.home-redesign .home-streak-heatmap{grid-auto-flow:row!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:repeat(12,18px)!important;align-content:start!important;direction:ltr!important}
+@media(max-width:1100px) and (min-width:761px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:minmax(0,1fr)}}
 </style></body>
 </html>
