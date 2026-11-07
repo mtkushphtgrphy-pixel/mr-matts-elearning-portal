@@ -4840,15 +4840,36 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Failsafe for module/CDN errors that happen before the application code runs.
-    // This prevents an endless spinner and gives students a usable recovery action.
+    // Capture startup failures before the student module has a chance to initialise.
+    function showStudentStartupFailure(detail) {
+      const loading = document.getElementById("loading-screen");
+      const portal = document.getElementById("portal");
+      const maintenance = document.getElementById("maintenance-screen");
+      if (!loading || loading.classList.contains("hidden") ||
+          !portal?.classList.contains("hidden") || (maintenance && !maintenance.hidden)) return;
+      loading.innerHTML = '<div class="loading-card"><div class="loading-mark">MM</div><strong>Student app startup error</strong><p id="student-startup-diagnostic">A required script failed before the portal could start.</p><button class="btn btn-primary" onclick="location.reload()">Refresh portal</button></div>';
+      const diagnostic = document.getElementById("student-startup-diagnostic");
+      if (diagnostic) diagnostic.textContent = "Technical detail: " + String(detail || "No browser error detail was provided").slice(0, 350);
+    }
+    window.addEventListener("error", event => {
+      if (event && (event.message || event.filename)) {
+        showStudentStartupFailure([event.message, event.filename, event.lineno ? "line " + event.lineno : ""].filter(Boolean).join(" — "));
+      }
+    }, true);
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event && event.reason;
+      showStudentStartupFailure(reason && (reason.stack || reason.message) || reason || "Unhandled promise rejection");
+    });
+    // Failsafe for module/CDN errors that do not emit a useful browser event.
     window.setTimeout(() => {
       const loading = document.getElementById("loading-screen");
       const portal = document.getElementById("portal");
       const maintenance = document.getElementById("maintenance-screen");
       if (loading && !loading.classList.contains("hidden") &&
           portal?.classList.contains("hidden") && (!maintenance || maintenance.hidden)) {
-        loading.innerHTML = '<div class="loading-card"><div class="loading-mark">MM</div><strong>Your learning space did not start</strong><p>The student app could not finish loading. This can happen if a required script or connection is blocked. Please refresh the page. If it happens again, send Mr. Matt a screenshot of this message.</p><button class="btn btn-primary" onclick="location.reload()">Refresh portal</button></div>';
+        if (!document.getElementById("student-startup-diagnostic")) {
+          showStudentStartupFailure("No startup error was reported. A required module may be blocked or still waiting for a network response.");
+        }
       }
     }, 45000);
   </script>
