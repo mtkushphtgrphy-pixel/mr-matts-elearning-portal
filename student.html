@@ -6342,6 +6342,7 @@
     let quizResponses = [];
     let studentMistakes = [];
     let topicMastery = [];
+    let topicMasteryReady = true;
     let selectedExamTopics = new Set();
     let revisionTablesReady = true;
     let activeExam = null;
@@ -7668,13 +7669,15 @@
           .select('id,exam_attempt_id,position,question_prompt,topic,student_answer,correct_answer,explanation,occurrence_count,first_missed_at,last_missed_at,understood_at')
           .eq('student_id', currentUser.id).order('last_missed_at', { ascending: false })
       ]);
+      topicMasteryReady = !masteryResult.error;
+      topicMastery = masteryResult.data || [];
       if (mistakesResult.error || masteryResult.error || flashcardReviewsResult.error || examReviewResult.error) {
         revisionTablesReady = false;
         const issue = mistakesResult.error || masteryResult.error || flashcardReviewsResult.error || examReviewResult.error;
-        console.warn('Revision tables are not available yet:', issue.message);
+        console.warn('Some revision tables are not available yet:', issue.message);
         studentMistakes = [];
-        topicMastery = [];
         renderRevisionData();
+        renderExamTopicPicker();
         return;
       }
       const quizMistakes = mistakesResult.data || [];
@@ -7692,6 +7695,7 @@
         ...item, source_type: 'exam', quiz_id: null, question_id: null, question_type: 'exam'
       }));
       studentMistakes = [...quizMistakes, ...flashcardMistakes, ...examMistakes].sort((a,b) => new Date(b.last_missed_at || 0) - new Date(a.last_missed_at || 0));
+      topicMasteryReady = true;
       topicMastery = masteryResult.data || [];
       renderRevisionData();
       renderExamTopicPicker();
@@ -7700,8 +7704,8 @@
     function renderTopicMastery() {
       const target = $('#topic-mastery-list');
       if (!target) return;
-      if (!revisionTablesReady) {
-        target.innerHTML = '<div class="empty-state"><strong>Revision tracking is not set up yet</strong>Ask your teacher to complete the revision database setup.</div>';
+      if (!topicMasteryReady) {
+        target.innerHTML = '<div class="empty-state"><strong>Topic mastery is temporarily unavailable</strong>Your other revision tools can still be used while this data is reloaded.</div>';
         return;
       }
       const gradeTopics = topicMastery.filter(item => Number(item.grade) === Number(profile.grade));
