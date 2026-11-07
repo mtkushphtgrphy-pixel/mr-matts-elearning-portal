@@ -9299,7 +9299,6 @@
       const unit=$("#brain-dump-unit").value.trim();
       const subject=$("#brain-dump-subject").value|| (Number(profile?.grade)===9?"biology":"chemistry");
       if(!unit){$("#brain-dump-subject").value=Number(profile?.grade)===9?"biology":"chemistry";brainDumpMapState={id:null,unit:"",subject:$("#brain-dump-subject").value,nodes:[],links:[]};renderBrainDump();return;}
-      if(!unit){brainDumpMapState={id:null,unit:"",subject,nodes:[],links:[]};renderBrainDump();return;}
       const {data,error}=await supabase.from("student_brain_dump_maps").select("id,unit,subject,graph").eq("student_id",currentUser.id).eq("unit",unit).eq("subject",subject).maybeSingle();
       if(error)throw error;
       const graph=data?.graph||{};
