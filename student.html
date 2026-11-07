@@ -6354,6 +6354,7 @@
     let activeQuizQuestions = [];
     let activeQuizAttemptId = null;
     let activeQuestionIndex = 0;
+    let quizQuestionStates = {};
     let selectedQuizOption = null;
     let quizAnswerLocked = false;
     let currentHintLevel = 0;
@@ -7921,7 +7922,8 @@
       if (!activeQuiz || !activeQuizAttemptId) return;
       const draft=$('#quiz-short-answer')?.value;
       if(draft!==undefined) activeShortAnswerDraft=draft;
-      const state={attemptId:activeQuizAttemptId,questionIndex:activeQuestionIndex,selectedOption:selectedQuizOption,answerLocked:quizAnswerLocked,hintLevel:currentHintLevel,feedback:activeQuizFeedback,hintText:activeQuizHintText,shortAnswer:activeShortAnswerDraft};
+      quizQuestionStates[activeQuestionIndex]={selectedOption:selectedQuizOption,answerLocked:quizAnswerLocked,hintLevel:currentHintLevel,feedback:activeQuizFeedback,hintText:activeQuizHintText,shortAnswer:activeShortAnswerDraft};
+      const state={attemptId:activeQuizAttemptId,questionIndex:activeQuestionIndex,selectedOption:selectedQuizOption,answerLocked:quizAnswerLocked,hintLevel:currentHintLevel,feedback:activeQuizFeedback,hintText:activeQuizHintText,shortAnswer:activeShortAnswerDraft,questionStates:quizQuestionStates};
       try{localStorage.setItem(quizSessionKey(activeQuiz.id),JSON.stringify(state));}catch(_){}
     }
     function readQuizSession(id){try{return JSON.parse(localStorage.getItem(quizSessionKey(id))||'null');}catch(_){return null;}}
@@ -8009,6 +8011,7 @@
       activeQuiz = quiz;
       activeQuizQuestions = [];
       activeQuestionIndex = 0;
+      quizQuestionStates = {};
       activeQuizAttemptId = null;
       selectedQuizOption = null;
       quizAnswerLocked = false;
@@ -8033,6 +8036,7 @@
           const {data:attempt,error:attemptError}=await supabase.from('quiz_attempts').select('id,completed').eq('id',saved.attemptId).eq('user_id',currentUser.id).maybeSingle();
           if(!attemptError&&attempt&&!attempt.completed){
             activeQuizAttemptId=attempt.id;activeQuestionIndex=Math.max(0,Math.min(Number(saved.questionIndex)||0,activeQuizQuestions.length-1));
+            quizQuestionStates=saved.questionStates&&typeof saved.questionStates==='object'?saved.questionStates:{};
             selectedQuizOption=saved.selectedOption??null;quizAnswerLocked=saved.answerLocked===true;currentHintLevel=Number(saved.hintLevel)||0;
             activeQuizFeedback=saved.feedback||null;activeQuizHintText=saved.hintText||'';activeShortAnswerDraft=saved.shortAnswer||'';resumed=true;
           }else clearQuizSession(quiz.id);
