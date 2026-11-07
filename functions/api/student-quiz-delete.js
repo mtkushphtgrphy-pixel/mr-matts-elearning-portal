@@ -56,37 +56,49 @@ export async function onRequestPost({ request, env }) {
     const topic = String(quiz.topic || "").trim();
     const subject = String(quiz.subject || "").trim();
 
-    // Remove this quiz's own attempt history and mistake records first. These
-    // are the source records used to calculate the student's quiz mastery.
+    // Remove the question-result events that contribute to topic mastery,
+    // then delete this quiz's attempt and Need to Review records.
+    await rest(env, "/rest/v1/student_question_result_events?quiz_id=eq." + encodeURIComponent(quizId) +
+      "&student_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
     await rest(env, "/rest/v1/quiz_attempts?quiz_id=eq." + encodeURIComponent(quizId) +
       "&user_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
     await rest(env, "/rest/v1/student_mistakes?quiz_id=eq." + encodeURIComponent(quizId) +
       "&student_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
 
-    // Preserve topic mastery if the student has attempted another quiz for
-    // this same topic; otherwise remove the now-unearned mastery record.
+    // Rebuild this topic's mastery from the remaining question-result events.
+    // This removes only progress earned from the deleted quiz and preserves
+    // progress from other quizzes on the same topic.
     if (topic && subject) {
-      const sameTopicQuizzes = await rest(env,
-        "/rest/v1/quizzes?subject=eq." + encodeURIComponent(subject) +
+      const remainingEvents = await rest(env,
+        "/rest/v1/student_question_result_events?student_id=eq." + encodeURIComponent(user.id) +
+        "&subject=eq." + encodeURIComponent(subject) +
         "&topic=eq." + encodeURIComponent(topic) +
-        "&id=neq." + encodeURIComponent(quizId) + "&select=id"
+        "&select=is_correct,created_at&order=created_at.asc"
       );
-      const otherIds = (sameTopicQuizzes || []).map(row => row.id).filter(Boolean);
-      let hasOtherAttempt = false;
-      for (let i = 0; i < otherIds.length && !hasOtherAttempt; i += 50) {
-        const batch = otherIds.slice(i, i + 50);
-        if (!batch.length) continue;
-        const inList = "in.(" + batch.map(encodeURIComponent).join(",") + ")";
-        const attempts = await rest(env,
-          "/rest/v1/quiz_attempts?user_id=eq." + encodeURIComponent(user.id) +
-          "&quiz_id=" + inList + "&select=id&limit=1"
-        );
-        hasOtherAttempt = Boolean(attempts?.length);
-      }
-      if (!hasOtherAttempt) {
+      const events = remainingEvents || [];
+      if (!events.length) {
         await rest(env, "/rest/v1/student_topic_mastery?student_id=eq." + encodeURIComponent(user.id) +
           "&subject=eq." + encodeURIComponent(subject) +
           "&topic=eq." + encodeURIComponent(topic), { method: "DELETE" });
+      } else {
+        const attempted = events.length;
+        const correct = events.filter(event => event.is_correct === true).length;
+        const percent = Math.round((correct / attempted) * 10000) / 100;
+        const lastPractisedAt = events[events.length - 1].created_at || new Date().toISOString();
+        await rest(env, "/rest/v1/student_topic_mastery?student_id=eq." + encodeURIComponent(user.id) +
+          "&subject=eq." + encodeURIComponent(subject) +
+          "&topic=eq." + encodeURIComponent(topic), {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({
+              questions_attempted: attempted,
+              questions_correct: correct,
+              mastery_percent: percent,
+              last_practised_at: lastPractisedAt,
+              mastered_at: percent >= 80 && attempted >= 5 ? lastPractisedAt : null,
+              updated_at: new Date().toISOString()
+            })
+          });
       }
     }
 
