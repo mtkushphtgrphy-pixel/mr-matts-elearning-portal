@@ -6880,10 +6880,21 @@
     async function startExamSimulation() {
       const button=$('#exam-start-button');button.disabled=true;button.textContent='Generating examination…';
       try{
-        const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-        if(sessionError)throw sessionError;
-        const token=sessionData?.session?.access_token;
-        if(!token)throw new Error('Your session has expired. Please sign in again.');
+        // Refresh the access token before calling the Worker. A tab left open
+        // for a long time can retain a stale token even though the refresh token
+        // is still valid.
+        const {data:refreshData,error:refreshError}=await supabase.auth.refreshSession();
+        let examSession=refreshData?.session||null;
+        if(!examSession?.access_token){
+          const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+          examSession=sessionData?.session||null;
+          const expiresAt=Number(examSession?.expires_at||0)*1000;
+          if(!examSession?.access_token||expiresAt<=Date.now()+30000){
+            console.warn('Exam session refresh failed:',refreshError||sessionError);
+            throw new Error('Your sign-in has expired. Please sign out and sign back in, then try again.');
+          }
+        }
+        const token=examSession.access_token;
         const topics=[...selectedExamTopics].slice(0,7);
         const response=await fetch('/api/generate-exam',{
           method:'POST',
