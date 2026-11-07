@@ -7241,12 +7241,12 @@
       if(firstResult.error)throw Object.assign(new Error(describeAchievementQueryError(firstResult.error)),{databaseError:firstResult.error});
       if(secondResult.error)throw Object.assign(new Error(describeAchievementQueryError(secondResult.error)),{databaseError:secondResult.error});
       const rows=[...(firstResult.data||[]),...(secondResult.data||[])];
-      for(let from=pageSize*2;(secondResult.data||[]).length===pageSize;from+=pageSize){
+      let lastPage=secondResult.data||[];
+      for(let from=pageSize*2;lastPage.length===pageSize;from+=pageSize){
         const result=await fetchPage(from);
         if(result.error)throw Object.assign(new Error(describeAchievementQueryError(result.error)),{databaseError:result.error});
-        const page=result.data||[];
-        rows.push(...page);
-        if(page.length<pageSize)break;
+        lastPage=result.data||[];
+        rows.push(...lastPage);
       }
       return rows;
     }
@@ -7262,12 +7262,12 @@
       if(firstResult.error)return {rows:[],error:firstResult.error};
       if(secondResult.error)return {rows:firstResult.data||[],error:secondResult.error};
       const rows=[...(firstResult.data||[]),...(secondResult.data||[])];
-      for(let from=pageSize*2;(secondResult.data||[]).length===pageSize;from+=pageSize){
+      let lastPage=secondResult.data||[];
+      for(let from=pageSize*2;lastPage.length===pageSize;from+=pageSize){
         const result=await fetchPage(from);
         if(result.error)return {rows,error:result.error};
-        const page=result.data||[];
-        rows.push(...page);
-        if(page.length<pageSize)break;
+        lastPage=result.data||[];
+        rows.push(...lastPage);
       }
       return {rows,error:null};
     }
