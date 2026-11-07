@@ -3555,13 +3555,18 @@
 #page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:5px;color:#8d9cb1;font-size:10px}
 #page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center}
 #page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
-#page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#10253a;border:1px solid rgba(72,139,170,.08)}
-#page-dashboard.home-redesign .home-heat-cell.level-1{background:#07506a}.home-heat-cell.level-2{background:#087e9e}.home-heat-cell.level-3{background:#08b3cf}.home-heat-cell.level-4{background:#23e0ec}
+#page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#dce7ef;border:1px solid rgba(72,139,170,.22);transition:background-color .15s ease,transform .15s ease}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:#a9bfce}
+#page-dashboard.home-redesign .home-heat-cell.level-2{background:#6f91a6}
+#page-dashboard.home-redesign .home-heat-cell.level-3{background:#3c687f}
+#page-dashboard.home-redesign .home-heat-cell.level-4{background:#12384f}
+#page-dashboard.home-redesign .home-heat-cell:hover{transform:scale(1.12);outline:1px solid var(--home-cyan);outline-offset:1px}
 #page-dashboard.home-redesign .home-heatmap-scale{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:21px;color:#8d9cb1;font-size:10px}
-#page-dashboard.home-redesign .home-heatmap-scale i{width:15px;height:15px;border-radius:3px;background:#10253a}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:#07506a}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:#087e9e}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:#23e0ec}
+#page-dashboard.home-redesign .home-heatmap-scale i{width:15px;height:15px;border-radius:3px;background:#dce7ef;border:1px solid rgba(72,139,170,.22)}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:#a9bfce}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:#6f91a6}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:#3c687f}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(5){background:#12384f}
 #page-dashboard.home-redesign .home-streak-week-legacy{display:none}
 #page-dashboard.home-redesign .home-next-art{position:relative;display:grid;place-items:center;min-height:180px;margin:17px 0 15px;overflow:hidden;background:radial-gradient(ellipse,rgba(8,100,133,.17),transparent 65%)}
 #page-dashboard.home-redesign .home-next-orbit{position:absolute;width:190px;height:130px;border:1px solid rgba(22,217,237,.16);border-radius:50%;transform:perspective(160px) rotateX(62deg);box-shadow:0 0 0 22px rgba(22,217,237,.025),0 0 0 44px rgba(22,217,237,.02)}
@@ -4040,7 +4045,7 @@
                 <div class="home-heatmap-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
                 <div id="home-streak-heatmap" class="home-streak-heatmap" aria-label="Learning activity over the last 12 weeks"></div>
               </div>
-              <div class="home-heatmap-scale"><span>Less</span><i></i><i></i><i></i><i></i><span>More</span></div>
+              <div class="home-heatmap-scale" aria-label="Daily XP intensity: less activity is lighter, more activity is darker"><span>Less</span><i title="0 XP"></i><i title="1–49 XP"></i><i title="50–99 XP"></i><i title="100–199 XP"></i><i title="200+ XP"></i><span>More</span></div>
               <div id="streak-week" class="home-streak-week-legacy" aria-hidden="true"></div>
             </article>
 
@@ -4649,6 +4654,9 @@
     };
     // Supabase is authoritative for the daily reward and consecutive streak.
     let dailyStreakState = { current_streak: 0, claimed_dates: [], local_date: null, status: "pending" };
+    let homeHeatmapXpByDate = new Map();
+    let homeHeatmapXpLoadedFor = null;
+    let homeHeatmapXpLoading = false;
 
     // Short, original reflections on NIV passages (not direct Bible quotations).
     // Keeping these separate from the external quote-of-the-day avoids mixing sources.
@@ -5094,20 +5102,71 @@
       set("home-xp-next",next?(Math.max(0,nextThreshold-total)).toLocaleString()+" XP to "+next.name:"You have reached the highest rank.");
     }
 
-    function renderHomeHeatmap() {
-      const grid=$("#home-streak-heatmap");if(!grid)return;
-      const today=localDateKey(),[year,month,day]=today.split("-").map(Number);
-      const end=new Date(Date.UTC(year,month-1,day)),weekday=(end.getUTCDay()+6)%7;
-      end.setUTCDate(end.getUTCDate()-weekday);
-      const start=new Date(end);start.setUTCDate(start.getUTCDate()-83);
-      const activity=new Set([...(activityData.activityDays||[]),...(dailyStreakState.claimed_dates||[])]);
-      const cells=[];
-      for(let week=0;week<12;week++)for(let dow=0;dow<7;dow++){
-        const d=new Date(start);d.setUTCDate(start.getUTCDate()+week*7+dow);
-        const key=d.toISOString().slice(0,10),done=activity.has(key);
-        cells.push('<span class="home-heat-cell '+(done?'level-3':'')+'" title="'+key+(done?' · learning activity':'')+'"></span>');
+    function getHomeHeatmapRange() {
+      const today = localDateKey();
+      const [year, month, day] = today.split("-").map(Number);
+      const end = new Date(Date.UTC(year, month - 1, day));
+      const weekday = (end.getUTCDay() + 6) % 7;
+      end.setUTCDate(end.getUTCDate() - weekday);
+      const start = new Date(end);
+      start.setUTCDate(start.getUTCDate() - 83);
+      return { start, startKey: start.toISOString().slice(0, 10) };
+    }
+
+    async function loadHomeHeatmapXp() {
+      if (!currentUser?.id || homeHeatmapXpLoading || homeHeatmapXpLoadedFor === currentUser.id) return;
+      homeHeatmapXpLoading = true;
+      const studentId = currentUser.id;
+      try {
+        const { startKey } = getHomeHeatmapRange();
+        // Query from midnight in Cambodia local time, not UTC midnight.
+        const rangeStart = new Date(startKey + "T00:00:00+07:00").toISOString();
+        const { data, error } = await supabase
+          .from("student_xp_ledger")
+          .select("xp_awarded,created_at")
+          .eq("student_id", studentId)
+          .gt("xp_awarded", 0)
+          .gte("created_at", rangeStart)
+          .order("created_at", { ascending: true })
+          .range(0, 4999);
+        if (error) throw error;
+        if (currentUser?.id !== studentId) return;
+        const totals = new Map();
+        (data || []).forEach(row => {
+          const amount = Math.max(0, Number(row.xp_awarded) || 0);
+          if (!amount || !row.created_at) return;
+          const key = localDateKey(new Date(row.created_at));
+          totals.set(key, (totals.get(key) || 0) + amount);
+        });
+        homeHeatmapXpByDate = totals;
+        homeHeatmapXpLoadedFor = studentId;
+      } catch (error) {
+        console.warn("Could not load daily XP for the learning heatmap:", error);
+        homeHeatmapXpLoadedFor = studentId;
+      } finally {
+        homeHeatmapXpLoading = false;
+        if (currentUser?.id === studentId) renderHomeHeatmap();
       }
-      grid.innerHTML=cells.join("");
+    }
+
+    function renderHomeHeatmap() {
+      const grid = $("#home-streak-heatmap");
+      if (!grid) return;
+      const { start } = getHomeHeatmapRange();
+      const cells = [];
+      for (let week = 0; week < 12; week++) {
+        for (let dow = 0; dow < 7; dow++) {
+          const date = new Date(start);
+          date.setUTCDate(start.getUTCDate() + week * 7 + dow);
+          const key = date.toISOString().slice(0, 10);
+          const xp = Number(homeHeatmapXpByDate.get(key) || 0);
+          const level = xp >= 200 ? 4 : xp >= 100 ? 3 : xp >= 50 ? 2 : xp > 0 ? 1 : 0;
+          const title = key + " · " + xp.toLocaleString() + " XP earned";
+          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" title="' + title + '" aria-label="' + title + '" role="img"></span>');
+        }
+      }
+      grid.innerHTML = cells.join("");
+      loadHomeHeatmapXp();
     }
 
     let homeNextImageRequest = "";
