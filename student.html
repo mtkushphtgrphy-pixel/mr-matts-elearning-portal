@@ -8688,7 +8688,18 @@
 
 
     async function checkPortalMaintenance() {
-      const {data,error}=await supabase.rpc("get_portal_maintenance_status");
+      let data, error;
+      try {
+        const result = await withStartupTimeout(
+          supabase.rpc("get_portal_maintenance_status"),
+          "Portal maintenance status", 8000
+        );
+        data = result.data;
+        error = result.error;
+      } catch (timeoutError) {
+        console.warn("Maintenance status check timed out; allowing student access:", timeoutError);
+        return false;
+      }
       if(error) {
         console.error("Could not verify portal maintenance status:",error);
         // If the migration is not installed or the status service is unavailable,
@@ -8736,7 +8747,11 @@
         applyTheme(profile.grade);
         loadActivity();
         // Award the once-daily +50 XP login bonus and initialize today's progress.
-        await claimDailyStreakReward();
+        try {
+          await withStartupTimeout(claimDailyStreakReward(), "Daily streak sync", 6000);
+        } catch (streakError) {
+          console.warn("Daily streak sync delayed; continuing portal startup:", streakError);
+        }
 
         // Independent reads run concurrently rather than serially.
         const startupIssues = [];
@@ -8770,9 +8785,18 @@
           }
         }));
 
-        try { await loadStudentGeneratedQuizzes(); await loadQuizProgress(); } catch(error) { console.warn('Your generated quizzes could not be loaded:',error); }
+        try {
+          await withStartupTimeout(loadStudentGeneratedQuizzes(), 'Your generated quizzes', 8000);
+          await withStartupTimeout(loadQuizProgress(), 'Your quiz progress refresh', 8000);
+        } catch(error) {
+          console.warn('Your generated quizzes could not be loaded during startup:',error);
+        }
         renderStudentQuizResourceOptions();
-        try { await loadNotifications(); } catch(error) { console.warn('Notifications could not be loaded:',error); }
+        try {
+          await withStartupTimeout(loadNotifications(), 'Classroom notifications', 6000);
+        } catch(error) {
+          console.warn('Notifications could not be loaded during startup:',error);
+        }
         setupNotificationControls();
         renderFlashcardResourceOptions();
         initialiseExamPage();
