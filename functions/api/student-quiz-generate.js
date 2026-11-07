@@ -157,6 +157,50 @@ function questionApproachForAttempt(previousQuizCount) {
   return 'SYNTHESIS PRACTICE: every question must use a new context or data set and require transfer, multi-step reasoning, prediction, evaluation, experimental thinking, or integration with another grade-level concept. No direct slide-recall questions.';
 }
 
+function randomIndex(max) {
+  if (max <= 1) return 0;
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] % max;
+}
+
+function shuffleArray(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function balanceMcqAnswerPositions(questions) {
+  const counts = [0, 0, 0, 0];
+  let previousPosition = -1;
+
+  return questions.map(question => {
+    if (question.question_type !== "mcq" || !Array.isArray(question.options)) return question;
+
+    const correctAnswer = question.answer;
+    const distractors = question.options.filter(option => normalizeQuestion(option) !== normalizeQuestion(correctAnswer));
+    const leastUsed = Math.min(...counts);
+    let candidates = [0, 1, 2, 3].filter(position => counts[position] === leastUsed);
+    if (candidates.length > 1 && candidates.includes(previousPosition)) {
+      candidates = candidates.filter(position => position !== previousPosition);
+    }
+    const correctPosition = candidates[randomIndex(candidates.length)];
+    const shuffledDistractors = shuffleArray(distractors);
+    shuffledDistractors.splice(correctPosition, 0, correctAnswer);
+    counts[correctPosition]++;
+    previousPosition = correctPosition;
+
+    return {
+      ...question,
+      options: shuffledDistractors,
+      answer_value: ["A", "B", "C", "D"][correctPosition]
+    };
+  });
+}
+
 async function generateDistinctQuestions(env, { grade, subject, title, sourceText, count, difficulty, previousPrompts, previousQuizCount }) {
   const curriculum = grade === 11
     ? "International Baccalaureate Diploma Programme (IB DP) Chemistry at an appropriate Grade 11 level. Use accurate IB scientific reasoning, conceptual understanding, application to unfamiliar contexts, analysis of data, experimental reasoning and calculations where suitable. You may connect the lesson to relevant prior or adjacent IB Chemistry concepts, but do not jump to university-level chemistry."
@@ -236,7 +280,7 @@ Return JSON only:
   if (accepted.length !== count) {
     throw new Error("The AI could not produce " + count + " unique questions from this lesson without repetition. Try a different lesson or question count.");
   }
-  return accepted.map((q, i) => ({ ...q, position: i + 1 }));
+  const balancedQuestions = balanceMcqAnswerPositions(accepted);\n  return balancedQuestions.map((q, i) => ({ ...q, position: i + 1 }));
 }
 
 export async function onRequestPost({ request, env }) {
