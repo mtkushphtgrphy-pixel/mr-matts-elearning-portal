@@ -1455,6 +1455,13 @@
                 <option value="official_reference_only">Official paper used as reference only</option>
               </select>
             </div>
+            <div class="form-group full">
+              <label for="quizMasteryResource">Lesson PPTX linked to this quiz</label>
+              <select class="select" id="quizMasteryResource">
+                <option value="">Not linked to a specific lesson</option>
+              </select>
+              <small class="hint">Choose the lesson this quiz assesses. Student results will contribute to that PPTX's 75-point topic mastery.</small>
+            </div>
             <div class="form-group">
               <label for="quizSourceTitle">Source / reference title</label>
               <input class="field" id="quizSourceTitle" placeholder="e.g. Cambridge IGCSE Biology syllabus">
@@ -2922,6 +2929,22 @@
     $("addQuestionBtn").title = count >= MAX_QUIZ_QUESTIONS ? "A quiz can contain a maximum of 30 questions." : "Add another question";
   }
 
+  function renderQuizMasteryResourceOptions(grade, selectedId = "") {
+    const select = $("quizMasteryResource");
+    if (!select) return;
+    const lessons = resources.filter(resource =>
+      String(resource.grade) === String(grade) &&
+      String(resource.resource_type || "").toLowerCase() === "presentation" &&
+      String(resource.file_name || "").toLowerCase().endsWith(".pptx")
+    ).sort((a,b) => String(a.title || "").localeCompare(String(b.title || "")));
+    select.innerHTML = '<option value="">Not linked to a specific lesson</option>' +
+      lessons.map(resource => '<option value="' + escapeHTML(resource.id) + '">' +
+        escapeHTML(resource.title || resource.file_name || "Untitled lesson") + '</option>').join("");
+    if (selectedId && lessons.some(resource => String(resource.id) === String(selectedId))) {
+      select.value = String(selectedId);
+    }
+  }
+
   function openQuizEditor(quiz = null) {
     $("quizForm").reset();
     $("editingQuizId").value = quiz?.id || "";
@@ -2939,6 +2962,7 @@
       $("quizDescription").value = quiz.description || "";
     }
 
+    renderQuizMasteryResourceOptions($("quizGrade").value);
     showModal("quizModal");
   }
 
@@ -2968,6 +2992,7 @@
       if (sourceMetaError) throw sourceMetaError;
       if (sourceMeta) {
         $("quizSourceType").value = sourceMeta.source_type || "teacher_created";
+        renderQuizMasteryResourceOptions($("quizGrade").value, sourceMeta.source_resource_id || "");
         $("quizSourceTitle").value = sourceMeta.source_title || "";
         $("quizSourceUrl").value = sourceMeta.source_url || "";
         $("quizSourceLicence").value = sourceMeta.licence_basis || "";
@@ -3180,6 +3205,7 @@
     const description = $("quizDescription").value.trim();
     const sourceType = $("quizSourceType").value || "teacher_created";
     const sourceTitle = $("quizSourceTitle").value.trim();
+    const sourceResourceId = $("quizMasteryResource").value || null;
     const sourceUrl = $("quizSourceUrl").value.trim();
     const sourceLicence = $("quizSourceLicence").value.trim();
     const sourceAttribution = $("quizSourceAttribution").value.trim();
@@ -3319,6 +3345,7 @@
           quiz_id: quizId,
           source_type: sourceType,
           source_title: sourceTitle || null,
+          source_resource_id: sourceResourceId,
           source_url: sourceUrl || null,
           licence_basis: sourceLicence || null,
           attribution_notes: sourceAttribution || null
