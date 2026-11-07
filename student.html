@@ -3568,7 +3568,7 @@
 #page-dashboard.home-redesign .home-card-heading h2{margin:0;color:#eef6ff;font-size:17px;font-weight:700}
 #page-dashboard.home-redesign .home-card-icon{display:grid;place-items:center;width:29px;height:29px;color:var(--home-cyan);font-size:23px}
 #page-dashboard.home-redesign .home-card-menu{margin-left:auto;color:#8190a8;letter-spacing:3px;font-size:14px}
-#page-dashboard.home-redesign .home-xp-ring{display:grid;place-items:center;width:min(82%,280px);height:auto;aspect-ratio:1/1;box-sizing:border-box;align-self:center;flex:0 0 auto;margin:28px auto 20px;border-radius:50%;background:conic-gradient(var(--home-cyan) 0deg 245deg,rgba(64,110,145,.26) 245deg 360deg);padding:8px;box-shadow:0 0 35px rgba(22,217,237,.08)}
+#page-dashboard.home-redesign .home-xp-ring{display:grid;place-items:center;width:min(82%,280px);height:auto;aspect-ratio:1/1;box-sizing:border-box;align-self:center;flex:0 0 auto;margin:28px auto 20px;border-radius:50%;background:conic-gradient(var(--home-cyan) 0deg var(--xp-progress-angle,245deg),rgba(64,110,145,.26) var(--xp-progress-angle,245deg) 360deg);padding:8px;box-shadow:0 0 35px rgba(22,217,237,.08)}
 #page-dashboard.home-redesign .home-xp-ring-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box;padding:12px;border-radius:50%;background:#07101f;border:1px solid rgba(80,173,204,.16);text-align:center}
 #page-dashboard.home-redesign .home-xp-ring-inner small{color:#8fa1b9;font-size:10px;letter-spacing:.15em}
 #page-dashboard.home-redesign .home-xp-ring-inner strong{margin:6px 0;color:#f4f8ff;font-size:clamp(22px,2vw,30px);font-weight:800}
@@ -3683,7 +3683,7 @@
   background:var(--surface-soft)!important;
   border-color:var(--line)!important;
 }
-#page-dashboard.home-redesign .home-xp-ring{background:conic-gradient(var(--primary) 0deg 245deg,color-mix(in srgb,var(--line) 75%,transparent) 245deg 360deg)!important;box-shadow:0 0 30px color-mix(in srgb,var(--primary) 12%,transparent)!important}
+#page-dashboard.home-redesign .home-xp-ring{background:conic-gradient(var(--primary) 0deg var(--xp-progress-angle,245deg),color-mix(in srgb,var(--line) 75%,transparent) var(--xp-progress-angle,245deg) 360deg)!important;box-shadow:0 0 30px color-mix(in srgb,var(--primary) 12%,transparent)!important}
 #page-dashboard.home-redesign .home-xp-ring-inner{background:var(--surface)!important;border-color:var(--line)!important}
 #page-dashboard.home-redesign .home-xp-ring-inner small,
 #page-dashboard.home-redesign .home-heatmap-labels,
@@ -5335,7 +5335,13 @@
       const nextThreshold=next?next.min:rank.min;
       const span=next?Math.max(1,nextThreshold-rank.min):1;
       const progress=next?Math.max(0,Math.min(100,((total-rank.min)/span)*100)):100;
-      const ring=$("#home-xp-ring");if(ring)ring.style.background="conic-gradient(#16d9ed "+(progress*3.6)+"deg,rgba(64,110,145,.26) "+(progress*3.6)+"deg 360deg)";
+      const ring=$("#home-xp-ring");
+      if(ring){
+        const progressAngle=(progress*3.6).toFixed(2)+"deg";
+        ring.style.setProperty("--xp-progress-angle",progressAngle);
+        ring.setAttribute("aria-label","Rank progress: "+progress.toFixed(1)+"% toward "+(next?next.name:"maximum rank"));
+        ring.setAttribute("role","img");
+      }
       const set=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
       set("home-rank",rank.name);set("home-xp-total",total.toLocaleString()+" XP");set("home-rank-caption",rank.name+" rank");set("home-rank-progress",total.toLocaleString()+" XP");
       set("home-xp-next",next?(Math.max(0,nextThreshold-total)).toLocaleString()+" XP to "+next.name:"You have reached the highest rank.");
@@ -9803,7 +9809,7 @@
 #page-dashboard.home-redesign .home-xp-ring{
   width:min(96%,360px);max-width:360px;min-width:250px;
   margin:clamp(25px,3vw,42px) auto 22px;padding:10px;
-  background:conic-gradient(var(--primary) 0deg 245deg,var(--line) 245deg 360deg)!important;
+  background:conic-gradient(var(--primary) 0deg var(--xp-progress-angle,245deg),var(--line) var(--xp-progress-angle,245deg) 360deg)!important;
   box-shadow:0 12px 35px color-mix(in srgb,var(--primary) 14%,transparent);
 }
 #page-dashboard.home-redesign .home-xp-ring-inner{
@@ -10222,7 +10228,7 @@ body.dark-mode #page-dashboard.home-redesign .home-shell:before{opacity:.12;back
 }
 #page-dashboard.home-redesign .home-xp-ring{
   box-shadow:none!important;
-  background:conic-gradient(var(--primary) 0deg 245deg,color-mix(in srgb,var(--primary) 17%,var(--surface-soft)) 245deg 360deg)!important;
+  background:conic-gradient(var(--primary) 0deg var(--xp-progress-angle,245deg),color-mix(in srgb,var(--primary) 17%,var(--surface-soft)) var(--xp-progress-angle,245deg) 360deg)!important;
 }
 #page-dashboard.home-redesign .home-xp-ring-inner{
   background:var(--surface)!important;border:5px solid var(--surface)!important;
@@ -10476,3 +10482,31 @@ body:before,body:after{content:none!important;display:none!important;animation:n
 
 </style></body>
 </html>
+
+/* Dashboard readability and live XP ring progress. */
+#page-dashboard.home-redesign .home-shell{color:var(--text)!important}
+#page-dashboard.home-redesign .home-card-heading h2,
+#page-dashboard.home-redesign .home-welcome-copy h1,
+#page-dashboard.home-redesign .home-quote-card blockquote,
+#page-dashboard.home-redesign .home-streak-total span,
+#page-dashboard.home-redesign .home-section-heading h2,
+#page-dashboard.home-redesign .home-next-copy h3,
+#page-dashboard.home-redesign .home-recent-panel .recent-info strong,
+#page-dashboard.home-redesign .home-feature-card,
+#page-dashboard.home-redesign .home-quick-panel,
+#page-dashboard.home-redesign .home-rewards-panel,
+#page-dashboard.home-redesign .home-recent-panel{color:var(--text)!important}
+#page-dashboard.home-redesign .home-welcome-copy>p:last-child,
+#page-dashboard.home-redesign .home-quote-card cite,
+#page-dashboard.home-redesign .home-streak-caption,
+#page-dashboard.home-redesign .home-xp-next,
+#page-dashboard.home-redesign .home-bottom-note,
+#page-dashboard.home-redesign .home-next-copy p,
+#page-dashboard.home-redesign .home-recent-panel .recent-info small,
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row span,
+#page-dashboard.home-redesign .home-xp-ring-inner small{color:var(--muted)!important}
+#page-dashboard.home-redesign .home-xp-ring-inner strong{color:var(--text)!important}
+#page-dashboard.home-redesign .home-xp-ring-inner>span,
+#page-dashboard.home-redesign .home-xp-ring-inner i,
+#page-dashboard.home-redesign .home-card-icon{color:var(--primary)!important}
+#page-dashboard.home-redesign .home-xp-ring{--xp-progress-angle:0deg}
