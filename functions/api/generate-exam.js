@@ -8,7 +8,13 @@ async function authenticate(request,env){
  const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  if(!token)throw new Error("Please sign in again.");
  const r=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:"Bearer "+token}});
- if(!r.ok)throw new Error("Your session is invalid or expired.");return r.json();
+ const raw=await r.text();
+ if(!r.ok){
+  let detail=null;try{detail=raw?JSON.parse(raw):null;}catch{}
+  const message=detail?.msg||detail?.message||detail?.error_description||detail?.error;
+  throw new Error(message||("Supabase could not verify this sign-in (HTTP "+r.status+"). Please refresh your session and try again."));
+ }
+ try{return raw?JSON.parse(raw):{};}catch{throw new Error("Supabase returned an invalid authentication response.");}
 }
 function extractJSON(result){
  const values=[result?.response,result?.output_text,result?.generated_text,result?.result?.response,result?.choices?.[0]?.message?.content,typeof result==="string"?result:null].filter(x=>typeof x==="string");
