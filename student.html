@@ -6787,7 +6787,8 @@
         const parts = tail.replace(/\s*\(/g, ', ').replace(/[)\[\]]/g, ' ').split(/\s*(?:,|&|\band\b|\/|\+|;|\|)\s*/i).map(x => x.trim()).filter(Boolean);
         return parts.map((part,index) => {
           const next = parts[index + 1];
-          if (next && part.split(/\s+/).length === 1 && next.split(/\s+/).length === 2) return part + ' ' + next.split(/\s+/).pop();
+          const sharedNouns = new Set(['radii','metals','oxides','ions','bonds','forces','reactions','properties','elements','compounds','structures','trends']);
+          if (next && part.split(/\s+/).length === 1 && next.split(/\s+/).length === 2 && sharedNouns.has(next.split(/\s+/).pop().toLowerCase())) return part + ' ' + next.split(/\s+/).pop();
           return part;
         });
       };
