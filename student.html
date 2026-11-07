@@ -3587,7 +3587,7 @@
 #page-dashboard.home-redesign .home-heatmap-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:2px}
 #page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;color:#8d9cb1;font-size:10px;text-align:center}
 #page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center;justify-content:center}
-#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(12,18px);gap:5px}
+#page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(12,18px);gap:5px;align-content:start}#page-dashboard.home-redesign .home-heat-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:0}
 #page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#e8edf2;border:1px solid rgba(72,139,170,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .15s ease,transform .15s ease}
 #page-dashboard.home-redesign .home-heat-cell.level-1{background:#b7d9f2;border-color:#78afd8}
 #page-dashboard.home-redesign .home-heat-cell.level-2{background:#70b8e8;border-color:#398fc9}
@@ -5224,7 +5224,7 @@
         (dailyStreakState.claimed_dates || []).forEach(key => activityDates.add(key));
         homeHeatmapXpByDate = totals;
         homeHeatmapActivityDates = activityDates;
-        homeHeatmapXpLoadedFor = studentId;
+        homeHeatmapXpLoadedFor = xpResult.error || activityResult.error ? null : studentId;
         homeHeatmapXpLoadedAt = Date.now();
       } catch (error) {
         console.warn("Could not load learning activity for the heatmap:", error);
@@ -5244,13 +5244,15 @@
       // then continue with week 2 on the next line.
       grid.style.display = "grid";
       grid.style.gridAutoFlow = "row";
-      grid.style.gridTemplateColumns = "repeat(7, minmax(0, 1fr))";
+      // Each week is its own seven-day row, so the calendar always reads top-to-bottom.
+      grid.style.gridTemplateColumns = "minmax(0, 1fr)";
       grid.style.gridTemplateRows = "repeat(12, 18px)";
       grid.style.gap = "5px";
       grid.style.width = "100%";
       grid.style.minWidth = "0";
-      const cells = [];
+      const weeks = [];
       for (let week = 0; week < 12; week++) {
+        const cells = [];
         for (let dow = 0; dow < 7; dow++) {
           const date = new Date(start);
           date.setUTCDate(start.getUTCDate() + week * 7 + dow);
@@ -5259,10 +5261,11 @@
           const active = homeHeatmapActivityDates.has(key);
           const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
           const title = key + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity");
-          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" style="display:block;width:100%;min-height:18px;box-sizing:border-box;grid-row:' + (week + 1) + ';grid-column:' + (dow + 1) + '" title="' + title + '" aria-label="' + title + '" role="img"></span>');
+          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" style="display:block;width:100%;min-height:18px;box-sizing:border-box" title="' + title + '" aria-label="' + title + '" role="img"></span>');
         }
+        weeks.push('<div class="home-heat-week">' + cells.join("") + '</div>');
       }
-      grid.innerHTML = cells.join("");
+      grid.innerHTML = weeks.join("");
       loadHomeHeatmapXp();
     }
 
@@ -6758,7 +6761,7 @@
             attempt_id: attempt.id,
             question_id: questionId,
             try_count: Number(response.attempts || 0),
-            is_correct: response.scoring_correct === true || (response.scoring_correct === undefined && response.correct === true),
+            is_correct: Number(response.attempts || 1) <= 1 ? response.correct === true : (response.scoring_correct === true || (response.scoring_correct === undefined && response.correct === true)),
             answered_at: attempt.completed_at || attempt.started_at
           });
         });
@@ -8554,7 +8557,7 @@
         $('#portal').classList.remove('hidden');
         startActiveTimer();
         if (startupIssues.length) {
-          showToast('Your dashboard is ready. Some learning data could not load; refresh to try again.');
+          showToast('Some learning data could not load: ' + startupIssues.join(', ') + '. Please try again later.');
         }
       } catch (error) {
         console.error('Portal initialisation error:', error);
