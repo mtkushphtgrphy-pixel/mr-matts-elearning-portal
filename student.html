@@ -3767,6 +3767,12 @@
 @media(max-width:1100px){.brain-dump-workspace{grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr)}.brain-dump-guide{grid-column:1/-1}.brain-dump-guide ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.study-studio-grid{grid-template-columns:1fr}.study-studio-card{min-height:112px;padding:17px}.brain-dump-toolbar{grid-template-columns:1fr 1fr}.brain-dump-toolbar-actions{grid-column:1/-1}.brain-dump-workspace{grid-template-columns:1fr}.brain-dump-map-panel{grid-row:1}.brain-dump-add-panel{grid-row:2}.brain-dump-guide{grid-column:auto;grid-row:3}.brain-dump-link-fields{grid-template-columns:1fr}.brain-dump-guide ul{grid-template-columns:1fr}}
 
+
+.brain-dump-ai-results{display:flex;flex-direction:column;gap:9px;font-size:10px}
+.brain-dump-ai-hint{padding:11px;border-radius:11px;background:var(--primary-light);line-height:1.5}
+.brain-dump-ai-suggestion{padding:9px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.brain-dump-ai-suggestion button{align-self:flex-start;font-size:10px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface);color:var(--text);cursor:pointer}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -4252,7 +4258,7 @@
             <p>Before making a link, ask yourself:</p>
             <ul><li>Can I explain how these two concepts are related?</li><li>Is one a type, part, cause or result of the other?</li><li>Could they be related indirectly rather than directly?</li><li>What evidence supports the connection?</li></ul>
             <div class="brain-dump-strength-key"><span><i class="strong"></i><b>Strong</b> · thick green</span><span><i class="medium"></i><b>Medium</b> · orange</span><span><i class="weak"></i><b>Weak</b> · yellow</span></div>
-            <p class="brain-dump-hint">The AI guidance step will offer hints and possible relationships for you to evaluate. It will not build or connect the map for you.</p>
+            <button class="btn btn-primary" type="button" id="brain-dump-ai">Ask AI for guidance</button><div id="brain-dump-ai-results" class="brain-dump-ai-results" aria-live="polite"></div><p class="brain-dump-hint">AI can classify your terms, offer possible links and ask guiding questions. It will never create connections for you. Limited to 5 guidance requests per day.</p>
           </aside>
         </div>
       </section>
@@ -9321,6 +9327,37 @@
     $("#brain-dump-save")?.addEventListener("click",()=>saveBrainDumpMap().catch(error=>showToast(error.message||"Could not save Brain Dump.")));
     $("#brain-dump-load")?.addEventListener("click",()=>loadBrainDumpMap().catch(error=>showToast(error.message||"Could not load Brain Dump.")));
     $("#brain-dump-subject")?.addEventListener("change",()=>{brainDumpMapState.subject=$("#brain-dump-subject").value;});
+
+
+    $("#brain-dump-ai")?.addEventListener("click",async()=>{
+      const button=$("#brain-dump-ai"),target=$("#brain-dump-ai-results");
+      if(!brainDumpMapState.nodes.length){showToast("Add a few concepts before asking AI for guidance.");return;}
+      button.disabled=true;button.textContent="Thinking…";target.innerHTML='<p class="brain-dump-hint">Reviewing your concepts. Your map will not be changed into AI-created links.</p>';
+      try{
+        const {data:sessionData,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
+        const token=sessionData?.session?.access_token;if(!token)throw new Error("Please sign in again.");
+        const response=await fetch("/api/brain-dump-guide",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({unit:$("#brain-dump-unit").value.trim(),subject:$("#brain-dump-subject").value,nodes:brainDumpMapState.nodes,links:brainDumpMapState.links})});
+        const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"AI guidance could not be generated.");
+        const validCategories=new Set(["key-term","process","structure","relationship","example","definition"]);
+        (result.categories||[]).forEach(item=>{const node=brainDumpMapState.nodes.find(n=>n.id===item.id);if(node&&validCategories.has(item.category))node.category=item.category;});
+        renderBrainDump();
+        const byId=id=>brainDumpMapState.nodes.find(n=>n.id===id);
+        target.innerHTML='<div class="brain-dump-ai-hint"><strong>Think about this:</strong><br>'+escapeHTML(result.hint||"What evidence supports the connection you are considering?")+'</div>'+
+          ((result.suggestions||[]).length?'<strong>Possible relationships to consider</strong>'+result.suggestions.map(s=>{const a=byId(s.from),b=byId(s.to);return a&&b?'<div class="brain-dump-ai-suggestion"><strong>'+escapeHTML(a.term)+' ↔ '+escapeHTML(b.term)+'</strong><span>'+escapeHTML(s.why)+'</span><button type="button" data-bd-ai-suggest-from="'+escapeHTML(s.from)+'" data-bd-ai-suggest-to="'+escapeHTML(s.to)+'">I want to explore this link</button></div>':'';}).join(''):'<p class="brain-dump-hint">No extra relationship suggestions this time. Try explaining your existing links in your own words.</p>');
+        showToast("AI organised your concepts and prepared ideas for you to evaluate.");
+      }catch(error){target.innerHTML='<p class="brain-dump-hint">'+escapeHTML(error.message||"AI guidance failed.")+'</p>';showToast(error.message||"AI guidance failed.");}
+      finally{button.disabled=false;button.textContent="Ask AI for guidance";}
+    });
+    $("#brain-dump-ai-results")?.addEventListener("click",event=>{
+      const suggestion=event.target.closest("[data-bd-ai-suggest-from]");if(!suggestion)return;
+      $("#brain-dump-link-from").value=suggestion.dataset.bdAiSuggestFrom;
+      $("#brain-dump-link-to").value=suggestion.dataset.bdAiSuggestTo;
+      $("#brain-dump-link-strength").value="weak";
+      $("#brain-dump-link-reason").value="AI suggestion — add my own reasoning";
+      $("#brain-dump-link-reason").focus();
+      $("#brain-dump-link-builder").scrollIntoView?.({behavior:"smooth",block:"nearest"});
+      showToast("Review the suggested link, choose its strength and explain your reasoning before connecting.");
+    });
 
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
