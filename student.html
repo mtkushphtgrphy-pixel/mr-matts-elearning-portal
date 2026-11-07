@@ -8035,6 +8035,9 @@
       if (quizAnswerLocked || quizAnswerSubmissionInFlight || !activeQuizAttemptId) return;
       quizAnswerSubmissionInFlight = true;
       const q = activeQuizQuestions[activeQuestionIndex];
+      const submittedQuestionIndex = activeQuestionIndex;
+      const submittedQuestionId = q?.id;
+      const submittedAttemptId = activeQuizAttemptId;
       let answer = '';
       if (q.question_type === 'mcq' || q.question_type === 'true_false') {
         // The secure checker resolves letter-based keys (A-D) to the
@@ -8139,6 +8142,10 @@
           }
         }
 
+        // Ignore a late grading response if the student has already moved on.
+        if (activeQuestionIndex !== submittedQuestionIndex ||
+            activeQuizQuestions[activeQuestionIndex]?.id !== submittedQuestionId ||
+            activeQuizAttemptId !== submittedAttemptId) return;
         const isCorrect = recordedResult?.correct === true;
         if (isCorrect) {
           quizAnswerLocked = true;
