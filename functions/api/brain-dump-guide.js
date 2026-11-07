@@ -32,7 +32,7 @@ Current student-made links: ${JSON.stringify(links.map(l=>({from:l.from,to:l.to,
 Return JSON only:
 {"categories":[{"id":"existing-id","category":"key-term"}],"suggestions":[{"from":"existing-id","to":"existing-id","why":"short reason to consider"}],"hint":"one guiding question"}
 Ensure every id is from the supplied concepts. Categories must use the exact allowed values. Do not add answers or make links for the student.`;
-    const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"You are a careful Socratic science tutor. Output valid JSON only."},{role:"user",content:prompt}],max_tokens:900,temperature:0.25});
+    const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:"You are a careful Socratic science tutor. Output valid JSON only."},{role:"user",content:prompt}],max_tokens:900,temperature:0.25});
     const parsed=extractJSON(result.response);
     const ids=new Set(nodes.map(n=>n.id));
     const allowed=new Set(["key-term","process","structure","relationship","example","definition"]);
