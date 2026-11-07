@@ -5241,16 +5241,17 @@
       const grid = $("#home-streak-heatmap");
       if (!grid) return;
       const { start } = getHomeHeatmapRange();
-      // Render one week per horizontal row: Monday through Sunday,
-      // then continue with week 2 on the next line.
+      const todayKey = localDateKey();
+
+      // Twelve horizontal calendar weeks: Monday to Sunday, newest week first.
       grid.style.display = "grid";
       grid.style.gridAutoFlow = "row";
-      // Each week is its own seven-day row, so the calendar always reads top-to-bottom.
       grid.style.gridTemplateColumns = "minmax(0, 1fr)";
-      grid.style.gridTemplateRows = "repeat(12, 32px)";
-      grid.style.gap = "5px";
+      grid.style.gridTemplateRows = "repeat(12, 38px)";
+      grid.style.gap = "8px";
       grid.style.width = "100%";
       grid.style.minWidth = "0";
+
       const weeks = [];
       for (let week = 0; week < 12; week++) {
         const cells = [];
@@ -5261,13 +5262,12 @@
           const xp = Number(homeHeatmapXpByDate.get(key) || 0);
           const active = homeHeatmapActivityDates.has(key);
           const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
-          const todayKey = localDateKey();
           const isToday = key === todayKey;
           const isFuture = key > todayKey;
           const dayNumber = String(Number(key.slice(-2)));
-          const dateLabel = new Date(key + "T12:00:00+07:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+          const dateLabel = new Date(key + "T12:00:00+07:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
           const title = dateLabel + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity") + (isToday ? " · Today" : "");
-          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + (isToday ? ' is-today' : '') + (isFuture ? ' is-future' : '') + '" style="position:relative;display:grid;place-items:center;width:100%;height:32px;min-height:32px;box-sizing:border-box" title="' + title + '" aria-label="' + title + '" role="img">' + dayNumber + '</span>');
+          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + (isToday ? ' is-today' : '') + (isFuture ? ' is-future' : '') + '" title="' + title + '" aria-label="' + title + '" role="img">' + dayNumber + '</span>');
         }
         weeks.push('<div class="home-heat-week">' + cells.join("") + '</div>');
       }
@@ -9459,5 +9459,102 @@
 #page-dashboard.home-redesign .home-streak-heatmap{grid-auto-flow:row!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:repeat(12,18px)!important;align-content:start!important;direction:ltr!important}
 @media(max-width:1100px) and (min-width:761px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#page-dashboard.home-redesign .home-feature-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Learning streak calendar — spacious dashboard layout */
+#page-dashboard.home-redesign .home-feature-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:stretch;
+  gap:22px!important;
+}
+#page-dashboard.home-redesign .home-xp-card{
+  grid-column:1!important;grid-row:1!important;min-height:470px;
+}
+#page-dashboard.home-redesign .home-next-card{
+  grid-column:2!important;grid-row:1!important;min-height:470px;
+}
+#page-dashboard.home-redesign .home-streak-card{
+  grid-column:1/-1!important;grid-row:2!important;
+  min-height:0!important;height:auto!important;overflow:visible!important;
+  padding:clamp(22px,2.5vw,36px)!important;
+}
+#page-dashboard.home-redesign .home-streak-card .home-card-heading{margin-bottom:10px}
+#page-dashboard.home-redesign .home-streak-total{margin:12px 0 0!important;gap:10px}
+#page-dashboard.home-redesign .home-streak-total strong{font-size:clamp(38px,4vw,50px)!important}
+#page-dashboard.home-redesign .home-streak-total span{font-size:clamp(18px,1.8vw,23px)!important}
+#page-dashboard.home-redesign .home-streak-caption{
+  min-height:0!important;margin:7px 0 22px!important;
+  max-width:100%;font-size:13px!important;line-height:1.5;
+}
+#page-dashboard.home-redesign .home-heatmap-wrap{
+  width:100%;max-width:980px;margin:0 auto!important;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px!important;
+}
+#page-dashboard.home-redesign .home-heatmap-labels{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px!important;
+  padding:0 2px;color:var(--muted)!important;font-size:12px!important;
+  font-weight:800;letter-spacing:.04em;
+}
+#page-dashboard.home-redesign .home-streak-heatmap{
+  display:grid!important;grid-auto-flow:row!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(12,38px)!important;
+  gap:8px!important;align-content:start;width:100%;min-width:0;
+  direction:ltr!important;
+}
+#page-dashboard.home-redesign .home-heat-week{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:9px!important;min-width:0;
+}
+#page-dashboard.home-redesign .home-heat-cell{
+  position:relative;display:grid;place-items:center;
+  width:100%;height:38px!important;min-height:38px!important;
+  box-sizing:border-box;border-radius:9px!important;
+  font-size:13px!important;font-weight:750;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--text)!important;
+}
+#page-dashboard.home-redesign .home-heat-cell.is-today{
+  outline:3px solid var(--primary)!important;outline-offset:2px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 15%,transparent)!important;
+  font-weight:900;
+}
+#page-dashboard.home-redesign .home-heat-cell.is-today:after{content:none!important;display:none!important}
+#page-dashboard.home-redesign .home-heat-cell.is-future{opacity:.32}
+#page-dashboard.home-redesign .home-heatmap-scale{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:9px;margin:22px auto 0!important;color:var(--muted)!important;
+  font-size:11px!important;
+}
+#page-dashboard.home-redesign .home-heatmap-scale i{
+  width:24px;height:24px;border-radius:7px;font-size:10px;
+}
+#page-dashboard.home-redesign .home-streak-week-legacy{display:none!important}
+@media(max-width:1100px) and (min-width:761px){
+  #page-dashboard.home-redesign .home-feature-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;
+  }
+  #page-dashboard.home-redesign .home-xp-card,
+  #page-dashboard.home-redesign .home-next-card{min-height:430px}
+  #page-dashboard.home-redesign .home-streak-card{grid-column:1/-1!important;grid-row:2!important}
+  #page-dashboard.home-redesign .home-heatmap-wrap{max-width:900px}
+}
+@media(max-width:760px){
+  #page-dashboard.home-redesign .home-feature-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;
+  }
+  #page-dashboard.home-redesign .home-xp-card,
+  #page-dashboard.home-redesign .home-streak-card,
+  #page-dashboard.home-redesign .home-next-card{
+    grid-column:1!important;grid-row:auto!important;min-height:0!important;
+  }
+  #page-dashboard.home-redesign .home-streak-card{padding:20px 16px!important}
+  #page-dashboard.home-redesign .home-heatmap-wrap{gap:9px!important}
+  #page-dashboard.home-redesign .home-heatmap-labels{gap:4px!important;font-size:10px!important;letter-spacing:0}
+  #page-dashboard.home-redesign .home-streak-heatmap{grid-template-rows:repeat(12,34px)!important;gap:6px!important}
+  #page-dashboard.home-redesign .home-heat-week{gap:5px!important}
+  #page-dashboard.home-redesign .home-heat-cell{height:34px!important;min-height:34px!important;border-radius:7px!important;font-size:11px!important}
+  #page-dashboard.home-redesign .home-heatmap-scale{gap:6px;margin-top:18px!important}
+  #page-dashboard.home-redesign .home-heatmap-scale i{width:21px;height:21px}
+}
 </style></body>
 </html>
