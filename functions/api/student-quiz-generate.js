@@ -283,6 +283,12 @@ export async function onRequestPost({ request, env }) {
       "&generation_source=eq.student&select=quiz_id&order=created_at.asc"
     );
     const priorIds = [...new Set((priorMeta || []).map(x => x.quiz_id).filter(Boolean))];
+    const ownedGeneratedQuizzes = await restAll(env,
+      "/rest/v1/quizzes?created_by=eq." + encodeURIComponent(user.id) +
+      "&is_student_generated=eq.true&select=id&order=created_at.asc"
+    );
+    const ownedQuizIds = new Set((ownedGeneratedQuizzes || []).map(x => x.id));
+    const previousQuizCount = priorIds.filter(id => ownedQuizIds.has(id)).length;
     let previousPrompts = [];
     for (let offset = 0; offset < priorIds.length; offset += 100) {
       const batchIds = priorIds.slice(offset, offset + 100);
@@ -295,7 +301,7 @@ export async function onRequestPost({ request, env }) {
 
     const lessonTitle = String(resource.title || "Lesson").replace(/\.pptx$/i, "").trim().slice(0, 160);
     const questions = await generateDistinctQuestions(env, {
-      grade, subject, title: lessonTitle, sourceText, count, difficulty, previousPrompts, previousQuizCount: priorIds.length
+      grade, subject, title: lessonTitle, sourceText, count, difficulty, previousPrompts, previousQuizCount
     });
 
     const existing = await rest(env,
