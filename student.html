@@ -5174,11 +5174,12 @@
       const end = new Date(Date.UTC(year, month - 1, day));
       const weekday = (end.getUTCDay() + 6) % 7;
       end.setUTCDate(end.getUTCDate() - weekday);
-      const start = new Date(end);
-      // Twelve calendar columns, Monday through Sunday: 11 full weeks before
-      // the Monday at the start of the current week.
-      start.setUTCDate(start.getUTCDate() - 77);
-      return { start, startKey: start.toISOString().slice(0, 10) };
+      // Put the current week at the top, then work backwards one week
+      // per row. Each row still reads Monday through Sunday, left to right.
+      const weekStart = new Date(end);
+      const rangeStart = new Date(weekStart);
+      rangeStart.setUTCDate(rangeStart.getUTCDate() - 77);
+      return { start: weekStart, startKey: rangeStart.toISOString().slice(0, 10) };
     }
 
     let homeHeatmapActivityDates = new Set();
@@ -5255,7 +5256,7 @@
         const cells = [];
         for (let dow = 0; dow < 7; dow++) {
           const date = new Date(start);
-          date.setUTCDate(start.getUTCDate() + week * 7 + dow);
+          date.setUTCDate(start.getUTCDate() - week * 7 + dow);
           const key = date.toISOString().slice(0, 10);
           const xp = Number(homeHeatmapXpByDate.get(key) || 0);
           const active = homeHeatmapActivityDates.has(key);
