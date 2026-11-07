@@ -8300,11 +8300,28 @@
       renderActiveQuestion(null, shown);
     }
 
+    function restoreQuizQuestionState(index) {
+      const saved = quizQuestionStates[index] || {};
+      selectedQuizOption = saved.selectedOption ?? null;
+      quizAnswerLocked = saved.answerLocked === true;
+      currentHintLevel = Number(saved.hintLevel) || 0;
+      activeQuizFeedback = saved.feedback || null;
+      activeQuizHintText = saved.hintText || '';
+      activeShortAnswerDraft = saved.shortAnswer || '';
+    }
+
+    function goToPreviousQuizQuestion() {
+      if (activeQuestionIndex <= 0) return;
+      activeQuestionIndex--;
+      restoreQuizQuestionState(activeQuestionIndex);
+      renderActiveQuestion(activeQuizFeedback, activeQuizHintText);
+    }
+
     async function advanceQuiz() {
       if (activeQuestionIndex < activeQuizQuestions.length - 1) {
         activeQuestionIndex++;
-        selectedQuizOption=null;quizAnswerLocked=false;currentHintLevel=0;activeQuizFeedback=null;activeQuizHintText='';activeShortAnswerDraft='';
-        renderActiveQuestion();
+        restoreQuizQuestionState(activeQuestionIndex);
+        renderActiveQuestion(activeQuizFeedback, activeQuizHintText);
         return;
       }
       try {
@@ -8371,6 +8388,7 @@
       }
       if (event.target.closest('#quiz-show-hint')) revealQuizHint();
       if (event.target.closest('#quiz-next-question')) advanceQuiz();
+      if (event.target.closest('#quiz-previous-question')) goToPreviousQuizQuestion();
       if (event.target.closest('#quiz-close-complete')) closePreview();
     });
 
