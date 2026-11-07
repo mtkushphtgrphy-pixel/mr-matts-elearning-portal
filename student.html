@@ -5042,16 +5042,9 @@
       return lessons.map(resource => {
         const title = String(resource.title || "Untitled lesson").replace(/\\.(pptx|ppt)$/i, "").trim();
         const key = normalise(title);
-        const matches = records.map(record => {
-          const topic = normalise(record.topic);
-          const exact = topic === key || topic.includes(key) || key.includes(topic);
-          const a = new Set(key.split(/\\s+/).filter(word => word.length > 2));
-          const b = new Set(topic.split(/\\s+/).filter(word => word.length > 2));
-          const overlap = [...a].filter(word => b.has(word)).length / Math.max(1, Math.min(a.size, b.size));
-          return { record, score: exact ? 1 : overlap };
-        }).filter(item => item.score >= .6)
-          .sort((a,b) => b.score-a.score);
-        const record = matches[0]?.record || null;
+        // Each PPTX is an independent lesson topic. Fuzzy matching can
+        // accidentally merge lessons such as Unit 4 Lesson 1 and Lesson 2.
+        const record = records.find(item => normalise(item.topic) === key) || null;
         const attempted = Number(record?.questions_attempted || 0);
         const percent = record ? Math.max(0,Math.min(100,Number(record.mastery_percent)||0)) : null;
         return { resource, title, record, attempted, percent };
