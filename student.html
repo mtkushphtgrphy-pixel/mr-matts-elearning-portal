@@ -4401,6 +4401,10 @@
           <p>Find everything your teacher has shared with your class — presentations, videos, quizzes, worksheets and more.</p>
         </div>
 
+        <div class="library-quiz-source-switch" role="group" aria-label="Quiz source">
+          <button type="button" class="library-quick-filter active" id="library-teacher-quizzes">Teacher's quizzes</button>
+          <button type="button" class="library-quick-filter" id="library-student-quizzes">Student's quizzes</button>
+        </div>
         <div class="library-overview" id="library-overview" aria-label="Resource library overview"></div>
         <div class="library-quick-filters" id="library-quick-filters" aria-label="Quick material filters"></div>
         <div class="library-section-heading">
@@ -5510,11 +5514,12 @@
               ${escapeHTML(resource.subject || "Class material")}
               ${resource.created_at ? " · " + new Date(resource.created_at).toLocaleDateString() : ""}
               ${isDatabaseQuiz ? " · " + attempts + " completed " + (attempts === 1 ? "attempt" : "attempts") : ""}
+              ${resource.__studentGenerated ? " · YOUR QUIZ" : ""}
               ${opened ? " · ✓ Opened" : ""}
             </div>
             <div class="resource-actions">
               ${isDatabaseQuiz
-                ? `<button class="btn btn-primary" data-db-quiz-id="${escapeHTML(resource.id)}">Start practising ↗</button>`
+                ? `<button class="btn btn-primary" data-db-quiz-id="${escapeHTML(resource.id)}">Start practising ↗</button>${resource.__studentGenerated ? `<button class="btn btn-danger" data-delete-student-quiz="${escapeHTML(resource.id)}">Delete quiz</button>` : ''}`
                 : `<button class="btn btn-primary" data-preview-id="${escapeHTML(resource.id)}">Open material ↗</button><button class="btn btn-secondary" data-download-id="${escapeHTML(resource.id)}">Download ↓</button>`}
             </div>
           </article>
@@ -5532,6 +5537,7 @@
       renderResourceCards($("#quiz-list"), items);
     }
 
+    let libraryQuizSourceFilter = 'teacher';
     function getLibraryItems() {
       // Study-note PDFs are intentionally not listed in the general Resource
       // Library. Students access them only from Need Notes+ while taking a quiz.
@@ -5544,7 +5550,12 @@
         ...publishedQuizzes.map(quiz => ({
           id: quiz.id, title: quiz.title, description: quiz.description,
           subject: quiz.subject, resource_type: "quiz", created_at: quiz.created_at,
-          grade: quiz.grade, __databaseQuiz: true
+          grade: quiz.grade, __databaseQuiz: true, __studentGenerated: false
+        })),
+        ...studentGeneratedQuizzes.map(quiz => ({
+          id: quiz.id, title: quiz.title, description: quiz.description,
+          subject: quiz.subject, resource_type: "quiz", created_at: quiz.created_at,
+          grade: quiz.grade, __databaseQuiz: true, __studentGenerated: true
         }))
       ];
     }
@@ -5559,7 +5570,8 @@
       const search = ($("#library-search").value || "").toLowerCase().trim();
       const filter = $("#library-filter").value;
       const sort = $("#library-sort").value;
-      const libraryItems = getLibraryItems();
+      const libraryItems = getLibraryItems().filter(item => getResourceCategory(item) !== "quiz" ||
+        (libraryQuizSourceFilter === "student" ? item.__studentGenerated === true : item.__studentGenerated !== true));
       const categoryMeta = [
         {id:"pptx",label:"Presentations",icon:"▤"},
         {id:"video",label:"Videos",icon:"▶"},
@@ -6523,17 +6535,18 @@
 
     async function loadPublishedQuizzes() {
       const { data, error } = await supabase.from('quizzes')
-        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by')
+        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by,is_student_generated')
         .eq('status', 'published')
         .eq('grade', Number(profile.grade))
         .order('created_at', { ascending: false });
       if (error) throw error;
-      publishedQuizzes = data || [];
+      publishedQuizzes = (data || []).filter(quiz => quiz.is_student_generated !== true);
     }
 
     async function loadStudentGeneratedQuizzes() {
       const { data, error } = await supabase.from('quizzes')
-        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by')
+        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by,is_student_generated')
+        .eq('is_student_generated', true)
         .eq('created_by', currentUser.id)
         .eq('status', 'published')
         .order('created_at', { ascending: false });
@@ -6563,8 +6576,33 @@
         const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
         return '<div class="student-generated-quiz-row"><div><strong>' + escapeHTML(item.title) + '</strong><small>' +
           escapeHTML([item.topic || 'Lesson practice', date].filter(Boolean).join(' · ')) +
-          '</small></div><button type="button" class="btn btn-light btn-small" data-student-generated-quiz="' + escapeHTML(item.id) + '">Take quiz</button></div>';
+          '</small></div><div class="student-generated-quiz-actions"><button type="button" class="btn btn-light btn-small" data-student-generated-quiz="' + escapeHTML(item.id) + '">Take quiz</button><button type="button" class="btn btn-danger btn-small" data-delete-student-quiz="' + escapeHTML(item.id) + '">Delete</button></div></div>';
       }).join('');
+    }
+
+    async function deleteStudentGeneratedQuiz(quizId) {
+      const quiz = studentGeneratedQuizzes.find(item => String(item.id) === String(quizId));
+      if (!quiz) return;
+      if (!confirm("Are you sure? Deleting this will remove mastery progress.")) return;
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const token = sessionData?.session?.access_token;
+        if (!token) throw new Error("Your sign-in session has expired. Please sign in again.");
+        const response = await fetch("/api/student-quiz-delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          body: JSON.stringify({ quizId })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || "The quiz could not be deleted.");
+        clearQuizSession(quizId);
+        await Promise.all([loadStudentGeneratedQuizzes(), loadQuizProgress(), loadRevisionData()]);
+        renderAll();
+        showToast("Quiz and its mastery progress deleted.");
+      } catch (error) {
+        showToast(error.message || "Could not delete this quiz.");
+      }
     }
 
     async function extractStudentPptxText(resource) {
@@ -8182,6 +8220,8 @@
     $('#student-quiz-generate-cancel')?.addEventListener('click', () => setPage('lessons'));
     $('#student-quiz-generate-submit')?.addEventListener('click', generateStudentQuiz);
     $('#student-generated-quiz-list')?.addEventListener('click', event => {
+      const deleteButton = event.target.closest('[data-delete-student-quiz]');
+      if (deleteButton) { deleteStudentGeneratedQuiz(deleteButton.dataset.deleteStudentQuiz); return; }
       const button = event.target.closest('[data-student-generated-quiz]');
       if (button) openDatabaseQuiz(button.dataset.studentGeneratedQuiz);
     });
@@ -8957,6 +8997,18 @@
     $("#library-search").addEventListener("input", renderLibrary);
     $("#library-filter").addEventListener("change", renderLibrary);
     $("#library-sort").addEventListener("change", renderLibrary);
+    $("#library-teacher-quizzes").addEventListener("click", () => {
+      libraryQuizSourceFilter = "teacher";
+      $("#library-teacher-quizzes").classList.add("active");
+      $("#library-student-quizzes").classList.remove("active");
+      renderLibrary();
+    });
+    $("#library-student-quizzes").addEventListener("click", () => {
+      libraryQuizSourceFilter = "student";
+      $("#library-student-quizzes").classList.add("active");
+      $("#library-teacher-quizzes").classList.remove("active");
+      renderLibrary();
+    });
     $("#library-overview").addEventListener("click", event => {
       const button = event.target.closest("[data-library-filter]");
       if (button) setLibraryFilter(button.dataset.libraryFilter);
