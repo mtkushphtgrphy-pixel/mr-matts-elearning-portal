@@ -53,6 +53,19 @@ async function rest(env, path, options = {}) {
   return data;
 }
 
+async function restAll(env, path, pageSize = 1000) {
+  const rows = [];
+  for (let offset = 0; offset < 100000; offset += pageSize) {
+    const page = await rest(env, path, {
+      headers: { Range: offset + "-" + (offset + pageSize - 1) }
+    });
+    if (!Array.isArray(page) || page.length === 0) break;
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 async function authenticateStudent(request, env) {
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) throw new Error("Please sign in again.");
@@ -265,18 +278,19 @@ export async function onRequestPost({ request, env }) {
     );
     if ((daily || []).length >= 5) return json({ success: false, error: "You have reached the daily limit of 5 AI-generated quizzes. Try again tomorrow." }, 429);
 
-    const priorMeta = await rest(env,
+    const priorMeta = await restAll(env,
       "/rest/v1/quiz_source_metadata?source_resource_id=eq." + encodeURIComponent(resourceId) +
-      "&generation_source=eq.student&select=quiz_id&order=created_at.desc&limit=500"
+      "&generation_source=eq.student&select=quiz_id&order=created_at.asc"
     );
-    const priorIds = (priorMeta || []).map(x => x.quiz_id).filter(Boolean);
+    const priorIds = [...new Set((priorMeta || []).map(x => x.quiz_id).filter(Boolean))];
     let previousPrompts = [];
-    if (priorIds.length) {
-      const inList = "in.(" + priorIds.map(encodeURIComponent).join(",") + ")";
-      const previousRows = await rest(env,
-        "/rest/v1/quiz_questions?quiz_id=" + inList + "&select=prompt&limit=1000"
+    for (let offset = 0; offset < priorIds.length; offset += 100) {
+      const batchIds = priorIds.slice(offset, offset + 100);
+      const inList = "in.(" + batchIds.map(encodeURIComponent).join(",") + ")";
+      const previousRows = await restAll(env,
+        "/rest/v1/quiz_questions?quiz_id=" + inList + "&select=prompt&order=created_at.asc"
       );
-      previousPrompts = (previousRows || []).map(x => x.prompt);
+      previousPrompts.push(...(previousRows || []).map(x => x.prompt).filter(Boolean));
     }
 
     const lessonTitle = String(resource.title || "Lesson").replace(/\.pptx$/i, "").trim().slice(0, 160);
