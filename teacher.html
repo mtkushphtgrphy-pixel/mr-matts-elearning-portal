@@ -1803,7 +1803,13 @@
   });
 
   $("mobileMenuBtn").addEventListener("click", () => {
-    $("sidebar").classList.toggle("open");
+    if (window.innerWidth > 800) {
+      const hidden = document.body.classList.toggle("sidebar-collapsed");
+      $("mobileMenuBtn").setAttribute("aria-expanded", String(!hidden));
+      $("mobileMenuBtn").setAttribute("aria-label", hidden ? "Show navigation sidebar" : "Hide navigation sidebar");
+    } else {
+      $("sidebar").classList.toggle("open");
+    }
   });
 
   $("signOutBtn").addEventListener("click", signOut);
@@ -3753,6 +3759,15 @@
 .event-banner-upload-preview{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:10px;color:var(--muted)}
 .event-banner-upload-preview img{width:160px;height:72px;object-fit:cover;border-radius:9px}
 @media(max-width:600px){.event-pass-reward-row{grid-template-columns:54px 1fr}.event-pass-reward-row input{grid-column:2}}
+
+/* Sidebar can be collapsed on desktop as well as opened on mobile. */
+@media(min-width:801px){
+  .sidebar{transition:transform .25s ease,opacity .2s ease}
+  body.sidebar-collapsed .sidebar{transform:translateX(-100%);opacity:0;pointer-events:none}
+  body.sidebar-collapsed .main{margin-left:0;width:100%;max-width:none}
+  .mobile-menu{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer}
+}
+
 </style>
 <style>.event-frame-upload{grid-column:1/-1;display:grid;gap:5px;padding:10px;border:1px dashed var(--border-color,#9aa6b2);border-radius:9px;font-size:11px}.event-frame-upload[hidden]{display:none}.event-frame-upload input{max-width:100%}.event-frame-upload small{font-size:10px;color:var(--muted)}@media(max-width:600px){.event-frame-upload{grid-column:1/-1}}</style></body>
 </html>
