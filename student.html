@@ -7597,7 +7597,7 @@
         return {owned:done>=1000,note:"Unlock RkBot when you reach 1,000 achievements.",progress:Math.min(done,1000),target:1000};
       }
       const variant=avatarVariants.find(v=>v.character_slug===character.slug&&v.variant_code===selectedAvatarGender);
-      const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
+      const owned=rule.owned|| (!!variant&&unlockedVariantSlugs.has(variant.slug));
       return {owned,note:owned?"This individual variant is collected.":"Collect this exact variant from a lootbox."};
     }
 
@@ -7629,7 +7629,7 @@
       showAvatarPreview(selected.slug,variant?.slug||null);
       const rule=characterUnlockDetails(selected);
       const ownedVariant=avatarVariants.find(v=>v.character_slug===selected.slug&&v.variant_code===selectedAvatarGender);
-      const owned=!!ownedVariant&&unlockedVariantSlugs.has(ownedVariant.slug);
+      const owned=rule.owned|| (!!ownedVariant&&unlockedVariantSlugs.has(ownedVariant.slug));
       const note=$("#avatar-unlock-note");
       if(note){
         const progress=rule.target?'<div class="character-unlock-progress"><span style="width:'+Math.round((rule.progress||0)/rule.target*100)+'%"></span></div><small>'+Number(rule.progress||0).toLocaleString()+' / '+Number(rule.target).toLocaleString()+'</small>':'';
