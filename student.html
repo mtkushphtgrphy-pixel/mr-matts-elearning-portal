@@ -4134,16 +4134,27 @@
           <button class="lesson-hub-card lesson-presentations" type="button" data-open-page="library"><span class="lesson-hub-icon">▱</span><span class="lesson-hub-copy"><small>LESSON MATERIALS</small><strong>Presentations</strong><em>Open your class slides and resources.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-review" type="button" data-open-page="revision"><span class="lesson-hub-icon">↻</span><span class="lesson-hub-copy"><small>LEARN FROM MISTAKES</small><strong>Review</strong><em>Revisit difficult questions and topics.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-subjects" type="button" data-open-page="subjects"><span class="lesson-hub-icon">⌘</span><span class="lesson-hub-copy"><small>YOUR CLASSROOM</small><strong>My subject</strong><em>Explore your enrolled subject.</em></span><span class="lesson-hub-arrow">↗</span></button>
+          <buttt-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="student-generated-quiz-history"><strong>Your generated quizzes:</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
+          </div>
         </div>
-        <div class="lessons-quiz-generator-section">
+      </section>
+
+      <!-- STUDENT-GENERATED QUIZZES -->
+      <section id="page-generate-quiz" class="page-view">
+        <div class="page-heading">
           <p class="eyebrow">PERSONALISED PRACTICE</p>
-          <h2>Generate Quiz</h2>
-          <div class="student-quiz-generator">
+          <h1>Generate Quiz</h1>
+          <p>Build a new set of questions from one of your published PPTX lessons. Your quiz score updates that lesson's mastery.</p>
+        </div>
+        <div class="student-quiz-generator">
+
             <div class="student-quiz-generator-head">
               <div><strong>Generate a fresh lesson quiz</strong><p>Build a new set of questions from one of your published PPTX lessons. Your quiz score updates that lesson's mastery.</p></div>
-              <button type="button" class="btn btn-primary btn-small" id="student-quiz-generator-toggle">Generate Quiz</button>
+              
             </div>
-            <div id="student-quiz-generator-form" class="student-quiz-generator-form" hidden>
+            <div id="student-quiz-generator-form" class="student-quiz-generator-form">
               <div class="student-quiz-generator-fields">
                 <label>Lesson PPTX<select id="student-quiz-resource" class="field"><option value="">Choose a lesson presentation</option></select></label>
                 <label>Number of questions<select id="student-quiz-count" class="field"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></label>
@@ -4154,7 +4165,7 @@
               <p id="student-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
             </div>
             <div class="student-generated-quiz-history"><strong>Your generated quizzes:</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
-          </div>
+
         </div>
       </section>
 
