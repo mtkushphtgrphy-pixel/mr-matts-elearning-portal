@@ -8172,9 +8172,7 @@
       panel.hidden = !panel.hidden;
       if (!panel.hidden) renderStudentQuizResourceOptions();
     });
-    $('#student-quiz-generate-cancel')?.addEventListener('click', () => {
-      document.querySelector('[data-open-page="lessons"]')?.click();
-    });
+    $('#student-quiz-generate-cancel')?.addEventListener('click', () => setPage('lessons'));
     $('#student-quiz-generate-submit')?.addEventListener('click', generateStudentQuiz);
     $('#student-generated-quiz-list')?.addEventListener('click', event => {
       const button = event.target.closest('[data-student-generated-quiz]');
