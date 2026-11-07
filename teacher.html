@@ -2934,6 +2934,7 @@
     if (!select) return;
     const lessons = resources.filter(resource =>
       String(resource.grade) === String(grade) &&
+      resource.published === true &&
       String(resource.resource_type || "").toLowerCase() === "presentation" &&
       String(resource.file_name || "").toLowerCase().endsWith(".pptx")
     ).sort((a,b) => String(a.title || "").localeCompare(String(b.title || "")));
@@ -2962,6 +2963,7 @@
       $("quizDescription").value = quiz.description || "";
     }
 
+    $("quizGrade").onchange = () => renderQuizMasteryResourceOptions($("quizGrade").value);
     renderQuizMasteryResourceOptions($("quizGrade").value);
     showModal("quizModal");
   }
