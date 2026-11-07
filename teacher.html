@@ -2900,7 +2900,13 @@
   $("quizGradeFilter").addEventListener("change", renderQuizzes);
   $("quizStatusFilter").addEventListener("change", renderQuizzes);
 
-  $("createQuizBtn").addEventListener("click", () => openQuizEditor());
+  $("createQuizBtn").addEventListener("click", () => {
+    quizSourceView = "teacher";
+    $("teacherQuizzesView").className = "btn btn-primary btn-small";
+    $("studentQuizzesView").className = "btn btn-light btn-small";
+    renderQuizzes();
+    openQuizEditor();
+  });
   $("addQuestionBtn").addEventListener("click", () => addQuestionEditor());
 
   function updateQuestionLimit() {
