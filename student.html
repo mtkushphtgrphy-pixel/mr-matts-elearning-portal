@@ -1796,6 +1796,25 @@
     .pptx-mastery-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:16px;align-items:start;margin:17px 0}
     .pptx-mastery-panel,.mastery-tip-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
     .pptx-mastery-list{display:grid;gap:12px}
+    .student-quiz-generator{margin:4px 0 16px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}
+    .student-quiz-generator-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .student-quiz-generator-head strong,.student-generated-quiz-history>strong{font:800 12px 'Plus Jakarta Sans',sans-serif;color:var(--text)}
+    .student-quiz-generator-head p{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0;max-width:620px}
+    .student-quiz-generator-form{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+    .student-quiz-generator-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+    .student-quiz-generator-fields label{display:grid;gap:6px;color:var(--text);font-size:10px;font-weight:700}
+    .student-quiz-generator-fields .field{width:100%;min-width:0}
+    .student-quiz-generator-goal{font-size:10px;line-height:1.6;color:var(--muted);margin:11px 0}
+    .student-quiz-generator-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .student-quiz-generator-status{font-size:10px;line-height:1.5;color:var(--muted);min-height:14px;margin:9px 0 0}
+    .student-quiz-generator-status.error{color:#d45e65}
+    .student-quiz-generator-status.success{color:#2b9a72}
+    .student-generated-quiz-history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+    #student-generated-quiz-list{display:grid;gap:7px;margin-top:9px}
+    .student-generated-quiz-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    .student-generated-quiz-row strong{display:block;font-size:10px;color:var(--text);line-height:1.4}
+    .student-generated-quiz-row small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+    @media(max-width:650px){.student-quiz-generator-fields{grid-template-columns:1fr}.student-quiz-generator-head{align-items:flex-start;flex-direction:column}.student-generated-quiz-row{align-items:flex-start;flex-direction:column}}
     .pptx-mastery-unit{border:1px solid var(--line);border-radius:14px;background:var(--surface-soft);overflow:hidden}
     .pptx-mastery-unit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 8px;color:var(--text);font:800 12px 'Plus Jakarta Sans',sans-serif}
     .pptx-mastery-unit-heading small{color:var(--muted);font:600 9px 'DM Sans',sans-serif}
@@ -4240,6 +4259,23 @@
             <div class="section-heading">
               <div><p class="eyebrow">LESSON-BY-LESSON MASTERY</p><h2>Presentation topics</h2><p class="progress-note">Each published PPTX is tracked as its own topic, not grouped into a whole unit.</p></div>
             </div>
+            <div class="student-quiz-generator">
+              <div class="student-quiz-generator-head">
+                <div><strong>Generate a fresh lesson quiz</strong><p>Build a new set of questions from one of your published PPTX lessons. Your quiz score updates that lesson's mastery.</p></div>
+                <button type="button" class="btn btn-primary btn-small" id="student-quiz-generator-toggle">Generate quizzes</button>
+              </div>
+              <div id="student-quiz-generator-form" class="student-quiz-generator-form" hidden>
+                <div class="student-quiz-generator-fields">
+                  <label>Lesson PPTX<select id="student-quiz-resource" class="field"><option value="">Choose a lesson presentation</option></select></label>
+                  <label>Number of questions<select id="student-quiz-count" class="field"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></label>
+                  <label>Difficulty<select id="student-quiz-difficulty" class="field"><option value="mixed">Mixed</option><option value="foundations">Foundations</option><option value="standard">Standard</option><option value="challenging">Challenging</option></select></label>
+                </div>
+                <p class="student-quiz-generator-goal">Mastery target: <strong>80%</strong> after at least <strong>5 assessed questions</strong> for this lesson. Each question is unique within your quiz and checked against your earlier generated quizzes for the same PPTX.</p>
+                <div class="student-quiz-generator-actions"><button type="button" class="btn btn-primary" id="student-quiz-generate-submit">Create my quiz</button><button type="button" class="btn btn-light" id="student-quiz-generate-cancel">Cancel</button></div>
+                <p id="student-quiz-generator-status" class="student-quiz-generator-status" role="status" aria-live="polite"></p>
+              </div>
+              <div class="student-generated-quiz-history"><strong>Your generated quizzes</strong><div id="student-generated-quiz-list"><div class="empty-state">Your saved quizzes will appear here.</div></div></div>
+            </div>
             <div id="pptx-mastery-list" class="pptx-mastery-list"><div class="empty-state">Loading your lesson mastery…</div></div>
           </section>
           <aside class="mastery-tip-panel" aria-live="polite">
@@ -6249,6 +6285,7 @@
     // SUPABASE-BACKED QUIZZES, ANNOUNCEMENTS & LEARNING ACTIVITY
     // ============================================================
     let publishedQuizzes = [];
+    let studentGeneratedQuizzes = [];
     let announcements = [];
     let quizAttempts = [];
     let quizResponses = [];
@@ -6478,12 +6515,110 @@
 
     async function loadPublishedQuizzes() {
       const { data, error } = await supabase.from('quizzes')
-        .select('id,title,grade,subject,topic,description,status,created_at,published_at')
+        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by')
         .eq('status', 'published')
         .eq('grade', Number(profile.grade))
         .order('created_at', { ascending: false });
       if (error) throw error;
       publishedQuizzes = data || [];
+    }
+
+    async function loadStudentGeneratedQuizzes() {
+      const { data, error } = await supabase.from('quizzes')
+        .select('id,title,grade,subject,topic,description,status,created_at,published_at,created_by')
+        .eq('created_by', currentUser.id)
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      studentGeneratedQuizzes = data || [];
+      renderStudentGeneratedQuizHistory();
+    }
+
+    function renderStudentQuizResourceOptions() {
+      const select = $('#student-quiz-resource');
+      if (!select) return;
+      const previous = select.value;
+      const lessons = getPptxTopicResources();
+      select.innerHTML = '<option value="">Choose a lesson presentation</option>' +
+        lessons.map(item => '<option value="' + escapeHTML(item.id) + '">' + escapeHTML(item.title || 'Untitled lesson') + '</option>').join('');
+      if (lessons.some(item => String(item.id) === String(previous))) select.value = previous;
+    }
+
+    function renderStudentGeneratedQuizHistory() {
+      const host = $('#student-generated-quiz-list');
+      if (!host) return;
+      if (!studentGeneratedQuizzes.length) {
+        host.innerHTML = '<div class="empty-state">No generated quizzes yet. Create one from a lesson PPTX above.</div>';
+        return;
+      }
+      host.innerHTML = studentGeneratedQuizzes.map(item => {
+        const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+        return '<div class="student-generated-quiz-row"><div><strong>' + escapeHTML(item.title) + '</strong><small>' +
+          escapeHTML([item.topic || 'Lesson practice', date].filter(Boolean).join(' · ')) +
+          '</small></div><button type="button" class="btn btn-light btn-small" data-student-generated-quiz="' + escapeHTML(item.id) + '">Take quiz</button></div>';
+      }).join('');
+    }
+
+    async function extractStudentPptxText(resource) {
+      if (!window.JSZip) throw new Error('The PowerPoint reader has not loaded. Refresh the page and try again.');
+      const signedUrl = await createSignedUrl(resource, false);
+      const response = await fetch(signedUrl);
+      if (!response.ok) throw new Error('The lesson PPTX could not be downloaded for quiz generation.');
+      const zip = await JSZip.loadAsync(await response.arrayBuffer());
+      const slideNames = Object.keys(zip.files)
+        .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort((a,b) => Number(a.match(/slide(\d+)/i)?.[1]) - Number(b.match(/slide(\d+)/i)?.[1]));
+      const parts = [];
+      for (const name of slideNames) {
+        const xml = await zip.files[name].async('text');
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const text = [...doc.getElementsByTagName('a:t')].map(node => node.textContent.trim()).filter(Boolean).join(' ');
+        if (text) parts.push(text);
+      }
+      const sourceText = parts.join('\n').trim();
+      if (sourceText.length < 100) throw new Error('This PPTX does not contain enough readable slide text to generate a reliable quiz.');
+      if (sourceText.length > 70000) throw new Error('This presentation contains too much text for one quiz. Please ask your teacher to split the lesson into smaller topics.');
+      return sourceText;
+    }
+
+    async function generateStudentQuiz() {
+      const button = $('#student-quiz-generate-submit');
+      const status = $('#student-quiz-generator-status');
+      const resourceId = $('#student-quiz-resource')?.value || '';
+      const count = Number($('#student-quiz-count')?.value || 10);
+      const difficulty = $('#student-quiz-difficulty')?.value || 'mixed';
+      const resource = findResource(resourceId);
+      if (!resource) { showToast('Choose a lesson PPTX first.'); return; }
+      if (button) { button.disabled = true; button.textContent = 'Preparing lesson…'; }
+      if (status) { status.className = 'student-quiz-generator-status'; status.textContent = 'Extracting text from ' + (resource.title || 'your lesson') + '…'; }
+      try {
+        const sourceText = await extractStudentPptxText(resource);
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const token = sessionData?.session?.access_token;
+        if (!token) throw new Error('Your sign-in session has expired. Please sign in again.');
+        if (button) button.textContent = 'Generating questions…';
+        if (status) status.textContent = 'Creating unique ' + difficulty + ' questions from your lesson. This may take a little while…';
+        const response = await fetch('/api/student-quiz-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ resourceId, sourceText, questionCount: count, difficulty })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success || !result.quiz?.id) throw new Error(result.error || 'Your quiz could not be generated.');
+        await Promise.all([loadPublishedQuizzes(), loadStudentGeneratedQuizzes()]);
+        await loadRevisionData();
+        renderPptxMastery();
+        renderAll();
+        if (status) { status.className = 'student-quiz-generator-status success'; status.textContent = 'Saved ' + result.quiz.title + '. Opening your quiz…'; }
+        openDatabaseQuiz(result.quiz.id);
+      } catch (error) {
+        console.error('Student-generated quiz error:', error);
+        if (status) { status.className = 'student-quiz-generator-status error'; status.textContent = error.message || 'Could not generate your quiz.'; }
+        showToast(error.message || 'Could not generate your quiz.');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Create my quiz'; }
+      }
     }
 
     async function loadQuizProgress() {
@@ -6506,7 +6641,7 @@
             attempt_id: attempt.id,
             question_id: questionId,
             try_count: Number(response.attempts || 0),
-            is_correct: response.correct === true,
+            is_correct: response.scoring_correct === true || (response.scoring_correct === undefined && response.correct === true),
             answered_at: attempt.completed_at || attempt.started_at
           });
         });
@@ -8010,7 +8145,8 @@
         if (error) throw error;
         clearQuizSession(activeQuiz.id);
         await logRemoteActivity('quiz_completed', `Completed quiz: ${activeQuiz.title}`, null, activeQuiz.id);
-        await Promise.all([loadQuizProgress(),loadXpSummary()]);
+        await Promise.all([loadQuizProgress(),loadXpSummary(),loadRevisionData()]);
+        renderPptxMastery();
         renderAll();
         const pct = data?.percentage ?? 0;
         $('#preview-content').innerHTML = `<div class="quiz-workspace"><section class="quiz-main-pane quiz-complete"><p class="eyebrow">PRACTICE COMPLETE</p><h2>Well done!</h2><div class="quiz-complete-score">${escapeHTML(data?.correct_count ?? 0)} / ${escapeHTML(data?.total_questions ?? activeQuizQuestions.length)}</div><p class="muted">You answered ${escapeHTML(pct)}% of the questions correctly in this attempt.</p><p class="muted" style="font-size:11px">You can take this quiz again whenever you want to practise.</p><button class="btn btn-primary" id="quiz-close-complete">Back to quizzes</button></section><aside class="quiz-notes-pane"><p class="eyebrow">YOUR NOTES</p><h3>Keep these for revision</h3><p style="white-space:pre-wrap;font-size:11px;line-height:1.6">${escapeHTML(localStorage.getItem(quizNotesKey(activeQuiz.id)) || 'No notes added.')}</p></aside></div>`;
@@ -8023,6 +8159,22 @@
     $('#periodic-table-close')?.addEventListener('click',closePeriodicTable);
     $('#periodic-table-modal')?.addEventListener('click',event=>{if(event.target.id==='periodic-table-modal')closePeriodicTable();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape')closePeriodicTable();});
+
+    $('#student-quiz-generator-toggle')?.addEventListener('click', () => {
+      const panel = $('#student-quiz-generator-form');
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) renderStudentQuizResourceOptions();
+    });
+    $('#student-quiz-generate-cancel')?.addEventListener('click', () => {
+      const panel = $('#student-quiz-generator-form');
+      if (panel) panel.hidden = true;
+    });
+    $('#student-quiz-generate-submit')?.addEventListener('click', generateStudentQuiz);
+    $('#student-generated-quiz-list')?.addEventListener('click', event => {
+      const button = event.target.closest('[data-student-generated-quiz]');
+      if (button) openDatabaseQuiz(button.dataset.studentGeneratedQuiz);
+    });
 
     // Event delegation for quiz controls rendered inside the preview modal.
     $('#preview-content').addEventListener('click', event => {
@@ -8154,6 +8306,8 @@
           }
         }));
 
+        try { await loadStudentGeneratedQuizzes(); } catch(error) { console.warn('Your generated quizzes could not be loaded:',error); }
+        renderStudentQuizResourceOptions();
         try { await loadNotifications(); } catch(error) { console.warn('Notifications could not be loaded:',error); }
         setupNotificationControls();
         renderFlashcardResourceOptions();
