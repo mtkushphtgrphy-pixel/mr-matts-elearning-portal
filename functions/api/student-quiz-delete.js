@@ -60,10 +60,10 @@ export async function onRequestPost({ request, env }) {
     // then delete this quiz's attempt and Need to Review records.
     await rest(env, "/rest/v1/student_question_result_events?quiz_id=eq." + encodeURIComponent(quizId) +
       "&student_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
-    await rest(env, "/rest/v1/quiz_attempts?quiz_id=eq." + encodeURIComponent(quizId) +
-      "&user_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
     await rest(env, "/rest/v1/student_mistakes?quiz_id=eq." + encodeURIComponent(quizId) +
       "&student_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
+    await rest(env, "/rest/v1/quiz_attempts?quiz_id=eq." + encodeURIComponent(quizId) +
+      "&user_id=eq." + encodeURIComponent(user.id), { method: "DELETE" });
 
     // Rebuild this topic's mastery from the remaining question-result events.
     // This removes only progress earned from the deleted quiz and preserves
