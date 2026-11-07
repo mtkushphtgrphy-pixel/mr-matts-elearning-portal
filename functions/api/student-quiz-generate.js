@@ -279,6 +279,7 @@ export async function onRequestPost({ request, env }) {
         topic: lessonTitle,
         status: "published",
         published: true,
+        is_student_generated: true,
         published_at: new Date().toISOString(),
         created_by: user.id
       })
