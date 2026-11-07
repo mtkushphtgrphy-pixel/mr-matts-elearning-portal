@@ -4241,7 +4241,7 @@
           <section class="panel brain-dump-add-panel">
             <div class="section-heading"><div><p class="eyebrow">BUILD YOUR KNOWLEDGE BANK</p><h2>Add a concept</h2></div></div>
             <label>Term / phrase<input id="brain-dump-term" class="field" maxlength="90" placeholder="e.g. Homozygous"></label>
-            <label>What does it mean? (optional)<textarea id="brain-dump-definition" class="field" rows="3" maxlength="500" placeholder="Write your own definition..."></textarea></label>
+            <label>Additional note (optional)<textarea id="brain-dump-definition" class="field" rows="3" maxlength="500" placeholder="Add a reminder or supporting detail..."></textarea></label><p class="brain-dump-hint">To add a definition as its own bubble, choose “Definition / explanation” and write the definition in the Term / phrase box. Then connect that definition bubble to the term you think it explains.</p>
             <label>Concept category<select id="brain-dump-category" class="field"><option value="key-term">Key terminology</option><option value="process">Process</option><option value="structure">Structure</option><option value="relationship">Relationship</option><option value="example">Example</option><option value="definition">Definition / explanation</option></select></label>
             <button class="btn btn-primary" type="button" id="brain-dump-add">Add bubble</button>
             <p class="brain-dump-hint">Write from memory first. You can edit or remove a bubble at any time.</p>
@@ -9274,6 +9274,7 @@
 
     // BRAIN DUMP — student-owned concept maps, saved per unit/topic.
     let brainDumpMapState={id:null,unit:"",subject:"biology",nodes:[],links:[]};
+    let editingBrainDumpNodeId=null;
     const brainDumpCategoryColors={"key-term":"#3b82f6",process:"#8b5cf6",structure:"#16a36a",relationship:"#e58b28",example:"#d6a928",definition:"#8793a5"};
     const brainDumpCategoryLabels={"key-term":"Key terminology",process:"Process",structure:"Structure",relationship:"Relationship",example:"Example",definition:"Definition"};
     function brainDumpId(){return "bd_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);}
@@ -9284,8 +9285,8 @@
       $("#brain-dump-unit").value=state.unit||"";
       $("#brain-dump-subject").value=state.subject||"biology";
       $("#brain-dump-count").textContent=state.nodes.length+" concepts · "+state.links.length+" links";
-      list.innerHTML=state.nodes.length?state.nodes.map(n=>'<div class="brain-dump-node-row"><i class="node-dot" style="background:'+brainDumpCategoryColors[n.category]+'"></i><strong>'+escapeHTML(n.term)+'</strong><button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove '+escapeHTML(n.term)+'">×</button></div>').join(''):'<div class="empty-state">Your concepts will appear here.</div>';
-      map.innerHTML=state.nodes.length?state.nodes.map(n=>'<article class="brain-dump-node" style="--node-color:'+brainDumpCategoryColors[n.category]+'"><span class="node-category">'+escapeHTML(brainDumpCategoryLabels[n.category]||"Concept")+'</span><strong>'+escapeHTML(n.term)+'</strong>'+(n.definition?'<small>'+escapeHTML(n.definition)+'</small>':'')+'<button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove concept">×</button></article>').join(''):'<div class="brain-dump-empty"><span>◎</span><strong>Your map starts here</strong><p>Add concepts on the left, then connect the ideas you believe are related.</p></div>';
+      list.innerHTML=state.nodes.length?state.nodes.map(n=>'<div class="brain-dump-node-row"><i class="node-dot" style="background:'+brainDumpCategoryColors[n.category]+'"></i><strong>'+escapeHTML(n.term)+'</strong><button type="button" data-bd-edit-node="'+escapeHTML(n.id)+'" aria-label="Edit '+escapeHTML(n.term)+'">✎</button><button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove '+escapeHTML(n.term)+'">×</button></div>').join(''):'<div class="empty-state">Your concepts will appear here.</div>';
+      map.innerHTML=state.nodes.length?state.nodes.map(n=>'<article class="brain-dump-node" style="--node-color:'+brainDumpCategoryColors[n.category]+'"><span class="node-category">'+escapeHTML(brainDumpCategoryLabels[n.category]||"Concept")+'</span><strong>'+escapeHTML(n.term)+'</strong>'+(n.definition?'<small>'+escapeHTML(n.definition)+'</small>':'')+'<button type="button" data-bd-edit-node="'+escapeHTML(n.id)+'" aria-label="Edit concept">✎</button><button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove concept">×</button></article>').join(''):'<div class="brain-dump-empty"><span>◎</span><strong>Your map starts here</strong><p>Add concepts on the left, then connect the ideas you believe are related.</p></div>';
       if(state.links.length){
         const edgeHtml=state.links.map(l=>{const a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);if(!a||!b)return "";const color=l.strength==="strong"?"#159447":l.strength==="medium"?"#e58b28":"#e6c52b";const thickness=l.strength==="strong"?7:l.strength==="medium"?5:3;return '<div class="brain-dump-map-edge"><strong>'+escapeHTML(a.term)+'</strong><span style="background:'+color+';height:'+thickness+'px"></span><strong>'+escapeHTML(b.term)+'</strong></div>';}).join("");
         map.insertAdjacentHTML("beforeend",'<div class="brain-dump-map-edges"><small>YOUR CONNECTIONS</small>'+edgeHtml+'</div>');
@@ -9316,9 +9317,16 @@
     }
     $("#brain-dump-add")?.addEventListener("click",()=>{
       const term=$("#brain-dump-term").value.trim();if(!term){showToast("Add a term or phrase first.");return;}
-      if(brainDumpMapState.nodes.length>=100){showToast("This map has reached 100 concepts. Remove an unused concept before adding another.");return;}
-      if(brainDumpMapState.nodes.some(n=>n.term.toLowerCase()===term.toLowerCase())){showToast("That concept is already on this map.");return;}
-      brainDumpMapState.nodes.push({id:brainDumpId(),term,definition:$("#brain-dump-definition").value.trim(),category:$("#brain-dump-category").value});
+      const duplicate=brainDumpMapState.nodes.some(n=>n.term.toLowerCase()===term.toLowerCase()&&n.id!==editingBrainDumpNodeId);
+      if(duplicate){showToast("That concept is already on this map.");return;}
+      const values={term,definition:$("#brain-dump-definition").value.trim(),category:$("#brain-dump-category").value};
+      if(editingBrainDumpNodeId){
+        const node=brainDumpMapState.nodes.find(n=>n.id===editingBrainDumpNodeId);if(node)Object.assign(node,values);
+        editingBrainDumpNodeId=null;$("#brain-dump-add").textContent="Add bubble";
+      }else{
+        if(brainDumpMapState.nodes.length>=100){showToast("This map has reached 100 concepts. Remove an unused concept before adding another.");return;}
+        brainDumpMapState.nodes.push({id:brainDumpId(),...values});
+      }
       $("#brain-dump-term").value="";$("#brain-dump-definition").value="";renderBrainDump();
     });
     $("#brain-dump-connect")?.addEventListener("click",()=>{
@@ -9329,8 +9337,10 @@
       $("#brain-dump-link-reason").value="";renderBrainDump();
     });
     document.addEventListener("click",event=>{
+      const edit=event.target.closest("[data-bd-edit-node]");
+      if(edit){const node=brainDumpMapState.nodes.find(n=>n.id===edit.dataset.bdEditNode);if(!node)return;editingBrainDumpNodeId=node.id;$("#brain-dump-term").value=node.term;$("#brain-dump-definition").value=node.definition||"";$("#brain-dump-category").value=node.category;$("#brain-dump-add").textContent="Update bubble";$("#brain-dump-term").focus();return;}
       const node=event.target.closest("[data-bd-delete-node]");
-      if(node){const id=node.dataset.bdDeleteNode;brainDumpMapState.nodes=brainDumpMapState.nodes.filter(n=>n.id!==id);brainDumpMapState.links=brainDumpMapState.links.filter(l=>l.from!==id&&l.to!==id);renderBrainDump();return;}
+      if(node){const id=node.dataset.bdDeleteNode;brainDumpMapState.nodes=brainDumpMapState.nodes.filter(n=>n.id!==id);brainDumpMapState.links=brainDumpMapState.links.filter(l=>l.from!==id&&l.to!==id);if(editingBrainDumpNodeId===id){editingBrainDumpNodeId=null;$("#brain-dump-add").textContent="Add bubble";}renderBrainDump();return;}
       const link=event.target.closest("[data-bd-delete-link]");
       if(link){brainDumpMapState.links=brainDumpMapState.links.filter(l=>l.id!==link.dataset.bdDeleteLink);renderBrainDump();}
     });
