@@ -8805,7 +8805,6 @@
           ['learning activity', loadRemoteActivity()],
           ['quiz progress', loadQuizProgress()],
           ['revision records', loadRevisionData()],
-          ['achievements', loadAchievements()],
           ['experience points', loadXpSummary()],
           ['flashcard decks', loadFlashcardDecks()]
         ];
@@ -8849,6 +8848,16 @@
         $('#loading-screen').classList.add('hidden');
         $('#portal').classList.remove('hidden');
         startActiveTimer();
+
+        // The achievement catalogue is large and includes optional avatar/collection
+        // queries. Load it after the portal is visible so it cannot trigger the
+        // dashboard's startup timeout or delay access to lessons and study tools.
+        loadAchievements().catch(error => {
+          console.error('Background achievement loading failed:', error);
+          const host = $('#achievement-list');
+          if (host) host.innerHTML = '<div class="empty-state" role="alert">Achievements could not be loaded right now. Please try again later.</div>';
+        });
+
         if (startupIssues.length) {
           showToast('Some learning data could not load: ' + startupIssues.join(', ') + '. Please try again later.');
         }
