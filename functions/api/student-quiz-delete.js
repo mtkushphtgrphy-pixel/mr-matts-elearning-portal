@@ -67,8 +67,7 @@ export async function onRequestPost({ request, env }) {
     // this same topic; otherwise remove the now-unearned mastery record.
     if (topic && subject) {
       const sameTopicQuizzes = await rest(env,
-        "/rest/v1/quizzes?created_by=eq." + encodeURIComponent(user.id) +
-        "&subject=eq." + encodeURIComponent(subject) +
+        "/rest/v1/quizzes?subject=eq." + encodeURIComponent(subject) +
         "&topic=eq." + encodeURIComponent(topic) +
         "&id=neq." + encodeURIComponent(quizId) + "&select=id"
       );
