@@ -7755,11 +7755,8 @@
     }
 
     function renderActiveQuestion(feedback = null, hint = '') {
-      // Keep the actual PDF iframe mounted while the question UI is re-rendered.
-      // Replacing #preview-content otherwise destroys the browser's PDF viewer,
-      // forcing students to reload their notes after every question.
-      const existingNotesFrame = $('#db-quiz-presentation-frame');
-      const existingNotesPlaceholder = $('#db-quiz-presentation-placeholder');
+      // Keep the Need Notes+ pane connected while questions change.
+      // Removing an iframe destroys its browser PDF viewer state.
       const q = activeQuizQuestions[activeQuestionIndex];
       if (!q) return;
       const options = safeOptions(q.options);
@@ -7779,7 +7776,7 @@
       const feedbackHtml = shownFeedback ? `<div class="quiz-feedback ${shownFeedback.correct ? 'correct' : 'incorrect'}">${shownFeedback.skipped ? '↷ Skipped. ' + escapeHTML(shownFeedback.message || 'Saved to Need to Review.') : shownFeedback.correct ? '✓ Correct! ' + escapeHTML(shownFeedback.explanation || 'Well done. You can move on when ready.') : 'Not quite yet. ' + escapeHTML(shownFeedback.message || 'Try again. Your answer has not been revealed.')}</div>` : '';
       const presentations = getQuizPresentations(activeQuiz);
       const presentationOptions = presentations.map(item => `<option value="${escapeHTML(item.id)}" ${String(item.id) === String(selectedQuizPresentationId) ? 'selected' : ''}>${escapeHTML(item.title)}</option>`).join('');
-      $('#preview-content').innerHTML = `<div class="quiz-workspace ${activeNotesVisible ? 'notes-visible' : ''}">
+      const quizMarkup = `<div class="quiz-workspace ${activeNotesVisible ? 'notes-visible' : ''}">
         <section class="quiz-main-pane">
           <div class="quiz-runner-top"><span>QUESTION ${activeQuestionIndex + 1} OF ${activeQuizQuestions.length}</span><span>${Number(q.marks || 1)} ${Number(q.marks || 1) === 1 ? 'mark' : 'marks'} · No timer</span></div>
           <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
@@ -7809,21 +7806,35 @@
           <iframe id="db-quiz-presentation-frame" class="hidden" title="Lesson presentation"></iframe>
         </aside>
       </div>`;
-      // Reattach the same iframe and placeholder to the newly rendered pane.
-      // This preserves the loaded PDF, current page, and zoom across questions.
-      const newNotesFrame = $('#db-quiz-presentation-frame');
-      const newNotesPlaceholder = $('#db-quiz-presentation-placeholder');
-      if (existingNotesFrame && newNotesFrame) newNotesFrame.replaceWith(existingNotesFrame);
-      if (existingNotesPlaceholder && newNotesPlaceholder) newNotesPlaceholder.replaceWith(existingNotesPlaceholder);
+      // Update only the question pane. Keep the notes pane (and its iframe)
+      // continuously mounted so the browser retains the PDF page and zoom.
+      const previewContent = $('#preview-content');
+      const currentWorkspace = previewContent.querySelector('.quiz-workspace');
+      const currentMainPane = currentWorkspace?.querySelector('.quiz-main-pane');
+      const markupHolder = document.createElement('div');
+      markupHolder.innerHTML = quizMarkup;
+      const nextWorkspace = markupHolder.querySelector('.quiz-workspace');
+      const nextMainPane = nextWorkspace?.querySelector('.quiz-main-pane');
+      if (currentWorkspace && currentMainPane && nextMainPane) {
+        currentMainPane.replaceWith(nextMainPane);
+        currentWorkspace.classList.toggle('notes-visible', activeNotesVisible);
+      } else {
+        previewContent.innerHTML = quizMarkup;
+      }
       const notes = $('#quiz-notes');
       notes.value = localStorage.getItem(quizNotesKey(activeQuiz.id)) || '';
       notes.addEventListener('input', () => localStorage.setItem(quizNotesKey(activeQuiz.id), notes.value));
       $('#quiz-short-answer')?.addEventListener('input',event=>{activeShortAnswerDraft=event.target.value;activeQuizFeedback=null;saveActiveQuizSession();});
       saveActiveQuizSession();
-      $('#db-quiz-presentation-select')?.addEventListener('change', event => {
-        selectedQuizPresentationId = event.target.value;
-        loadDatabaseQuizPresentation(selectedQuizPresentationId);
-      });
+      const presentationSelect = $('#db-quiz-presentation-select');
+      if (presentationSelect && presentationSelect.dataset.changeBound !== 'true') {
+        presentationSelect.dataset.changeBound = 'true';
+        presentationSelect.addEventListener('change', event => {
+          selectedQuizPresentationId = event.target.value;
+          loadDatabaseQuizPresentation(selectedQuizPresentationId);
+        });
+      }
+      if (presentationSelect && selectedQuizPresentationId) presentationSelect.value = selectedQuizPresentationId;
       if (activeNotesVisible && selectedQuizPresentationId) loadDatabaseQuizPresentation(selectedQuizPresentationId);
     }
 
