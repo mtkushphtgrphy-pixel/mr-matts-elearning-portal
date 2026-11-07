@@ -5209,7 +5209,7 @@
     function getPptxMasteryRows() {
       const lessons = getPptxTopicResources();
       return lessons.map(resource => {
-        const title = String(resource.title || "Untitled lesson").replace(/\\.(pptx|ppt)$/i, "").trim();
+        const title = String(resource.title || "Untitled lesson").replace(/\.(pptx|ppt)$/i, "").trim();
         const record = pptxMasteryPoints.get(String(resource.id)) || null;
         const attempted = Number(record?.attempted || 0);
         const points = Math.min(75, Number(record?.points || 0));
@@ -5255,7 +5255,7 @@
         return `<article class="pptx-mastery-row">
           <div class="pptx-mastery-row-top"><strong>${escapeHTML(item.title)}</strong><span class="pptx-mastery-score">${score}</span></div>
           <div class="progress-track"><div class="progress-fill" style="width:${evidenceAdjustedProgress}%"></div></div>
-          <div class="pptx-mastery-meta"><span>${assessed ? item.points.toFixed(1).replace(/\\.0$/,"") + " / 75 mastery points · " + item.attempted + " questions attempted" : "Practise questions linked to this lesson to build a score"}</span><span>${status}</span></div>
+          <div class="pptx-mastery-meta"><span>${assessed ? item.points.toFixed(1).replace(".0","") + " / 75 mastery points · " + item.attempted + " questions attempted" : "Practise questions linked to this lesson to build a score"}</span><span>${status}</span></div>
         </article>`;
       };
       target.innerHTML = unitKeys.map(key => {
@@ -5281,7 +5281,7 @@
         $("#mastery-tip-copy").textContent = "Generate a fresh quiz from one of your lesson PPTX presentations. Earn 1 point for each correct first answer and 0.5 points for a correct retry. Reach 75 points to master the lesson.";
       } else if (weakest && weakest.percent < 80) {
         $("#mastery-tip-title").textContent = "Freshen up on " + weakest.title;
-        $("#mastery-tip-copy").textContent = "You’re currently at " + weakest.points.toFixed(1).replace(/\\.0$/,"") + " / 75 points for this lesson. Revisit the presentation, review the questions you missed, then try the related quiz again.";
+        $("#mastery-tip-copy").textContent = "You’re currently at " + weakest.points.toFixed(1).replace(".0","") + " / 75 points for this lesson. Revisit the presentation, review the questions you missed, then try the related quiz again.";
       } else {
         $("#mastery-tip-title").textContent = "Excellent topic mastery!";
         $("#mastery-tip-copy").textContent = "You have mastered all assessed lesson topics. Keep your knowledge fresh by revisiting presentations and attempting mixed practice questions.";
@@ -6925,7 +6925,7 @@
         else sourceRows = metadata || [];
       }
       const normaliseLesson = value => String(value || '').toLowerCase()
-        .replace(/\\.(pptx|ppt)$/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        .replace(/\.(pptx|ppt)$/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
       const lessonResources = getPptxTopicResources();
       const quizMetaById = new Map(sourceRows.map(row => [String(row.quiz_id), row]));
       const allKnownQuizzes = [...publishedQuizzes, ...studentGeneratedQuizzes];
