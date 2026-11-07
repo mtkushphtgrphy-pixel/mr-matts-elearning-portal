@@ -5557,6 +5557,7 @@
     }
 
     function setLibraryFilter(filter) {
+      if (filter !== "quiz") libraryQuizSourceFilter = "teacher";
       $("#library-filter").value = filter;
       renderLibrary();
       $("#library-list").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -5565,10 +5566,12 @@
     function bindLibraryQuizSourceButtons() {
       $("#library-teacher-quizzes")?.addEventListener("click", () => {
         libraryQuizSourceFilter = "teacher";
+        $("#library-filter").value = "quiz";
         renderLibrary();
       });
       $("#library-student-quizzes")?.addEventListener("click", () => {
         libraryQuizSourceFilter = "student";
+        $("#library-filter").value = "quiz";
         renderLibrary();
       });
     }
