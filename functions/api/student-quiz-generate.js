@@ -280,7 +280,8 @@ Return JSON only:
   if (accepted.length !== count) {
     throw new Error("The AI could not produce " + count + " unique questions from this lesson without repetition. Try a different lesson or question count.");
   }
-  const balancedQuestions = balanceMcqAnswerPositions(accepted);\n  return balancedQuestions.map((q, i) => ({ ...q, position: i + 1 }));
+  const balancedQuestions = balanceMcqAnswerPositions(accepted);
+  return balancedQuestions.map((q, i) => ({ ...q, position: i + 1 }));
 }
 
 export async function onRequestPost({ request, env }) {
