@@ -96,3 +96,54 @@ from (select student_id from public.student_achievements where unlocked_at is no
 cross join public.avatar_character_variants v
 where v.character_slug='rkbot' and v.is_active=true
 on conflict(student_id,variant_slug) do nothing;
+
+-- Keep the RkBot milestone count aligned with the student's visible,
+-- grade-scoped achievement catalogue (shared + their own grade only).
+create or replace function public.grant_rkbot_at_1000_achievements()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_count integer;
+begin
+  if new.unlocked_at is null then return new; end if;
+  select count(*)::integer into v_count
+  from public.student_achievements sa
+  join public.achievement_definitions d on d.slug=sa.achievement_slug
+  join public.profiles p on p.id=sa.student_id
+  where sa.student_id=new.student_id and sa.unlocked_at is not null
+    and d.condition_type<>'legacy_mastered_topics'
+    and (d.grade_scope='shared' or d.grade_scope=p.grade::text)
+    and p.role='student'::public.user_role;
+  if v_count>=1000 then
+    insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
+    values(new.student_id,'rkbot',new.achievement_slug)
+    on conflict(student_id,character_slug) do nothing;
+    insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+    select new.student_id,v.slug,'legacy' from public.avatar_character_variants v
+    where v.character_slug='rkbot' and v.is_active=true
+    on conflict(student_id,variant_slug) do nothing;
+  end if;
+  return new;
+end;
+$$;
+insert into public.student_unlocked_characters(student_id,character_slug,source_achievement_slug)
+select sa.student_id,'rkbot',min(sa.achievement_slug)
+from public.student_achievements sa
+join public.achievement_definitions d on d.slug=sa.achievement_slug
+join public.profiles p on p.id=sa.student_id
+where sa.unlocked_at is not null and d.condition_type<>'legacy_mastered_topics'
+  and (d.grade_scope='shared' or d.grade_scope=p.grade::text)
+  and p.role='student'::public.user_role
+group by sa.student_id having count(*)>=1000
+on conflict(student_id,character_slug) do nothing;
+insert into public.student_unlocked_character_variants(student_id,variant_slug,source)
+select s.student_id,v.slug,'legacy'
+from (
+  select sa.student_id from public.student_achievements sa
+  join public.achievement_definitions d on d.slug=sa.achievement_slug
+  join public.profiles p on p.id=sa.student_id
+  where sa.unlocked_at is not null and d.condition_type<>'legacy_mastered_topics'
+    and (d.grade_scope='shared' or d.grade_scope=p.grade::text)
+    and p.role='student'::public.user_role
+  group by sa.student_id having count(*)>=1000
+) s cross join public.avatar_character_variants v
+where v.character_slug='rkbot' and v.is_active=true
+on conflict(student_id,variant_slug) do nothing;
