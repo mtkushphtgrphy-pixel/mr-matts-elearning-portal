@@ -4502,7 +4502,10 @@
         <div class="panel">
           <div class="section-heading">
             <div><p class="eyebrow">YOUR PERSONAL NOTEBOOK</p><h2>My mistakes</h2></div>
-            <span id="mistake-count" class="activity-label">0 questions</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span id="mistake-count" class="activity-label">0 questions</span>
+              <button type="button" id="revision-refresh" class="btn btn-secondary">Refresh</button>
+            </div>
           </div>
           <div class="library-toolbar">
             <select id="mistake-filter" aria-label="Filter mistakes">
