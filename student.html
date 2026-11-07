@@ -3555,18 +3555,20 @@
 #page-dashboard.home-redesign .home-heatmap-labels{display:grid;grid-template-rows:repeat(7,1fr);gap:5px;color:#8d9cb1;font-size:10px}
 #page-dashboard.home-redesign .home-heatmap-labels span{display:flex;align-items:center}
 #page-dashboard.home-redesign .home-streak-heatmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(7,19px);gap:5px}
-#page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#dce7ef;border:1px solid rgba(72,139,170,.22);transition:background-color .15s ease,transform .15s ease}
-#page-dashboard.home-redesign .home-heat-cell.level-1{background:#a9bfce}
-#page-dashboard.home-redesign .home-heat-cell.level-2{background:#6f91a6}
-#page-dashboard.home-redesign .home-heat-cell.level-3{background:#3c687f}
-#page-dashboard.home-redesign .home-heat-cell.level-4{background:#12384f}
-#page-dashboard.home-redesign .home-heat-cell:hover{transform:scale(1.12);outline:1px solid var(--home-cyan);outline-offset:1px}
-#page-dashboard.home-redesign .home-heatmap-scale{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:21px;color:#8d9cb1;font-size:10px}
-#page-dashboard.home-redesign .home-heatmap-scale i{width:15px;height:15px;border-radius:3px;background:#dce7ef;border:1px solid rgba(72,139,170,.22)}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:#a9bfce}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:#6f91a6}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:#3c687f}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(5){background:#12384f}
+#page-dashboard.home-redesign .home-heat-cell{border-radius:4px;background:#e8edf2;border:1px solid rgba(72,139,170,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .15s ease,transform .15s ease}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:#b7d9f2;border-color:#78afd8}
+#page-dashboard.home-redesign .home-heat-cell.level-2{background:#70b8e8;border-color:#398fc9}
+#page-dashboard.home-redesign .home-heat-cell.level-3{background:#268acb;border-color:#176da8}
+#page-dashboard.home-redesign .home-heat-cell.level-4{background:#14558f;border-color:#0e477c}
+#page-dashboard.home-redesign .home-heat-cell.level-5{background:#092d55;border-color:#061f3d}
+#page-dashboard.home-redesign .home-heat-cell:hover{transform:scale(1.12);outline:2px solid var(--home-cyan);outline-offset:1px}
+#page-dashboard.home-redesign .home-heatmap-scale{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:21px;color:#8d9cb1;font-size:10px}
+#page-dashboard.home-redesign .home-heatmap-scale i{display:grid;place-items:center;width:19px;height:19px;border-radius:4px;background:#e8edf2;border:1px solid rgba(72,139,170,.38);font-style:normal;font-size:10px;font-weight:800;color:#263746}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:#b7d9f2;border-color:#78afd8;color:#17364c}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:#70b8e8;border-color:#398fc9;color:#12334b}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:#268acb;border-color:#176da8;color:#fff}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(5){background:#14558f;border-color:#0e477c;color:#fff}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(6){background:#092d55;border-color:#061f3d;color:#fff}
 #page-dashboard.home-redesign .home-streak-week-legacy{display:none}
 #page-dashboard.home-redesign .home-next-art{position:relative;display:grid;place-items:center;min-height:180px;margin:17px 0 15px;overflow:hidden;background:radial-gradient(ellipse,rgba(8,100,133,.17),transparent 65%)}
 #page-dashboard.home-redesign .home-next-orbit{position:absolute;width:190px;height:130px;border:1px solid rgba(22,217,237,.16);border-radius:50%;transform:perspective(160px) rotateX(62deg);box-shadow:0 0 0 22px rgba(22,217,237,.025),0 0 0 44px rgba(22,217,237,.02)}
@@ -3654,14 +3656,17 @@
 #page-dashboard.home-redesign .home-heatmap-labels,
 #page-dashboard.home-redesign .home-heatmap-scale{color:var(--muted)!important}
 #page-dashboard.home-redesign .home-heat-cell{background:var(--surface-soft)!important;border-color:var(--line)!important}
-#page-dashboard.home-redesign .home-heat-cell.level-1{background:color-mix(in srgb,var(--primary) 28%,var(--surface))!important}
-#page-dashboard.home-redesign .home-heat-cell.level-2{background:color-mix(in srgb,var(--primary) 48%,var(--surface))!important}
-#page-dashboard.home-redesign .home-heat-cell.level-3{background:color-mix(in srgb,var(--primary) 72%,var(--surface))!important}
-#page-dashboard.home-redesign .home-heat-cell.level-4{background:var(--primary)!important}
-#page-dashboard.home-redesign .home-heatmap-scale i{background:var(--surface-soft)!important}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:color-mix(in srgb,var(--primary) 28%,var(--surface))!important}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:color-mix(in srgb,var(--primary) 55%,var(--surface))!important}
-#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:var(--primary)!important}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:color-mix(in srgb,var(--primary) 24%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 48%,var(--line))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-2{background:color-mix(in srgb,var(--primary) 42%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 62%,var(--line))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-3{background:color-mix(in srgb,var(--primary) 62%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 78%,var(--line))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-4{background:color-mix(in srgb,var(--primary) 82%,var(--surface))!important;border-color:var(--primary)!important}
+#page-dashboard.home-redesign .home-heat-cell.level-5{background:var(--primary)!important;border-color:color-mix(in srgb,var(--primary) 72%,#000)!important}
+#page-dashboard.home-redesign .home-heatmap-scale i{background:var(--surface-soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:color-mix(in srgb,var(--primary) 24%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:color-mix(in srgb,var(--primary) 42%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:color-mix(in srgb,var(--primary) 62%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(5){background:color-mix(in srgb,var(--primary) 82%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(6){background:var(--primary)!important;color:var(--primary-contrast,#fff)!important}
 #page-dashboard.home-redesign .home-next-art{background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 17%,transparent),transparent 68%)!important}
 #page-dashboard.home-redesign .home-next-orbit{border-color:color-mix(in srgb,var(--primary) 35%,transparent)!important}
 #page-dashboard.home-redesign .home-start-button{background:linear-gradient(100deg,var(--primary),var(--accent))!important;color:var(--primary-contrast,#fff)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 18%,transparent)!important}
@@ -4045,7 +4050,7 @@
                 <div class="home-heatmap-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
                 <div id="home-streak-heatmap" class="home-streak-heatmap" aria-label="Learning activity over the last 12 weeks"></div>
               </div>
-              <div class="home-heatmap-scale" aria-label="Daily XP intensity: less activity is lighter, more activity is darker"><span>Less</span><i title="0 XP"></i><i title="1–49 XP"></i><i title="50–99 XP"></i><i title="100–199 XP"></i><i title="200+ XP"></i><span>More</span></div>
+              <div class="home-heatmap-scale" aria-label="Daily XP levels: level 0 is below 50 XP; level 1 is 50 to 99; level 2 is 100 to 199; level 3 is 200 to 249; level 4 is 250 to 349; level 5 is 350 or more"><span>Less</span><i data-level="0" title="Level 0 · 0–49 XP">0</i><i data-level="1" title="Level 1 · 50–99 XP">1</i><i data-level="2" title="Level 2 · 100–199 XP">2</i><i data-level="3" title="Level 3 · 200–249 XP">3</i><i data-level="4" title="Level 4 · 250–349 XP">4</i><i data-level="5" title="Level 5 · 350+ XP">5</i><span>More</span></div>
               <div id="streak-week" class="home-streak-week-legacy" aria-hidden="true"></div>
             </article>
 
@@ -5160,7 +5165,7 @@
           date.setUTCDate(start.getUTCDate() + week * 7 + dow);
           const key = date.toISOString().slice(0, 10);
           const xp = Number(homeHeatmapXpByDate.get(key) || 0);
-          const level = xp >= 200 ? 4 : xp >= 100 ? 3 : xp >= 50 ? 2 : xp > 0 ? 1 : 0;
+          const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 ? 1 : 0;
           const title = key + " · " + xp.toLocaleString() + " XP earned";
           cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" title="' + title + '" aria-label="' + title + '" role="img"></span>');
         }
