@@ -7715,7 +7715,7 @@
         return {owned:done>=1000,note:"Unlock RkBot when you reach 1,000 achievements.",progress:Math.min(done,1000),target:1000};
       }
       const variant=avatarVariants.find(v=>v.character_slug===character.slug&&v.variant_code===selectedAvatarGender);
-      const owned=rule.owned|| (!!variant&&unlockedVariantSlugs.has(variant.slug));
+      const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
       return {owned,note:owned?"This individual variant is collected.":"Collect this exact variant from a lootbox."};
     }
 
