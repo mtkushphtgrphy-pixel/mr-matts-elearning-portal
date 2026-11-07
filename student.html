@@ -5174,40 +5174,61 @@
       const weekday = (end.getUTCDay() + 6) % 7;
       end.setUTCDate(end.getUTCDate() - weekday);
       const start = new Date(end);
-      start.setUTCDate(start.getUTCDate() - 83);
+      // Twelve calendar columns, Monday through Sunday: 11 full weeks before
+      // the Monday at the start of the current week.
+      start.setUTCDate(start.getUTCDate() - 77);
       return { start, startKey: start.toISOString().slice(0, 10) };
     }
 
-    async function loadHomeHeatmapXp() {
-      if (!currentUser?.id || homeHeatmapXpLoading || homeHeatmapXpLoadedFor === currentUser.id) return;
+    let homeHeatmapActivityDates = new Set();
+    let homeHeatmapXpLoadedAt = 0;
+
+    async function loadHomeHeatmapXp(force = false) {
+      if (!currentUser?.id || homeHeatmapXpLoading) return;
+      if (!force && homeHeatmapXpLoadedFor === currentUser.id && Date.now() - homeHeatmapXpLoadedAt < 60000) return;
       homeHeatmapXpLoading = true;
       const studentId = currentUser.id;
       try {
         const { startKey } = getHomeHeatmapRange();
-        // Query from midnight in Cambodia local time, not UTC midnight.
+        // Use Cambodia-local midnight for both activity sources.
         const rangeStart = new Date(startKey + "T00:00:00+07:00").toISOString();
-        const { data, error } = await supabase
-          .from("student_xp_ledger")
-          .select("xp_awarded,created_at")
-          .eq("student_id", studentId)
-          .gt("xp_awarded", 0)
-          .gte("created_at", rangeStart)
-          .order("created_at", { ascending: true })
-          .range(0, 4999);
-        if (error) throw error;
+        const [xpResult, activityResult] = await Promise.all([
+          supabase.from("student_xp_ledger")
+            .select("xp_awarded,created_at")
+            .eq("student_id", studentId)
+            .gt("xp_awarded", 0)
+            .gte("created_at", rangeStart)
+            .order("created_at", { ascending: true })
+            .range(0, 4999),
+          supabase.from("student_activity")
+            .select("created_at")
+            .eq("student_id", studentId)
+            .gte("created_at", rangeStart)
+            .order("created_at", { ascending: true })
+            .range(0, 4999)
+        ]);
         if (currentUser?.id !== studentId) return;
+        if (xpResult.error) console.warn("Could not load XP totals for the learning heatmap:", xpResult.error);
+        if (activityResult.error) console.warn("Could not load activity dates for the learning heatmap:", activityResult.error);
         const totals = new Map();
-        (data || []).forEach(row => {
+        (xpResult.data || []).forEach(row => {
           const amount = Math.max(0, Number(row.xp_awarded) || 0);
           if (!amount || !row.created_at) return;
           const key = localDateKey(new Date(row.created_at));
           totals.set(key, (totals.get(key) || 0) + amount);
         });
+        const activityDates = new Set((activityResult.data || [])
+          .filter(row => row.created_at)
+          .map(row => localDateKey(new Date(row.created_at))));
+        (dailyStreakState.claimed_dates || []).forEach(key => activityDates.add(key));
         homeHeatmapXpByDate = totals;
+        homeHeatmapActivityDates = activityDates;
         homeHeatmapXpLoadedFor = studentId;
+        homeHeatmapXpLoadedAt = Date.now();
       } catch (error) {
-        console.warn("Could not load daily XP for the learning heatmap:", error);
+        console.warn("Could not load learning activity for the heatmap:", error);
         homeHeatmapXpLoadedFor = studentId;
+        homeHeatmapXpLoadedAt = Date.now();
       } finally {
         homeHeatmapXpLoading = false;
         if (currentUser?.id === studentId) renderHomeHeatmap();
@@ -5218,6 +5239,15 @@
       const grid = $("#home-streak-heatmap");
       if (!grid) return;
       const { start } = getHomeHeatmapRange();
+      // Set the layout explicitly so every browser renders 12 week-columns
+      // with Monday-to-Sunday rows, regardless of inherited dashboard styles.
+      grid.style.display = "grid";
+      grid.style.gridAutoFlow = "column";
+      grid.style.gridTemplateColumns = "repeat(12, minmax(0, 1fr))";
+      grid.style.gridTemplateRows = "repeat(7, 18px)";
+      grid.style.gap = "5px";
+      grid.style.width = "100%";
+      grid.style.minWidth = "0";
       const cells = [];
       for (let week = 0; week < 12; week++) {
         for (let dow = 0; dow < 7; dow++) {
@@ -5225,9 +5255,10 @@
           date.setUTCDate(start.getUTCDate() + week * 7 + dow);
           const key = date.toISOString().slice(0, 10);
           const xp = Number(homeHeatmapXpByDate.get(key) || 0);
-          const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 ? 1 : 0;
-          const title = key + " · " + xp.toLocaleString() + " XP earned";
-          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" title="' + title + '" aria-label="' + title + '" role="img"></span>');
+          const active = homeHeatmapActivityDates.has(key);
+          const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
+          const title = key + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity");
+          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + '" style="display:block;width:100%;min-height:18px;box-sizing:border-box" title="' + title + '" aria-label="' + title + '" role="img"></span>');
         }
       }
       grid.innerHTML = cells.join("");
