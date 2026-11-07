@@ -146,8 +146,8 @@ function questionApproachForAttempt(previousQuizCount) {
 
 async function generateDistinctQuestions(env, { grade, subject, title, sourceText, count, difficulty, previousPrompts, previousQuizCount }) {
   const curriculum = grade === 11
-    ? "International Baccalaureate Diploma Programme (IB DP) Chemistry. Use accurate IB command terms, conceptual understanding, application to unfamiliar contexts, analysis of data, experimental reasoning and calculations only when supported by the source. Do not invent syllabus details."
-    : "Cambridge IGCSE Biology (0610) standard. Use precise IGCSE command terms, biological application, interpretation of data, experimental methods and accurate terminology. Do not drift into A-level or IB Diploma depth.";
+    ? "International Baccalaureate Diploma Programme (IB DP) Chemistry at an appropriate Grade 11 level. Use accurate IB scientific reasoning, conceptual understanding, application to unfamiliar contexts, analysis of data, experimental reasoning and calculations where suitable. You may connect the lesson to relevant prior or adjacent IB Chemistry concepts, but do not jump to university-level chemistry."
+    : "Cambridge IGCSE Biology (0610) at an appropriate Grade 9 level. Use precise IGCSE terminology, biological application, interpretation of new data, experimental methods and accurate scientific reasoning. You may connect the lesson to relevant IGCSE Biology concepts, but do not drift into A-level depth.";
   const difficultyText = {
     mixed: "Mix foundations, standard application and challenging analysis in a balanced progression.",
     foundations: "Test essential understanding and supported reasoning at full grade-level standard. Use varied examples rather than copied slide statements.",
@@ -177,10 +177,15 @@ QUESTION QUALITY:
 - Use a purposeful mix of four-option MCQs and short-answer questions.
 - MCQs must have exactly four distinct plausible options and one unambiguous correct answer.
 - Short answers must include a concise model answer and clear marking_criteria.
-- Every question must assess a different learning point or reasoning task.
+- Every question must test a different knowledge target, connection, reasoning process or scenario.
+- Do not repeat, paraphrase, lightly reword, or cosmetically alter any previous question listed below.
+- A question is still a duplicate if it tests the same underlying fact, conclusion, calculation pathway or reasoning task with different names, numbers or wording.
+- Change the intellectual approach across attempts: vary application to unfamiliar contexts, connecting concepts, data interpretation, experimental design, prediction, evaluating claims, identifying limitations, explaining mechanisms and multi-step problem solving.
+- Prefer questions that require students to connect ideas rather than retrieve a sentence from the slides.
+- New data and scenarios must be scientifically plausible and sufficient to solve the question.
+- Questions must be answerable using the information in the question and appropriate grade-level curriculum knowledge; they do not need to be directly answerable from the slides.
 - Use accurate scientific language, appropriate units and realistic data where relevant.
-- Avoid recall-only padding, ambiguous wording, and repeated stems with superficial changes.
-- Questions must be answerable from the lesson content and the stated grade curriculum.
+- Avoid ambiguous wording and repeated stems with superficial changes.
 - Never reproduce or closely paraphrase a copyrighted past-paper question.
 - Every question must be distinct from the exclusion list below.
 
@@ -195,10 +200,10 @@ Return JSON only:
 `;
     const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
-        { role: "system", content: "You create rigorous, original secondary-school assessment questions. Return one valid JSON object only. No markdown or preamble." },
+        { role: "system", content: "You create rigorous, original secondary-school assessment questions. Treat supplied lesson slides as a topic anchor, not the sole source of facts needed to answer. Design novel transfer and connected-reasoning questions within the stated curriculum. Return one valid JSON object only. No markdown or preamble." },
         { role: "user", content: prompt }
       ],
-      temperature: 0.25,
+      temperature: 0.35,
       max_tokens: 4096
     });
     const parsed = parseModelJSON(result);
