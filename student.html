@@ -4102,6 +4102,7 @@
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
+          <button class="desktop-sidebar-toggle" id="studentDesktopMenuBtn" type="button" aria-label="Hide navigation sidebar" aria-controls="student-sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
           <button class="mobile-menu" id="studentMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
           <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
         </div>
@@ -9296,6 +9297,12 @@
       studentMobileMenuBtn?.setAttribute("aria-expanded", "false");
       studentMobileMenuBtn?.setAttribute("aria-label", "Open navigation menu");
     }
+    const studentDesktopMenuBtn = $("#studentDesktopMenuBtn");
+    studentDesktopMenuBtn?.addEventListener("click", () => {
+      const hidden = document.querySelector("#portal").classList.toggle("sidebar-hidden");
+      studentDesktopMenuBtn.setAttribute("aria-expanded", String(!hidden));
+      studentDesktopMenuBtn.setAttribute("aria-label", hidden ? "Show navigation sidebar" : "Hide navigation sidebar");
+    });
     studentMobileMenuBtn?.addEventListener("click", () => {
       const isOpen = studentSidebar.classList.toggle("open");
       studentNavBackdrop.hidden = !isOpen;
@@ -10030,5 +10037,20 @@
   #preview-modal .quiz-main-pane,#preview-modal .quiz-notes-pane{padding:12px!important}
   #preview-modal .quiz-notes-pane iframe{height:70dvh!important;min-height:500px!important}
 }
+
+/* Desktop sidebar visibility toggle */
+.desktop-sidebar-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface);color:var(--text);
+  box-shadow:var(--shadow);font-size:18px;cursor:pointer;
+}
+.topbar-left{flex-direction:row!important;align-items:center!important;gap:10px}
+@media(min-width:761px){
+  #portal.sidebar-hidden #student-sidebar{display:none!important}
+  #portal.sidebar-hidden .main-area{width:100%;max-width:none}
+}
+@media(max-width:760px){.desktop-sidebar-toggle{display:none!important}}
+
 </style></body>
 </html>
