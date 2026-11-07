@@ -6559,6 +6559,7 @@
     let activeQuizAttemptId = null;
     let activeQuestionIndex = 0;
     let activeQuestionAttemptCount = 0;
+    const singleRetryQuizIds = new Set(["e11f8313-c085-4ce0-b7db-a809846ccd78"]);
     let quizQuestionStates = {};
     let selectedQuizOption = null;
     let quizAnswerLocked = false;
@@ -8533,7 +8534,7 @@
                 ? 'Saved to My Mistakes. You have one more attempt to earn half credit.'
                 : 'Saved to My Mistakes. You have used both attempts; continue to the next question.')
             : (data?.message || 'Try again, review your notes or use a hint.');
-          quizAnswerLocked = savedToMistakes && activeQuestionAttemptCount >= 2;
+          quizAnswerLocked = savedToMistakes && (!singleRetryQuizIds.has(String(activeQuiz?.id)) || activeQuestionAttemptCount >= 2);
           activeQuizFeedback={correct:false,savedToMistakes,message:savedMessage};
           renderActiveQuestion(activeQuizFeedback);
         }
