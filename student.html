@@ -5535,12 +5535,9 @@
 
     let libraryQuizSourceFilter = 'teacher';
     function getLibraryItems() {
-      // Study-note PDFs are intentionally not listed in the general Resource
-      // Library. Students access them only from Need Notes+ while taking a quiz.
-      const generalResources = resources.filter(resource =>
-        getResourceCategory(resource) !== "pdf" ||
-        String(resource.resource_type || "").toLowerCase() !== "notes"
-      );
+      // Published study-note PDFs are also normal Resource Library materials.
+      // Keep them available in the PDFs category as well as in Need Notes+.
+      const generalResources = resources;
       return [
         ...generalResources,
         ...publishedQuizzes.map(quiz => ({
