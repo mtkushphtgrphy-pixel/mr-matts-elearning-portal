@@ -5562,6 +5562,17 @@
       $("#library-list").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function bindLibraryQuizSourceButtons() {
+      $("#library-teacher-quizzes")?.addEventListener("click", () => {
+        libraryQuizSourceFilter = "teacher";
+        renderLibrary();
+      });
+      $("#library-student-quizzes")?.addEventListener("click", () => {
+        libraryQuizSourceFilter = "student";
+        renderLibrary();
+      });
+    }
+
     function renderLibrary() {
       const search = ($("#library-search").value || "").toLowerCase().trim();
       const filter = $("#library-filter").value;
