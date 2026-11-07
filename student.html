@@ -7678,24 +7678,37 @@
       const frame = $("#db-quiz-presentation-frame");
       const placeholder = $("#db-quiz-presentation-placeholder");
       if (!frame || !placeholder) return;
-      frame.src = "about:blank";
-      frame.classList.add("hidden");
-      placeholder.classList.remove("hidden");
       if (!presentationId) {
         placeholder.textContent = "Choose a PDF lesson note to view beside your quiz.";
         return;
       }
+
+      // Keep the existing PDF document alive while Need Notes+ is hidden.
+      // Re-opening the panel should reveal the same viewer, not request/reload it.
+      if (frame.dataset.presentationId === String(presentationId) &&
+          frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank") {
+        frame.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        return;
+      }
+
       const presentation = findResource(presentationId);
       if (!presentation || getResourceCategory(presentation) !== "pdf") return;
+      frame.dataset.presentationId = "";
+      frame.src = "about:blank";
+      frame.classList.add("hidden");
+      placeholder.classList.remove("hidden");
       placeholder.textContent = "Loading your PDF lesson notes…";
       try {
         const url = await createSignedUrl(presentation, false);
         frame.src = url + "#toolbar=1&navpanes=0&view=FitH";
         frame.title = presentation.title;
+        frame.dataset.presentationId = String(presentationId);
         frame.classList.remove("hidden");
         placeholder.classList.add("hidden");
       } catch (error) {
         console.error("Quiz presentation error:", error);
+        frame.dataset.presentationId = "";
         placeholder.textContent = "This PDF could not be loaded. Try downloading it from the Resource Library.";
       }
     }
@@ -8012,19 +8025,9 @@
         notesToggle.textContent = activeNotesVisible ? 'Hide Need Notes+' : 'Need Notes+';
         notesToggle.setAttribute('aria-expanded', activeNotesVisible ? 'true' : 'false');
         if (activeNotesVisible && selectedQuizPresentationId) {
+          // Only load when this PDF has not already been opened. Hiding the
+          // panel leaves the iframe mounted so its current page/zoom is kept.
           loadDatabaseQuizPresentation(selectedQuizPresentationId);
-        } else if (!activeNotesVisible) {
-          // Stop the PDF viewer when the student closes Need Notes+.
-          const frame = $('#db-quiz-presentation-frame');
-          if (frame) {
-            frame.src = 'about:blank';
-            frame.classList.add('hidden');
-          }
-          const placeholder = $('#db-quiz-presentation-placeholder');
-          if (placeholder) {
-            placeholder.classList.remove('hidden');
-            placeholder.textContent = 'Choose a PDF study note to view beside your quiz.';
-          }
         }
         return;
       }
