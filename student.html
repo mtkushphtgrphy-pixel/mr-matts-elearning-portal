@@ -6784,8 +6784,12 @@
         const colonParts = tail.split(/:\s*/);
         if (colonParts.length > 1) tail = colonParts[colonParts.length - 1];
         tail = tail.replace(/^quiz\s*\d+\s*/i, '').trim();
-        const parts = tail.replace(/[()\[\]]/g, ' ').split(/\s*(?:,|&|\band\b|\/|\+|;|\|)\s*/i).map(x => x.trim()).filter(Boolean);
-        return parts.length ? parts : [tail];
+        const parts = tail.replace(/\s*\(/g, ', ').replace(/[)\[\]]/g, ' ').split(/\s*(?:,|&|\band\b|\/|\+|;|\|)\s*/i).map(x => x.trim()).filter(Boolean);
+        return parts.map((part,index) => {
+          const next = parts[index + 1];
+          if (next && part.split(/\s+/).length === 1 && next.split(/\s+/).length === 2) return part + ' ' + next.split(/\s+/).pop();
+          return part;
+        });
       };
       rows.forEach(row => {
         const sourceTopic = String(row.topic || '').trim();
