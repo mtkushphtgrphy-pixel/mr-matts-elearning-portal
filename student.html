@@ -4401,10 +4401,6 @@
           <p>Find everything your teacher has shared with your class — presentations, videos, quizzes, worksheets and more.</p>
         </div>
 
-        <div class="library-quiz-source-switch" role="group" aria-label="Quiz source">
-          <button type="button" class="library-quick-filter active" id="library-teacher-quizzes">Teacher's quizzes</button>
-          <button type="button" class="library-quick-filter" id="library-student-quizzes">Student's quizzes</button>
-        </div>
         <div class="library-overview" id="library-overview" aria-label="Resource library overview"></div>
         <div class="library-quick-filters" id="library-quick-filters" aria-label="Quick material filters"></div>
         <div class="library-section-heading">
@@ -5592,7 +5588,10 @@
       $("#library-quick-filters").innerHTML = categoryMeta.map(item => {
         const count = countFor(item.id);
         return `<button type="button" class="library-quick-filter ${filter===item.id?'active':''}" data-library-filter="${item.id}" ${count===0?'aria-disabled="true"':''}><span class="library-quick-icon">${item.icon}</span><span><strong>${item.label}</strong><small>${count} ${count===1?'item':'items'}</small></span></button>`;
-      }).join("");
+      }).join("") + `
+        <button type="button" class="library-quick-filter ${libraryQuizSourceFilter==='teacher'?'active':''}" id="library-teacher-quizzes"><span class="library-quick-icon">✓</span><span><strong>Teacher's quizzes</strong><small>${publishedQuizzes.length} quizzes</small></span></button>
+        <button type="button" class="library-quick-filter ${libraryQuizSourceFilter==='student'?'active':''}" id="library-student-quizzes"><span class="library-quick-icon">✦</span><span><strong>Student's quizzes</strong><small>${studentGeneratedQuizzes.length} quizzes</small></span></button>`;
+      bindLibraryQuizSourceButtons();
 
       let items = libraryItems.filter(resource => {
         const category = getResourceCategory(resource);
@@ -8997,18 +8996,6 @@
     $("#library-search").addEventListener("input", renderLibrary);
     $("#library-filter").addEventListener("change", renderLibrary);
     $("#library-sort").addEventListener("change", renderLibrary);
-    $("#library-teacher-quizzes").addEventListener("click", () => {
-      libraryQuizSourceFilter = "teacher";
-      $("#library-teacher-quizzes").classList.add("active");
-      $("#library-student-quizzes").classList.remove("active");
-      renderLibrary();
-    });
-    $("#library-student-quizzes").addEventListener("click", () => {
-      libraryQuizSourceFilter = "student";
-      $("#library-student-quizzes").classList.add("active");
-      $("#library-teacher-quizzes").classList.remove("active");
-      renderLibrary();
-    });
     $("#library-overview").addEventListener("click", event => {
       const button = event.target.closest("[data-library-filter]");
       if (button) setLibraryFilter(button.dataset.libraryFilter);
