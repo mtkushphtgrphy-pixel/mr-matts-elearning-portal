@@ -4084,8 +4084,13 @@
               <div class="home-streak-total"><strong id="streak-large">0</strong><span>day streak</span></div>
               <p class="home-streak-caption" id="streak-caption">Start your streak today!</p>
               <div class="home-heatmap-wrap">
+                <div class="home-calendar-heading">
+                  <button type="button" id="home-calendar-prev" class="home-calendar-nav" aria-label="Previous month">‹</button>
+                  <strong id="home-heatmap-month" aria-live="polite"></strong>
+                  <button type="button" id="home-calendar-next" class="home-calendar-nav" aria-label="Next month">›</button>
+                </div>
                 <div class="home-heatmap-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-                <div id="home-streak-heatmap" class="home-streak-heatmap" aria-label="Learning activity over the last 12 weeks"></div>
+                <div id="home-streak-heatmap" class="home-streak-heatmap" aria-label="Learning activity calendar"></div>
               </div>
               <div class="home-heatmap-scale" aria-label="Daily XP levels: level 0 is below 50 XP; level 1 is 50 to 99; level 2 is 100 to 199; level 3 is 200 to 249; level 4 is 250 to 349; level 5 is 350 or more"><span>Less</span><i data-level="0" title="Level 0 · 0–49 XP">0</i><i data-level="1" title="Level 1 · 50–99 XP">1</i><i data-level="2" title="Level 2 · 100–199 XP">2</i><i data-level="3" title="Level 3 · 200–249 XP">3</i><i data-level="4" title="Level 4 · 250–349 XP">4</i><i data-level="5" title="Level 5 · 350+ XP">5</i><span>More</span></div>
               <div id="streak-week" class="home-streak-week-legacy" aria-hidden="true"></div>
@@ -5168,18 +5173,23 @@
       set("home-xp-next",next?(Math.max(0,nextThreshold-total)).toLocaleString()+" XP to "+next.name:"You have reached the highest rank.");
     }
 
+    // The learning calendar displays one conventional month at a time.
+    let homeHeatmapMonth = (() => {
+      const [year, month] = localDateKey().split("-").map(Number);
+      return new Date(Date.UTC(year, month - 1, 1));
+    })();
+
     function getHomeHeatmapRange() {
-      const today = localDateKey();
-      const [year, month, day] = today.split("-").map(Number);
-      const end = new Date(Date.UTC(year, month - 1, day));
-      const weekday = (end.getUTCDay() + 6) % 7;
-      end.setUTCDate(end.getUTCDate() - weekday);
-      // Put the current week at the top, then work backwards one week
-      // per row. Each row still reads Monday through Sunday, left to right.
-      const weekStart = new Date(end);
-      const rangeStart = new Date(weekStart);
-      rangeStart.setUTCDate(rangeStart.getUTCDate() - 77);
-      return { start: weekStart, startKey: rangeStart.toISOString().slice(0, 10) };
+      const year = homeHeatmapMonth.getUTCFullYear();
+      const month = homeHeatmapMonth.getUTCMonth();
+      const start = new Date(Date.UTC(year, month, 1));
+      const end = new Date(Date.UTC(year, month + 1, 1));
+      return {
+        start,
+        startKey: start.toISOString().slice(0, 10),
+        endKey: end.toISOString().slice(0, 10),
+        monthLabel: start.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+      };
     }
 
     let homeHeatmapActivityDates = new Set();
@@ -5191,15 +5201,17 @@
       homeHeatmapXpLoading = true;
       const studentId = currentUser.id;
       try {
-        const { startKey } = getHomeHeatmapRange();
-        // Use Cambodia-local midnight for both activity sources.
+        const { startKey, endKey } = getHomeHeatmapRange();
+        // Restrict both activity sources to the visible month in Cambodia time.
         const rangeStart = new Date(startKey + "T00:00:00+07:00").toISOString();
+        const rangeEnd = new Date(endKey + "T00:00:00+07:00").toISOString();
         const [xpResult, activityResult] = await Promise.all([
           supabase.from("student_xp_ledger")
             .select("xp_awarded,created_at")
             .eq("student_id", studentId)
             .gt("xp_awarded", 0)
             .gte("created_at", rangeStart)
+            .lt("created_at", rangeEnd)
             .order("created_at", { ascending: true })
             .range(0, 4999),
           supabase.from("student_activity")
@@ -5240,38 +5252,42 @@
     function renderHomeHeatmap() {
       const grid = $("#home-streak-heatmap");
       if (!grid) return;
-      const { start } = getHomeHeatmapRange();
+      const { start, monthLabel } = getHomeHeatmapRange();
       const todayKey = localDateKey();
+      const monthHeading = $("#home-heatmap-month");
+      if (monthHeading) monthHeading.textContent = monthLabel;
 
-      // Twelve horizontal calendar weeks: Monday to Sunday, newest week first.
+      // Standard Monday-first month calendar, with blank leading/trailing dates.
       grid.style.display = "grid";
+      grid.style.gridTemplateColumns = "repeat(7, minmax(0, 1fr))";
+      grid.style.gridTemplateRows = "none";
       grid.style.gridAutoFlow = "row";
-      grid.style.gridTemplateColumns = "minmax(0, 1fr)";
-      grid.style.gridTemplateRows = "repeat(12, 38px)";
-      grid.style.gap = "8px";
+      grid.style.gap = "10px 8px";
       grid.style.width = "100%";
       grid.style.minWidth = "0";
 
-      const weeks = [];
-      for (let week = 0; week < 12; week++) {
-        const cells = [];
-        for (let dow = 0; dow < 7; dow++) {
-          const date = new Date(start);
-          date.setUTCDate(start.getUTCDate() - week * 7 + dow);
-          const key = date.toISOString().slice(0, 10);
-          const xp = Number(homeHeatmapXpByDate.get(key) || 0);
-          const active = homeHeatmapActivityDates.has(key);
-          const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
-          const isToday = key === todayKey;
-          const isFuture = key > todayKey;
-          const dayNumber = String(Number(key.slice(-2)));
-          const dateLabel = new Date(key + "T12:00:00+07:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-          const title = dateLabel + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity") + (isToday ? " · Today" : "");
-          cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + (isToday ? ' is-today' : '') + (isFuture ? ' is-future' : '') + '" title="' + title + '" aria-label="' + title + '" role="img">' + dayNumber + '</span>');
+      const firstWeekday = (start.getUTCDay() + 6) % 7;
+      const daysInMonth = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate();
+      const totalSlots = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+      const cells = [];
+      for (let slot = 0; slot < totalSlots; slot++) {
+        const day = slot - firstWeekday + 1;
+        if (day < 1 || day > daysInMonth) {
+          cells.push('<span class="home-heat-cell is-empty" aria-hidden="true"></span>');
+          continue;
         }
-        weeks.push('<div class="home-heat-week">' + cells.join("") + '</div>');
+        const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), day));
+        const key = date.toISOString().slice(0, 10);
+        const xp = Number(homeHeatmapXpByDate.get(key) || 0);
+        const active = homeHeatmapActivityDates.has(key);
+        const level = xp >= 350 ? 5 : xp >= 250 ? 4 : xp >= 200 ? 3 : xp >= 100 ? 2 : xp >= 50 || active ? 1 : 0;
+        const isToday = key === todayKey;
+        const isFuture = key > todayKey;
+        const dateLabel = new Date(key + "T12:00:00+07:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        const title = dateLabel + " · " + xp.toLocaleString() + " XP · " + (active ? "Learning activity" : "No recorded activity") + (isToday ? " · Today" : "");
+        cells.push('<span class="home-heat-cell' + (level ? ' level-' + level : '') + (isToday ? ' is-today' : '') + (isFuture ? ' is-future' : '') + '" title="' + title + '" aria-label="' + title + '" role="img">' + day + '</span>');
       }
-      grid.innerHTML = weeks.join("");
+      grid.innerHTML = cells.join("");
       loadHomeHeatmapXp();
     }
 
@@ -9261,6 +9277,26 @@
       renderLibrary();
     });
 
+    // LEARNING STREAK MONTH NAVIGATION
+    $("#home-calendar-prev").addEventListener("click", () => {
+      homeHeatmapMonth.setUTCMonth(homeHeatmapMonth.getUTCMonth() - 1);
+      homeHeatmapXpLoadedFor = null;
+      homeHeatmapXpByDate = new Map();
+      homeHeatmapActivityDates = new Set();
+      renderHomeHeatmap();
+    });
+    $("#home-calendar-next").addEventListener("click", () => {
+      const currentMonth = getHomeHeatmapRange().start;
+      const today = localDateKey().slice(0, 7);
+      const nextMonth = new Date(Date.UTC(currentMonth.getUTCFullYear(), currentMonth.getUTCMonth() + 1, 1));
+      if (nextMonth.toISOString().slice(0, 7) > today) return;
+      homeHeatmapMonth = nextMonth;
+      homeHeatmapXpLoadedFor = null;
+      homeHeatmapXpByDate = new Map();
+      homeHeatmapActivityDates = new Set();
+      renderHomeHeatmap();
+    });
+
     // CALENDAR
     $("#calendar-prev").addEventListener("click", () => {
       calendarDate.setMonth(calendarDate.getMonth() - 1);
@@ -9555,6 +9591,44 @@
   #page-dashboard.home-redesign .home-heat-cell{height:34px!important;min-height:34px!important;border-radius:7px!important;font-size:11px!important}
   #page-dashboard.home-redesign .home-heatmap-scale{gap:6px;margin-top:18px!important}
   #page-dashboard.home-redesign .home-heatmap-scale i{width:21px;height:21px}
+}
+
+
+/* Learning streak: conventional month view with circular, level-coloured dates. */
+#page-dashboard.home-redesign .home-heatmap-wrap{gap:12px!important;max-width:760px!important}
+#page-dashboard.home-redesign .home-calendar-heading{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:12px;margin:2px 0 5px}
+#page-dashboard.home-redesign .home-calendar-heading strong{text-align:center;color:var(--text);font:800 15px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+#page-dashboard.home-redesign .home-calendar-nav{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--surface-soft);color:var(--text);font-size:24px;line-height:1;cursor:pointer;transition:background .15s ease,transform .15s ease}
+#page-dashboard.home-redesign .home-calendar-nav:hover{background:var(--primary-light);transform:translateY(-1px)}
+#page-dashboard.home-redesign .home-heatmap-labels{gap:8px!important;margin-bottom:2px;color:var(--muted)!important;font-size:11px!important;font-weight:800;letter-spacing:.03em}
+#page-dashboard.home-redesign .home-streak-heatmap{grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:none!important;gap:10px 8px!important;align-items:center}
+#page-dashboard.home-redesign .home-heat-week{display:contents!important}
+#page-dashboard.home-redesign .home-heat-cell{position:relative;display:grid;place-items:center;justify-self:center;width:min(100%,46px)!important;aspect-ratio:1/1;height:auto!important;min-height:0!important;border-radius:50%!important;font-size:13px!important;font-weight:750;color:var(--text)!important;background:var(--surface-soft)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#page-dashboard.home-redesign .home-heat-cell.level-1{background:color-mix(in srgb,var(--primary) 24%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 48%,var(--line))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-2{background:color-mix(in srgb,var(--primary) 42%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 62%,var(--line))!important}
+#page-dashboard.home-redesign .home-heat-cell.level-3{background:color-mix(in srgb,var(--primary) 62%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 78%,var(--line))!important;color:#fff!important}
+#page-dashboard.home-redesign .home-heat-cell.level-4{background:color-mix(in srgb,var(--primary) 82%,var(--surface))!important;border-color:var(--primary)!important;color:#fff!important}
+#page-dashboard.home-redesign .home-heat-cell.level-5{background:var(--primary)!important;border-color:color-mix(in srgb,var(--primary) 72%,#000)!important;color:var(--primary-contrast,#fff)!important}
+#page-dashboard.home-redesign .home-heat-cell.is-empty{visibility:hidden;pointer-events:none}
+#page-dashboard.home-redesign .home-heat-cell.is-future{opacity:.28}
+#page-dashboard.home-redesign .home-heat-cell.is-today{outline:3px solid var(--primary)!important;outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 13%,transparent)!important;font-weight:900}
+#page-dashboard.home-redesign .home-heat-cell:hover{transform:scale(1.08);outline:2px solid var(--primary);outline-offset:2px}
+#page-dashboard.home-redesign .home-heatmap-scale{gap:8px!important;margin-top:17px!important}
+#page-dashboard.home-redesign .home-heatmap-scale i{width:22px!important;height:22px!important;border-radius:50%!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(2){background:color-mix(in srgb,var(--primary) 24%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(3){background:color-mix(in srgb,var(--primary) 42%,var(--surface))!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(4){background:color-mix(in srgb,var(--primary) 62%,var(--surface))!important;color:#fff!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(5){background:color-mix(in srgb,var(--primary) 82%,var(--surface))!important;color:#fff!important}
+#page-dashboard.home-redesign .home-heatmap-scale i:nth-of-type(6){background:var(--primary)!important;color:var(--primary-contrast,#fff)!important}
+@media(max-width:760px){
+ #page-dashboard.home-redesign .home-heatmap-wrap{gap:9px!important}
+ #page-dashboard.home-redesign .home-calendar-heading{grid-template-columns:34px 1fr 34px}
+ #page-dashboard.home-redesign .home-calendar-nav{width:32px;height:32px;font-size:21px}
+ #page-dashboard.home-redesign .home-heatmap-labels{gap:3px!important;font-size:9px!important}
+ #page-dashboard.home-redesign .home-streak-heatmap{gap:8px 3px!important}
+ #page-dashboard.home-redesign .home-heat-cell{width:min(100%,38px)!important;font-size:11px!important}
+ #page-dashboard.home-redesign .home-heatmap-scale{gap:5px!important;flex-wrap:wrap}
+ #page-dashboard.home-redesign .home-heatmap-scale i{width:19px!important;height:19px!important}
 }
 </style></body>
 </html>
