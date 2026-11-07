@@ -4234,7 +4234,7 @@
         <div class="page-heading"><p class="eyebrow">STUDY STUDIO · ACTIVE RECALL</p><h1>Brain Dump</h1><p>Recall what you know, organise the concepts, and decide how the ideas connect. You are the one building the map.</p></div>
         <div class="brain-dump-toolbar panel">
           <label>Unit / topic<input id="brain-dump-unit" class="field" maxlength="100" placeholder="e.g. Genetics — inheritance"></label>
-          <label>Subject<select id="brain-dump-subject" class="field"><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></label>
+          <label>Subject<select id="brain-dump-subject" class="field" disabled><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></label>
           <div class="brain-dump-toolbar-actions"><button class="btn btn-light" type="button" id="brain-dump-load">Load map</button><button class="btn btn-primary" type="button" id="brain-dump-save">Save map</button></div>
         </div>
         <div class="brain-dump-workspace">
@@ -9297,8 +9297,9 @@
     }
     async function loadBrainDumpMap(){
       const unit=$("#brain-dump-unit").value.trim();
-      const subject=$("#brain-dump-subject").value|| (Number(profile?.grade)===9?"biology":"chemistry");
-      if(!unit){$("#brain-dump-subject").value=Number(profile?.grade)===9?"biology":"chemistry";brainDumpMapState={id:null,unit:"",subject:$("#brain-dump-subject").value,nodes:[],links:[]};renderBrainDump();return;}
+      const subject=Number(profile?.grade)===9?"biology":"chemistry";
+      $("#brain-dump-subject").value=subject;
+      if(!unit){brainDumpMapState={id:null,unit:"",subject,nodes:[],links:[]};renderBrainDump();return;}
       const {data,error}=await supabase.from("student_brain_dump_maps").select("id,unit,subject,graph").eq("student_id",currentUser.id).eq("unit",unit).eq("subject",subject).maybeSingle();
       if(error)throw error;
       const graph=data?.graph||{};
@@ -9306,7 +9307,7 @@
       renderBrainDump();
     }
     async function saveBrainDumpMap(){
-      const unit=$("#brain-dump-unit").value.trim(),subject=$("#brain-dump-subject").value;
+      const unit=$("#brain-dump-unit").value.trim(),subject=Number(profile.grade)===9?"biology":"chemistry";
       if(!unit){showToast("Enter a unit or topic name before saving.");$("#brain-dump-unit").focus();return;}
       if(!brainDumpMapState.nodes.length){showToast("Add at least one concept before saving your map.");return;}
       const payload={student_id:currentUser.id,grade:Number(profile.grade),subject,unit,graph:{nodes:brainDumpMapState.nodes,links:brainDumpMapState.links},updated_at:new Date().toISOString()};
@@ -9345,7 +9346,7 @@
     });
     $("#brain-dump-save")?.addEventListener("click",()=>saveBrainDumpMap().catch(error=>showToast(error.message||"Could not save Brain Dump.")));
     $("#brain-dump-load")?.addEventListener("click",()=>loadBrainDumpMap().catch(error=>showToast(error.message||"Could not load Brain Dump.")));
-    $("#brain-dump-subject")?.addEventListener("change",()=>{brainDumpMapState.subject=$("#brain-dump-subject").value;});
+
 
 
     $("#brain-dump-ai")?.addEventListener("click",async()=>{
