@@ -4257,7 +4257,7 @@
         <div class="pptx-mastery-layout">
           <section class="pptx-mastery-panel">
             <div class="section-heading">
-              <div><p class="eyebrow">LESSON-BY-LESSON MASTERY</p><h2>Presentation topics</h2><p class="progress-note">Each published PPTX is tracked as its own topic, not grouped into a whole unit.</p></div>
+              <div><p class="eyebrow">LESSON-BY-LESSON MASTERY</p><h2>Presentation topics</h2><p class="progress-note">Every published PPTX is its own lesson topic. This mastery bar is based on your first submitted quiz answers, not simply opening the slides.</p></div>
             </div>
             <div class="student-quiz-generator">
               <div class="student-quiz-generator-head">
@@ -5117,7 +5117,7 @@
       const weakest = [...assessedRows].sort((a,b)=>a.percent-b.percent)[0];
       if (!assessedRows.length) {
         $("#mastery-tip-title").textContent = "Build your first topic score";
-        $("#mastery-tip-copy").textContent = "Open a lesson PPTX, then complete its related practice questions. Your topic-by-topic mastery scores and revision tips will appear here.";
+        $("#mastery-tip-copy").textContent = "Generate a fresh quiz from one of your lesson PPTX presentations. Your first submitted answers build that lesson’s mastery score; aim for at least 80% across 5 or more assessed questions.";
       } else if (weakest && weakest.percent < 80) {
         $("#mastery-tip-title").textContent = "Freshen up on " + weakest.title;
         $("#mastery-tip-copy").textContent = "You’re currently at " + weakest.percent.toFixed(0) + "% for this lesson. Revisit the presentation, review the questions you missed, then try the related quiz again. Aim for at least 80% across 5 or more questions to master it.";
@@ -6659,7 +6659,7 @@
       const el = $('#quiz-progress-summary');
       if (el) el.innerHTML = `
         <div class="progress-tile"><small>Quiz attempts</small><strong>${completed.length}</strong><span>Completed attempts</span></div>
-        <div class="progress-tile"><small>Question accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${answered.length} questions answered</span></div>
+        <div class="progress-tile"><small>First-try accuracy</small><strong>${accuracy === null ? '—' : accuracy + '%'}</strong><span>${answered.length} questions assessed</span></div>
         <div class="progress-tile"><small>Questions mastered</small><strong>${mastered}</strong><span>Answered correctly at least once</span></div>`;
     }
 
