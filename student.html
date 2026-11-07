@@ -4245,7 +4245,7 @@
           <section class="panel brain-dump-map-panel">
             <div class="section-heading"><div><p class="eyebrow">YOUR CONCEPT MAP</p><h2>Make the connections</h2></div><span class="brain-dump-count" id="brain-dump-count">0 concepts · 0 links</span></div>
             <div class="brain-dump-map" id="brain-dump-map"><div class="brain-dump-empty"><span>◎</span><strong>Your map starts here</strong><p>Add concepts on the left, then connect the ideas you believe are related.</p></div></div>
-            <div class="brain-dump-link-builder">
+            <div class="brain-dump-link-builder" id="brain-dump-link-builder">
               <h3>Create a connection</h3>
               <div class="brain-dump-link-fields"><label>From<select id="brain-dump-link-from" class="field"><option value="">Choose a concept</option></select></label><label>To<select id="brain-dump-link-to" class="field"><option value="">Choose a concept</option></select></label><label>Connection strength<select id="brain-dump-link-strength" class="field"><option value="strong">Strong · confident</option><option value="medium">Medium · partly sure</option><option value="weak">Weak · unsure</option></select></label></div>
               <label>Why are they connected? (optional)<input id="brain-dump-link-reason" class="field" maxlength="240" placeholder="Explain your reasoning in your own words"></label>
@@ -5872,7 +5872,7 @@
       });
 
       document.querySelectorAll(".nav-button[data-page]").forEach(button => {
-        button.classList.toggle("active", button.dataset.page === page);
+        button.classList.toggle("active", button.dataset.page === (page === "brain-dump" ? "study-studio" : page));
       });
 
       const labels = {
@@ -9288,6 +9288,7 @@
     async function loadBrainDumpMap(){
       const unit=$("#brain-dump-unit").value.trim();
       const subject=$("#brain-dump-subject").value|| (Number(profile?.grade)===9?"biology":"chemistry");
+      if(!unit){$("#brain-dump-subject").value=Number(profile?.grade)===9?"biology":"chemistry";brainDumpMapState={id:null,unit:"",subject:$("#brain-dump-subject").value,nodes:[],links:[]};renderBrainDump();return;}
       if(!unit){brainDumpMapState={id:null,unit:"",subject,nodes:[],links:[]};renderBrainDump();return;}
       const {data,error}=await supabase.from("student_brain_dump_maps").select("id,unit,subject,graph").eq("student_id",currentUser.id).eq("unit",unit).eq("subject",subject).maybeSingle();
       if(error)throw error;
@@ -9355,7 +9356,7 @@
       $("#brain-dump-link-strength").value="weak";
       $("#brain-dump-link-reason").value="AI suggestion — add my own reasoning";
       $("#brain-dump-link-reason").focus();
-      $("#brain-dump-link-builder").scrollIntoView?.({behavior:"smooth",block:"nearest"});
+      $("#brain-dump-link-builder")?.scrollIntoView?.({behavior:"smooth",block:"nearest"});
       showToast("Review the suggested link, choose its strength and explain your reasoning before connecting.");
     });
 
