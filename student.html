@@ -8219,8 +8219,6 @@
     $('#student-quiz-generate-cancel')?.addEventListener('click', () => setPage('lessons'));
     $('#student-quiz-generate-submit')?.addEventListener('click', generateStudentQuiz);
     $('#student-generated-quiz-list')?.addEventListener('click', event => {
-      const deleteButton = event.target.closest('[data-delete-student-quiz]');
-      if (deleteButton) { deleteStudentGeneratedQuiz(deleteButton.dataset.deleteStudentQuiz); return; }
       const button = event.target.closest('[data-student-generated-quiz]');
       if (button) openDatabaseQuiz(button.dataset.studentGeneratedQuiz);
     });
