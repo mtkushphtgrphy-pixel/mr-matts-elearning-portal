@@ -6777,8 +6777,14 @@
 
     function getExamTopicOptions() {
       const rows = (Array.isArray(topicMastery) ? topicMastery : [])
-        .filter(item => Number(item.grade) === Number(profile?.grade) && Number(item.questions_attempted || 0) > 0 && !/^general$/i.test(String(item.topic || '').trim()));
+        .filter(item => Number(item.grade) === Number(profile?.grade) && !/^general$/i.test(String(item.topic || '').trim()));
       const options = new Map();
+      const catalogueRows = [
+        ...rows.map(row => ({ topic: row.topic, sourceTopic: row.topic, masteryPercent: Number(row.mastery_percent) || 0, attempted: Number(row.questions_attempted) || 0, lastPractisedAt: row.last_practised_at || '' })),
+        ...(publishedQuizzes || []).map(quiz => ({ topic: quiz.topic || quiz.title, sourceTopic: quiz.title || quiz.topic, masteryPercent: 0, attempted: 0 })),
+        ...(studentGeneratedQuizzes || []).map(quiz => ({ topic: quiz.topic || quiz.title, sourceTopic: quiz.title || quiz.topic, masteryPercent: 0, attempted: 0 })),
+        ...(typeof getPptxTopicResources === 'function' ? getPptxTopicResources() : []).map(resource => ({ topic: resource.title, sourceTopic: resource.title, masteryPercent: 0, attempted: 0 }))
+      ];
       const splitConcepts = value => {
         let tail = String(value || '').trim();
         const colonParts = tail.split(/:\s*/);
@@ -6792,13 +6798,13 @@
           return part;
         });
       };
-      rows.forEach(row => {
-        const sourceTopic = String(row.topic || '').trim();
+      catalogueRows.forEach(row => {
+        const sourceTopic = String(row.sourceTopic || row.topic || '').trim();
         splitConcepts(sourceTopic).forEach(concept => {
           const label = concept.replace(/\s+/g, ' ').replace(/^[.\-–—:]+|[.\-–—:]+$/g, '').trim();
           if (!label || label.length < 2 || /^unit\s*\d/i.test(label)) return;
           const key = label.toLocaleLowerCase();
-          const candidate = { value: label, sourceTopic, masteryPercent: Math.max(0, Math.min(100, Number(row.mastery_percent) || 0)), attempted: Number(row.questions_attempted || 0), lastPractisedAt: row.last_practised_at || '' };
+          const candidate = { value: label, sourceTopic, masteryPercent: Math.max(0, Math.min(100, Number(row.masteryPercent) || 0)), attempted: Number(row.attempted || 0), lastPractisedAt: row.lastPractisedAt || '' };
           const existing = options.get(key);
           if (!existing || new Date(candidate.lastPractisedAt || 0) > new Date(existing.lastPractisedAt || 0)) options.set(key, candidate);
         });
@@ -6813,14 +6819,14 @@
       const validKeys = new Set(options.map(item => item.value.toLocaleLowerCase()));
       selectedExamTopics = new Set([...selectedExamTopics].filter(value => validKeys.has(String(value).toLocaleLowerCase())));
       if (!options.length) {
-        list.innerHTML = '<div class="empty-state">No individual topic scores yet. Complete some practice questions and your topics will appear here. You can still generate a broad syllabus paper.</div>';
-        summary.textContent = 'No revision topics available yet';
+        list.innerHTML = '<div class="empty-state">No lesson topics are available yet. Your teacher can add lesson resources or published quizzes. You can still generate a broad syllabus paper.</div>';
+        summary.textContent = 'No lesson topics available yet';
         limit.textContent = 'You can still leave this blank to generate a broad syllabus paper.';
         return;
       }
       list.innerHTML = options.map(item => {
         const checked = selectedExamTopics.has(item.value), disabled = !checked && selectedExamTopics.size >= 7;
-        const detail = 'From ' + item.sourceTopic + ' · ' + item.masteryPercent.toFixed(0) + '% mastery · ' + item.attempted + ' questions';
+        const detail = 'From ' + item.sourceTopic + ' · ' + (item.attempted ? item.masteryPercent.toFixed(0) + '% mastery · ' + item.attempted + ' questions' : 'Not practised yet');
         return '<label class="exam-topic-option' + (disabled ? ' is-disabled' : '') + '"><input type="checkbox" data-exam-topic="' + escapeHTML(item.value) + '" ' + (checked ? 'checked ' : '') + (disabled ? 'disabled ' : '') + '><span>' + escapeHTML(item.value) + '<small>' + escapeHTML(detail) + '</small></span></label>';
       }).join('');
       summary.textContent = selectedExamTopics.size ? selectedExamTopics.size + ' of 7 topics selected' : 'Choose up to 7 topics';
