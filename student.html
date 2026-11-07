@@ -5651,7 +5651,7 @@
 
 
     function setPage(page) {
-      const validPages = ["dashboard", "lessons", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop"];
+      const validPages = ["dashboard", "lessons", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -5679,11 +5679,13 @@
         flashcards: "Flashcards",
         customize: "Customize",
         shop: "Shop",
+        "generate-quiz": "Generate Quiz",
       };
 
       $("#breadcrumb-course").textContent = labels[page];
       closeStudentMobileNav();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "generate-quiz") { renderStudentQuizResourceOptions(); loadStudentGeneratedQuizzes().catch(error => showToast(error.message || "Could not load your generated quizzes.")); }
       if (page === "classmates") loadClassmates();
       if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
       // Avatar art is now previewed directly in the animated carousel.
