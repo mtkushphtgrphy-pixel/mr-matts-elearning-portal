@@ -8941,7 +8941,14 @@
       const previewButton = event.target.closest("[data-preview-id]");
       const downloadButton = event.target.closest("[data-download-id]");
       const databaseQuizButton = event.target.closest("[data-db-quiz-id]");
+      const deleteStudentQuizButton = event.target.closest("[data-delete-student-quiz]");
 
+      if (deleteStudentQuizButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        deleteStudentGeneratedQuiz(deleteStudentQuizButton.dataset.deleteStudentQuiz);
+        return;
+      }
       if (databaseQuizButton) openDatabaseQuiz(databaseQuizButton.dataset.dbQuizId);
       if (previewButton) openResource(previewButton.dataset.previewId);
       if (downloadButton) downloadResource(downloadButton.dataset.downloadId);
