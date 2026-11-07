@@ -3715,6 +3715,58 @@
 #page-dashboard.home-redesign .home-rewards-panel .xp-recent-row span{color:var(--muted)!important}
 #page-dashboard.home-redesign .home-rewards-panel .xp-recent-row strong{color:var(--primary)!important}
 
+
+/* Study Studio and Brain Dump */
+.study-studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.study-studio-card{display:flex;align-items:center;gap:17px;text-align:left;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);min-height:140px;cursor:pointer;transition:transform .18s ease,border-color .18s ease}
+.study-studio-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+.study-studio-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;background:var(--primary-light);color:var(--primary);font-size:27px}
+.study-studio-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.study-studio-copy small{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:800}
+.study-studio-copy strong{font-size:18px}
+.study-studio-copy em{font-size:11px;line-height:1.5;color:var(--muted);font-style:normal}
+.study-studio-arrow{margin-left:auto;color:var(--primary);font-size:20px}
+.brain-dump-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px auto;gap:12px;align-items:end;margin-bottom:16px;padding:16px}
+.brain-dump-toolbar label,.brain-dump-add-panel label,.brain-dump-link-builder label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.brain-dump-toolbar-actions{display:flex;gap:8px}
+.brain-dump-workspace{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(350px,1.5fr) minmax(210px,.65fr);gap:14px;align-items:start}
+.brain-dump-workspace>.panel{padding:17px;min-width:0}
+.brain-dump-add-panel,.brain-dump-guide{display:flex;flex-direction:column;gap:12px}
+.brain-dump-add-panel h2,.brain-dump-guide h2{font-size:17px;margin:0}
+.brain-dump-hint{font-size:10px;line-height:1.55;color:var(--muted);margin:0}
+.brain-dump-node-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow:auto}
+.brain-dump-node-row{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:11px;font-size:11px}
+.brain-dump-node-row .node-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.brain-dump-node-row strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.brain-dump-node-row button,.brain-dump-link-item button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
+.brain-dump-map-panel{min-height:560px}
+.brain-dump-count{font-size:10px;color:var(--muted)}
+.brain-dump-map{display:flex;flex-wrap:wrap;align-content:flex-start;gap:13px;padding:18px;min-height:255px;border:1px dashed var(--line);border-radius:16px;background:var(--surface-soft)}
+.brain-dump-empty{width:100%;display:grid;place-items:center;text-align:center;align-content:center;gap:8px;color:var(--muted);min-height:210px}
+.brain-dump-empty span{font-size:34px;color:var(--primary)}
+.brain-dump-empty strong{color:var(--text)}
+.brain-dump-empty p{font-size:11px;max-width:260px}
+.brain-dump-node{position:relative;display:flex;flex-direction:column;gap:5px;min-width:105px;max-width:190px;padding:13px 15px;border-radius:999px;border:2px solid var(--node-color);background:color-mix(in srgb,var(--node-color) 12%,var(--surface));color:var(--text);box-shadow:0 5px 14px rgba(15,23,42,.07)}
+.brain-dump-node strong{font-size:11px;overflow-wrap:anywhere}
+.brain-dump-node small{font-size:9px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.brain-dump-node .node-category{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:var(--node-color);font-weight:800}
+.brain-dump-node button{position:absolute;top:-6px;right:-5px;width:21px;height:21px;border:0;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 1px 5px #0002;cursor:pointer}
+.brain-dump-link-builder{border-top:1px solid var(--line);margin-top:17px;padding-top:16px;display:flex;flex-direction:column;gap:11px}
+.brain-dump-link-builder h3{margin:0;font-size:14px}
+.brain-dump-link-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brain-dump-links{display:flex;flex-direction:column;gap:7px}
+.brain-dump-link-item{display:flex;align-items:flex-start;gap:8px;padding:9px;border-radius:10px;background:var(--surface-soft);font-size:10px}
+.brain-dump-link-item .link-strength{width:7px;flex:0 0 7px;height:27px;border-radius:5px}
+.brain-dump-link-item .link-copy{flex:1;min-width:0;line-height:1.5}
+.brain-dump-link-item small{display:block;color:var(--muted)}
+.brain-dump-guide ul{padding-left:17px;margin:0;display:flex;flex-direction:column;gap:9px;font-size:11px;line-height:1.5}
+.brain-dump-strength-key{display:flex;flex-direction:column;gap:8px;font-size:10px}
+.brain-dump-strength-key span{display:flex;align-items:center;gap:7px}
+.brain-dump-strength-key i{width:26px;height:5px;border-radius:4px;display:inline-block}
+.brain-dump-strength-key i.strong{background:#159447;height:7px}.brain-dump-strength-key i.medium{background:#e58b28;height:5px}.brain-dump-strength-key i.weak{background:#e6c52b;height:3px}
+@media(max-width:1100px){.brain-dump-workspace{grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr)}.brain-dump-guide{grid-column:1/-1}.brain-dump-guide ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.study-studio-grid{grid-template-columns:1fr}.study-studio-card{min-height:112px;padding:17px}.brain-dump-toolbar{grid-template-columns:1fr 1fr}.brain-dump-toolbar-actions{grid-column:1/-1}.brain-dump-workspace{grid-template-columns:1fr}.brain-dump-map-panel{grid-row:1}.brain-dump-add-panel{grid-row:2}.brain-dump-guide{grid-column:auto;grid-row:3}.brain-dump-link-fields{grid-template-columns:1fr}.brain-dump-guide ul{grid-template-columns:1fr}}
+
 </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -3985,6 +4037,7 @@
         <button class="nav-button active" data-page="dashboard" data-tooltip="Home" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Home</span></button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-text">Announcements</span></button>
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
+        <button class="nav-button" data-page="study-studio" data-tooltip="Study Studio" aria-label="Study Studio"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-text">Study Studio</span></button>
         <button class="nav-button" data-page="library" data-tooltip="Resource Library" aria-label="Resource Library"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Resource Library</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
         <button class="nav-button" data-page="achievements" data-tooltip="Achievements" aria-label="Achievements"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-text">Achievements</span></button>
@@ -4147,13 +4200,60 @@
           <p>Everything you need to learn, practise, prepare and review.</p>
         </div>
         <div class="lessons-hub-grid">
-          <button class="lesson-hub-card lesson-flashcards" type="button" data-open-page="flashcards"><span class="lesson-hub-icon">▤</span><span class="lesson-hub-copy"><small>ACTIVE RECALL</small><strong>Flashcards</strong><em>Build memory through focused practice.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-quizzes" type="button" data-open-page="quizzes"><span class="lesson-hub-icon">✦</span><span class="lesson-hub-copy"><small>TEST YOUR KNOWLEDGE</small><strong>Teacher's Quizzes</strong><em>Take quizzes prepared and published by your teacher.</em></span><span class="lesson-hub-arrow">↗</span></button>
-          <button class="lesson-hub-card lesson-exams" type="button" data-open-page="exams"><span class="lesson-hub-icon">▧</span><span class="lesson-hub-copy"><small>EXAM PRACTICE</small><strong>Exam simulations</strong><em>Practise under exam-style conditions.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-presentations" type="button" data-open-page="library"><span class="lesson-hub-icon">▱</span><span class="lesson-hub-copy"><small>LESSON MATERIALS</small><strong>Presentations</strong><em>Open your class slides and resources.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-review" type="button" data-open-page="revision"><span class="lesson-hub-icon">↻</span><span class="lesson-hub-copy"><small>LEARN FROM MISTAKES</small><strong>Review</strong><em>Revisit difficult questions and topics.</em></span><span class="lesson-hub-arrow">↗</span></button>
           <button class="lesson-hub-card lesson-subjects" type="button" data-open-page="subjects"><span class="lesson-hub-icon">⌘</span><span class="lesson-hub-copy"><small>YOUR CLASSROOM</small><strong>My subject</strong><em>Explore your enrolled subject.</em></span><span class="lesson-hub-arrow">↗</span></button>
-          <button class="lesson-hub-card lesson-generate-quiz" type="button" data-open-page="generate-quiz"><span class="lesson-hub-icon">✦</span><span class="lesson-hub-copy"><small>PERSONALISED PRACTICE</small><strong>Generate Quiz</strong><em>Create a fresh quiz from one of your lesson presentations.</em></span><span class="lesson-hub-arrow">↗</span></button>
+          </div>
+      </section>
+
+      <!-- STUDY STUDIO -->
+      <section id="page-study-studio" class="page-view study-studio-page">
+        <div class="page-heading"><p class="eyebrow">YOUR INDEPENDENT LEARNING WORKSPACE</p><h1>Study Studio</h1><p>Choose a study method, build understanding and prepare with purpose.</p></div>
+        <div class="study-studio-grid">
+          <button class="study-studio-card brain-dump-card" type="button" data-open-page="brain-dump"><span class="study-studio-icon">◎</span><span class="study-studio-copy"><small>ACTIVE RECALL · CONCEPT MAPPING</small><strong>Brain Dump</strong><em>Put everything you know onto the map, then connect the ideas yourself.</em></span><span class="study-studio-arrow">↗</span></button>
+          <button class="study-studio-card" type="button" data-open-page="flashcards"><span class="study-studio-icon">▤</span><span class="study-studio-copy"><small>ACTIVE RECALL</small><strong>Flashcards</strong><em>Build memory through focused practice.</em></span><span class="study-studio-arrow">↗</span></button>
+          <button class="study-studio-card" type="button" data-open-page="generate-quiz"><span class="study-studio-icon">✦</span><span class="study-studio-copy"><small>PERSONALISED PRACTICE</small><strong>Generate Quiz</strong><em>Create fresh questions from your lesson presentations.</em></span><span class="study-studio-arrow">↗</span></button>
+          <button class="study-studio-card" type="button" data-open-page="exams"><span class="study-studio-icon">▧</span><span class="study-studio-copy"><small>EXAM PRACTICE</small><strong>Exam Simulations</strong><em>Practise under timed examination conditions.</em></span><span class="study-studio-arrow">↗</span></button>
+        </div>
+      </section>
+
+      <!-- BRAIN DUMP -->
+      <section id="page-brain-dump" class="page-view brain-dump-page">
+        <div class="page-heading"><p class="eyebrow">STUDY STUDIO · ACTIVE RECALL</p><h1>Brain Dump</h1><p>Recall what you know, organise the concepts, and decide how the ideas connect. You are the one building the map.</p></div>
+        <div class="brain-dump-toolbar panel">
+          <label>Unit / topic<input id="brain-dump-unit" class="field" maxlength="100" placeholder="e.g. Genetics — inheritance"></label>
+          <label>Subject<select id="brain-dump-subject" class="field"><option value="biology">Biology</option><option value="chemistry">Chemistry</option></select></label>
+          <div class="brain-dump-toolbar-actions"><button class="btn btn-light" type="button" id="brain-dump-load">Load map</button><button class="btn btn-primary" type="button" id="brain-dump-save">Save map</button></div>
+        </div>
+        <div class="brain-dump-workspace">
+          <section class="panel brain-dump-add-panel">
+            <div class="section-heading"><div><p class="eyebrow">BUILD YOUR KNOWLEDGE BANK</p><h2>Add a concept</h2></div></div>
+            <label>Term / phrase<input id="brain-dump-term" class="field" maxlength="90" placeholder="e.g. Homozygous"></label>
+            <label>What does it mean? (optional)<textarea id="brain-dump-definition" class="field" rows="3" maxlength="500" placeholder="Write your own definition..."></textarea></label>
+            <label>Concept category<select id="brain-dump-category" class="field"><option value="key-term">Key terminology</option><option value="process">Process</option><option value="structure">Structure</option><option value="relationship">Relationship</option><option value="example">Example</option><option value="definition">Definition / explanation</option></select></label>
+            <button class="btn btn-primary" type="button" id="brain-dump-add">Add bubble</button>
+            <p class="brain-dump-hint">Write from memory first. You can edit or remove a bubble at any time.</p>
+            <div class="brain-dump-node-list" id="brain-dump-node-list"><div class="empty-state">Your concepts will appear here.</div></div>
+          </section>
+          <section class="panel brain-dump-map-panel">
+            <div class="section-heading"><div><p class="eyebrow">YOUR CONCEPT MAP</p><h2>Make the connections</h2></div><span class="brain-dump-count" id="brain-dump-count">0 concepts · 0 links</span></div>
+            <div class="brain-dump-map" id="brain-dump-map"><div class="brain-dump-empty"><span>◎</span><strong>Your map starts here</strong><p>Add concepts on the left, then connect the ideas you believe are related.</p></div></div>
+            <div class="brain-dump-link-builder">
+              <h3>Create a connection</h3>
+              <div class="brain-dump-link-fields"><label>From<select id="brain-dump-link-from" class="field"><option value="">Choose a concept</option></select></label><label>To<select id="brain-dump-link-to" class="field"><option value="">Choose a concept</option></select></label><label>Connection strength<select id="brain-dump-link-strength" class="field"><option value="strong">Strong · confident</option><option value="medium">Medium · partly sure</option><option value="weak">Weak · unsure</option></select></label></div>
+              <label>Why are they connected? (optional)<input id="brain-dump-link-reason" class="field" maxlength="240" placeholder="Explain your reasoning in your own words"></label>
+              <button class="btn btn-primary" type="button" id="brain-dump-connect">Connect concepts</button>
+              <div id="brain-dump-links" class="brain-dump-links"></div>
+            </div>
+          </section>
+          <aside class="panel brain-dump-guide">
+            <p class="eyebrow">THINK IT THROUGH</p><h2>Guiding questions</h2>
+            <p>Before making a link, ask yourself:</p>
+            <ul><li>Can I explain how these two concepts are related?</li><li>Is one a type, part, cause or result of the other?</li><li>Could they be related indirectly rather than directly?</li><li>What evidence supports the connection?</li></ul>
+            <div class="brain-dump-strength-key"><span><i class="strong"></i><b>Strong</b> · thick green</span><span><i class="medium"></i><b>Medium</b> · orange</span><span><i class="weak"></i><b>Weak</b> · yellow</span></div>
+            <p class="brain-dump-hint">The AI guidance step will offer hints and possible relationships for you to evaluate. It will not build or connect the map for you.</p>
+          </aside>
         </div>
       </section>
 
@@ -5756,7 +5856,7 @@
 
 
     function setPage(page) {
-      const validPages = ["dashboard", "lessons", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
+      const validPages = ["dashboard", "lessons", "study-studio", "brain-dump", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -5772,6 +5872,8 @@
       const labels = {
         dashboard: "Home",
         lessons: "Lessons",
+        "study-studio": "Study Studio",
+        "brain-dump": "Brain Dump",
         subjects: "My subject",
         quizzes: "Teacher's Quizzes",
         exams: "Exam simulations",
@@ -5791,6 +5893,7 @@
       closeStudentMobileNav();
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "generate-quiz") { renderStudentQuizResourceOptions(); loadStudentGeneratedQuizzes().catch(error => showToast(error.message || "Could not load your generated quizzes.")); }
+      if (page === "brain-dump") loadBrainDumpMap().catch(error => showToast(error.message || "Could not load your Brain Dump."));
       if (page === "classmates") loadClassmates();
       if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
       // Avatar art is now previewed directly in the animated carousel.
@@ -7484,9 +7587,8 @@
       if(!character)return {owned:false,note:"Character unavailable."};
       if(character.slug==="explorer")return {owned:true,note:"Your starting character."};
       if(character.slug==="rkbot"){
-        const total=Number(rkbotAchievementSummary.total_count||0);
         const done=Number(rkbotAchievementSummary.unlocked_count||0);
-        return {owned:total>0&&done===total,note:"Unlock every achievement in the complete portal catalogue to earn RkBot.",progress:done,target:total};
+        return {owned:done>=1000,note:"Unlock RkBot when you reach 1,000 achievements.",progress:Math.min(done,1000),target:1000};
       }
       const variant=avatarVariants.find(v=>v.character_slug===character.slug&&v.variant_code===selectedAvatarGender);
       const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
@@ -9157,6 +9259,68 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeStudentMobileNav();
     });
+
+
+    // BRAIN DUMP — student-owned concept maps, saved per unit/topic.
+    let brainDumpMapState={id:null,unit:"",subject:"biology",nodes:[],links:[]};
+    const brainDumpCategoryColors={"key-term":"#3b82f6",process:"#8b5cf6",structure:"#16a36a",relationship:"#e58b28",example:"#d6a928",definition:"#8793a5"};
+    const brainDumpCategoryLabels={"key-term":"Key terminology",process:"Process",structure:"Structure",relationship:"Relationship",example:"Example",definition:"Definition"};
+    function brainDumpId(){return "bd_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);}
+    function renderBrainDump(){
+      const state=brainDumpMapState;
+      const map=$("#brain-dump-map"),list=$("#brain-dump-node-list");
+      if(!map||!list)return;
+      $("#brain-dump-unit").value=state.unit||"";
+      $("#brain-dump-subject").value=state.subject||"biology";
+      $("#brain-dump-count").textContent=state.nodes.length+" concepts · "+state.links.length+" links";
+      list.innerHTML=state.nodes.length?state.nodes.map(n=>'<div class="brain-dump-node-row"><i class="node-dot" style="background:'+brainDumpCategoryColors[n.category]+'"></i><strong>'+escapeHTML(n.term)+'</strong><button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove '+escapeHTML(n.term)+'">×</button></div>').join(''):'<div class="empty-state">Your concepts will appear here.</div>';
+      map.innerHTML=state.nodes.length?state.nodes.map(n=>'<article class="brain-dump-node" style="--node-color:'+brainDumpCategoryColors[n.category]+'"><span class="node-category">'+escapeHTML(brainDumpCategoryLabels[n.category]||"Concept")+'</span><strong>'+escapeHTML(n.term)+'</strong>'+(n.definition?'<small>'+escapeHTML(n.definition)+'</small>':'')+'<button type="button" data-bd-delete-node="'+escapeHTML(n.id)+'" aria-label="Remove concept">×</button></article>').join(''):'<div class="brain-dump-empty"><span>◎</span><strong>Your map starts here</strong><p>Add concepts on the left, then connect the ideas you believe are related.</p></div>';
+      const options='<option value="">Choose a concept</option>'+state.nodes.map(n=>'<option value="'+escapeHTML(n.id)+'">'+escapeHTML(n.term)+'</option>').join('');
+      $("#brain-dump-link-from").innerHTML=options;$("#brain-dump-link-to").innerHTML=options;
+      $("#brain-dump-links").innerHTML=state.links.length?state.links.map(l=>{const a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);if(!a||!b)return "";return '<div class="brain-dump-link-item"><i class="link-strength" style="background:'+(l.strength==="strong"?"#159447":l.strength==="medium"?"#e58b28":"#e6c52b")+';height:'+(l.strength==="strong"?"7px":l.strength==="medium"?"5px":"3px")+'"></i><div class="link-copy"><strong>'+escapeHTML(a.term)+' ↔ '+escapeHTML(b.term)+'</strong><small>'+escapeHTML(l.strength)+' connection'+(l.reason?' · '+escapeHTML(l.reason):'')+'</small></div><button type="button" data-bd-delete-link="'+escapeHTML(l.id)+'" aria-label="Remove connection">×</button></div>';}).join(''):'<p class="brain-dump-hint">No connections yet. You decide which concepts belong together.</p>';
+    }
+    async function loadBrainDumpMap(){
+      const unit=$("#brain-dump-unit").value.trim();
+      const subject=$("#brain-dump-subject").value|| (Number(profile?.grade)===9?"biology":"chemistry");
+      if(!unit){brainDumpMapState={id:null,unit:"",subject,nodes:[],links:[]};renderBrainDump();return;}
+      const {data,error}=await supabase.from("student_brain_dump_maps").select("id,unit,subject,graph").eq("student_id",currentUser.id).eq("unit",unit).eq("subject",subject).maybeSingle();
+      if(error)throw error;
+      const graph=data?.graph||{};
+      brainDumpMapState={id:data?.id||null,unit,subject,nodes:Array.isArray(graph.nodes)?graph.nodes:[],links:Array.isArray(graph.links)?graph.links:[]};
+      renderBrainDump();
+    }
+    async function saveBrainDumpMap(){
+      const unit=$("#brain-dump-unit").value.trim(),subject=$("#brain-dump-subject").value;
+      if(!unit){showToast("Enter a unit or topic name before saving.");$("#brain-dump-unit").focus();return;}
+      if(!brainDumpMapState.nodes.length){showToast("Add at least one concept before saving your map.");return;}
+      const payload={student_id:currentUser.id,grade:Number(profile.grade),subject,unit,graph:{nodes:brainDumpMapState.nodes,links:brainDumpMapState.links},updated_at:new Date().toISOString()};
+      const {data,error}=await supabase.from("student_brain_dump_maps").upsert(payload,{onConflict:"student_id,subject,unit"}).select("id").single();
+      if(error)throw error;
+      brainDumpMapState.id=data.id;brainDumpMapState.unit=unit;brainDumpMapState.subject=subject;showToast("Brain Dump saved.");
+    }
+    $("#brain-dump-add")?.addEventListener("click",()=>{
+      const term=$("#brain-dump-term").value.trim();if(!term){showToast("Add a term or phrase first.");return;}
+      if(brainDumpMapState.nodes.length>=100){showToast("This map has reached 100 concepts. Remove an unused concept before adding another.");return;}
+      if(brainDumpMapState.nodes.some(n=>n.term.toLowerCase()===term.toLowerCase())){showToast("That concept is already on this map.");return;}
+      brainDumpMapState.nodes.push({id:brainDumpId(),term,definition:$("#brain-dump-definition").value.trim(),category:$("#brain-dump-category").value});
+      $("#brain-dump-term").value="";$("#brain-dump-definition").value="";renderBrainDump();
+    });
+    $("#brain-dump-connect")?.addEventListener("click",()=>{
+      const from=$("#brain-dump-link-from").value,to=$("#brain-dump-link-to").value;
+      if(!from||!to||from===to){showToast("Choose two different concepts to connect.");return;}
+      if(brainDumpMapState.links.some(l=>(l.from===from&&l.to===to)||(l.from===to&&l.to===from))){showToast("Those concepts are already connected.");return;}
+      brainDumpMapState.links.push({id:brainDumpId(),from,to,strength:$("#brain-dump-link-strength").value,reason:$("#brain-dump-link-reason").value.trim()});
+      $("#brain-dump-link-reason").value="";renderBrainDump();
+    });
+    document.addEventListener("click",event=>{
+      const node=event.target.closest("[data-bd-delete-node]");
+      if(node){const id=node.dataset.bdDeleteNode;brainDumpMapState.nodes=brainDumpMapState.nodes.filter(n=>n.id!==id);brainDumpMapState.links=brainDumpMapState.links.filter(l=>l.from!==id&&l.to!==id);renderBrainDump();return;}
+      const link=event.target.closest("[data-bd-delete-link]");
+      if(link){brainDumpMapState.links=brainDumpMapState.links.filter(l=>l.id!==link.dataset.bdDeleteLink);renderBrainDump();}
+    });
+    $("#brain-dump-save")?.addEventListener("click",()=>saveBrainDumpMap().catch(error=>showToast(error.message||"Could not save Brain Dump.")));
+    $("#brain-dump-load")?.addEventListener("click",()=>loadBrainDumpMap().catch(error=>showToast(error.message||"Could not load Brain Dump.")));
+    $("#brain-dump-subject")?.addEventListener("change",()=>{brainDumpMapState.subject=$("#brain-dump-subject").value;});
 
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
