@@ -8236,7 +8236,7 @@
       // catalogue has been painted and personal progress has had its own request.
       const optionalResults=await Promise.all([
         supabase.from('avatar_characters')
-          .select('slug,name,description,asset_path,display_order,is_default,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
+          .select('slug,name,description,asset_path,display_order,is_default,event_id,unlock_achievement_slug,unlock_xp_threshold,unlock_achievement_count')
           .eq('is_active',true).order('display_order'),
         supabase.from('student_unlocked_characters')
           .select('character_slug').eq('student_id',uid),
@@ -8427,8 +8427,9 @@
         const rule=characterUnlockDetails(c);
         const variant=avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code===selectedAvatarGender)||avatarVariants.find(v=>v.character_slug===c.slug&&v.variant_code==="male");
         const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
-        return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
-          '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
+        const eventExclusive=!!c.event_id;
+        return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+(eventExclusive?' event-exclusive':'')+(eventExclusive&&owned?' event-exclusive-unlocked':'')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
+          '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(eventExclusive&&owned?'<span class="event-avatar-halo" aria-hidden="true"></span>':'')+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
           '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small class="character-rarity-label">'+escapeHTML(characterRarity(c))+'</small><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"COLLECTED"):"NOT COLLECTED")+'</small></span></button>';
       }).join('');
       attachAvatarSpriteFallbacks(roster);
@@ -11598,5 +11599,9 @@ body.dark-mode #portal .home-quick-actions button{
 #studentEventDetail .bp-bonus-reward{min-width:150px}
 #studentEventDetail .bp-reward.claimed{opacity:.72;filter:saturate(.7)}
 #studentEventDetail .bp-reward .bp-art{display:flex;align-items:center;justify-content:center}
+
+.character-roster-item.event-exclusive-unlocked .character-portrait{position:relative;isolation:isolate}
+.character-roster-item.event-exclusive-unlocked .event-avatar-halo{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,211,112,.9);box-shadow:0 0 12px rgba(255,197,77,.8),0 0 26px rgba(255,170,50,.48);pointer-events:none;animation:eventAvatarHalo 2.8s ease-in-out infinite}
+@keyframes eventAvatarHalo{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
 </style></body>
 </html>
