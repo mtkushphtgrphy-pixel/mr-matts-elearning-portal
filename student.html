@@ -161,6 +161,9 @@
     #page-classmates{margin:0;min-height:calc(100vh - 30px);padding:0;background:#d9d9d9}
     .player-profile-shell{position:relative;min-height:calc(100vh - 30px);overflow:hidden;padding:22px 24px 26px;background:radial-gradient(ellipse at 50% 46%,#242725 0%,#111312 56%,#090b0a 100%);color:#f5f5f1;font-family:"Plus Jakarta Sans",sans-serif}
     .player-profile-shell:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 32%,rgba(255,255,255,.018));pointer-events:none}
+    .player-profile-back{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;padding:10px 14px;border:1px solid #46544a;border-radius:10px;background:rgba(27,39,31,.88);color:#edf6ed;font:800 10px "Plus Jakarta Sans",sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+    .player-profile-back:hover{background:#2b4233;border-color:#8edbb4;transform:translateX(-2px)}.player-profile-back span{font-size:16px;line-height:10px;color:#9fe0bb}
+    @media(max-width:700px){.player-profile-back{order:4;width:100%;justify-content:center}.player-profile-top{gap:9px}}
     .player-profile-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1500px;margin:0 auto 24px}
     .player-profile-brand{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.13em;font-weight:800;color:#f4f4ee}
     .player-profile-brand b{color:#8fd9b5}
@@ -4052,9 +4055,15 @@
 #page-shop .lootbox-free-countdown .countdown-time{display:block;margin-top:2px;color:#fff;font-size:15px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 
 </style>
-</head>
+<style>
+.study-generation-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:20px;background:rgba(5,14,20,.58);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}.study-generation-overlay[hidden]{display:none!important}
+.study-generation-card{position:relative;width:min(100%,410px);padding:30px 28px 26px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:linear-gradient(145deg,rgba(24,39,48,.97),rgba(12,25,33,.97));color:#f4f8f6;text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.4)}.study-generation-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#79d8b0,#7ebbd5,#c2a4f4)}
+.study-generation-orbit{position:relative;width:86px;height:86px;margin:0 auto 19px;border:1px solid rgba(151,224,196,.25);border-radius:50%;display:grid;place-items:center;animation:studyOrbit 5s linear infinite}.study-generation-orbit:before,.study-generation-orbit:after{content:"";position:absolute;border-radius:50%;border:2px solid transparent}.study-generation-orbit:before{inset:8px;border-top-color:#9ce5c4;border-right-color:#7fb9d4;animation:studySpin 1.4s linear infinite}.study-generation-orbit:after{inset:19px;border-bottom-color:#c6a6f3;border-left-color:#9ce5c4;animation:studySpin .95s linear infinite reverse}.study-generation-core{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#a7e8c9,#6eb9a5);color:#0d2b28;font-size:15px;box-shadow:0 0 28px rgba(124,218,179,.35)}
+.study-generation-kicker{margin:0 0 8px;color:#9fe0c0;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.study-generation-card h2{margin:0;color:#f6fbf8;font:800 22px "Plus Jakarta Sans",sans-serif;letter-spacing:-.04em}.study-generation-card p{margin:9px auto 19px;max-width:310px;color:#b6c7c7;font-size:11px;line-height:1.65}.study-generation-track{height:5px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.1)}.study-generation-track span{display:block;width:38%;height:100%;border-radius:20px;background:linear-gradient(90deg,#75d4ae,#a5d9e2,#c4a3f0);animation:studyProgress 1.6s ease-in-out infinite}.study-generation-foot{margin-top:13px;color:#839c9d;font-size:9px;letter-spacing:.05em}
+@keyframes studySpin{to{transform:rotate(360deg)}}@keyframes studyOrbit{to{transform:rotate(360deg)}}@keyframes studyProgress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}@media(prefers-reduced-motion:reduce){.study-generation-orbit,.study-generation-orbit:before,.study-generation-orbit:after,.study-generation-track span{animation:none!important}}
+</style></head>
 
-<body>
+<body><div id="study-generation-overlay" class="study-generation-overlay" hidden role="status" aria-live="polite" aria-modal="true"><div class="study-generation-card"><div class="study-generation-orbit"><span class="study-generation-core">✦</span></div><div class="study-generation-kicker">STUDY STUDIO · AI WORKSPACE</div><h2 id="study-generation-title">Preparing your study set</h2><p id="study-generation-copy">Organising your learning material and building your personalised practice.</p><div class="study-generation-track"><span></span></div><div class="study-generation-foot">This can take a little while. Keep this tab open.</div></div></div>
   <div id="loading-screen" class="loading-screen">
     <div class="loading-card">
       <div class="loading-mark">MM</div>
@@ -5350,6 +5359,13 @@
       $("#loading-screen").querySelector("strong").textContent = message;
     }
 
+    function showStudyGenerationOverlay(kind) {
+      const copy={flashcards:["Crafting your flashcards","Reading your lesson and shaping the key ideas into a focused recall deck."],exam:["Building your exam simulation","Selecting topics and assembling an examination-style paper for your level."],quiz:["Generating your lesson quiz","Extracting the lesson content and creating a fresh set of questions."]}[kind]||["Preparing your study set","Organising your learning material and building your personalised practice."];
+      const overlay=$("#study-generation-overlay");if(!overlay)return;
+      $("#study-generation-title").textContent=copy[0];$("#study-generation-copy").textContent=copy[1];overlay.hidden=false;document.body.style.overflow="hidden";
+    }
+    function hideStudyGenerationOverlay(){const overlay=$("#study-generation-overlay");if(overlay)overlay.hidden=true;document.body.style.overflow="";}
+
     function storageKey() {
       return `mrmatts_student_activity_${currentUser.id}`;
     }
@@ -6275,35 +6291,16 @@
     function escapeEventHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
     const studentEventDate = value => value ? new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Phnom_Penh",dateStyle:"medium",timeStyle:"short"}).format(new Date(value)) : "Date to be confirmed";
     function updateStudentEventCountdown(event){
-      const start=Date.parse(event?.starts_at||""),end=Date.parse(event?.ends_at||"");
+      const start=event?.starts_at?new Date(event.starts_at).getTime():NaN,end=event?.ends_at?new Date(event.ends_at).getTime():NaN;
       const tick=()=>{
         const now=Date.now(),welcomeTarget=$("#studentEventCountdown"),detailTarget=$("#studentEventDetailCountdown");
-        if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){
-          if(welcomeTarget)welcomeTarget.textContent="Schedule unavailable";
-          if(detailTarget)detailTarget.textContent="Schedule unavailable";
-          if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
-          return;
-        }
-        if(now>=end){
-          if(welcomeTarget)welcomeTarget.textContent="Event ended";
-          if(detailTarget)detailTarget.textContent="Event ended";
-          if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
-          return;
-        }
-        const until=now<start?start-now:end-now;
-        const totalSeconds=Math.max(0,Math.floor(until/1000));
-        const days=Math.floor(totalSeconds/86400);
-        const hours=Math.floor((totalSeconds%86400)/3600);
-        const minutes=Math.floor((totalSeconds%3600)/60);
-        const seconds=totalSeconds%60;
-        const label=now<start?"Begins in ":"Ends in ";
-        const value=(days?days+"d ":"")+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
-        const display=label+value;
-        if(welcomeTarget)welcomeTarget.textContent=display;
-        if(detailTarget)detailTarget.textContent=display;
+        if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){if(welcomeTarget)welcomeTarget.textContent="Schedule unavailable";if(detailTarget)detailTarget.textContent="Schedule unavailable";if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}return;}
+        if(now>=end){if(welcomeTarget)welcomeTarget.textContent="Event ended";if(detailTarget)detailTarget.textContent="Event ended";if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}return;}
+        const until=Math.max(0,now<start?start-now:end-now),totalMinutes=Math.floor(until/60000),days=Math.floor(totalMinutes/1440),hours=Math.floor((totalMinutes%1440)/60),minutes=totalMinutes%60,parts=[];
+        if(days)parts.push(days+" day"+(days===1?"":"s"));if(hours||days)parts.push(hours+" hour"+(hours===1?"":"s"));parts.push(minutes+" minute"+(minutes===1?"":"s"));
+        const display=(now<start?"Begins in ":"Ends in ")+parts.join(" ");if(welcomeTarget)welcomeTarget.textContent=display;if(detailTarget)detailTarget.textContent=display;
       };
-      if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
-      tick();
+      if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}tick();
       if(Number.isFinite(start)&&Number.isFinite(end)&&end>Date.now())studentEventCountdownTimer=setInterval(tick,1000);
     }
     function showStudentEventError(error){
@@ -6429,6 +6426,7 @@
       const passRewardsHtml=["free","paid"].map(track=>{const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";const configured=(rewards||[]).filter(r=>r.pass_track===track);return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"FREE")+'</div><div class="bp-lane-track">'+Array.from({length:8},(_,i)=>{const level=i+1,r=configured.find(x=>Number(x.level)===level);if(!r)return '<article class="bp-reward is-pending"><small>'+level+'</small><span class="bp-art">?</span><b>Coming soon</b></article>';const type=r.reward_type||"reward",value=String(r.reward_value||"");const names={xp:Number(value||0).toLocaleString()+" XP",helix:value+" Helixes",lootbox:value.replaceAll("_"," ")+" Chest",avatar_frame:"Avatar Frame",avatar:"Exclusive Avatar",double_xp:"Double XP"};const art=r.reward_config?.image_url||r.reward_config?.asset_url||r.reward_config?.image||"";let visual="🎁";if(type==="xp")visual=xpLogo;else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';else if(type==="lootbox"){const slug="gold";visual=chestMarkup(slug);}else if(type==="avatar_frame"){const frameUrl=art||frameImageMap[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame silhouette">':'<span class="bp-frame-fallback">◉</span>';}else if(type==="avatar"){visual='<span class="bp-avatar-pair">'+(avatarMarkup||'<span class="bp-silhouette">♟</span>')+'</span>';}else if(type==="double_xp")visual="⚡";const locked=premium&&!unlocked,earned=totalBpxp>=Number(r.required_bpxp||0);return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+(type==="lootbox"||type==="avatar"||type==="xp"||type==="helix"||type==="avatar_frame"?visual:(art?'<img src="'+escapeEventHtml(art)+'" alt="">':visual))+'</span><b>'+escapeEventHtml(names[type]||value||"Reward")+'</b><em>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP</em>'+(locked?'<i>🔒</i>':"")+'</article>';}).join("")+'</div></div>';}).join("");
 detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><button type="button" data-event-nav="dashboard" aria-label="Return to home dashboard">HOME</button><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–8</span><strong>'+totalBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+Math.min(8,nextLevel)+'</span><span>'+(totalBpxp>=maxBpxp?"PASS COMPLETE":nextThreshold.toLocaleString()+" BPXP TO NEXT LEVEL")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS UNLOCKED":"PURCHASE PREMIUM PASS")+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Unlock this exclusive event reward by progressing through the Battle Pass.</p><span>LOCKED · EVENT REWARD</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP.</p>';
       detail.hidden=false;
+      updateStudentEventCountdown(event);
       $("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;showStudentEventWelcome(event.id);});
       const applyMissionFilter=filter=>{
         detail.querySelectorAll("[data-mission-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.missionFilter===filter)));
@@ -7215,6 +7213,10 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
     let notificationFilter = 'all';
     let notificationBusy = false;
     let lastNotificationRefresh = 0;
+    let studentMissionNotifications = [];
+    let studentMissionRealtimeChannel = null;
+    let studentMissionRefreshTimer = null;
+    const studentBaseDocumentTitle = document.title;
 
     function notificationDateLabel(value) {
       const date = new Date(value);
@@ -7239,6 +7241,36 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':kind==='video'?'🎬':kind==='resource'?'📎':'📘';
     }
 
+    async function loadStudentMissionNotifications() {
+      const grade=String(profile?.grade??"");if(!["9","11"].includes(grade)){studentMissionNotifications=[];return;}
+      const {data:events,error:eventError}=await supabase.from("limited_time_events").select("*").eq("status","published").gt("ends_at",new Date().toISOString()).or("grade_scope.eq.shared,grade_scope.eq."+grade);
+      if(eventError)throw eventError;
+      const eventRows=(events||[]).filter(event=>event.grade_scope==="shared"||String(event.grade_scope)===grade);
+      if(!eventRows.length){studentMissionNotifications=[];return;}
+      const eventById=new Map(eventRows.map(event=>[String(event.id),event]));
+      const {data:objectives,error:objectiveError}=await supabase.from("limited_time_event_objectives").select("*").in("event_id",eventRows.map(event=>event.id)).order("display_order",{ascending:true});
+      if(objectiveError)throw objectiveError;
+      studentMissionNotifications=(objectives||[]).map(mission=>{
+        const event=eventById.get(String(mission.event_id)),period=String(mission.mission_period||"weekly").toLowerCase();
+        const keyVersion=mission.updated_at||mission.created_at||event?.updated_at||event?.created_at||event?.starts_at;
+        return {key:"mission:"+mission.id+":"+String(keyVersion||"published"),type:"mission",
+          title:(period==="daily"?"New daily mission: ":"New mission: ")+(mission.title||"Class challenge"),
+          body:[event?.title,mission.description||"Your teacher has added a new challenge to your event mission board."].filter(Boolean).join(" · "),
+          created_at:mission.created_at||mission.updated_at||event?.updated_at||event?.created_at||event?.starts_at,
+          action:"mission",actionId:event?.id||mission.event_id};
+      });
+    }
+    async function refreshStudentMissionNotifications(){try{await loadStudentMissionNotifications();notificationItems=buildNotificationItems();renderNotifications();}catch(error){console.warn("Mission notifications could not be refreshed:",error);}}
+    function setupStudentMissionRealtime(){
+      if(studentMissionRealtimeChannel)return;
+      studentMissionRealtimeChannel=supabase.channel("student-mission-notifications-"+String(currentUser?.id||"student"))
+        .on("postgres_changes",{event:"*",schema:"public",table:"limited_time_event_objectives"},()=>refreshStudentMissionNotifications())
+        .on("postgres_changes",{event:"*",schema:"public",table:"limited_time_events"},()=>refreshStudentMissionNotifications())
+        .subscribe((status,error)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Live mission notifications are unavailable; using periodic refresh.",error||status);});
+      if(!studentMissionRefreshTimer)studentMissionRefreshTimer=setInterval(refreshStudentMissionNotifications,60000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshStudentMissionNotifications();});
+    }
+
     function buildNotificationItems() {
       const items=[];
       (announcements||[]).forEach(item=>{
@@ -7255,6 +7287,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       (publishedQuizzes||[]).forEach(item=>{
         items.push({key:'quiz:'+item.id,type:'quiz',title:'New quiz: '+(item.title||'Practice quiz'),body:item.description||[item.subject,item.topic].filter(Boolean).join(' · ')||'A new quiz is ready for you.',created_at:item.published_at||item.created_at,action:'quiz',actionId:item.id});
       });
+      (studentMissionNotifications||[]).forEach(item=>items.push(item));
       const recentCutoff=Date.now()-30*86400000;
       return items.filter(item=>item.created_at&&!Number.isNaN(new Date(item.created_at).getTime())&&new Date(item.created_at).getTime()>=recentCutoff)
         .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100);
@@ -7265,6 +7298,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         .select('notification_key,read_at').eq('student_id',currentUser.id);
       if(error)throw error;
       notificationReads=new Set((data||[]).map(row=>row.notification_key));
+      try{await loadStudentMissionNotifications();}catch(error){console.warn("Mission notifications could not be loaded:",error);}
       notificationItems=buildNotificationItems();
       renderNotifications();
     }
@@ -7275,6 +7309,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       if(badge){badge.textContent=unread>99?'99+':String(unread);badge.hidden=unread===0;}
       const summary=$('#notification-summary');
       if(summary)summary.textContent=unread?unread+' unread update'+(unread===1?'':'s'):'You’re all caught up';
+      document.title=unread?studentBaseDocumentTitle+" ("+unread+")":studentBaseDocumentTitle;
       if(!host)return;
       const now=Date.now(),week=7*86400000,lastWeek=14*86400000;
       const filtered=notificationItems.filter(item=>{
@@ -7321,6 +7356,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       if(item.action==='resource'){setPage('library');openResource(item.actionId);}
       else if(item.action==='announcement')setPage('announcements');
       else if(item.action==='quiz')setPage('quizzes');
+      else if(item.action==='mission'){if(isStudentEventAccessAllowed())setPage('events');else{setPage('dashboard');showToast(item.title);}}
     }
 
     function setupNotificationControls() {
@@ -7466,6 +7502,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       if (!resource) { showToast('Choose a lesson PPTX first.'); return; }
       if (button) { button.disabled = true; button.textContent = 'Preparing lesson…'; }
       if (status) { status.className = 'student-quiz-generator-status'; status.textContent = 'Extracting text from ' + (resource.title || 'your lesson') + '…'; }
+      showStudyGenerationOverlay("quiz");
       try {
         const sourceText = await extractStudentPptxText(resource);
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
@@ -7493,6 +7530,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         if (status) { status.className = 'student-quiz-generator-status error'; status.textContent = error.message || 'Could not generate your quiz.'; }
         showToast(error.message || 'Could not generate your quiz.');
       } finally {
+        hideStudyGenerationOverlay();
         if (button) { button.disabled = false; button.textContent = 'Create my quiz'; }
       }
     }
@@ -7678,6 +7716,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
 
     async function startExamSimulation() {
       const button=$('#exam-start-button');button.disabled=true;button.textContent='Generating examination…';
+      showStudyGenerationOverlay("exam");
       try{
         // Refresh the access token before calling the Worker. A tab left open
         // for a long time can retain a stale token even though the refresh token
@@ -7712,7 +7751,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         $('#exam-setup').classList.add('hidden');$('#exam-resume-panel').classList.add('hidden');$('#exam-result').classList.add('hidden');$('#exam-runner').classList.remove('hidden');
         renderExamQuestion();startExamClock();
       }catch(e){console.error('AI exam generation error:',e);showToast(e.message||'Could not generate your examination.');}
-      finally{button.disabled=false;button.textContent='Generate my examination →';}
+      finally{hideStudyGenerationOverlay();button.disabled=false;button.textContent='Generate my examination →';}
     }
 
     function examRemainingSeconds(){
@@ -9388,6 +9427,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
           console.warn('Notifications could not be loaded during startup:',error);
         }
         setupNotificationControls();
+        setupStudentMissionRealtime();
         renderFlashcardResourceOptions();
         initialiseExamPage();
         renderQuoteAndReminder();
@@ -9576,6 +9616,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         </section>
         <section class="player-profile-shell" aria-label="Classmate player profile">
           <header class="player-profile-top">
+            <button type="button" class="player-profile-back" data-classmates-back aria-label="Back to Home"><span aria-hidden="true">←</span> Back to Home</button>
             <div class="player-profile-brand"><span class="player-profile-brand-mark">MM</span><span>MR. MATT'S <b>PLAYER PROFILE</b></span></div>
             <div class="player-profile-selector"><span class="player-grade-chip">SEARCH ABOVE · SELECT A PROFILE</span></div>
             <span class="player-grade-chip">GRADE ${Number(profile.grade)}</span>
@@ -9614,6 +9655,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
           </div>
         </section>`;
       renderClassmateDirectory(ordered);
+      host.querySelector("[data-classmates-back]")?.addEventListener("click",()=>setPage("dashboard"));
       $("#classmates-directory-search")?.addEventListener("input",event=>{
         classmatesSearchTerm=event.target.value;
         renderClassmateDirectory(ordered);
@@ -9845,6 +9887,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       const selectedMistakes=studentMistakes.filter(item=>selectedMistakeIds.includes(String(item.id))&&!item.understood_at);
       if(!topic&&!selectedId&&!file&&!selectedMistakes.length){setFlashcardStatus("flashcards-ai-status","Enter a topic, choose a lesson, upload a file, or select questions from Need to Review first.","error");return;}
       button.disabled=true;button.textContent="Generating…";setFlashcardStatus("flashcards-ai-status","Preparing lesson content for the AI…");
+      showStudyGenerationOverlay("flashcards");
       try {
         let sourceText="",sourceTitle="";
         if(file){sourceText=await extractFlashcardSource(file);sourceTitle=file.name;}
@@ -9899,7 +9942,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         $("#flashcards-topic").value="";$("#flashcards-file").value="";$("#flashcards-file-name").textContent="PPTX, PDF or TXT";$("#flashcards-resource").value="";$("#flashcards-mistakes").selectedIndex=-1;
         openFlashcardDeck(deckId);
       } catch(error){console.error("Flashcard generation:",error);setFlashcardStatus("flashcards-ai-status",error.message||"Could not generate flashcards.","error");}
-      finally{button.disabled=false;button.textContent="✦ Generate flashcards";}
+      finally{hideStudyGenerationOverlay();button.disabled=false;button.textContent="✦ Generate flashcards";}
     }
     async function saveManualFlashcardDeck() {
       const title=$("#flashcards-manual-title").value.trim();
