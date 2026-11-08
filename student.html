@@ -4953,6 +4953,7 @@
     .student-event-welcome-copy>p{max-width:510px;margin:0;color:rgba(246,244,231,.78);font-size:clamp(13px,1.4vw,16px);line-height:1.75}
     .student-event-welcome-meta{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
     .student-event-welcome-meta span{padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(2,20,31,.3);color:#e6edf0;font-size:10px}
+    .student-event-welcome-meta .student-event-countdown{border-color:color-mix(in srgb,var(--event-accent,#e8c36f) 65%,transparent);background:rgba(2,17,29,.62);color:var(--event-accent,#f3d68b);font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
     .student-event-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;gap:11px}
     .student-event-enter{display:inline-flex;align-items:center;gap:15px;padding:14px 22px;border:1px solid color-mix(in srgb,var(--event-accent) 72%,white);border-radius:12px;background:linear-gradient(135deg,var(--event-accent,#f5d98f),var(--event-secondary,#c98d36));color:#1b2a2d;font-size:12px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 8px 25px rgba(227,177,87,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}
     .student-event-enter:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(227,177,87,.35)}
@@ -5083,6 +5084,7 @@
     let profile = null;
     let studentEventRows=[];
     let selectedStudentEventId=null;
+    let studentEventCountdownTimer=null;
     let resources = [];
     let currentResource = null;
     let currentSignedUrl = null;
@@ -6126,6 +6128,20 @@
 
     function escapeEventHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
     const studentEventDate = value => value ? new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Phnom_Penh",dateStyle:"medium",timeStyle:"short"}).format(new Date(value)) : "Date to be confirmed";
+    function updateStudentEventCountdown(event){
+      const target=$("#studentEventCountdown");if(!target)return;
+      const tick=()=>{
+        const now=Date.now(),start=new Date(event.starts_at).getTime(),end=new Date(event.ends_at).getTime();
+        const remaining=now<start?start-now:end-now;
+        if(remaining<=0&&now>=end){target.textContent="Event ended";clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;return;}
+        const seconds=Math.max(0,Math.floor(remaining/1000));
+        const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
+        const clock=[hours,minutes,secs].map(n=>String(n).padStart(2,"0")).join(":");
+        target.textContent=now<start?"Begins in "+(days?days+"d ":"")+clock:"Ends in "+(days?days+"d ":"")+clock;
+      };
+      if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
+      tick();studentEventCountdownTimer=setInterval(tick,1000);
+    }
     function showStudentEventError(error){
       console.error("Student events could not load:",error);
       const host=$("#studentEventsList");if(host)host.innerHTML='<div class="student-event-empty">Events could not be loaded. '+escapeEventHtml(error?.message||"Please try again.")+'</div>';
@@ -6167,13 +6183,15 @@
       const title=theme.event_title||theme.concept_name||event.title;
       welcome.style.cssText=studentEventThemeStyle(event);welcome.dataset.eventLayout=theme.layout_style||"festival_celebration";
       const bannerUrl=/^https?:\/\//i.test(String(event.banner_url||""))?event.banner_url:"";
-      welcome.innerHTML='<div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span>◷ Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>⌛ Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div><div class="student-event-stage" aria-hidden="true">'+(bannerUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(bannerUrl)+'" alt="" loading="eager">':'<div class="student-event-stage-glow"></div><div class="student-event-stage-temple"></div><span class="student-event-lantern one"></span><span class="student-event-lantern two"></span><div class="student-event-boat"></div><div class="student-event-waterline"></div>')+'</div>';
+      welcome.innerHTML='<div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span>◷ Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>⌛ Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div><div class="student-event-stage" aria-hidden="true">'+(bannerUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(bannerUrl)+'" alt="" loading="eager">':'<div class="student-event-stage-glow"></div><div class="student-event-stage-temple"></div><span class="student-event-lantern one"></span><span class="student-event-lantern two"></span><div class="student-event-boat"></div><div class="student-event-waterline"></div>')+'</div>';
       welcome.hidden=false;
+      updateStudentEventCountdown(event);
       $("#studentEventEnterBtn").addEventListener("click",()=>enterStudentEvent(eventId).catch(showStudentEventError));
-      $("#studentEventWelcomeBack").addEventListener("click",()=>{welcome.hidden=true;list.hidden=false;selectedStudentEventId=null;});
+      $("#studentEventWelcomeBack").addEventListener("click",()=>{welcome.hidden=true;list.hidden=false;selectedStudentEventId=null;if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}});
       welcome.scrollIntoView({behavior:"smooth",block:"start"});
     }
     async function loadStudentEvents(){
+      if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
       const host=$("#studentEventsList");if(host)host.hidden=false;
       const welcome=$("#studentEventWelcome");if(welcome)welcome.hidden=true;
       const detail=$("#studentEventDetail");if(detail)detail.hidden=true;
@@ -6242,6 +6260,7 @@
       detail.scrollIntoView({behavior:"smooth",block:"start"});
     }
     async function enterStudentEvent(eventId){
+      if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
       const event=studentEventRows.find(row=>row.id===eventId);if(!event)throw new Error("This event is no longer available.");
       selectedStudentEventId=eventId;
       const [objectives,rewards,progressRows,periodRows,passProgress,claims,avatarReward]=await Promise.all([
