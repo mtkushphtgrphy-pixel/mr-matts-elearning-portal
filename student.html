@@ -6427,7 +6427,7 @@
       const xpLogo='<span class="xp-coin bp-xp-logo" aria-label="XP token"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.2"/><circle class="coin-inner" cx="20" cy="20" r="12.8"/><path class="coin-star" d="M20 8.5l3.2 7.1 7.7.8-5.7 5.2 1.6 7.5-6.8-3.8-6.8 3.8 1.6-7.5-5.7-5.2 7.7-.8z"/></svg></span>';
       const chestMarkup=slug=>'<span class="lootbox-card bp-chest-card" data-chest="'+slug+'"><span class="lootbox-chest-art chest-'+slug+' bp-chest-logo" aria-label="'+slug+' chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></span></span>';
       const passRewardsHtml=["free","paid"].map(track=>{const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";const configured=(rewards||[]).filter(r=>r.pass_track===track);return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"FREE")+'</div><div class="bp-lane-track">'+Array.from({length:8},(_,i)=>{const level=i+1,r=configured.find(x=>Number(x.level)===level);if(!r)return '<article class="bp-reward is-pending"><small>'+level+'</small><span class="bp-art">?</span><b>Coming soon</b></article>';const type=r.reward_type||"reward",value=String(r.reward_value||"");const names={xp:Number(value||0).toLocaleString()+" XP",helix:value+" Helixes",lootbox:value.replaceAll("_"," ")+" Chest",avatar_frame:"Avatar Frame",avatar:"Exclusive Avatar",double_xp:"Double XP"};const art=r.reward_config?.image_url||r.reward_config?.asset_url||r.reward_config?.image||"";let visual="🎁";if(type==="xp")visual=xpLogo;else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';else if(type==="lootbox"){const slug="gold";visual=chestMarkup(slug);}else if(type==="avatar_frame"){const frameUrl=art||frameImageMap[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame silhouette">':'<span class="bp-frame-fallback">◉</span>';}else if(type==="avatar"){visual='<span class="bp-avatar-pair">'+(avatarMarkup||'<span class="bp-silhouette">♟</span>')+'</span>';}else if(type==="double_xp")visual="⚡";const locked=premium&&!unlocked,earned=totalBpxp>=Number(r.required_bpxp||0);return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+(type==="lootbox"||type==="avatar"||type==="xp"||type==="helix"||type==="avatar_frame"?visual:(art?'<img src="'+escapeEventHtml(art)+'" alt="">':visual))+'</span><b>'+escapeEventHtml(names[type]||value||"Reward")+'</b><em>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP</em>'+(locked?'<i>🔒</i>':"")+'</article>';}).join("")+'</div></div>';}).join("");
-detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><span>HOME</span><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–8</span><strong>'+totalBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+Math.min(8,nextLevel)+'</span><span>'+(totalBpxp>=maxBpxp?"PASS COMPLETE":nextThreshold.toLocaleString()+" BPXP TO NEXT LEVEL")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS UNLOCKED":"PURCHASE PREMIUM PASS")+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Unlock this exclusive event reward by progressing through the Battle Pass.</p><span>LOCKED · EVENT REWARD</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP.</p>';
+detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><button type="button" data-event-nav="dashboard" aria-label="Return to home dashboard">HOME</button><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–8</span><strong>'+totalBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+Math.min(8,nextLevel)+'</span><span>'+(totalBpxp>=maxBpxp?"PASS COMPLETE":nextThreshold.toLocaleString()+" BPXP TO NEXT LEVEL")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS UNLOCKED":"PURCHASE PREMIUM PASS")+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Unlock this exclusive event reward by progressing through the Battle Pass.</p><span>LOCKED · EVENT REWARD</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP.</p>';
       detail.hidden=false;
       $("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;showStudentEventWelcome(event.id);});
       const applyMissionFilter=filter=>{
@@ -11065,6 +11065,189 @@ body:before,body:after{content:none!important;display:none!important;animation:n
 #page-dashboard.home-redesign .home-xp-ring-inner i,
 #page-dashboard.home-redesign .home-card-icon{color:var(--primary)!important}
 #page-dashboard.home-redesign .home-xp-ring{--xp-progress-angle:0deg}
+
+
+/* FINAL FIXES — Battle Pass reward containment, predictable Home navigation,
+   higher-contrast dark surfaces, and dashboard grid containment. */
+
+/* The chest is drawn at the exact dimensions of its reward art viewport.
+   Its internal parts use percentage positioning, so no transformed overflow. */
+.bp-reward[data-bp-reward-type="lootbox"] .bp-art{
+  width:64px!important;height:56px!important;min-width:0!important;
+  padding:0!important;overflow:hidden!important;display:grid!important;
+  place-items:center!important;box-sizing:border-box!important;
+}
+.bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card{
+  width:64px!important;height:56px!important;min-width:0!important;
+  max-width:64px!important;max-height:56px!important;overflow:hidden!important;
+  padding:0!important;margin:0!important;display:grid!important;
+  place-items:center!important;box-sizing:border-box!important;
+}
+.bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .lootbox-chest-art,
+.bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .bp-chest-logo{
+  display:block!important;position:relative!important;
+  width:64px!important;height:56px!important;max-width:64px!important;
+  max-height:56px!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;transform:none!important;
+  transform-origin:center!important;box-sizing:border-box!important;
+}
+
+/* Event HOME is a real navigation action, visually aligned with the tabs. */
+.bp-game-tabs button[data-event-nav="dashboard"]{
+  border-left:0!important;padding-inline:16px!important;
+  color:#f0d8ad!important;font-weight:900!important;
+}
+.bp-game-tabs button[data-event-nav="dashboard"]:hover{
+  background:rgba(225,190,126,.14)!important;color:#fff1cf!important;
+}
+
+/* Dark mode: stronger separation between page canvas, cards, and text.
+   These values intentionally override older component-specific dark rules. */
+body.dark-mode{
+  --page:#0d1420!important;
+  --surface:#202d40!important;
+  --surface-soft:#2a3a50!important;
+  --text:#f4f7fc!important;
+  --muted:#c1ccda!important;
+  --line:#465a73!important;
+  --primary-light:#344e70!important;
+  --accent-light:#493f68!important;
+  --secondary:#30465f!important;
+  --success-light:#285345!important;
+}
+body.dark-mode.theme-biology{
+  --page:#101a14!important;--surface:#223329!important;
+  --surface-soft:#304538!important;--text:#f4faf4!important;
+  --muted:#c2d2c5!important;--line:#526c59!important;
+  --primary:#a9d7b2!important;--primary-dark:#c9ebcf!important;
+  --primary-light:#365440!important;--accent-light:#55432f!important;
+}
+body.dark-mode.theme-chemistry{
+  --page:#111525!important;--surface:#252b45!important;
+  --surface-soft:#343c5b!important;--text:#f6f6ff!important;
+  --muted:#c6c9df!important;--line:#555e82!important;
+  --primary:#b6c5ff!important;--primary-dark:#d1dbff!important;
+  --primary-light:#3c4a73!important;--accent-light:#51436f!important;
+}
+body.dark-mode #portal,
+body.dark-mode #portal .main-area,
+body.dark-mode #portal .page-view{color:var(--text)!important}
+body.dark-mode #portal .panel,
+body.dark-mode #portal .resource-card,
+body.dark-mode #portal .activity-card,
+body.dark-mode #portal .quote-card,
+body.dark-mode #portal .reminder-card,
+body.dark-mode #portal .calendar-card,
+body.dark-mode #portal .progress-tile,
+body.dark-mode #portal .achievement-card,
+body.dark-mode #portal .avatar-card,
+body.dark-mode #portal .classmate-card,
+body.dark-mode #portal .shop-item,
+body.dark-mode #portal .lootbox-card,
+body.dark-mode #portal .study-card,
+body.dark-mode #portal .lesson-card,
+body.dark-mode #portal .quiz-card,
+body.dark-mode #portal .exam-card,
+body.dark-mode #portal .flashcard-card,
+body.dark-mode #portal .announcement-card,
+body.dark-mode #portal .library-card,
+body.dark-mode #portal .customize-card,
+body.dark-mode #portal .home-feature-card,
+body.dark-mode #portal .home-quote-card,
+body.dark-mode #portal .home-lower-grid>*{
+  background:var(--surface)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+body.dark-mode #portal .home-shell{
+  background:linear-gradient(145deg,#172334 0%,#111c2b 100%)!important;
+  border-color:var(--line)!important;color:var(--text)!important;
+}
+body.dark-mode.theme-biology #portal .home-shell{
+  background:linear-gradient(145deg,#1a2b20 0%,#122018 100%)!important;
+}
+body.dark-mode.theme-chemistry #portal .home-shell{
+  background:linear-gradient(145deg,#202844 0%,#151b30 100%)!important;
+}
+body.dark-mode #portal .home-feature-card,
+body.dark-mode #portal .home-rewards-panel,
+body.dark-mode #portal .home-recent-panel,
+body.dark-mode #portal .home-quick-panel{
+  background:#26364b!important;border-color:#52657d!important;
+}
+body.dark-mode.theme-biology #portal .home-feature-card,
+body.dark-mode.theme-biology #portal .home-rewards-panel,
+body.dark-mode.theme-biology #portal .home-recent-panel,
+body.dark-mode.theme-biology #portal .home-quick-panel{background:#2b4032!important;border-color:#5a755f!important}
+body.dark-mode.theme-chemistry #portal .home-feature-card,
+body.dark-mode.theme-chemistry #portal .home-rewards-panel,
+body.dark-mode.theme-chemistry #portal .home-recent-panel,
+body.dark-mode.theme-chemistry #portal .home-quick-panel{background:#303956!important;border-color:#5c6689!important}
+body.dark-mode #portal .home-feature-card *,
+body.dark-mode #portal .home-rewards-panel *,
+body.dark-mode #portal .home-recent-panel *,
+body.dark-mode #portal .home-quick-panel *,
+body.dark-mode #portal .home-quote-card *{color:inherit}
+body.dark-mode #portal .home-welcome-copy p,
+body.dark-mode #portal .home-quote-card cite,
+body.dark-mode #portal .home-streak-caption,
+body.dark-mode #portal .home-next-copy p,
+body.dark-mode #portal .home-recent-panel .recent-info small,
+body.dark-mode #portal .home-rewards-panel .xp-recent-row span,
+body.dark-mode #portal .home-quick-actions small,
+body.dark-mode #portal .home-progress-meta{color:var(--muted)!important}
+body.dark-mode #portal input,
+body.dark-mode #portal select,
+body.dark-mode #portal textarea{
+  background:var(--surface-soft)!important;color:var(--text)!important;
+  border-color:var(--line)!important;
+}
+body.dark-mode #portal input::placeholder,
+body.dark-mode #portal textarea::placeholder{color:#c0cada!important;opacity:1}
+body.dark-mode #portal .nav-button{color:var(--muted)!important}
+body.dark-mode #portal .nav-button.active{
+  color:var(--text)!important;background:var(--primary-light)!important;
+}
+body.dark-mode #portal .home-quick-actions button{
+  background:var(--surface-soft)!important;border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+
+/* Keep both lower dashboard cards entirely inside the home shell. */
+#page-dashboard.home-redesign .home-shell{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+#page-dashboard.home-redesign .home-lower-grid{
+  display:grid!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr)!important;
+  align-items:start!important;gap:14px!important;
+  margin:20px 0 0!important;padding:0!important;
+}
+#page-dashboard.home-redesign .home-lower-grid>*,
+#page-dashboard.home-redesign .home-side-panel,
+#page-dashboard.home-redesign .home-quick-panel,
+#page-dashboard.home-redesign .home-rewards-panel,
+#page-dashboard.home-redesign .home-recent-panel{
+  min-width:0!important;max-width:100%!important;width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+#page-dashboard.home-redesign .home-side-panel{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+#page-dashboard.home-redesign .home-recent-panel .recent-list,
+#page-dashboard.home-redesign .home-recent-panel .recent-item,
+#page-dashboard.home-redesign .home-rewards-panel .xp-recent-row{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+#page-dashboard.home-redesign .home-recent-panel .recent-info,
+#page-dashboard.home-redesign .home-recent-panel .recent-info strong,
+#page-dashboard.home-redesign .home-recent-panel .recent-info small{
+  min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+@media(max-width:760px){
+  #page-dashboard.home-redesign .home-lower-grid{grid-template-columns:minmax(0,1fr)!important}
+  #page-dashboard.home-redesign .home-side-panel{grid-template-columns:minmax(0,1fr)!important}
+}
 
 </style></body>
 </html>
