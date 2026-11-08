@@ -34,8 +34,8 @@ function localDateTime(value){const d=value?new Date(value):new Date();const off
 function blankReward(track,level,totalLevels=9){return {level,pass_track:track,reward_type:level===totalLevels?"avatar":"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
 function calculatePassConfig(starts,ends,missions){
  const days=Math.max(1,Math.ceil((new Date(ends)-new Date(starts))/86400000)),weeks=Math.ceil(days/7);
- const daily=(missions||[]).filter(m=>m.mission_period==="daily").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward)||1000),0)*days;
- const weekly=(missions||[]).filter(m=>m.mission_period==="weekly").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward)||1000),0)*weeks;
+ const daily=(missions||[]).filter(m=>m.mission_period==="daily").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward??1000)),0)*days;
+ const weekly=(missions||[]).filter(m=>m.mission_period==="weekly").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward??1000)),0)*weeks;
  const available=daily+weekly,completion=Math.max(1000,Math.floor(available*.75/1000)*1000);
  return {duration_days:days,available_bpxp:available,completion_bpxp:completion,levels:Math.ceil(completion/1000),bonus_interval_bpxp:600,bonus_rewards:Math.floor(Math.max(0,available-completion)/600),regular_bonus:{chest:"basic",xp:4000},premium_bonus:{chest:"gold",xp:7500}};
 }
