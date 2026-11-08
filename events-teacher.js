@@ -23,7 +23,7 @@ function renderEventCards(){
  if(!eventRows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-calendar-star"></i>No events yet. Create your first limited-time event.</div>';return;}
  host.innerHTML=eventRows.map(e=>{
   const status=e.status==="published"?"live":e.status==="archived"?"archived":"draft";
-  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'"><i class="fa-solid fa-pen"></i> Configure</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
+  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'" '+(!(e.pass_config&&Array.isArray(e.pass_config.tracks))?'disabled title="Legacy event records are preserved; create a new event for the eight-level pass."':'')+'><i class="fa-solid fa-pen"></i> '+(!(e.pass_config&&Array.isArray(e.pass_config.tracks))?'Legacy record':'Configure')+'</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
  }).join("");
  host.querySelectorAll("[data-event-edit]").forEach(b=>b.addEventListener("click",()=>openEvent(b.dataset.eventEdit)));
  host.querySelectorAll("[data-event-archive]").forEach(b=>b.addEventListener("click",()=>archiveEvent(b.dataset.eventArchive)));
@@ -48,7 +48,7 @@ function resetEditor(){
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
- resetEditor();const event=eventRows.find(e=>e.id===id);if(!event)return;
+ resetEditor();const event=eventRows.find(e=>e.id===id);if(!event)return;if(!(event.pass_config&&Array.isArray(event.pass_config.tracks))){notify("This event is preserved as a legacy record. Create a new event to use the eight-level Battle Pass.","error");return;}
  activeEventId=id;$("eventEditorTitle").textContent="Configure event";
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
@@ -147,6 +147,7 @@ function renderAiSuggestions(){
 function addSelectedSuggestions(){
  const selected=[...$("eventAiSuggestions").querySelectorAll(".ai-mission-check:checked")].map(x=>aiSuggestions[Number(x.value)]);
  if(!selected.length){setStatus("Select at least one AI suggestion to add.","error");return;}
+ if(missionDrafts.length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
  selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
 }
 async function saveEvent(publish){
