@@ -25,7 +25,7 @@ function renderEventCards(){
  if(!eventRows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-calendar-star"></i>No events yet. Create your first limited-time event.</div>';return;}
  host.innerHTML=eventRows.map(e=>{
   const status=e.status==="published"?"live":e.status==="archived"?"archived":"draft";
-  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'" '+(!(e.pass_config&&Array.isArray(e.pass_config.tracks))?'disabled title="Legacy event records are preserved; create a new event for the eight-level pass."':'')+'><i class="fa-solid fa-pen"></i> '+(!(e.pass_config&&Array.isArray(e.pass_config.tracks))?'Legacy record':'Configure')+'</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
+  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'"><i class="fa-solid fa-pen"></i> Configure</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
  }).join("");
  host.querySelectorAll("[data-event-edit]").forEach(b=>b.addEventListener("click",()=>openEvent(b.dataset.eventEdit)));
  host.querySelectorAll("[data-event-archive]").forEach(b=>b.addEventListener("click",()=>archiveEvent(b.dataset.eventArchive)));
@@ -50,7 +50,7 @@ function resetEditor(){
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
- const event=eventRows.find(e=>e.id===id);if(!event)return;if(!(event.pass_config&&Array.isArray(event.pass_config.tracks))){notify("This event is preserved as a legacy record. Create a new event to use the eight-level Battle Pass.","error");return;}resetEditor();
+ const event=eventRows.find(e=>e.id===id);if(!event)return;resetEditor();
  activeEventId=id;$("eventEditorTitle").textContent="Configure event";
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
@@ -67,7 +67,7 @@ async function openEvent(id){
  const palette=t.palette||{};
  ["primary","secondary","accent","background","surface","text"].forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(palette[k]||""))$("eventColor_"+k).value=palette[k];});
  const [objectives,rewards]=await Promise.all([
-  supabase.from("limited_time_event_objectives").select("*").eq("event_id",id).eq("is_battle_pass_mission",true).order("display_order"),
+  supabase.from("limited_time_event_objectives").select("*").eq("event_id",id).order("display_order"),
   supabase.from("limited_time_event_pass_rewards").select("*").eq("event_id",id).in("pass_track",["free","paid"]).order("pass_track").order("level")
  ]);
  if(objectives.error)throw objectives.error;if(rewards.error)throw rewards.error;
@@ -215,9 +215,8 @@ async function saveEventArtwork(eventId,publish){
   const {error}=await supabase.from("avatar_frames").upsert({slug:frameSlug,name:frameName,description:"Limited event profile avatar frame",border_color:"#D6A84F",glow_color:"#F5D58A",border_width_px:4,display_order:9000,is_active:true,image_url:frameUrl,event_id:eventId},{onConflict:"slug"});
   if(error)throw error;
   frameArtworkDraft={slug:frameSlug,name:frameName,imageUrl:frameUrl};
-  const track=$("eventFrameTrack").value,level=Number($("eventFrameLevel").value)-1;
-  rewardDrafts[track][level]={...rewardDrafts[track][level],reward_type:"avatar_frame",reward_value:frameSlug,reward_config:{}};
-  renderRewards();$("eventFrameArtworkStatus").textContent="Profile frame saved and assigned to "+track+" track, level "+(level+1)+".";
+  if(frameFile||!frameArtworkDraft.slug){const track=$("eventFrameTrack").value,level=Number($("eventFrameLevel").value)-1;rewardDrafts[track][level]={...rewardDrafts[track][level],reward_type:"avatar_frame",reward_value:frameSlug,reward_config:{}};renderRewards();}
+  $("eventFrameArtworkStatus").textContent="Profile frame saved. Reward placement is shown in the selected Battle Pass level.";
  }
 }
 
@@ -247,7 +246,7 @@ async function saveEvent(publish){
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
   if(missions.length!==5||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve exactly five missions, including at least one daily and one weekly mission.","error");return;}
-  if([...free,...paid].some(r=>!r.reward_value)){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards.","error");return;}
+  const frameTrack=$("eventFrameTrack").value,frameLevel=Number($("eventFrameLevel").value);const frameWillFill=Boolean($("eventFrameFile").files[0]&&$("eventFrameName").value.trim());if([...free,...paid].some(r=>!r.reward_value&&!(frameWillFill&&r.pass_track===frameTrack&&Number(r.level)===frameLevel))){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards (the uploaded frame can fill its selected level).","error");return;}
   if([...free,...paid].some(r=>r.reward_type==="avatar"&&r.reward_config.choices.length!==2)){setStatus("Avatar rewards must include exactly two avatar variant slugs in Extra config.","error");return;}
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
@@ -258,7 +257,7 @@ async function saveEvent(publish){
    // Temporarily return to draft so the published-event protection trigger allows teacher edits.
    const {error:pauseError}=await supabase.from("limited_time_events").update({status:"draft"}).eq("id",eventId);if(pauseError)throw pauseError;
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
-   const {error:missionDeleteError}=await supabase.from("limited_time_event_objectives").delete().eq("event_id",eventId).eq("is_battle_pass_mission",true);if(missionDeleteError)throw missionDeleteError;
+   const {error:missionDeleteError}=await supabase.from("limited_time_event_objectives").delete().eq("event_id",eventId);if(missionDeleteError)throw missionDeleteError;
    const {error:rewardDeleteError}=await supabase.from("limited_time_event_pass_rewards").delete().eq("event_id",eventId).in("pass_track",["free","paid"]);if(rewardDeleteError)throw rewardDeleteError;
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
