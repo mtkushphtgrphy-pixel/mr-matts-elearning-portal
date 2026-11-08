@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="./events-teacher.css">
 
   <style>
     :root {
@@ -859,6 +860,7 @@
     <div class="nav-label">Teaching Tools</div>
     <button class="nav-item" data-page="quizzes"><i class="fa-solid fa-clipboard-question"></i> Quiz Builder</button>
     <button class="nav-item" data-page="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+    <button class="nav-item" data-page="events"><i class="fa-solid fa-calendar-star"></i> Limited Time Events</button>
     <button class="nav-item" data-page="maintenance"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Mode</button>
 
     <div class="sidebar-bottom">
@@ -1292,6 +1294,71 @@
       </div>
     </section>
 
+
+    <!-- LIMITED TIME EVENTS -->
+    <section class="page" id="page-events">
+      <div class="events-admin" id="eventsAdmin">
+        <div class="events-admin-hero">
+          <div><h1>Limited Time Events</h1><p>Create seasonal event experiences, configure both Battle Pass reward tracks, and prepare daily and weekly missions. AI can help draft ideas, but every mission and reward remains under your control.</p></div>
+          <button class="btn" id="createEventBtn" type="button"><i class="fa-solid fa-plus"></i> Create event</button>
+        </div>
+        <div id="eventsListPanel" class="events-admin-panel">
+          <div class="section-heading" style="margin-top:0">
+            <div><h2>Your events</h2><p>Draft, published and archived limited-time events</p></div>
+            <button class="btn btn-light btn-small" id="refreshEventsBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div class="events-admin-grid" id="eventsAdminList"><div class="empty-state">Loading events…</div></div>
+        </div>
+        <div id="eventEditor" class="events-editor" hidden>
+          <div class="events-editor-head"><div><h2 id="eventEditorTitle">Create an event</h2><p class="subtitle">Configure the event details, missions, theme and rewards.</p></div><button class="btn btn-light" id="cancelEventEditorBtn" type="button"><i class="fa-solid fa-arrow-left"></i> Back to events</button></div>
+          <section class="events-admin-panel">
+            <h3>Event details</h3><p>Choose the audience and event window. Events can be saved as drafts before publishing.</p>
+            <div class="events-admin-form-grid">
+              <div class="events-admin-field full"><label for="eventTitle">Event title *</label><input id="eventTitle" maxlength="120" placeholder="e.g. Water Festival Quest"></div>
+              <div class="events-admin-field full"><label for="eventDescription">Event description</label><textarea id="eventDescription" maxlength="1200" placeholder="What is this event celebrating?"></textarea></div>
+              <div class="events-admin-field"><label for="eventGradeScope">Student audience</label><select id="eventGradeScope"><option value="shared">Both grades</option><option value="9">Grade 9 only</option><option value="11">Grade 11 only</option></select></div>
+              <div class="events-admin-field"><label for="eventStartsAt">Starts at *</label><input id="eventStartsAt" type="datetime-local"></div>
+              <div class="events-admin-field"><label for="eventEndsAt">Ends at *</label><input id="eventEndsAt" type="datetime-local"></div>
+            </div>
+          </section>
+          <section class="events-admin-panel">
+            <div class="events-editor-head"><div><h3>Mission board</h3><p>Students will see daily and weekly missions. Set each mission's target and BPXP reward.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light btn-small" id="addEventMissionBtn" type="button"><i class="fa-solid fa-plus"></i> Add mission</button><button class="btn btn-primary btn-small" id="generateEventPlanBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI suggestions</button></div></div>
+            <div id="eventAiReviewPanel" hidden style="margin:13px 0;padding:13px;border:1px solid #dfe4fb;border-radius:12px;background:#f8f9ff"><strong style="font-size:11px">AI mission suggestions — teacher review required</strong><p class="events-admin-hint">Select the suggestions you want to add. You can edit every field before saving the event.</p><div class="events-ai-review" id="eventAiSuggestions"></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary btn-small" id="addSelectedAiMissionsBtn" type="button">Add selected missions</button></div></div>
+            <div class="events-mission-list" id="eventsMissionList"><div class="empty-state">No missions added yet.</div></div>
+            <p class="events-admin-hint">For teacher-verified projects, choose that activity type; submissions will require teacher review. BPXP values are separate from regular student XP.</p>
+          </section>
+          <section class="events-admin-panel">
+            <h3>Battle Pass rewards</h3><p>Configure eight levels independently for the free and paid tracks. Level 8 can offer an exclusive avatar choice. Helix rewards are capped at 10 free and 25 paid per event.</p>
+            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>8 levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
+            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>8 levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
+            <p class="events-admin-hint">Avatar reward extra config: enter exactly two avatar variant slugs separated by commas. XP booster extra config: enter duration in hours; the booster excludes achievement XP.</p>
+          </section>
+          <section class="events-admin-panel">
+            <h3>Event visual identity</h3><p>Give each event its own visual direction. The student-facing game-style UI will be built separately and will use these event-specific settings.</p>
+            <div class="events-admin-form-grid">
+              <div class="events-admin-field"><label for="eventThemeName">Theme name</label><input id="eventThemeName" placeholder="Event theme name"></div>
+              <div class="events-admin-field"><label for="eventLayoutStyle">Layout direction</label><select id="eventLayoutStyle"><option value="festival_celebration">Festival celebration</option><option value="futuristic_game">Futuristic game</option><option value="comic_action">Comic action</option><option value="ancient_ornate">Ancient / ornate</option><option value="nature_expedition">Nature expedition</option><option value="minimal_tech">Minimal tech</option><option value="dark_fantasy">Dark fantasy</option><option value="academic_arcade">Academic arcade</option></select></div>
+              <div class="events-admin-field full"><label for="eventArtDirection">Art direction</label><textarea id="eventArtDirection" placeholder="Describe the event's visual world, composition and atmosphere"></textarea></div>
+              <div class="events-admin-field"><label for="eventMotifs">Visual motifs (comma separated)</label><input id="eventMotifs" placeholder="lanterns, waves, temple silhouettes"></div>
+              <div class="events-admin-field"><label for="eventTypographyMood">Typography mood</label><input id="eventTypographyMood" placeholder="Bold, playful, traditional…"></div>
+              <div class="events-admin-field"><label for="eventMissionDirection">Mission screen direction</label><input id="eventMissionDirection" placeholder="Illustrated quest board…"></div>
+              <div class="events-admin-field"><label for="eventBattlePassDirection">Battle Pass direction</label><input id="eventBattlePassDirection" placeholder="Reward fan, treasure map…"></div>
+            </div>
+            <div class="events-theme-grid" style="margin-top:14px">
+              <div class="events-admin-field"><label for="eventColor_primary">Primary</label><input id="eventColor_primary" type="color" value="#155e75"></div>
+              <div class="events-admin-field"><label for="eventColor_secondary">Secondary</label><input id="eventColor_secondary" type="color" value="#0f766e"></div>
+              <div class="events-admin-field"><label for="eventColor_accent">Accent</label><input id="eventColor_accent" type="color" value="#f59e0b"></div>
+              <div class="events-admin-field"><label for="eventColor_background">Background</label><input id="eventColor_background" type="color" value="#071a2b"></div>
+              <div class="events-admin-field"><label for="eventColor_surface">Surface</label><input id="eventColor_surface" type="color" value="#102b3c"></div>
+              <div class="events-admin-field"><label for="eventColor_text">Text</label><input id="eventColor_text" type="color" value="#f8fafc"></div>
+            </div>
+            <div id="eventThemePreview" class="events-theme-preview" style="margin-top:14px"><strong>Event theme preview</strong><small>Event-specific visual identity</small></div>
+          </section>
+          <div id="eventEditorStatus" class="events-status" role="status" hidden></div>
+          <div class="events-editor-footer"><button class="btn btn-light" id="saveEventDraftBtn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save draft</button><button class="btn btn-primary" id="publishEventBtn" type="button"><i class="fa-solid fa-rocket"></i> Publish event</button></div>
+        </div>
+      </div>
+    </section>
 
     <!-- MAINTENANCE MODE -->
     <section class="page" id="page-maintenance">
@@ -3802,5 +3869,6 @@
 }
 
 </style>
-<style>.event-frame-upload{grid-column:1/-1;display:grid;gap:5px;padding:10px;border:1px dashed var(--border-color,#9aa6b2);border-radius:9px;font-size:11px}.event-frame-upload[hidden]{display:none}.event-frame-upload input{max-width:100%}.event-frame-upload small{font-size:10px;color:var(--muted)}@media(max-width:600px){.event-frame-upload{grid-column:1/-1}}</style></body>
+<style>.event-frame-upload{grid-column:1/-1;display:grid;gap:5px;padding:10px;border:1px dashed var(--border-color,#9aa6b2);border-radius:9px;font-size:11px}.event-frame-upload[hidden]{display:none}.event-frame-upload input{max-width:100%}.event-frame-upload small{font-size:10px;color:var(--muted)}@media(max-width:600px){.event-frame-upload{grid-column:1/-1}}</style><script type="module" src="./events-teacher.js"></script>
+</body>
 </html>
