@@ -42,10 +42,10 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
 <div class="brand"><div class="brand-icon">M.</div><div><div class="brand-name">Mr. Matt's eLearning Portal</div><div class="brand-sub">LEARN · EXPLORE · GROW</div></div></div>
 <div class="showcase-copy"><span class="showcase-kicker">Your learning space</span><h1>Make every lesson <span>count.</span></h1><p>Your classes, study tools and progress — together in one focused space.</p></div>
 <div class="showcase-footer"><span class="showcase-footer-mark">✦</span><span>GRADE 9 BIOLOGY · GRADE 11 CHEMISTRY</span></div>
-</section><section class="login-panel"><div class="login-eyebrow">Welcome back</div><h2>Sign in to continue.</h2><p class="intro">Enter your student username or teacher email to open your portal.</p>
-<form id="loginForm">
-<div class="field"><label for="username">Username or teacher email</label><input id="username" type="text" placeholder="Enter your username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-<div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="show-password" type="button" id="togglePassword">Show</button></div></div>
+</section><section class="login-panel"><div class="login-eyebrow">Welcome back</div><h2>Sign in to continue.</h2>
+<form id="loginForm" autocomplete="on">
+<div class="field"><label for="username">Username or teacher email</label><input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+<div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="show-password" type="button" id="togglePassword">Show</button></div></div>
 <div class="login-options"><label class="remember-option" for="rememberMe"><input id="rememberMe" type="checkbox" checked> Remember me on this device</label></div>
 <button type="submit" id="submitButton">Sign In</button><div id="message" role="status" aria-live="polite"></div></form>
 <div class="login-footnote">© 2026 Mr. Matt's eLearning Portal</div></section></main>
@@ -66,9 +66,17 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
     const loginLoading = document.getElementById("loginLoading");
     function setLoginLoading(visible) { loginLoading.classList.toggle("is-visible", visible); loginLoading.setAttribute("aria-hidden", String(!visible)); }
     const REMEMBER_KEY = "mrmatts-remember-session";
-    try { rememberCheckbox.checked = localStorage.getItem(REMEMBER_KEY) !== "false"; } catch (_) {}
+    const SAVED_USERNAME_KEY = "mrmatts-saved-login-username";
+    try {
+      rememberCheckbox.checked = localStorage.getItem(REMEMBER_KEY) !== "false";
+      if (rememberCheckbox.checked) usernameInput.value = localStorage.getItem(SAVED_USERNAME_KEY) || "";
+    } catch (_) {}
     rememberCheckbox.addEventListener("change", () => {
-      try { localStorage.setItem(REMEMBER_KEY, rememberCheckbox.checked ? "true" : "false"); } catch (_) {}
+      try {
+        localStorage.setItem(REMEMBER_KEY, rememberCheckbox.checked ? "true" : "false");
+        if (!rememberCheckbox.checked) localStorage.removeItem(SAVED_USERNAME_KEY);
+        else if (usernameInput.value.trim()) localStorage.setItem(SAVED_USERNAME_KEY, usernameInput.value.trim());
+      } catch (_) {}
     });
 
     function showMessage(text, type) {
@@ -85,7 +93,11 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
     form.addEventListener("submit", async event => {
       event.preventDefault();
 
-      try { localStorage.setItem(REMEMBER_KEY, rememberCheckbox.checked ? "true" : "false"); } catch (_) {}
+      try {
+        localStorage.setItem(REMEMBER_KEY, rememberCheckbox.checked ? "true" : "false");
+        if (rememberCheckbox.checked) localStorage.setItem(SAVED_USERNAME_KEY, usernameInput.value.trim());
+        else localStorage.removeItem(SAVED_USERNAME_KEY);
+      } catch (_) {}
       submitButton.disabled = true;
       submitButton.textContent = "Signing in...";
       setLoginLoading(true);
