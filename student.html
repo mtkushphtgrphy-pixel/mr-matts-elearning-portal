@@ -11695,5 +11695,37 @@ body.dark-mode #portal .home-quick-actions button{
 .character-roster-item.event-exclusive-unlocked .character-portrait{position:relative;isolation:isolate}
 .character-roster-item.event-exclusive-unlocked .event-avatar-halo{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,211,112,.9);box-shadow:0 0 12px rgba(255,197,77,.8),0 0 26px rgba(255,170,50,.48);pointer-events:none;animation:eventAvatarHalo 2.8s ease-in-out infinite}
 @keyframes eventAvatarHalo{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+
+/* FINAL OVERRIDE: four Battle Pass tiles per viewport.
+   This must remain after legacy 76px reward sizing rules. */
+.bp-lane-track{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:11px!important;
+  overflow-x:auto!important;
+  box-sizing:border-box!important;
+}
+.bp-lane-track>.bp-reward,
+.bp-lane-track>.bp-reward[data-bp-reward-type="lootbox"]{
+  flex:0 0 calc((100% - 30px)/4)!important;
+  width:calc((100% - 30px)/4)!important;
+  min-width:0!important;
+  max-width:calc((100% - 30px)/4)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:760px){
+  .bp-lane-track{gap:7px!important;padding:8px!important}
+  .bp-lane-track>.bp-reward,
+  .bp-lane-track>.bp-reward[data-bp-reward-type="lootbox"]{
+    flex:0 0 calc((100% - 21px)/4)!important;
+    width:calc((100% - 21px)/4)!important;
+    min-width:0!important;
+    max-width:calc((100% - 21px)/4)!important;
+  }
+}
+
 </style></body>
 </html>
