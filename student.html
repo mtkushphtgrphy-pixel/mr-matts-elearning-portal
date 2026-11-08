@@ -6588,7 +6588,7 @@
         const bonusCards=Array.from({length:bonusCount},(_,i)=>{
           const index=i+1,claimLevel=levelCount+index,required=completionBpxp+index*bonusInterval,claimed=claimMap.has(track+":"+claimLevel),earned=totalBpxp>=required,locked=premium&&!unlocked;
           const chest=premium?"gold":"basic",xp=premium?7500:4000;
-          const choices=earned&&!claimed&&!locked?'<div class="bp-bonus-choices"><button type="button" class="bp-claim-btn" data-claim-level="'+claimLevel+'" data-claim-track="'+track+'" data-claim-choice="chest"> '+chest.toUpperCase()+' CHEST</button><button type="button" class="bp-claim-btn" data-claim-level="'+claimLevel+'" data-claim-track="'+track+'" data-claim-choice="xp">'+xp.toLocaleString()+' XP</button></div>':"";
+          const choices=earned&&!claimed&&!locked?'<div class="bp-bonus-choices"><button type="button" class="bp-claim-btn bp-open-choice-btn" data-claim-level="'+claimLevel+'" data-claim-track="'+track+'" data-claim-choice="open">CHOOSE REWARD</button></div>':"";
           return '<article class="bp-reward bp-bonus-reward '+(earned?"earned ":"")+(claimed?"claimed ":"")+(locked?"locked":"")+'"><small>BONUS '+index+'</small><span class="bp-art"><span class="bp-mystery-reward-icon" role="img" aria-label="Mystery reward: choose XP or a chest">?</span></span><b>'+(premium?"Gold Chest or 7,500 XP":"Basic Chest or 4,000 XP")+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+(claimed?"Claimed":locked?"Premium locked":earned?"Choose one reward":"Locked")+'</small>'+choices+'</article>';
         }).join("");
         return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"REGULAR")+'</div><button type="button" class="bp-lane-arrow bp-lane-arrow-prev" aria-label="Scroll to previous rewards">‹</button><div class="bp-lane-track">'+cards+bonusCards+'</div><button type="button" class="bp-lane-arrow bp-lane-arrow-next" aria-label="Scroll to next rewards">›</button></div>';
@@ -6604,6 +6604,17 @@
       detail.querySelectorAll(".bp-lane").forEach(lane=>{const track=lane.querySelector(".bp-lane-track"),prev=lane.querySelector(".bp-lane-arrow-prev"),next=lane.querySelector(".bp-lane-arrow-next");if(!track||!prev||!next)return;const step=()=>Math.max(1,track.clientWidth/5);const sync=()=>{prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;};prev.addEventListener("click",()=>track.scrollBy({left:-step(),behavior:"smooth"}));next.addEventListener("click",()=>track.scrollBy({left:step(),behavior:"smooth"}));track.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();});
       detail.querySelectorAll("[data-claim-level]").forEach(button=>button.addEventListener("click",async()=>{
         const level=Number(button.dataset.claimLevel),track=button.dataset.claimTrack,choice=button.dataset.claimChoice||null;
+        if(choice==="open"){
+          const premiumChoice=track==="paid",chestType=premiumChoice?"gold":"basic",xpAmount=premiumChoice?7500:4000;
+          const chooser=document.createElement("div");chooser.className="bp-claim-modal bp-choice-modal";chooser.setAttribute("role","dialog");chooser.setAttribute("aria-modal","true");chooser.setAttribute("aria-label","Choose your bonus reward");
+          chooser.innerHTML='<div class="bp-claim-modal-backdrop"></div><section class="bp-claim-modal-card bp-choice-modal-card"><div class="bp-claim-modal-stars" aria-hidden="true">✦　✧　✦</div><small>THE NORTHERN STARS · '+(premiumChoice?"PREMIUM":"REGULAR")+' TRACK</small><h2>CHOOSE YOUR REWARD</h2><p class="bp-choice-prompt">Select one reward for BONUS LEVEL '+level+'.</p><div class="bp-choice-tiles"><button type="button" class="bp-choice-tile" data-choice-value="xp"><span class="bp-choice-art">'+xpLogo+'</span><strong>+'+xpAmount.toLocaleString()+' XP</strong><small>ADD XP TO YOUR BALANCE</small></button><button type="button" class="bp-choice-tile" data-choice-value="chest"><span class="bp-choice-art">'+chestMarkup(chestType)+'</span><strong>'+chestType.toUpperCase()+' CHEST</strong><small>ADD A '+chestType.toUpperCase()+' CHEST TO YOUR INVENTORY</small></button></div><button type="button" class="bp-claim-modal-close bp-choice-cancel">CANCEL</button></section>';
+          document.body.appendChild(chooser);
+          const closeChooser=()=>chooser.remove();
+          chooser.querySelector(".bp-claim-modal-backdrop").addEventListener("click",closeChooser);
+          chooser.querySelector(".bp-choice-cancel").addEventListener("click",closeChooser);
+          chooser.querySelectorAll("[data-choice-value]").forEach(tile=>tile.addEventListener("click",()=>{const selected=tile.dataset.choiceValue;closeChooser();button.dataset.claimChoice=selected;button.click();}));
+          return;
+        }
         let gender=null;
         if(button.dataset.claimAvatar==="true"){gender=prompt("Choose your event avatar variant: type male or female");if(!gender)return;gender=gender.trim().toLowerCase();if(!["male","female"].includes(gender)){showToast("Please enter male or female.");return;}}
         button.disabled=true;
@@ -11840,3 +11851,18 @@ body.dark-mode #portal .home-quick-actions button{
 @keyframes bpMysteryRainbow{0%{background-position:0% 50%;filter:hue-rotate(0deg) drop-shadow(0 0 7px rgba(255,255,255,.28)) drop-shadow(0 0 15px rgba(170,95,255,.42))}100%{background-position:300% 50%;filter:hue-rotate(360deg) drop-shadow(0 0 9px rgba(255,255,255,.36)) drop-shadow(0 0 19px rgba(170,95,255,.55))}}
 @keyframes bpMysteryFloat{0%,100%{transform:translateY(2px) scale(.96)}50%{transform:translateY(-3px) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){#studentEventDetail .bp-mystery-reward-icon{animation:none}}
+
+
+/* Bonus reward choice dialog: show the actual XP token and chest tier. */
+#studentEventDetail .bp-choice-modal-card{width:min(520px,100%);padding:28px 22px 22px}
+#studentEventDetail .bp-choice-prompt{position:relative;color:#cbbd9f;font-size:12px;margin:0 0 18px}
+#studentEventDetail .bp-choice-tiles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 4px}
+#studentEventDetail .bp-choice-tile{min-width:0;min-height:174px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px 9px;border:1px solid rgba(222,190,125,.48);border-radius:12px;background:linear-gradient(160deg,rgba(77,69,49,.88),rgba(14,29,34,.96));color:#fff0cf;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#studentEventDetail .bp-choice-tile:hover,#studentEventDetail .bp-choice-tile:focus-visible{transform:translateY(-3px);border-color:#ffe09a;box-shadow:0 0 22px rgba(235,196,103,.24);outline:none}
+#studentEventDetail .bp-choice-art{height:78px;display:grid;place-items:center;pointer-events:none}
+#studentEventDetail .bp-choice-art .bp-xp-logo{width:62px;height:62px}
+#studentEventDetail .bp-choice-art .bp-chest-card{transform:scale(.82);transform-origin:center}
+#studentEventDetail .bp-choice-tile strong{font-size:15px;letter-spacing:.04em}
+#studentEventDetail .bp-choice-tile small{font-size:8px;line-height:1.4;color:#c9b995;letter-spacing:.08em}
+#studentEventDetail .bp-choice-cancel{margin-top:16px}
+@media(max-width:420px){#studentEventDetail .bp-choice-modal-card{padding:24px 12px 16px}#studentEventDetail .bp-choice-tiles{gap:8px}#studentEventDetail .bp-choice-tile{min-height:160px;padding:10px 5px}#studentEventDetail .bp-choice-tile strong{font-size:13px}}
