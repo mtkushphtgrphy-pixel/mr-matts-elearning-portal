@@ -80,25 +80,31 @@ async function openEvent(id){
  }
  await loadEventArtwork(id);renderMissions();renderRewards();renderThemePreview();
 }
+function readMissionDraftRows(){
+ return [...$("eventsMissionList").querySelectorAll(".events-mission-row")].map(row=>({
+  title:row.querySelector(".mission-title").value.trim(),description:row.querySelector(".mission-description").value.trim(),
+  objective_type:row.querySelector(".mission-type").value,mission_period:row.querySelector(".mission-period").value,
+  target:Number(row.querySelector(".mission-target").value),bpxp_reward:Number(row.querySelector(".mission-bpxp").value),
+  verification_mode:row.querySelector(".mission-type").value==="teacher_verified"?"teacher":"automatic",
+  mission_category:row.querySelector(".mission-category").value,difficulty:row.querySelector(".mission-difficulty").value,
+  is_battle_pass_mission:true,approved:row.querySelector(".mission-approved").checked
+ }));
+}
 function addMission(data={}){
- if(missionDrafts.length>=5){notify("An event can contain a maximum of five missions.","error");return;}
- missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true});
+ // Capture the live form before rendering; otherwise edits disappear when a row is added.
+ if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows();
+ if(missionDrafts.filter(m=>m.approved!==false).length>=5){notify("An event can contain a maximum of five approved missions.","error");return;}
+ missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
  renderMissions();
 }
 function renderMissions(){
  const host=$("eventsMissionList");if(!host)return;
  if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions added yet. Add one manually or ask AI for suggestions.</div>';return;}
- host.innerHTML=missionDrafts.map((m,i)=>'<div class="events-mission-row" data-mission-index="'+i+'"><input type="checkbox" class="mission-approved" checked aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title"><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description"></div><select class="mission-type" aria-label="Activity type">'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency"><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target"><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward"><select class="mission-difficulty" aria-label="Difficulty"><option '+(m.difficulty==="Easy"?"selected":"")+' value="Easy">Easy</option><option '+(m.difficulty==="Medium"||!m.difficulty?"selected":"")+' value="Medium">Medium</option><option '+(m.difficulty==="Hard"?"selected":"")+' value="Hard">Hard</option></select><select class="mission-category" aria-label="Mission category"><option '+(m.mission_category==="Practice"?"selected":"")+' value="Practice">Practice</option><option '+(m.mission_category==="Mastery"?"selected":"")+' value="Mastery">Mastery</option><option '+(m.mission_category==="Participation"?"selected":"")+' value="Participation">Participation</option><option '+(m.mission_category==="Challenge"||!m.mission_category?"selected":"")+' value="Challenge">Challenge</option><option '+(m.mission_category==="Teacher task"?"selected":"")+' value="Teacher task">Teacher task</option></select><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission"><i class="fa-solid fa-xmark"></i></button></div>').join("");
- host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
+ host.innerHTML=missionDrafts.map((m,i)=>'<div class="events-mission-row" data-mission-index="'+i+'"><input type="checkbox" class="mission-approved" '+(m.approved===false?'':'checked')+' aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title"><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description"></div><select class="mission-type" aria-label="Activity type">'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency"><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target"><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward"><select class="mission-difficulty" aria-label="Difficulty"><option '+(m.difficulty==="Easy"?"selected":"")+' value="Easy">Easy</option><option '+(m.difficulty==="Medium"||!m.difficulty?"selected":"")+' value="Medium">Medium</option><option '+(m.difficulty==="Hard"?"selected":"")+' value="Hard">Hard</option></select><select class="mission-category" aria-label="Mission category"><option '+(m.mission_category==="Practice"?"selected":"")+' value="Practice">Practice</option><option '+(m.mission_category==="Mastery"?"selected":"")+' value="Mastery">Mastery</option><option '+(m.mission_category==="Participation"?"selected":"")+' value="Participation">Participation</option><option '+(m.mission_category==="Challenge"||!m.mission_category?"selected":"")+' value="Challenge">Challenge</option><option '+(m.mission_category==="Teacher task"?"selected":"")+' value="Teacher task">Teacher task</option></select><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission"><i class="fa-solid fa-xmark"></i></button></div>').join("");
+ host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts=readMissionDraftRows();missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
 }
 function readMissions(){
- return [...$("eventsMissionList").querySelectorAll(".events-mission-row")].filter(row=>row.querySelector(".mission-approved").checked).map(row=>({
-  title:row.querySelector(".mission-title").value.trim(),description:row.querySelector(".mission-description").value.trim(),
-  objective_type:row.querySelector(".mission-type").value,mission_period:row.querySelector(".mission-period").value,
-  target:Number(row.querySelector(".mission-target").value),bpxp_reward:Number(row.querySelector(".mission-bpxp").value),
-  verification_mode:row.querySelector(".mission-type").value==="teacher_verified"?"teacher":"automatic",
-  mission_category:row.querySelector(".mission-category").value,difficulty:row.querySelector(".mission-difficulty").value,is_battle_pass_mission:true
- }));
+ return readMissionDraftRows().filter(m=>m.approved!==false).map(({approved,...mission})=>mission);
 }
 function renderRewards(){
  for(const track of ["free","paid"]){
@@ -265,14 +271,18 @@ async function saveEvent(publish){
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
   }
+  // Preserve unsaved reward form edits if frame upload causes the reward grid to rerender.
+  rewardDrafts.free=free;rewardDrafts.paid=paid;
   await saveEventArtwork(eventId,publish);free=readRewards("free");paid=readRewards("paid");await uploadEventReference(eventId);
-  if(missions.length){
-   const rows=missions.map((m,i)=>({...m,event_id:eventId,display_order:i}));
-   const {error}=await supabase.from("limited_time_event_objectives").insert(rows);if(error)throw error;
-  }
-  const rewardRows=[...free,...paid].filter(r=>r.reward_value).map(r=>({...r,event_id:eventId,objective_id:null}));
-  if(rewardRows.length){const {error}=await supabase.from("limited_time_event_pass_rewards").insert(rewardRows);if(error)throw error;}
-  if(publish){const {error}=await supabase.from("limited_time_events").update({status:"published"}).eq("id",eventId);if(error)throw error;}
+    // Keep all 16 reward slots, including unfinished draft slots. The RPC replaces
+  // missions and both tracks atomically and only publishes after validating them.
+  const objectiveRows=missions.map((m,i)=>({...m,display_order:i}));
+  const rewardRows=[...free,...paid].map(({id,created_at,event_id,objective_id,...r})=>r);
+  const {data:saveResult,error:saveError}=await supabase.rpc("save_limited_event_configuration",{
+   p_event_id:eventId,p_objectives:objectiveRows,p_rewards:rewardRows,p_publish:publish
+  });
+  if(saveError)throw saveError;
+  if(!saveResult?.success)throw new Error("The event configuration could not be confirmed as saved.");
   setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
   notify(publish?"Event published.":"Event draft saved.");
   await loadEvents();
