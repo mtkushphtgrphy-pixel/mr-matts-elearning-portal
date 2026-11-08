@@ -11,6 +11,8 @@ let missionDrafts = [];
 let rewardDrafts = {free:[],paid:[]};
 let aiSuggestions = [];
 let themeDraft = {};
+let avatarArtworkDraft = {slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};
+let frameArtworkDraft = {slug:null,name:"",imageUrl:""};
 
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function notify(message,type){const box=$("toastContainer");if(!box)return;const el=document.createElement("div");el.className="toast "+(type==="error"?"error":"success");el.textContent=message;box.appendChild(el);setTimeout(()=>el.remove(),4000);}
@@ -44,7 +46,7 @@ function resetEditor(){
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
  ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$( "eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
- $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
+ $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";["eventAvatarMaleFile","eventAvatarFemaleFile","eventFrameFile"].forEach(id=>$(id).value="");$("eventAvatarName").value="";$("eventAvatarDescription").value="";$("eventFrameName").value="";setArtworkPreview("eventAvatarMalePreview","","Male avatar");setArtworkPreview("eventAvatarFemalePreview","","Female avatar");setArtworkPreview("eventFramePreview","","Frame");$("eventAvatarArtworkStatus").textContent="Upload both variants. The avatar remains locked until a student earns it.";$("eventFrameArtworkStatus").textContent="Optional. Select the track and level where this frame should be awarded.";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
@@ -152,6 +154,73 @@ function addSelectedSuggestions(){
  if(missionDrafts.length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
  selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
 }
+function setArtworkPreview(id,url,label){
+ const host=$(id);if(!host)return;
+ host.innerHTML=url?'<img src="'+esc(url)+'" alt="'+esc(label)+' preview"><span>'+esc(label)+' preview</span>':'<span>'+esc(label)+' preview</span>';
+}
+function previewSelectedArtwork(inputId,previewId,label){
+ const file=$(inputId)?.files?.[0];if(!file)return;
+ if(!["image/png","image/webp"].includes(file.type)){notify("Artwork must be PNG or WEBP.","error");$(inputId).value="";return;}
+ if(file.size>5*1024*1024){notify("Artwork must be 5 MB or smaller.","error");$(inputId).value="";return;}
+ const reader=new FileReader();reader.onload=()=>setArtworkPreview(previewId,String(reader.result||""),label);reader.readAsDataURL(file);
+}
+async function uploadEventArtwork(eventId,kind,file){
+ if(!file)return null;
+ if(!["image/png","image/webp"].includes(file.type))throw new Error("Artwork must be PNG or WEBP.");
+ if(file.size>5*1024*1024)throw new Error("Artwork must be 5 MB or smaller.");
+ const ext=file.type==="image/webp"?"webp":"png",path="event-references/"+eventId+"/"+kind+"."+ext;
+ const {error}=await supabase.storage.from("limited-event-art").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+ if(error)throw error;
+ return supabase.storage.from("limited-event-art").getPublicUrl(path).data.publicUrl;
+}
+async function loadEventArtwork(eventId){
+ avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
+ const {data:rewardRows,error:rewardError}=await supabase.from("limited_time_event_rewards").select("character_slug").eq("event_id",eventId).limit(1);
+ if(rewardError)throw rewardError;
+ const slug=rewardRows?.[0]?.character_slug;
+ if(slug){
+  const [{data:character,error:characterError},{data:variants,error:variantsError}]=await Promise.all([
+   supabase.from("avatar_characters").select("name,description").eq("slug",slug).maybeSingle(),
+   supabase.from("avatar_character_variants").select("variant_code,asset_path").eq("character_slug",slug).eq("is_active",true)
+  ]);
+  if(characterError)throw characterError;if(variantsError)throw variantsError;
+  avatarArtworkDraft={slug,name:character?.name||"",description:character?.description||"",maleUrl:variants?.find(v=>v.variant_code==="male")?.asset_path||"",femaleUrl:variants?.find(v=>v.variant_code==="female")?.asset_path||""};
+ }
+ const {data:frames,error:frameError}=await supabase.from("avatar_frames").select("slug,name,image_url").eq("event_id",eventId).eq("is_active",true).limit(1);
+ if(frameError)throw frameError;
+ if(frames?.[0])frameArtworkDraft={slug:frames[0].slug,name:frames[0].name,imageUrl:frames[0].image_url||""};
+ $("eventAvatarName").value=avatarArtworkDraft.name;$("eventAvatarDescription").value=avatarArtworkDraft.description;$("eventFrameName").value=frameArtworkDraft.name;
+ setArtworkPreview("eventAvatarMalePreview",avatarArtworkDraft.maleUrl,"Male avatar");setArtworkPreview("eventAvatarFemalePreview",avatarArtworkDraft.femaleUrl,"Female avatar");setArtworkPreview("eventFramePreview",frameArtworkDraft.imageUrl,"Frame");
+ $("eventAvatarArtworkStatus").textContent=avatarArtworkDraft.slug?"Existing event avatar loaded. Upload either image to replace that variant.":"Upload both gender variants before publishing.";
+ $("eventFrameArtworkStatus").textContent=frameArtworkDraft.slug?"Existing profile frame loaded. Upload a new image to replace it.":"Optional. Select the track and level where this frame should be awarded.";
+}
+async function saveEventArtwork(eventId,publish){
+ const name=$("eventAvatarName").value.trim(),description=$("eventAvatarDescription").value.trim();
+ const maleUrl=await uploadEventArtwork(eventId,"avatar-male",$("eventAvatarMaleFile").files[0])||avatarArtworkDraft.maleUrl;
+ const femaleUrl=await uploadEventArtwork(eventId,"avatar-female",$("eventAvatarFemaleFile").files[0])||avatarArtworkDraft.femaleUrl;
+ if(publish&&(!name||!maleUrl||!femaleUrl))throw new Error("Upload both male and female avatar designs and enter an avatar name before publishing.");
+ if(name&&maleUrl&&femaleUrl){
+  const {data:slug,error}=await supabase.rpc("save_limited_event_avatar",{p_event_id:eventId,p_name:name,p_description:description,p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl});
+  if(error)throw error;
+  const {error:clearError}=await supabase.from("limited_time_event_rewards").delete().eq("event_id",eventId);if(clearError)throw clearError;
+  const {error:rewardError}=await supabase.from("limited_time_event_rewards").insert({event_id:eventId,character_slug:slug});if(rewardError)throw rewardError;
+  avatarArtworkDraft={slug,name,description,maleUrl,femaleUrl};
+  $("eventAvatarArtworkStatus").textContent="Exclusive avatar artwork saved. Students will see silhouettes until unlocked.";
+ }
+ const frameFile=$("eventFrameFile").files[0],frameName=$("eventFrameName").value.trim();
+ const frameUrl=await uploadEventArtwork(eventId,"avatar-frame",frameFile)||frameArtworkDraft.imageUrl;
+ if(frameFile&&(!frameName||!frameUrl))throw new Error("Enter a frame name for the uploaded profile frame.");
+ if(frameUrl&&frameName){
+  const frameSlug="event_"+eventId.replaceAll("-","").slice(0,24)+"_frame";
+  const {error}=await supabase.from("avatar_frames").upsert({slug:frameSlug,name:frameName,description:"Limited event profile avatar frame",border_color:"#D6A84F",glow_color:"#F5D58A",border_width_px:4,display_order:9000,is_active:true,image_url:frameUrl,event_id:eventId},{onConflict:"slug"});
+  if(error)throw error;
+  frameArtworkDraft={slug:frameSlug,name:frameName,imageUrl:frameUrl};
+  const track=$("eventFrameTrack").value,level=Number($("eventFrameLevel").value)-1;
+  rewardDrafts[track][level]={...rewardDrafts[track][level],reward_type:"avatar_frame",reward_value:frameSlug,reward_config:{}};
+  renderRewards();$("eventFrameArtworkStatus").textContent="Profile frame saved and assigned to "+track+" track, level "+(level+1)+".";
+ }
+}
+
 async function uploadEventReference(eventId){
  const file=$("eventReferenceImage")?.files?.[0];if(!file)return;
  if(!["image/png","image/webp"].includes(file.type))throw new Error("Reference images must be PNG or WEBP.");
