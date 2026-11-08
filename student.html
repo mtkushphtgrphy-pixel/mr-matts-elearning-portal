@@ -459,9 +459,13 @@
 
     .topbar-left {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      flex-direction: row;
+      gap: 12px;
+      min-width: 0;
     }
+    .topbar-left-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+    .topbar-left-actions .notification-popover{left:0;right:auto}
 
     .breadcrumb {
       color: var(--muted);
@@ -569,6 +573,10 @@
     .xp-pill strong { font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; }
     .xp-pill small { color:var(--muted); font-size:10px; font-weight:700; }
     .xp-pill .xp-rank { padding-left:6px; margin-left:1px; border-left:1px solid var(--line); }
+    .helix-pill{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:30px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-size:12px;font-weight:800;white-space:nowrap}
+    .helix-pill img{width:19px;height:19px;object-fit:cover;border-radius:50%;flex:0 0 19px}
+    .helix-pill strong{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--primary)}
+    .helix-pill small{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em}
 
     .user-profile {
       display: flex;
@@ -4194,14 +4202,7 @@
           <button class="desktop-sidebar-toggle" id="studentDesktopMenuBtn" type="button" aria-label="Hide navigation sidebar" aria-controls="student-sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
           <button class="mobile-menu" id="studentMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
           <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
-        </div>
-
-        <div class="topbar-right">
-          <label class="search-box">
-            <span>⌕</span>
-            <input id="global-search" type="search" placeholder="Search materials..." aria-label="Search materials">
-          </label>
-
+          <div class="topbar-left-actions" aria-label="Quick controls">
           <div class="notification-anchor" id="notification-anchor">
             <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">🔔<span id="notification-badge" class="notification-badge" hidden>0</span></button>
             <section id="notification-popover" class="notification-popover" aria-label="Notifications" hidden>
@@ -4215,6 +4216,7 @@
             </section>
           </div>
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
+          </div>
 
           <div class="streak-pill" title="Your learning streak">
             <span class="fire" aria-hidden="true">🔥</span>
@@ -4226,6 +4228,11 @@
             <strong id="top-xp">0</strong>
             <small>XP</small>
             <small class="xp-rank" id="top-rank">Basic</small>
+          </div>
+          <div class="helix-pill" id="top-helix-pill" title="Your permanent Helix balance" aria-label="Helix balance">
+            <img src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="">
+            <strong id="top-helix">0</strong>
+            <small>HELIX</small>
           </div>
 
           <div class="user-profile">
@@ -8584,7 +8591,11 @@
     ];
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
-      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();$('#lootbox-helix-balance').textContent=Number(lootboxStatus.helix_balance||0).toLocaleString();updateActiveXpBoostDisplay();
+      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
+      const helixBalance=Number(lootboxStatus.helix_balance||0).toLocaleString();
+      $('#lootbox-helix-balance').textContent=helixBalance;
+      const topHelix=$('#top-helix');if(topHelix)topHelix.textContent=helixBalance;
+      updateActiveXpBoostDisplay();
       const inventory=lootboxStatus.chest_inventory||{};
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const slug=button.dataset.chest;
