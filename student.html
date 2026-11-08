@@ -9165,6 +9165,8 @@
         );
         if (profileError) throw profileError;
         profile = profileData;
+        // The active portal bootstrap loads the profile asynchronously; refresh the tester-only event gate here.
+        configureStudentEventAccess();
         if (profile.role === 'teacher') { window.location.href = 'teacher.html'; return; }
         if (profile.role !== 'student') { await supabase.auth.signOut(); window.location.href = 'index.html'; return; }
         // Check maintenance before awarding XP, loading lessons, or starting activity tracking.
