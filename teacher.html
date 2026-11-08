@@ -1321,7 +1321,6 @@
               <div class="events-admin-field"><label for="eventEndsAt">Ends at *</label><input id="eventEndsAt" type="datetime-local"></div>
             </div>
           </section>
-          <section class="events-admin-panel">
             <div class="events-editor-head"><div><h3>Mission board</h3><p>Students will see daily and weekly missions. Set each mission's target and BPXP reward.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light btn-small" id="addEventMissionBtn" type="button"><i class="fa-solid fa-plus"></i> Add mission</button><button class="btn btn-primary btn-small" id="generateEventPlanBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI suggestions</button></div></div>
             <div id="eventAiReviewPanel" hidden style="margin:13px 0;padding:13px;border:1px solid #dfe4fb;border-radius:12px;background:#f8f9ff"><strong style="font-size:11px">AI mission suggestions — teacher review required</strong><p class="events-admin-hint">Select the suggestions you want to add. You can edit every field before saving the event.</p><div class="events-ai-review" id="eventAiSuggestions"></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary btn-small" id="addSelectedAiMissionsBtn" type="button">Add selected missions</button></div></div>
             <div class="events-mission-list" id="eventsMissionList"><div class="empty-state">No missions added yet.</div></div>
@@ -1348,6 +1347,7 @@
               </div>
             </div>
           </section>
+            <section class="events-admin-panel">
             <h3>Battle Pass rewards</h3><p>Configure eight levels independently for the free and paid tracks. Level 8 can offer an exclusive avatar choice. Helix rewards are capped at 10 free and 25 paid per event.</p>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>8 levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>8 levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
