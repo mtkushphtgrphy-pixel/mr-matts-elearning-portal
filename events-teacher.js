@@ -113,7 +113,9 @@ function renderMissions(){
  const host=$("eventsMissionList");if(!host)return;
  if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions yet. Start with a weekly mission, then add daily challenges whenever you need them.</div>';return;}
  host.innerHTML=missionDrafts.map((m,i)=>{
-  const locked=Boolean(activeEventId&&eventRows.find(e=>e.id===activeEventId)?.status==="published"&&m.id),dis=locked?"disabled":"";
+  const activeEvent=eventRows.find(e=>e.id===activeEventId);
+  const eventHasStarted=Boolean(activeEvent&&new Date(activeEvent.starts_at).getTime()<=Date.now());
+  const locked=Boolean(activeEvent?.status==="published"&&eventHasStarted&&m.id),dis=locked?"disabled":"";
   const schedule=m.mission_period==="daily"?"Daily":"Weekly";
   return '<article class="events-mission-row '+(locked?"is-live-locked":"")+'" data-mission-index="'+i+'" data-mission-id="'+esc(m.id||"")+'">'+
    '<div class="mission-card-head"><span class="mission-schedule-pill '+schedule.toLowerCase()+'">'+schedule+'</span>'+(locked?'<span class="mission-live-pill">Live · locked</span>':'<label class="mission-include"><input type="checkbox" class="mission-approved" '+(m.approved===false?'':'checked')+'><span>Include mission</span></label>')+
