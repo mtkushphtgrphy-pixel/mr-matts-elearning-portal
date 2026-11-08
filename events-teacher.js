@@ -89,7 +89,7 @@ function readMissionDraftRows(){
   target:Number(row.querySelector(".mission-target").value),bpxp_reward:Number(row.querySelector(".mission-bpxp").value),
   verification_mode:row.querySelector(".mission-type").value==="teacher_verified"?"teacher":"automatic",
   mission_category:row.querySelector(".mission-category").value,difficulty:row.querySelector(".mission-difficulty").value,
-  is_battle_pass_mission:true,approved:row.querySelector(".mission-approved").checked
+  is_battle_pass_mission:true,approved:row.querySelector(".mission-approved")?.checked??true
  }));
 }
 function addMission(data={}){
