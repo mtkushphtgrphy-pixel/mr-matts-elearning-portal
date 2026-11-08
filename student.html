@@ -4225,6 +4225,7 @@
       </nav>
 
       <div class="sidebar-bottom">
+        <button class="nav-button sidebar-theme-toggle" id="theme-toggle" type="button" data-tooltip="Dark mode" aria-label="Switch to dark mode" title="Switch theme"><span class="nav-icon" aria-hidden="true">☾</span><span class="nav-text">Dark mode</span></button>
         <button class="nav-button" id="sign-out" data-tooltip="Sign out" aria-label="Sign out"><span class="nav-icon" aria-hidden="true">↪</span><span class="nav-text">Sign out</span></button>
       </div>
     </aside>
@@ -4249,7 +4250,6 @@
               <div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
             </section>
           </div>
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
           </div>
         </div>
 
@@ -7031,7 +7031,12 @@
       document.body.classList.toggle("dark-mode", mode === "dark");
       const button = $("#theme-toggle");
       if (button) {
-        button.textContent = mode === "dark" ? "☀" : "☾";
+        const icon=button.querySelector(".nav-icon");
+        const label=button.querySelector(".nav-text");
+        const nextLabel=mode === "dark" ? "Light mode" : "Dark mode";
+        if(icon) icon.textContent=mode === "dark" ? "☀" : "☾";
+        if(label) label.textContent=nextLabel;
+        button.dataset.tooltip=nextLabel;
         button.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
         button.title = mode === "dark" ? "Switch to light mode" : "Switch to dark mode";
       }
@@ -10497,7 +10502,12 @@
         try { localStorage.setItem("mrmatts-color-mode",dark?"dark":"light"); } catch (_) {}
         const toggle=$("#theme-toggle");
         if(toggle){
-          toggle.textContent=dark?"☀":"☾";
+          const icon=toggle.querySelector(".nav-icon");
+          const label=toggle.querySelector(".nav-text");
+          const nextLabel=dark?"Light mode":"Dark mode";
+          if(icon) icon.textContent=dark?"☀":"☾";
+          if(label) label.textContent=nextLabel;
+          toggle.dataset.tooltip=nextLabel;
           toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
           toggle.title=dark?"Switch to light mode":"Switch to dark mode";
         }
@@ -11904,8 +11914,7 @@ body.dark-mode #portal .home-quick-actions button{
 .topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important}
 .topbar-left{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;gap:10px!important}
 .topbar-left-actions{display:flex!important;align-items:center!important;flex:0 0 auto!important;gap:8px!important;position:relative!important}
-.topbar-left-actions .notification-anchor{flex:0 0 40px!important}
-.topbar-left-actions .theme-toggle{flex:0 0 40px!important}
+ .topbar-left-actions .notification-anchor{flex:0 0 40px!important}
 .topbar-left .breadcrumb{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .topbar-right{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 1 auto!important;min-width:0!important;gap:9px!important}
 .topbar-right .search-box{width:clamp(112px,12vw,158px)!important;min-width:100px!important;max-width:158px!important;flex:0 1 158px!important}
@@ -11916,10 +11925,23 @@ body.dark-mode #portal .home-quick-actions button{
  .topbar-left{gap:7px!important}
  .topbar-left .breadcrumb{display:none!important}
  .topbar-left-actions{gap:6px!important}
- .topbar-left-actions .notification-bell,.topbar-left-actions .theme-toggle{width:36px!important;height:36px!important;flex-basis:36px!important}
+  .topbar-left-actions .notification-bell{width:36px!important;height:36px!important;flex-basis:36px!important}
  .topbar-right{gap:6px!important}
  .topbar-right .search-box{display:none!important}
 }
+
+/* Keep theme switching in the sidebar, directly above sign out. */
+#student-sidebar .sidebar-bottom .sidebar-theme-toggle{
+  width:100%!important;height:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;justify-content:flex-start!important;
+  border-radius:12px!important;box-shadow:none!important;
+  background:transparent!important;color:var(--muted)!important;
+  border:1px solid transparent!important;
+}
+#student-sidebar .sidebar-bottom .sidebar-theme-toggle:hover{
+  background:var(--surface-soft)!important;color:var(--text)!important;
+}
+#student-sidebar .sidebar-bottom .sidebar-theme-toggle .nav-icon{font-size:19px!important}
 </style>
 </body>
 </html>
