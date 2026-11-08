@@ -11445,5 +11445,17 @@ body.dark-mode #portal .home-quick-actions button{
 .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .lootbox-chest-art:before,
 .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .lootbox-chest-art:after{display:none!important;content:none!important}
 
-</style></body>
+
+/* BATTLE PASS — make every level reward tile use the exact same
+   outer box dimensions, including the tile containing a chest. */
+.bp-lane-track>.bp-reward,
+.bp-lane-track>.bp-reward[data-bp-reward-type="lootbox"]{
+  flex:0 0 76px!important;
+  width:76px!important;
+  min-width:76px!important;
+  max-width:76px!important;
+  box-sizing:border-box!important;
+}
+.bp-lane-track>.bp-reward>*{max-width:100%;box-sizing:border-box}
+\n</style></body>
 </html>
