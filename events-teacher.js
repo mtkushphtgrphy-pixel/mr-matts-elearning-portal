@@ -126,7 +126,7 @@ function addMission(data={}){
 }
 function renderMissions(){
  const host=$("eventsMissionList");if(!host)return;
- if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions yet. Start with a weekly mission, then add daily challenges whenever you need them.</div>';return;}
+ if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions yet. Start with a weekly mission, then add daily challenges whenever you need them.</div>';updatePassMathPreview();return;}
  host.innerHTML=missionDrafts.map((m,i)=>{
   const activeEvent=eventRows.find(e=>e.id===activeEventId);
   const eventHasStarted=Boolean(activeEvent&&new Date(activeEvent.starts_at).getTime()<=Date.now());
@@ -146,6 +146,8 @@ function renderMissions(){
    '</div></article>';
  }).join("");
  host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts=readMissionDraftRows();missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
+ host.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",updatePassMathPreview));
+ updatePassMathPreview();
 }
 
 function updatePassMathPreview(){
