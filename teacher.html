@@ -1328,6 +1328,26 @@
             <p class="events-admin-hint">For teacher-verified projects, choose that activity type; submissions will require teacher review. BPXP values are separate from regular student XP.</p>
           </section>
           <section class="events-admin-panel">
+                      <section class="events-admin-panel">
+            <h3>Event reward artwork</h3><p>Upload the exclusive event avatar and optional profile frame. Students keep seeing silhouettes until they unlock the avatar; these previews are teacher-only.</p>
+            <div class="events-artwork-grid">
+              <div class="events-artwork-card"><h4>Exclusive event avatar</h4>
+                <label for="eventAvatarName">Avatar name *</label><input id="eventAvatarName" maxlength="100" placeholder="e.g. Naga Guardian">
+                <label for="eventAvatarDescription">Description</label><textarea id="eventAvatarDescription" maxlength="1000" placeholder="Short description of this event-exclusive character"></textarea>
+                <div class="events-artwork-upload-row">
+                  <div><label for="eventAvatarMaleFile">Male avatar artwork *</label><input id="eventAvatarMaleFile" type="file" accept="image/png,image/webp"><small>PNG or WEBP · Max 5 MB · transparent background recommended</small><div id="eventAvatarMalePreview" class="events-artwork-preview"><span>Male preview</span></div></div>
+                  <div><label for="eventAvatarFemaleFile">Female avatar artwork *</label><input id="eventAvatarFemaleFile" type="file" accept="image/png,image/webp"><small>PNG or WEBP · Max 5 MB · transparent background recommended</small><div id="eventAvatarFemalePreview" class="events-artwork-preview"><span>Female preview</span></div></div>
+                </div><div id="eventAvatarArtworkStatus" class="events-admin-hint">Upload both variants. The avatar remains locked until a student earns it.</div>
+              </div>
+              <div class="events-artwork-card"><h4>Profile avatar frame reward</h4>
+                <label for="eventFrameName">Frame name</label><input id="eventFrameName" maxlength="100" placeholder="e.g. Water Festival Frame">
+                <label for="eventFrameFile">Frame artwork</label><input id="eventFrameFile" type="file" accept="image/png,image/webp"><small>PNG or WEBP · Max 5 MB · transparent PNG recommended</small>
+                <div id="eventFramePreview" class="events-artwork-preview frame"><span>Frame preview</span></div>
+                <div class="events-frame-reward-target"><label for="eventFrameTrack">Award on track</label><select id="eventFrameTrack"><option value="free">Free</option><option value="paid">Paid</option></select><label for="eventFrameLevel">Reward level</label><select id="eventFrameLevel"><option value="1" >Level 1</option><option value="2" >Level 2</option><option value="3" >Level 3</option><option value="4" >Level 4</option><option value="5" >Level 5</option><option value="6" selected>Level 6</option><option value="7" >Level 7</option><option value="8" >Level 8</option></select></div>
+                <div id="eventFrameArtworkStatus" class="events-admin-hint">Optional. Select the track and level where this frame should be awarded.</div>
+              </div>
+            </div>
+          </section>
             <h3>Battle Pass rewards</h3><p>Configure eight levels independently for the free and paid tracks. Level 8 can offer an exclusive avatar choice. Helix rewards are capped at 10 free and 25 paid per event.</p>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>8 levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>8 levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
