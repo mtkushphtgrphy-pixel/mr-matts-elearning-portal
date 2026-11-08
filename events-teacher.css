@@ -29,7 +29,7 @@
 .events-admin-field textarea{min-height:72px;resize:vertical}
 .events-admin-hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
 .events-mission-list{display:grid;gap:10px}
-.events-mission-row{display:grid;grid-template-columns:30px minmax(0,1.5fr) minmax(105px,.8fr) minmax(90px,.55fr) minmax(90px,.55fr) 32px;gap:8px;align-items:center;padding:11px;border:1px solid #e7ebf1;border-radius:12px;background:#fbfcfe}
+.events-mission-row{display:grid;grid-template-columns:30px minmax(150px,1.5fr) minmax(100px,.8fr) minmax(80px,.55fr) minmax(65px,.45fr) minmax(70px,.5fr) minmax(80px,.55fr) minmax(100px,.7fr) 32px;gap:8px;align-items:center;padding:11px;border:1px solid #e7ebf1;border-radius:12px;background:#fbfcfe}
 .events-mission-row input,.events-mission-row select{width:100%;min-width:0;padding:8px;border:1px solid #e1e6ee;border-radius:8px;font:11px "DM Sans",sans-serif;background:#fff;color:#273244}
 .events-mission-row .mission-copy{display:grid;gap:5px;min-width:0}
 .events-mission-row .mission-copy input:first-child{font-weight:700}
