@@ -6584,7 +6584,7 @@
           const choices=earned&&!claimed&&!locked?'<div class="bp-bonus-choices"><button type="button" class="bp-claim-btn" data-claim-level="'+claimLevel+'" data-claim-track="'+track+'" data-claim-choice="chest"> '+chest.toUpperCase()+' CHEST</button><button type="button" class="bp-claim-btn" data-claim-level="'+claimLevel+'" data-claim-track="'+track+'" data-claim-choice="xp">'+xp.toLocaleString()+' XP</button></div>':"";
           return '<article class="bp-reward bp-bonus-reward '+(earned?"earned ":"")+(claimed?"claimed ":"")+(locked?"locked":"")+'"><small>BONUS '+index+'</small><span class="bp-art">'+(premium?chestMarkup("gold"):chestMarkup("basic"))+'</span><b>'+(premium?"Gold Chest or 7,500 XP":"Basic Chest or 4,000 XP")+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+(claimed?"Claimed":locked?"Premium locked":earned?"Choose one reward":"Locked")+'</small>'+choices+'</article>';
         }).join("");
-        return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"REGULAR")+'</div><div class="bp-lane-track">'+cards+bonusCards+'</div></div>';
+        return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"REGULAR")+'</div><button type="button" class="bp-lane-arrow bp-lane-arrow-prev" aria-label="Scroll to previous rewards">‹</button><div class="bp-lane-track">'+cards+bonusCards+'</div><button type="button" class="bp-lane-arrow bp-lane-arrow-next" aria-label="Scroll to next rewards">›</button></div>';
       };
       const status=ended?"Event ended":started?"Event live":"Starts "+studentEventDate(event.starts_at);
       detail.dataset.eventLayout=event.theme_config?.layout_style||"festival_celebration";
@@ -6594,6 +6594,7 @@
       detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><button type="button" data-event-nav="dashboard" aria-label="Return to home dashboard">HOME</button><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–'+levelCount+'</span><strong>'+totalBpxp.toLocaleString()+' / '+availableBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+currentLevel+' / '+levelCount+'</span><span>'+(totalBpxp>=completionBpxp?"COMPLETION REACHED":(completionBpxp-totalBpxp).toLocaleString()+" BPXP TO COMPLETE")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS ACTIVE":"PREMIUM PASS · "+(premiumPrice>0?premiumPrice.toFixed(2)+" USD":"PRICE NOT SET"))+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD · LEVEL '+levelCount+'</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Reach '+completionBpxp.toLocaleString()+' BPXP to unlock the final event avatar reward.</p><span>'+(totalBpxp>=completionBpxp?"COMPLETION THRESHOLD REACHED":"LOCKED · EVENT REWARD")+'</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP. Bonus choices unlock every 600 BPXP after the final level.</p>';
       detail.hidden=false;
       updateStudentEventCountdown(event);
+      detail.querySelectorAll(".bp-lane").forEach(lane=>{const track=lane.querySelector(".bp-lane-track"),prev=lane.querySelector(".bp-lane-arrow-prev"),next=lane.querySelector(".bp-lane-arrow-next");if(!track||!prev||!next)return;const step=()=>Math.max(1,track.clientWidth/5);const sync=()=>{prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;};prev.addEventListener("click",()=>track.scrollBy({left:-step(),behavior:"smooth"}));next.addEventListener("click",()=>track.scrollBy({left:step(),behavior:"smooth"}));track.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();});
       detail.querySelectorAll("[data-claim-level]").forEach(button=>button.addEventListener("click",async()=>{
         const level=Number(button.dataset.claimLevel),track=button.dataset.claimTrack,choice=button.dataset.claimChoice||null;
         let gender=null;
@@ -11696,241 +11697,60 @@ body.dark-mode #portal .home-quick-actions button{
 .character-roster-item.event-exclusive-unlocked .event-avatar-halo{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,211,112,.9);box-shadow:0 0 12px rgba(255,197,77,.8),0 0 26px rgba(255,170,50,.48);pointer-events:none;animation:eventAvatarHalo 2.8s ease-in-out infinite}
 @keyframes eventAvatarHalo{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
 
-/* FINAL OVERRIDE: four Battle Pass tiles per viewport.
-   This must remain after legacy 76px reward sizing rules. */
-.bp-lane-track{
-  display:flex!important;
-  flex-wrap:nowrap!important;
-  gap:10px!important;
-  min-width:0!important;
-  width:100%!important;
-  padding:11px!important;
-  overflow-x:auto!important;
-  box-sizing:border-box!important;
+
+/* BATTLE PASS — five-level viewport with native touch scrolling and arrows. */
+#studentEventDetail .bp-lane{position:relative;min-width:0}
+#studentEventDetail .bp-lane-track{
+ display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:100%!important;min-width:0!important;
+ padding:11px 42px!important;overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important;
+ scroll-snap-type:x mandatory!important;scroll-behavior:smooth!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch;scrollbar-width:thin;
 }
-.bp-lane-track>.bp-reward,
-.bp-lane-track>.bp-reward[data-bp-reward-type="lootbox"]{
-  flex:0 0 calc((100% - 30px)/4)!important;
-  width:calc((100% - 30px)/4)!important;
-  min-width:0!important;
-  max-width:calc((100% - 30px)/4)!important;
-  box-sizing:border-box!important;
+#studentEventDetail .bp-lane-track>.bp-reward,#studentEventDetail .bp-lane-track>.bp-bonus-reward{
+ flex:0 0 calc((100% - 40px)/5)!important;width:calc((100% - 40px)/5)!important;
+ min-width:0!important;max-width:calc((100% - 40px)/5)!important;box-sizing:border-box!important;scroll-snap-align:start!important;
 }
+#studentEventDetail .bp-lane-arrow{
+ position:absolute!important;z-index:5!important;top:50%!important;transform:translateY(-50%)!important;
+ display:grid!important;place-items:center!important;width:29px!important;height:42px!important;padding:0!important;
+ border:1px solid rgba(222,185,112,.72)!important;border-radius:9px!important;
+ background:linear-gradient(160deg,rgba(73,58,35,.96),rgba(15,22,23,.98))!important;
+ color:#f4d58f!important;font-size:23px!important;line-height:1!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.42),inset 0 1px rgba(255,238,196,.14)!important;cursor:pointer!important;
+}
+#studentEventDetail .bp-lane-arrow:hover{border-color:#ffe2a0!important;box-shadow:0 0 14px rgba(229,190,105,.3)!important}
+#studentEventDetail .bp-lane-arrow:disabled{opacity:.25!important;cursor:default!important}
+#studentEventDetail .bp-lane-arrow-prev{left:5px!important}
+#studentEventDetail .bp-lane-arrow-next{right:5px!important}
+#studentEventDetail .bp-lane-track::-webkit-scrollbar{height:6px}
+#studentEventDetail .bp-lane-track::-webkit-scrollbar-thumb{background:rgba(190,151,83,.72);border-radius:8px}
+#studentEventDetail .bp-lane-track::-webkit-scrollbar-track{background:rgba(10,15,17,.5);border-radius:8px}
+
+/* Enlarge and center both exclusive-avatar silhouettes in the feature panel. */
+#studentEventDetail .bp-featured-art{
+ min-height:260px!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:0!important;padding:8px 8px 0!important;overflow:hidden!important;
+}
+#studentEventDetail .bp-featured-art figure{
+ flex:1 1 50%!important;width:50%!important;max-width:none!important;min-width:0!important;height:100%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;
+}
+#studentEventDetail .bp-featured-art figure img{
+ display:block!important;width:100%!important;height:100%!important;min-height:245px!important;max-height:320px!important;
+ object-fit:contain!important;object-position:center bottom!important;transform:scale(1.12)!important;transform-origin:center bottom!important;
+}
+#studentEventDetail .bp-featured-art figure.is-female img{transform:scale(1.12)!important}
+#studentEventDetail .bp-featured-art figure figcaption{display:none!important}
 @media(max-width:760px){
-  .bp-lane-track{gap:7px!important;padding:8px!important}
-  .bp-lane-track>.bp-reward,
-  .bp-lane-track>.bp-reward[data-bp-reward-type="lootbox"]{
-    flex:0 0 calc((100% - 21px)/4)!important;
-    width:calc((100% - 21px)/4)!important;
-    min-width:0!important;
-    max-width:calc((100% - 21px)/4)!important;
-  }
-}
-
-
-/* HARD LAYOUT FIX: exactly four Battle Pass rewards in the visible track window.
-   Grid fixes tile count independently of legacy flex-basis/min-width rules. */
-.bp-lane{
-  display:grid!important;
-  grid-template-columns:30px minmax(0,1fr)!important;
-  min-width:0!important;
-  width:100%!important;
-  max-width:100%!important;
-  overflow:hidden!important;
-  box-sizing:border-box!important;
-}
-.bp-lane-track{
-  display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-auto-flow:column!important;
-  grid-auto-columns:calc((100% - 30px)/4)!important;
-  grid-template-rows:minmax(0,1fr)!important;
-  gap:10px!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  padding:11px!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  box-sizing:border-box!important;
-  scrollbar-gutter:stable;
-  scroll-snap-type:x mandatory!important;
-}
-.bp-lane-track>.bp-reward,
-.bp-lane-track>.bp-bonus-reward{
-  display:flex!important;
-  width:auto!important;
-  min-width:0!important;
-  max-width:none!important;
-  grid-row:1!important;
-  flex:none!important;
-  box-sizing:border-box!important;
-  overflow:hidden;
-}
-.bp-lane-track>.bp-reward:nth-child(-n+4){grid-column:auto}
-.bp-lane-track>.bp-reward{scroll-snap-align:start!important}
-@media(max-width:760px){
-  .bp-lane{grid-template-columns:22px minmax(0,1fr)!important}
-  .bp-lane-track{
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    grid-auto-columns:calc((100% - 21px)/4)!important;
-    gap:7px!important;
-    padding:8px!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  .bp-lane-track{scroll-behavior:auto!important}
-}
-
-
-/* FINAL BATTLE PASS TEXT LEGIBILITY FIX
-   Keep the four-card track and existing artwork, but allow every label,
-   BPXP value and status to wrap instead of being clipped or ellipsized. */
-#studentEventDetail .bp-lane-track>.bp-reward,
-#studentEventDetail .bp-lane-track>.bp-bonus-reward{
-  min-width:0!important;
-  min-height:184px!important;
-  height:auto!important;
-  padding:9px 6px 10px!important;
-  gap:6px!important;
-  justify-content:flex-start!important;
-  align-items:stretch!important;
-  overflow:visible!important;
-}
-#studentEventDetail .bp-reward>small{
-  display:block!important;
-  flex:0 0 auto!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  text-align:center!important;
-  white-space:normal!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-  font-size:clamp(7px, .72vw, 9px)!important;
-  line-height:1.25!important;
-  letter-spacing:.035em!important;
-}
-#studentEventDetail .bp-reward>.bp-art{
-  flex:0 0 48px!important;
-  width:100%!important;
-  height:48px!important;
-  min-width:0!important;
-  max-width:100%!important;
-  margin:0 auto!important;
-  overflow:visible!important;
-}
-#studentEventDetail .bp-reward[data-bp-reward-type="lootbox"] .bp-art{
-  flex-basis:52px!important;
-  height:52px!important;
-}
-#studentEventDetail .bp-reward b{
-  display:block!important;
-  flex:0 0 auto!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0 1px!important;
-  color:#fff0d0!important;
-  font-size:clamp(8px, .82vw, 10px)!important;
-  font-weight:900!important;
-  line-height:1.22!important;
-  text-align:center!important;
-  white-space:normal!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-  hyphens:auto!important;
-}
-#studentEventDetail .bp-reward em{
-  display:block!important;
-  flex:0 0 auto!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:100%!important;
-  margin:0!important;
-  color:#f0d49a!important;
-  font-size:clamp(8px, .76vw, 9px)!important;
-  font-weight:800!important;
-  line-height:1.25!important;
-  text-align:center!important;
-  white-space:normal!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-  font-variant-numeric:tabular-nums!important;
-}
-#studentEventDetail .bp-reward>small:last-of-type{
-  margin-top:auto!important;
-  padding-top:2px!important;
-  color:#e8d4a9!important;
-  font-size:clamp(7px, .7vw, 8.5px)!important;
-  line-height:1.25!important;
-  letter-spacing:.015em!important;
-}
-#studentEventDetail .bp-reward.locked>small:last-of-type{
-  color:#f0d9a8!important;
-}
-#studentEventDetail .bp-reward .bp-claim-btn{
-  max-width:100%!important;
-  min-width:0!important;
-  white-space:normal!important;
-  overflow-wrap:anywhere!important;
-  font-size:8px!important;
-  line-height:1.2!important;
-  padding:6px 4px!important;
-}
-#studentEventDetail .bp-bonus-choices{
-  width:100%!important;
-  min-width:0!important;
-  flex:0 0 auto!important;
-}
-#studentEventDetail .bp-bonus-choices .bp-claim-btn{
-  flex:1 1 100%!important;
-  width:100%!important;
-}
-@media(max-width:760px){
-  #studentEventDetail .bp-lane-track>.bp-reward,
-  #studentEventDetail .bp-lane-track>.bp-bonus-reward{
-    min-height:160px!important;
-    padding:7px 4px 8px!important;
-    gap:5px!important;
-  }
-  #studentEventDetail .bp-reward>.bp-art{
-    flex-basis:42px!important;
-    height:42px!important;
-  }
-  #studentEventDetail .bp-reward[data-bp-reward-type="lootbox"] .bp-art{
-    flex-basis:46px!important;
-    height:46px!important;
-  }
-  #studentEventDetail .bp-reward b{
-    font-size:8px!important;
-    line-height:1.2!important;
-  }
-  #studentEventDetail .bp-reward em{
-    font-size:7.5px!important;
-  }
-  #studentEventDetail .bp-reward>small{
-    font-size:7px!important;
-  }
-}
-@media(max-width:440px){
-  #studentEventDetail .bp-lane-track>.bp-reward,
-  #studentEventDetail .bp-lane-track>.bp-bonus-reward{
-    min-height:154px!important;
-    padding-left:3px!important;
-    padding-right:3px!important;
-  }
-  #studentEventDetail .bp-reward b{
-    font-size:7.5px!important;
-  }
+ #studentEventDetail .bp-lane-track{gap:7px!important;padding:8px 34px!important}
+ #studentEventDetail .bp-lane-track>.bp-reward,#studentEventDetail .bp-lane-track>.bp-bonus-reward{
+  flex-basis:calc((100% - 28px)/5)!important;width:calc((100% - 28px)/5)!important;max-width:calc((100% - 28px)/5)!important;
+ }
+ #studentEventDetail .bp-lane-arrow{width:24px!important;height:36px!important;font-size:20px!important}
+ #studentEventDetail .bp-lane-arrow-prev{left:3px!important}
+ #studentEventDetail .bp-lane-arrow-next{right:3px!important}
+ #studentEventDetail .bp-featured-art{min-height:225px!important}
+ #studentEventDetail .bp-featured-art figure img{min-height:210px!important;max-height:270px!important;transform:scale(1.08)!important}
 }
 
 </style></body>
