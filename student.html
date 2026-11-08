@@ -191,6 +191,21 @@
     .player-profile-progress-track,.player-progress-bar{height:7px;overflow:hidden;border-radius:10px;background:#343b36}.player-profile-progress-track span,.player-progress-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#66c995,#b5f0c9);box-shadow:0 0 12px rgba(105,220,157,.2)}
     .player-profile-progress-caption{margin:8px 0 0;color:#89968d;font-size:9px}
     .player-profile-avatar-stage{position:relative;width:100%;max-width:620px;min-width:0;min-height:0;height:min(68vh,680px);aspect-ratio:4/5;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;overflow:visible}
+    /* Rarity energy field around the classmate's circular avatar halo. */
+    .player-profile-avatar-stage{--rarity-rgb:173,190,211}
+    .player-profile-avatar-stage.rarity-bronze{--rarity-rgb:205,132,83}
+    .player-profile-avatar-stage.rarity-silver{--rarity-rgb:190,207,225}
+    .player-profile-avatar-stage.rarity-gold{--rarity-rgb:245,195,76}
+    .player-profile-avatar-stage.rarity-platinum{--rarity-rgb:91,220,213}
+    .player-profile-avatar-stage.rarity-diamond{--rarity-rgb:83,164,255}
+    .player-profile-avatar-stage.rarity-elite{--rarity-rgb:174,112,255}
+    .player-profile-avatar-stage.rarity-mythical{--rarity-rgb:255,91,174}
+    .player-profile-avatar-stage:before{content:"";position:absolute;z-index:0;left:50%;top:45%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,rgba(var(--rarity-rgb),.04) 34deg,rgba(var(--rarity-rgb),.72) 78deg,rgba(var(--rarity-rgb),.12) 118deg,transparent 158deg,rgba(var(--rarity-rgb),.08) 220deg,rgba(var(--rarity-rgb),.58) 278deg,transparent 326deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 67%,transparent 70%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 67%,transparent 70%);filter:drop-shadow(0 0 9px rgba(var(--rarity-rgb),.38));animation:classmateRaritySpin 16s linear infinite}
+    .player-profile-avatar-stage:after{content:"";position:absolute;z-index:0;left:50%;top:45%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.92);border:1px solid rgba(var(--rarity-rgb),.52);border-radius:50%;box-shadow:0 0 15px rgba(var(--rarity-rgb),.22),inset 0 0 15px rgba(var(--rarity-rgb),.12);pointer-events:none;animation:classmateRarityPulse 3.6s ease-in-out infinite}
+    @keyframes classmateRaritySpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+    @keyframes classmateRarityPulse{0%,100%{transform:translate(-50%,-50%) scale(.92);opacity:.42;box-shadow:0 0 10px rgba(var(--rarity-rgb),.16),inset 0 0 12px rgba(var(--rarity-rgb),.08)}50%{transform:translate(-50%,-50%) scale(1.035);opacity:.95;box-shadow:0 0 28px rgba(var(--rarity-rgb),.38),inset 0 0 22px rgba(var(--rarity-rgb),.18)}}
+    @media(prefers-reduced-motion:reduce){.player-profile-avatar-stage:before,.player-profile-avatar-stage:after{animation:none!important}}
+
     .player-avatar-orbit{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid rgba(173,225,192,.16);border-radius:50%;pointer-events:none}.orbit-one{width:88%;box-shadow:0 0 0 22px rgba(173,225,192,.025),0 0 0 46px rgba(173,225,192,.018)}.orbit-two{width:65%;border-style:dashed;opacity:.7}
     .player-avatar-glow{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:75%;height:24%;border-radius:50%;background:rgba(122,213,161,.13);filter:blur(40px);z-index:-1}
     .player-avatar-orbit.rarity-starter{border-color:rgba(173,190,211,.28)}
@@ -9956,7 +9971,7 @@
               <div class="player-profile-progress-track"><span style="width:${rankProgress.progress}%"></span></div>
               <p class="player-profile-progress-caption">${rankProgress.progress}% progress through ${escapeHTML(rankName)} rank</p>
             </section>
-            <section class="player-profile-avatar-stage" aria-label="Selected character">
+            <section class="player-profile-avatar-stage rarity-${viewedRarity}" aria-label="Selected character">
               <div class="player-avatar-orbit orbit-one rarity-${viewedRarity}"></div><div class="player-avatar-orbit orbit-two rarity-${viewedRarity}"></div>
               <div class="player-avatar-glow rarity-${viewedRarity}"></div>
               <div class="player-avatar-art">${viewedArt}</div>
