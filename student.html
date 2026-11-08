@@ -5259,6 +5259,74 @@
     .bp-footnote{margin:0;padding:9px 14px;background:#111719;color:#9f9279;font-size:8px;border-top:1px solid #574a37}
     @media(max-width:760px){.bp-missions-panel{min-height:0}.bp-missions-panel .student-event-missions{grid-template-columns:1fr;grid-auto-rows:auto}.bp-missions-panel .student-event-mission{min-height:138px}.bp-topbar{gap:6px;padding:0 8px}.bp-game-tabs span,.bp-game-tabs b{padding:0 7px;font-size:8px}.bp-season-head{padding:12px}.bp-season-head h2{font-size:19px}.bp-content{grid-template-columns:1fr}.bp-featured{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}.bp-featured-art{min-height:150px}.bp-featured-art img{height:150px!important}.bp-featured-copy{border-top:0;border-left:1px solid #907449}.bp-lane{grid-template-columns:22px minmax(0,1fr)}.bp-reward{flex-basis:72px}}
     @media(max-width:440px){.bp-game-tabs span:nth-of-type(2),.bp-game-tabs span:nth-of-type(3){display:none}.bp-season-head{align-items:flex-start;flex-direction:column}.bp-season-timer{align-self:stretch}.bp-missions-panel>header{align-items:flex-start;flex-direction:column}}
+
+    /* Northern Stars Battle Pass: larger four-at-a-time reward viewport */
+    .bp-track-panel{position:relative;isolation:isolate;overflow:hidden}
+    .bp-track-panel:before,.bp-track-panel:after{content:"";position:absolute;pointer-events:none;z-index:0}
+    .bp-track-panel:before{inset:0;background:radial-gradient(ellipse at 18% 8%,rgba(224,187,111,.12),transparent 38%),radial-gradient(ellipse at 88% 92%,rgba(71,143,154,.12),transparent 42%);animation:bpAmbientDrift 12s ease-in-out infinite alternate}
+    .bp-track-panel:after{inset:-35%;opacity:.18;background:repeating-linear-gradient(118deg,transparent 0 95px,rgba(255,226,163,.11) 96px,transparent 98px 180px);animation:bpStarRays 24s linear infinite}
+    .bp-track-panel>*{position:relative;z-index:1}
+    .bp-lane{grid-template-columns:30px minmax(0,1fr);margin:13px 0;border-color:rgba(201,164,101,.55);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+    .bp-lane-label{font-size:9px;letter-spacing:.16em}
+    .bp-lane.is-locked .bp-lane-label{background:linear-gradient(180deg,#9a7845,#423323);color:#fff0c9}
+    .bp-lane-track{display:flex;gap:10px;padding:11px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain}
+    .bp-reward{box-sizing:border-box;flex:0 0 calc((100% - 30px)/4);min-width:0;min-height:174px;gap:7px;padding:10px 7px 9px;border:1px solid rgba(190,157,104,.65);background:linear-gradient(155deg,rgba(88,73,51,.96),rgba(28,34,34,.98) 68%);box-shadow:inset 0 1px rgba(255,239,199,.08),0 5px 14px rgba(0,0,0,.24);transition:transform .28s ease,border-color .28s ease,filter .28s ease,opacity .28s ease;scroll-snap-align:start}
+    .bp-reward:not(.locked):not(.claimed):hover{transform:translateY(-4px);border-color:#f1d18a;box-shadow:0 0 20px rgba(229,190,105,.2),inset 0 0 0 1px rgba(244,213,145,.3)}
+    .bp-reward small{font-size:9px;letter-spacing:.07em}
+    .bp-art{width:72px;height:70px;font-size:39px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.38))}
+    .bp-reward b{font-size:10px;line-height:1.25;min-height:25px;display:flex;align-items:center;justify-content:center;color:#fff0d0}
+    .bp-reward em{font-size:9px;color:#e0c895}
+    .bp-reward>small:last-of-type{font-size:8px;color:#d7bd86}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-art,.bp-reward[data-bp-reward-type="avatar"] .bp-art{width:82px;height:75px}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card{width:82px;height:75px}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .lootbox-chest-art{transform:scale(.72)}
+    .bp-reward.earned:not(.claimed){animation:bpRewardGlow 3.2s ease-in-out infinite}
+    .bp-reward.earned:not(.claimed):before{content:"";position:absolute;inset:-35%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,232,174,.16) 49%,transparent 56%);transform:translateX(-100%);animation:bpRewardShimmer 4.8s ease-in-out infinite}
+    .bp-reward[data-bp-reward-type="lootbox"]:not(.claimed) .bp-art,.bp-reward[data-bp-reward-type="avatar"]:not(.claimed) .bp-art{animation:bpRewardFloat 4s ease-in-out infinite}
+    .bp-reward.claimed{opacity:.58;filter:grayscale(.9) brightness(.72);border-color:#777064;background:linear-gradient(150deg,#343431,#1d2222);box-shadow:inset 0 0 0 1px rgba(180,174,157,.12)}
+    .bp-reward.claimed:after{content:"";position:absolute;inset:0;background:rgba(8,12,13,.38);pointer-events:none}
+    .bp-reward.claimed .bp-art{filter:grayscale(1) brightness(.7)}
+    .bp-reward.claimed small:last-of-type{color:#bcb7a9}
+    .bp-reward.claimed:before{content:"✓ CLAIMED";position:absolute;z-index:3;top:43%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:5px 9px;border:1px solid rgba(211,197,164,.6);background:rgba(22,27,26,.9);color:#e2d7bc;font-size:9px;font-weight:1000;letter-spacing:.12em;white-space:nowrap}
+    .bp-reward.locked:after{background:rgba(0,0,0,.52)}
+    .bp-claim-btn{position:relative;z-index:4;max-width:100%;padding:7px 8px;border:1px solid #e8c77f;background:linear-gradient(180deg,#987445,#58432c);color:#fff1cf;font-size:8px;font-weight:1000;letter-spacing:.06em;cursor:pointer}
+    .bp-claim-btn:hover{filter:brightness(1.16);box-shadow:0 0 15px rgba(231,192,111,.32)}
+    .bp-bonus-choices{position:relative;z-index:4;display:grid;gap:5px;width:100%}
+    .bp-bonus-reward{min-height:190px}
+    .bp-progress{position:relative}
+    .bp-progress span{position:relative;overflow:hidden;background:linear-gradient(90deg,#a87937,#f7d879,#fff0b7);box-shadow:0 0 14px rgba(231,190,100,.65);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+    .bp-progress span:after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:bpProgressShimmer 2.8s ease-in-out infinite}
+    .bp-featured{position:relative;isolation:isolate}
+    .bp-featured:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(245,208,130,.18),transparent 48%);animation:bpAvatarAura 4.5s ease-in-out infinite}
+    .bp-featured-art,.bp-featured-copy{position:relative;z-index:1}
+    .bp-claim-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px}
+    .bp-claim-modal-backdrop{position:absolute;inset:0;background:rgba(2,7,10,.82);backdrop-filter:blur(7px);animation:bpModalFade .2s ease both}
+    .bp-claim-modal-card{position:relative;width:min(420px,100%);padding:34px 26px 26px;text-align:center;border:1px solid #c49a58;background:radial-gradient(ellipse at 50% 0,rgba(211,174,105,.2),transparent 55%),linear-gradient(155deg,#292820,#101b20 72%);box-shadow:0 24px 90px rgba(0,0,0,.65),inset 0 0 0 4px rgba(211,174,105,.08);color:#f7e8c8;animation:bpModalRise .32s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+    .bp-claim-modal-card:before{content:"";position:absolute;inset:-50%;pointer-events:none;background:linear-gradient(115deg,transparent 44%,rgba(255,231,177,.12) 50%,transparent 56%);animation:bpModalShine 3.5s ease-in-out infinite}
+    .bp-claim-modal-stars{position:relative;color:#e9c77e;font-size:16px;letter-spacing:.4em;animation:bpStarPulse 2.4s ease-in-out infinite}
+    .bp-claim-modal-emblem{position:relative;display:grid;place-items:center;width:66px;height:66px;margin:15px auto;border:1px solid #e5c47d;border-radius:50%;background:radial-gradient(circle,#72572f,#201f1b 70%);color:#ffe5a8;font-size:34px;box-shadow:0 0 28px rgba(232,192,111,.3),inset 0 0 18px rgba(238,205,134,.16)}
+    .bp-claim-modal-card>small{position:relative;color:#d9b978;font-size:9px;font-weight:900;letter-spacing:.18em}
+    .bp-claim-modal-card h2{position:relative;margin:9px 0 13px;color:#fff0ce;font-size:23px;letter-spacing:.12em}
+    .bp-claim-modal-reward{position:relative;margin:0 0 12px;color:#f1d28f;font-size:19px;font-weight:900}
+    .bp-claim-modal-level{position:relative;display:block;color:#b7aa91;font-size:9px;letter-spacing:.14em}
+    .bp-claim-modal-close{position:relative;width:100%;margin-top:25px;padding:13px;border:1px solid #e5c47d;background:linear-gradient(180deg,#997747,#5a452d);color:#fff0cf;font-size:10px;font-weight:1000;letter-spacing:.15em;cursor:pointer}
+    .bp-claim-modal-close:hover{filter:brightness(1.15)}
+    @keyframes bpAmbientDrift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,1%,0)}}
+    @keyframes bpStarRays{from{transform:translateX(-7%) rotate(0)}to{transform:translateX(7%) rotate(1deg)}}
+    @keyframes bpRewardGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(235,196,103,.22),0 0 0 rgba(229,190,105,0)}50%{box-shadow:inset 0 0 0 1px rgba(235,196,103,.55),0 0 17px rgba(229,190,105,.18)}}
+    @keyframes bpRewardShimmer{0%,65%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+    @keyframes bpRewardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes bpProgressShimmer{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+    @keyframes bpAvatarAura{0%,100%{opacity:.45}50%{opacity:1}}
+    @keyframes bpModalFade{from{opacity:0}to{opacity:1}}
+    @keyframes bpModalRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes bpModalShine{0%,70%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
+    @keyframes bpStarPulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+    .bp-claim-modal.is-closing{opacity:0;transition:opacity .2s ease}
+    @media(max-width:760px){.bp-lane{grid-template-columns:22px minmax(0,1fr)}.bp-lane-track{gap:7px;padding:8px}.bp-reward{flex-basis:calc((100% - 21px)/4);min-height:150px;padding:8px 4px}.bp-art{width:52px;height:54px;font-size:31px}.bp-reward b{font-size:8px}.bp-reward em{font-size:8px}.bp-reward[data-bp-reward-type="lootbox"] .bp-art,.bp-reward[data-bp-reward-type="avatar"] .bp-art{width:58px;height:55px}}
+    @media(max-width:440px){.bp-reward{min-height:137px}.bp-reward small{font-size:7px}.bp-reward b{font-size:7px}.bp-reward em{font-size:7px}.bp-claim-modal-card{padding:28px 20px 21px}}
+    @media(prefers-reduced-motion:reduce){.bp-track-panel:before,.bp-track-panel:after,.bp-reward,.bp-reward.earned:not(.claimed),.bp-reward.earned:not(.claimed):before,.bp-reward[data-bp-reward-type="lootbox"] .bp-art,.bp-reward[data-bp-reward-type="avatar"] .bp-art,.bp-progress span:after,.bp-featured:before,.bp-claim-modal-card:before,.bp-claim-modal-stars{animation:none!important;transition:none!important}}
+
     .student-event-detail-footnote{margin:0;padding:18px 24px;background:#061724;color:#8eafb4;font-size:10px;line-height:1.6}
     .student-event-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);min-height:260px;padding:0;border:1px solid color-mix(in srgb,var(--event-accent,#e8c36f) 38%,transparent);border-radius:22px;background:radial-gradient(ellipse at 20% 15%,color-mix(in srgb,var(--event-accent,#e8c36f) 20%,transparent),transparent 58%),linear-gradient(135deg,#071d2c,#103c4a);box-shadow:0 16px 44px rgba(3,20,32,.2);color:#f8f4e8}
     .student-event-card-art{width:100%;height:100%;min-height:260px;max-height:340px;object-fit:cover;filter:saturate(.9)}
@@ -6534,7 +6602,21 @@
         try{
           const {data,error}=await supabase.rpc("claim_limited_event_pass_reward",{p_event_id:event.id,p_level:level,p_pass_track:track,p_bonus_choice:choice,p_avatar_gender:gender});
           if(error)throw error;
-          showToast("Battle Pass reward claimed!");
+          const rewardCard=button.closest(".bp-reward");
+          const rewardName=choice
+            ? (choice==="xp" ? (track==="paid"?"7,500 XP":"4,000 XP") : (track==="paid"?"Gold Chest":"Basic Chest"))
+            : (rewardCard?.querySelector("b")?.textContent?.trim()||"Battle Pass reward");
+          const rewardTrack=track==="paid"?"PREMIUM":"REGULAR";
+          const claimNotice=document.createElement("div");
+          claimNotice.className="bp-claim-modal";
+          claimNotice.setAttribute("role","dialog");
+          claimNotice.setAttribute("aria-modal","true");
+          claimNotice.setAttribute("aria-label","Reward claimed");
+          claimNotice.innerHTML='<div class="bp-claim-modal-backdrop"></div><section class="bp-claim-modal-card"><div class="bp-claim-modal-stars" aria-hidden="true">✦　✧　✦</div><div class="bp-claim-modal-emblem">✓</div><small>THE NORTHERN STARS · '+rewardTrack+' TRACK</small><h2>REWARD CLAIMED</h2><p class="bp-claim-modal-reward">'+escapeEventHtml(rewardName)+'</p><span class="bp-claim-modal-level">LEVEL '+level+' · '+(choice?"BONUS REWARD":"BATTLE PASS REWARD")+'</span><button type="button" class="bp-claim-modal-close">CONTINUE</button></section>';
+          document.body.appendChild(claimNotice);
+          const closeClaimNotice=()=>{claimNotice.classList.add("is-closing");setTimeout(()=>claimNotice.remove(),220);};
+          claimNotice.querySelector(".bp-claim-modal-close").addEventListener("click",closeClaimNotice);
+          claimNotice.querySelector(".bp-claim-modal-backdrop").addEventListener("click",closeClaimNotice);
           await enterStudentEvent(event.id);
         }catch(error){console.error("Event reward claim failed:",error);showToast(error.message||"Could not claim this reward.");button.disabled=false;}
       }));
