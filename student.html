@@ -7217,6 +7217,8 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
     let studentMissionRealtimeChannel = null;
     let studentMissionRefreshTimer = null;
     const studentBaseDocumentTitle = document.title;
+    // Avoid treating missions that were already live before this feature shipped as new alerts.
+    const studentMissionNotificationLaunchAt = Date.parse("2026-11-08T16:05:42Z");
 
     function notificationDateLabel(value) {
       const date = new Date(value);
@@ -7258,7 +7260,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
           body:[event?.title,mission.description||"Your teacher has added a new challenge to your event mission board."].filter(Boolean).join(" · "),
           created_at:mission.created_at||mission.updated_at||event?.updated_at||event?.created_at||event?.starts_at,
           action:"mission",actionId:event?.id||mission.event_id};
-      });
+      }).filter(item=>Number.isFinite(Date.parse(item.created_at||""))&&Date.parse(item.created_at)>=studentMissionNotificationLaunchAt);
     }
     async function refreshStudentMissionNotifications(){try{await loadStudentMissionNotifications();notificationItems=buildNotificationItems();renderNotifications();}catch(error){console.warn("Mission notifications could not be refreshed:",error);}}
     function setupStudentMissionRealtime(){
