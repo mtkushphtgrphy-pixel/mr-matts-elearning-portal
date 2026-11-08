@@ -78,7 +78,7 @@ async function openEvent(id){
    return found?{...found}:blankReward(track,i+1);
   });
  }
- renderMissions();renderRewards();renderThemePreview();
+ await loadEventArtwork(id);renderMissions();renderRewards();renderThemePreview();
 }
 function addMission(data={}){
  if(missionDrafts.length>=5){notify("An event can contain a maximum of five missions.","error");return;}
@@ -241,7 +241,7 @@ async function saveEvent(publish){
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
  const missions=readMissions();
  if(missions.length>5){setStatus("An event can contain no more than five approved missions.","error");return;}
- const free=readRewards("free"),paid=readRewards("paid");
+ let free=readRewards("free"),paid=readRewards("paid");
  const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
@@ -263,7 +263,7 @@ async function saveEvent(publish){
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
   }
-  await uploadEventReference(eventId);
+  await saveEventArtwork(eventId,publish);free=readRewards("free");paid=readRewards("paid");await uploadEventReference(eventId);
   if(missions.length){
    const rows=missions.map((m,i)=>({...m,event_id:eventId,display_order:i}));
    const {error}=await supabase.from("limited_time_event_objectives").insert(rows);if(error)throw error;
@@ -297,6 +297,6 @@ async function initialiseEvents(){
  $("publishEventBtn").addEventListener("click",()=>saveEvent(true));
  ["eventThemeName","eventTitle","eventMotifs","eventLayoutStyle"].forEach(id=>$(id).addEventListener("input",renderThemePreview));
  ["primary","secondary","accent","background","surface","text"].forEach(k=>$("eventColor_"+k).addEventListener("input",renderThemePreview));
- $("refreshEventsBtn").addEventListener("click",loadEvents);
+ $("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
 }
 document.addEventListener("DOMContentLoaded",()=>{if($("page-events"))initialiseEvents().catch(e=>{console.error(e);notify("Event management could not be initialized.","error");});});
