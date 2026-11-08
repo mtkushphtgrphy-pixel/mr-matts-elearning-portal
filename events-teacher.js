@@ -48,7 +48,7 @@ function resetEditor(){
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
- resetEditor();const event=eventRows.find(e=>e.id===id);if(!event)return;if(!(event.pass_config&&Array.isArray(event.pass_config.tracks))){notify("This event is preserved as a legacy record. Create a new event to use the eight-level Battle Pass.","error");return;}
+ const event=eventRows.find(e=>e.id===id);if(!event)return;if(!(event.pass_config&&Array.isArray(event.pass_config.tracks))){notify("This event is preserved as a legacy record. Create a new event to use the eight-level Battle Pass.","error");return;}resetEditor();
  activeEventId=id;$("eventEditorTitle").textContent="Configure event";
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
@@ -79,6 +79,7 @@ async function openEvent(id){
  renderMissions();renderRewards();renderThemePreview();
 }
 function addMission(data={}){
+ if(missionDrafts.length>=5){notify("An event can contain a maximum of five missions.","error");return;}
  missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||500,is_battle_pass_mission:true});
  renderMissions();
 }
@@ -195,7 +196,7 @@ async function saveEvent(publish){
   }
   await uploadEventReference(eventId);
   if(missions.length){
-   const rows=missions.map((m,i)=>({...m,event_id:eventId,display_order:i,mission_category:"Challenge"}));
+   const rows=missions.map((m,i)=>({...m,event_id:eventId,display_order:i}));
    const {error}=await supabase.from("limited_time_event_objectives").insert(rows);if(error)throw error;
   }
   const rewardRows=[...free,...paid].filter(r=>r.reward_value).map(r=>({...r,event_id:eventId,objective_id:null}));
