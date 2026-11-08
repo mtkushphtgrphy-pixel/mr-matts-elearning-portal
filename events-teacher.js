@@ -42,7 +42,7 @@ function resetEditor(){
  activeEventId=null;missionDrafts=[];aiSuggestions=[];rewardDrafts={free:[],paid:[]};
  for(let i=1;i<=8;i++){rewardDrafts.free.push(blankReward("free",i));rewardDrafts.paid.push(blankReward("paid",i));}
  themeDraft={};avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
- $("eventEditorTitle").textContent="Create an event";
+ $("eventEditorTitle").textContent="Create an event";$("saveEventDraftBtn").innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save draft';
  $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";
  $("eventStartsAt").value=localDateTime(new Date(Date.now()+3600000));$("eventEndsAt").value=localDateTime(new Date(Date.now()+7*86400000));
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
@@ -53,7 +53,7 @@ function resetEditor(){
 }
 async function openEvent(id){
  const event=eventRows.find(e=>e.id===id);if(!event)return;resetEditor();
- activeEventId=id;$("eventEditorTitle").textContent="Configure event";
+ activeEventId=id;$("eventEditorTitle").textContent=event.status==="published"?"Manage live event":"Configure event";$("saveEventDraftBtn").innerHTML=event.status==="published"?'<i class="fa-solid fa-cloud-arrow-up"></i> Save live updates':'<i class="fa-solid fa-floppy-disk"></i> Save draft';
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
  $("eventStartsAt").value=localDateTime(event.starts_at);$("eventEndsAt").value=localDateTime(event.ends_at);
@@ -281,15 +281,14 @@ async function saveEvent(publish){
   let eventId=activeEventId;
   if(eventId){
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
-   // Existing mission and reward rows are replaced atomically by save_limited_event_configuration.
+   // Draft missions are updated; live missions are preserved and new missions are appended.
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
   }
   // Preserve unsaved reward form edits if frame upload causes the reward grid to rerender.
   rewardDrafts.free=free;rewardDrafts.paid=paid;
   await saveEventArtwork(eventId,publish);free=readRewards("free");paid=readRewards("paid");await uploadEventReference(eventId);
-    // Keep all 16 reward slots, including unfinished draft slots. The RPC replaces
-  // missions and both tracks atomically and only publishes after validating them.
+  // Keep all 16 reward slots, including unfinished draft slots. Missions and both tracks save atomically.
   const objectiveRows=missions.map((m,i)=>({...m,display_order:i}));
   const rewardRows=[...free,...paid].map(({id,created_at,event_id,objective_id,...r})=>r);
   const {data:saveResult,error:saveError}=await supabase.rpc("save_limited_event_configuration",{
