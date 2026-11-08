@@ -6208,10 +6208,12 @@
       const welcome=$("#studentEventWelcome");if(welcome)welcome.hidden=true;
       const detail=$("#studentEventDetail");if(detail)detail.hidden=true;
       if(host)host.innerHTML='<div class="student-events-loading">Loading available events…</div>';
-      const {data,error}=await supabase.from("limited_time_events").select("id,title,description,banner_url,grade_scope,starts_at,ends_at,status,theme_config,pass_config").eq("status","published").gt("ends_at",new Date().toISOString()).order("starts_at",{ascending:true});
-      if(error)throw error;
-      // Events are scoped to the signed-in student's grade; shared events are visible to both grades.
+      // Restrict the database request itself to shared events and the student's grade.
       const studentGrade=String(profile?.grade??"");
+      if(!["9","11"].includes(studentGrade))throw new Error("Your class could not be verified, so events cannot be loaded.");
+      const {data,error}=await supabase.from("limited_time_events").select("id,title,description,banner_url,grade_scope,starts_at,ends_at,status,theme_config,pass_config").eq("status","published").gt("ends_at",new Date().toISOString()).or("grade_scope.eq.shared,grade_scope.eq."+studentGrade).order("starts_at",{ascending:true});
+      if(error)throw error;
+      // Keep a second client-side scope check as a UI safeguard.
       studentEventRows=(data||[]).filter(event=>event.grade_scope==="shared"||String(event.grade_scope??"")===studentGrade);
       selectedStudentEventId=null;
       if(!studentEventRows.length&&host){
