@@ -6218,7 +6218,7 @@
       const status=ended?"Event ended":started?"The celebration is live":"The celebration is approaching";
       const title=theme.event_title||theme.concept_name||event.title;
       welcome.style.cssText=studentEventThemeStyle(event);welcome.dataset.eventLayout=theme.layout_style||"festival_celebration";
-      const artworkUrl=[theme.reference_image_url,event.banner_url].find(url=>/^https?:\\/\\//i.test(String(url||"")))||"";
+      const artworkUrl=[theme.reference_image_url,event.banner_url].find(url=>/^https?:\/\//i.test(String(url||"")))||"";
       welcome.innerHTML='<div class="student-event-stage" aria-hidden="true">'+(artworkUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(artworkUrl)+'" alt="" loading="eager">':'')+'</div><div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div>';
       welcome.hidden=false;
       updateStudentEventCountdown(event);
