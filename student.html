@@ -5061,6 +5061,10 @@
     .student-event-missions{display:grid}
     @media(max-width:760px){.student-event-card{grid-template-columns:1fr}.student-event-card-art{height:220px;min-height:220px}.student-event-card-copy{padding:20px}.student-event-stage-art{height:250px;min-height:200px}}
     .student-event-empty{border-color:rgba(232,198,125,.24);background:rgba(7,36,49,.7);color:#b5cdcb}
+    .student-event-welcome:not([hidden]){animation:studentEventArrival .55s cubic-bezier(.2,.75,.25,1) both}
+    .student-event-detail:not([hidden]){animation:studentEventArrival .48s cubic-bezier(.2,.75,.25,1) both}
+    @keyframes studentEventArrival{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @media(prefers-reduced-motion:reduce){.student-event-welcome:not([hidden]),.student-event-detail:not([hidden]){animation:none}.student-event-enter{transition:none}}
     @keyframes eventLanternFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
     @media(max-width:760px){.student-event-welcome{grid-template-columns:1fr;min-height:0;padding:28px 22px}.student-event-stage{min-height:250px;order:-1}.student-event-stage-temple{height:55%}.student-event-boat{height:70px}.student-event-detail-head{grid-template-columns:1fr}.student-event-pass-overview{grid-template-columns:1fr}.student-event-avatar-preview{min-height:210px;grid-template-columns:1fr 1fr}.student-event-avatar-preview img{height:150px}.student-event-pass-main{padding:13px}.student-event-boat-track{grid-template-columns:repeat(8,88px)}}
     @media(max-width:420px){.student-event-welcome{border-radius:18px;padding:20px 16px}.student-event-welcome h1{font-size:36px}.student-event-stage{min-height:210px}.student-event-welcome-actions{align-items:stretch;flex-direction:column}.student-event-enter,.student-event-welcome-back{justify-content:center;width:100%}.student-event-section{padding:17px 13px}.student-event-track .student-event-reward{flex-basis:118px}}
