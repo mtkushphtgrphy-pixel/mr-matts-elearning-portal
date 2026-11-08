@@ -44,7 +44,7 @@ function resetEditor(){
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
  ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$( "eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
- $("eventEditorStatus").hidden=true;$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
+ $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
@@ -61,6 +61,7 @@ async function openEvent(id){
  $("eventTypographyMood").value=t.typography_mood||"";
  $("eventMissionDirection").value=t.mission_ui_direction||"";
  $("eventBattlePassDirection").value=t.battle_pass_direction||"";
+ $("eventReferenceImageStatus").textContent=t.reference_image_url?"Existing reference image saved. Choose a new image to replace it.":"PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";
  const palette=t.palette||{};
  ["primary","secondary","accent","background","surface","text"].forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(palette[k]||""))$("eventColor_"+k).value=palette[k];});
  const [objectives,rewards]=await Promise.all([
@@ -150,6 +151,20 @@ function addSelectedSuggestions(){
  if(missionDrafts.length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
  selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
 }
+async function uploadEventReference(eventId){
+ const file=$("eventReferenceImage")?.files?.[0];if(!file)return;
+ if(!["image/png","image/webp"].includes(file.type))throw new Error("Reference images must be PNG or WEBP.");
+ if(file.size>5*1024*1024)throw new Error("Reference image must be 5 MB or smaller.");
+ const extension=file.type==="image/webp"?"webp":"png";
+ const path="event-references/"+eventId+"/inspiration."+extension;
+ const {error:uploadError}=await supabase.storage.from("limited-event-art").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+ if(uploadError)throw uploadError;
+ const {data}=supabase.storage.from("limited-event-art").getPublicUrl(path);
+ themeDraft.reference_image_path=path;themeDraft.reference_image_url=data.publicUrl;
+ const {error:updateError}=await supabase.from("limited_time_events").update({theme_config:readTheme()}).eq("id",eventId);
+ if(updateError)throw updateError;
+ $("eventReferenceImageStatus").textContent="Reference image uploaded and saved.";
+}
 async function saveEvent(publish){
  const title=$("eventTitle").value.trim(),starts=$("eventStartsAt").value,ends=$("eventEndsAt").value;
  if(title.length<3){setStatus("Event title must contain at least 3 characters.","error");return;}
@@ -178,6 +193,7 @@ async function saveEvent(publish){
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
   }
+  await uploadEventReference(eventId);
   if(missions.length){
    const rows=missions.map((m,i)=>({...m,event_id:eventId,display_order:i,mission_category:"Challenge"}));
    const {error}=await supabase.from("limited_time_event_objectives").insert(rows);if(error)throw error;
