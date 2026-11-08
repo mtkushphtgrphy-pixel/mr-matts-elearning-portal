@@ -50,14 +50,14 @@ async function loadEvents(){
 }
 function resetEditor(){
  activeEventId=null;missionDrafts=[];aiSuggestions=[];rewardDrafts={free:[],paid:[]};
- for(let i=1;i<=8;i++){rewardDrafts.free.push(blankReward("free",i));rewardDrafts.paid.push(blankReward("paid",i));}
+ for(let i=1;i<=9;i++){rewardDrafts.free.push(blankReward("free",i,9));rewardDrafts.paid.push(blankReward("paid",i,9));}
  themeDraft={};avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
  $("eventEditorTitle").textContent="Create an event";$("saveEventDraftBtn").innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save draft';
  $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";
  $("eventStartsAt").value=localDateTime(new Date(Date.now()+3600000));$("eventEndsAt").value=localDateTime(new Date(Date.now()+7*86400000));
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
- ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$( "eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
+ ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$("eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
  $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";["eventAvatarMaleFile","eventAvatarFemaleFile","eventFrameFile"].forEach(id=>$(id).value="");$("eventAvatarName").value="";$("eventAvatarDescription").value="";$("eventFrameName").value="";setArtworkPreview("eventAvatarMalePreview","","Male avatar");setArtworkPreview("eventAvatarFemalePreview","","Female avatar");setArtworkPreview("eventFramePreview","","Frame");$("eventAvatarArtworkStatus").textContent="Upload both variants. The avatar remains locked until a student earns it.";$("eventFrameArtworkStatus").textContent="Optional. Upload a frame here, then select it in any Battle Pass reward slot.";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
  renderMissions();renderRewards();renderThemePreview();
 }
@@ -85,9 +85,9 @@ async function openEvent(id){
  if(objectives.error)throw objectives.error;if(rewards.error)throw rewards.error;
  missionDrafts=(objectives.data||[]).map(o=>({...o}));
  for(const track of ["free","paid"]){
-  rewardDrafts[track]=Array.from({length:8},(_,i)=>{
+  rewardDrafts[track]=Array.from({length:Math.max(1,Number(event.pass_config?.levels)||9)},(_,i)=>{
    const found=(rewards.data||[]).find(r=>r.pass_track===track&&Number(r.level)===i+1);
-   return found?{...found}:blankReward(track,i+1);
+   return found?{...found}:blankReward(track,i+1,Math.max(1,Number(event.pass_config?.levels)||9));
   });
  }
  renderMissions();renderRewards();renderThemePreview();
@@ -280,18 +280,20 @@ async function saveEvent(publish){
  if(title.length<3){setStatus("Event title must contain at least 3 characters.","error");return;}
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
  const missions=readMissions(); let free=readRewards("free"),paid=readRewards("paid");
+ const passConfig=calculatePassConfig(starts,ends,missions);
+ resizeRewardDrafts(passConfig.levels);renderRewards();free=readRewards("free");paid=readRewards("paid");
  const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
   if($("eventFrameFile").files[0]&&!$("eventFrameName").value.trim()){setStatus("Enter a name for the uploaded profile frame.","error");return;}
-  if(!missions.some(m=>m.mission_period==="weekly")){setStatus("Add at least one weekly mission. Daily missions can be added throughout the event.","error");return;}
+  if(!missions.some(m=>m.mission_period==="weekly")||!missions.some(m=>m.mission_period==="daily")){setStatus("Add at least one daily and one weekly mission before publishing.","error");return;}
   
   
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
  try{
-  const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
+  const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:75,premium_pass_price:Math.max(0,Number($("eventPremiumPrice")?.value)||0),pass_config:{...passConfig,tracks:["free","paid"]}};
   let eventId=activeEventId;
   if(eventId){
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
@@ -302,7 +304,7 @@ async function saveEvent(publish){
   // Preserve unsaved reward form edits if frame upload causes the reward grid to rerender.
   rewardDrafts.free=free;rewardDrafts.paid=paid;
   await saveEventArtwork(eventId,publish);free=readRewards("free");paid=readRewards("paid");await uploadEventReference(eventId);
-  // Keep all 16 reward slots, including unfinished draft slots. Missions and both tracks save atomically.
+  // Persist dynamically sized tracks; repeatable bonus rewards are generated from pass_config.
   const objectiveRows=missions.map((m,i)=>({...m,display_order:i}));
   const rewardRows=[...free,...paid].map(({id,created_at,event_id,objective_id,...r})=>r);
   const {data:saveResult,error:saveError}=await supabase.rpc("save_limited_event_configuration",{
