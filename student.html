@@ -6554,7 +6554,8 @@
       const xpLogo='<span class="xp-coin bp-xp-logo" aria-label="XP token"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.2"/><circle class="coin-inner" cx="20" cy="20" r="12.8"/><path class="coin-star" d="M20 8.5l3.2 7.1 7.7.8-5.7 5.2 1.6 7.5-6.8-3.8-6.8 3.8 1.6-7.5-5.7-5.2 7.7-.8z"/></svg></span>';
       const chestMarkup=slug=>'<span class="lootbox-card bp-chest-card" data-chest="'+slug+'"><span class="lootbox-chest-art chest-'+slug+' bp-chest-logo" aria-label="'+slug+' chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></span></span>';
       const eventAvatarUnlocked=claimMap.has("free:"+levelCount)||claimMap.has("paid:"+levelCount);
-      const avatarMarkup=(avatarVariants||[]).map(v=>'<figure class="student-event-avatar-locked '+(v.variant_code==="female"?"is-female":"is-male")+(eventAvatarUnlocked?" is-unlocked":"")+'">'+(eventAvatarUnlocked?'<span class="event-avatar-halo" aria-hidden="true"></span>':'<span class="student-event-avatar-lock" aria-hidden="true">⌑</span>')+'<img src="'+escapeEventHtml(v.asset_path)+'" alt="" loading="lazy"><figcaption>'+(v.variant_code==="male"?"Warrior":"Guardian")+(eventAvatarUnlocked?" · UNLOCKED":" · LOCKED")+'</figcaption></figure>').join("");
+      const avatarFiguresMarkup=(avatarVariants||[]).map(v=>'<figure class="student-event-avatar-locked '+(v.variant_code==="female"?"is-female":"is-male")+(eventAvatarUnlocked?" is-unlocked":"")+'">'+(eventAvatarUnlocked?'<span class="event-avatar-halo" aria-hidden="true"></span>':'<span class="student-event-avatar-lock" aria-hidden="true">⌑</span>')+'<img src="'+escapeEventHtml(v.asset_path)+'" alt="" loading="lazy"><figcaption>'+(v.variant_code==="male"?"Warrior":"Guardian")+(eventAvatarUnlocked?" · UNLOCKED":" · LOCKED")+'</figcaption></figure>').join("");
+      const avatarMarkup='<span class="bp-avatar-pair">'+avatarFiguresMarkup+'</span>';
       const renderTrack=track=>{
         const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";
         const configured=(rewards||[]).filter(r=>r.pass_track===track);
@@ -6591,7 +6592,7 @@
       const frameImageMap=window.__studentEventFrameImages||{};
       const premiumPrice=Number(event.premium_pass_price||0);
       const passRewardsHtml=["free","paid"].map(renderTrack).join("");
-      detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><button type="button" data-event-nav="dashboard" aria-label="Return to home dashboard">HOME</button><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–'+levelCount+'</span><strong>'+totalBpxp.toLocaleString()+' / '+availableBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+currentLevel+' / '+levelCount+'</span><span>'+(totalBpxp>=completionBpxp?"COMPLETION REACHED":(completionBpxp-totalBpxp).toLocaleString()+" BPXP TO COMPLETE")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS ACTIVE":"PREMIUM PASS · "+(premiumPrice>0?premiumPrice.toFixed(2)+" USD":"PRICE NOT SET"))+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD · LEVEL '+levelCount+'</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Reach '+completionBpxp.toLocaleString()+' BPXP to unlock the final event avatar reward.</p><span>'+(totalBpxp>=completionBpxp?"COMPLETION THRESHOLD REACHED":"LOCKED · EVENT REWARD")+'</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP. Bonus choices unlock every 600 BPXP after the final level.</p>';
+      detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><button type="button" data-event-nav="dashboard" aria-label="Return to home dashboard">HOME</button><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–'+levelCount+'</span><strong>'+totalBpxp.toLocaleString()+' / '+availableBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+currentLevel+' / '+levelCount+'</span><span>'+(totalBpxp>=completionBpxp?"COMPLETION REACHED":(completionBpxp-totalBpxp).toLocaleString()+" BPXP TO COMPLETE")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS ACTIVE":"PREMIUM PASS · "+(premiumPrice>0?premiumPrice.toFixed(2)+" USD":"PRICE NOT SET"))+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarFiguresMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD · LEVEL '+levelCount+'</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Reach '+completionBpxp.toLocaleString()+' BPXP to unlock the final event avatar reward.</p><span>'+(totalBpxp>=completionBpxp?"COMPLETION THRESHOLD REACHED":"LOCKED · EVENT REWARD")+'</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP. Bonus choices unlock every 600 BPXP after the final level.</p>';
       detail.hidden=false;
       updateStudentEventCountdown(event);
       detail.querySelectorAll(".bp-lane").forEach(lane=>{const track=lane.querySelector(".bp-lane-track"),prev=lane.querySelector(".bp-lane-arrow-prev"),next=lane.querySelector(".bp-lane-arrow-next");if(!track||!prev||!next)return;const step=()=>Math.max(1,track.clientWidth/5);const sync=()=>{prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;};prev.addEventListener("click",()=>track.scrollBy({left:-step(),behavior:"smooth"}));next.addEventListener("click",()=>track.scrollBy({left:step(),behavior:"smooth"}));track.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);sync();});
@@ -11751,6 +11752,67 @@ body.dark-mode #portal .home-quick-actions button{
  #studentEventDetail .bp-lane-arrow-next{right:3px!important}
  #studentEventDetail .bp-featured-art{min-height:225px!important}
  #studentEventDetail .bp-featured-art figure img{min-height:210px!important;max-height:270px!important;transform:scale(1.08)!important}
+}
+
+
+/* Event avatar pair: show both silhouettes in the final reward tile. */
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-art{
+ width:100%!important;height:76px!important;min-height:76px!important;max-width:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;
+}
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair{
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:2px!important;
+ width:100%!important;height:100%!important;overflow:visible!important;
+}
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair figure{
+ position:relative!important;flex:0 1 47%!important;width:47%!important;max-width:54px!important;height:100%!important;
+ min-width:0!important;margin:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;
+}
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair figure img{
+ position:relative!important;z-index:1!important;display:block!important;width:100%!important;height:72px!important;
+ max-height:72px!important;object-fit:contain!important;object-position:center bottom!important;
+ filter:grayscale(1) brightness(0) contrast(1.15)!important;
+}
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair figcaption,
+#studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair .student-event-avatar-lock{display:none!important}
+
+/* Animated warm halo behind both exclusive silhouettes in the featured panel. */
+@keyframes bpExclusiveHaloPulse{
+ 0%,100%{opacity:.52;transform:translate(-50%,-48%) scale(.88);filter:blur(7px)}
+ 50%{opacity:1;transform:translate(-50%,-48%) scale(1.12);filter:blur(12px)}
+}
+@keyframes bpExclusiveAvatarFloat{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -7px}
+}
+#studentEventDetail .bp-featured-art figure{
+ position:relative!important;isolation:isolate!important;overflow:visible!important;
+}
+#studentEventDetail .bp-featured-art figure::before{
+ content:"";position:absolute;z-index:0;left:50%;top:47%;width:78%;height:72%;
+ border-radius:50%;
+ background:radial-gradient(ellipse,rgba(255,207,111,.62) 0%,rgba(220,165,75,.3) 38%,rgba(177,119,47,.08) 66%,transparent 78%);
+ box-shadow:0 0 18px rgba(255,205,116,.32),0 0 34px rgba(219,164,80,.18);
+ animation:bpExclusiveHaloPulse 3.2s ease-in-out infinite;
+ pointer-events:none;
+}
+#studentEventDetail .bp-featured-art figure:nth-child(2)::before{animation-delay:1.1s}
+#studentEventDetail .bp-featured-art figure img{
+ position:relative!important;z-index:1!important;
+ animation:bpExclusiveAvatarFloat 4.6s ease-in-out infinite;
+}
+#studentEventDetail .bp-featured-art figure:nth-child(2) img{animation-delay:1.25s}
+#studentEventDetail .bp-featured-art figure .student-event-avatar-lock{
+ position:absolute!important;z-index:2!important;top:8px!important;left:50%!important;transform:translateX(-50%)!important;
+ color:#f2d18b!important;text-shadow:0 0 9px rgba(255,198,91,.8)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #studentEventDetail .bp-featured-art figure::before,
+ #studentEventDetail .bp-featured-art figure img{animation:none!important}
+}
+@media(max-width:760px){
+ #studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-art{height:64px!important;min-height:64px!important}
+ #studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair figure img{height:60px!important;max-height:60px!important}
 }
 
 </style></body>
