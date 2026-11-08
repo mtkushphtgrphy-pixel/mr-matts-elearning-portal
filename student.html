@@ -5098,9 +5098,11 @@
     .bp-chest-card .lootbox-chest-art{width:128px;height:112px;transform:scale(.54);transform-origin:center}
     .bp-art .xp-coin{width:43px;height:43px;margin:0;display:inline-grid}
     .bp-art .xp-coin svg{padding:3px}
-    .bp-helix-logo{width:58px;height:48px;object-fit:contain;mix-blend-mode:screen}
-    .bp-chest-logo{width:68px;height:60px;transform:scale(.54);transform-origin:center}
-    .bp-reward[data-bp-reward-type="lootbox"] .bp-art{width:68px;height:57px;overflow:visible}
+    .bp-helix-logo{width:68px;height:56px;object-fit:contain;mix-blend-mode:screen;transform:scale(1.08)}
+    .bp-chest-logo{width:100%;height:100%;transform:scale(.68);transform-origin:center;display:block}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-art{width:76px;height:66px;overflow:visible;display:grid;place-items:center}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card{width:76px;height:66px}
+    .bp-reward[data-bp-reward-type="lootbox"] .bp-chest-card .lootbox-chest-art{width:128px;height:112px;transform:scale(.58);transform-origin:center}
     .bp-reward[data-bp-reward-type="avatar_frame"] .bp-frame-silhouette{width:52px;height:52px;object-fit:contain;filter:grayscale(1) brightness(0) contrast(1.25);opacity:.92}
     .bp-frame-fallback{width:45px;height:45px;display:grid;place-items:center;border:3px double #d7b875;border-radius:50%;font-size:30px;color:#080a0b;text-shadow:0 0 8px #e4c27b}
     .bp-avatar-pair{display:flex;align-items:flex-end;justify-content:center;gap:0;width:100%;height:52px;overflow:hidden}
@@ -5160,11 +5162,14 @@
     .bp-mission-filters{display:flex;gap:5px}
     .bp-mission-filters button{padding:8px 10px;border:1px solid #766044;background:#201f1b;color:#d6c29b;font-size:8px;font-weight:900;cursor:pointer}
     .bp-mission-filters button[aria-pressed="true"]{background:#775a34;color:#fff0c9}
-    .bp-missions-panel .student-event-mission{background:#262722;border-color:#776246}
+    .bp-missions-panel{min-height:520px;box-sizing:border-box}
+    .bp-missions-panel .student-event-missions{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);align-content:start;gap:12px}
+    .bp-missions-panel .student-event-mission{position:relative;min-width:0;min-height:150px;box-sizing:border-box;background:#262722;border-color:#776246;overflow:hidden}
+    .bp-missions-panel .student-event-mission.is-complete:after{content:"COMPLETE";position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(12,37,27,.82);border:2px solid #a8d6a0;color:#d9f5ce;font-size:clamp(18px,2.6vw,28px);font-weight:1000;letter-spacing:.22em;text-shadow:0 2px 12px rgba(0,0,0,.55);pointer-events:none}
     .bp-missions-panel .student-event-mission h4{color:#fff0d0}
     .bp-missions-panel .student-event-mission p,.bp-missions-panel .student-event-progress-label{color:#c5b89e}
     .bp-footnote{margin:0;padding:9px 14px;background:#111719;color:#9f9279;font-size:8px;border-top:1px solid #574a37}
-    @media(max-width:760px){.bp-topbar{gap:6px;padding:0 8px}.bp-game-tabs span,.bp-game-tabs b{padding:0 7px;font-size:8px}.bp-season-head{padding:12px}.bp-season-head h2{font-size:19px}.bp-content{grid-template-columns:1fr}.bp-featured{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}.bp-featured-art{min-height:150px}.bp-featured-art img{height:150px!important}.bp-featured-copy{border-top:0;border-left:1px solid #907449}.bp-lane{grid-template-columns:22px minmax(0,1fr)}.bp-reward{flex-basis:72px}}
+    @media(max-width:760px){.bp-missions-panel{min-height:0}.bp-missions-panel .student-event-missions{grid-template-columns:1fr;grid-auto-rows:auto}.bp-missions-panel .student-event-mission{min-height:138px}.bp-topbar{gap:6px;padding:0 8px}.bp-game-tabs span,.bp-game-tabs b{padding:0 7px;font-size:8px}.bp-season-head{padding:12px}.bp-season-head h2{font-size:19px}.bp-content{grid-template-columns:1fr}.bp-featured{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}.bp-featured-art{min-height:150px}.bp-featured-art img{height:150px!important}.bp-featured-copy{border-top:0;border-left:1px solid #907449}.bp-lane{grid-template-columns:22px minmax(0,1fr)}.bp-reward{flex-basis:72px}}
     @media(max-width:440px){.bp-game-tabs span:nth-of-type(2),.bp-game-tabs span:nth-of-type(3){display:none}.bp-season-head{align-items:flex-start;flex-direction:column}.bp-season-timer{align-self:stretch}.bp-missions-panel>header{align-items:flex-start;flex-direction:column}}
     .student-event-detail-footnote{margin:0;padding:18px 24px;background:#061724;color:#8eafb4;font-size:10px;line-height:1.6}
     .student-event-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);min-height:260px;padding:0;border:1px solid color-mix(in srgb,var(--event-accent,#e8c36f) 38%,transparent);border-radius:22px;background:radial-gradient(ellipse at 20% 15%,color-mix(in srgb,var(--event-accent,#e8c36f) 20%,transparent),transparent 58%),linear-gradient(135deg,#071d2c,#103c4a);box-shadow:0 16px 44px rgba(3,20,32,.2);color:#f8f4e8}
@@ -5176,6 +5181,9 @@
     .student-event-card[data-event-layout="comic_action"]{background:radial-gradient(circle at 15% 15%,rgba(255,213,91,.2),transparent 40%),linear-gradient(135deg,#5b1c2b,#9b402e)}
     .student-event-card[data-event-layout="nature_expedition"]{background:radial-gradient(ellipse at 20% 15%,rgba(160,203,119,.2),transparent 55%),linear-gradient(135deg,#0c2b25,#20543d)}
     .student-event-card[data-event-layout="dark_fantasy"]{background:radial-gradient(ellipse at 20% 15%,rgba(172,117,226,.24),transparent 55%),linear-gradient(135deg,#160f28,#43284f)}
+    .student-event-stage{background-size:cover!important;background-position:center!important;overflow:hidden}
+    .student-event-stage:before{content:"";position:absolute;inset:-18px;z-index:0;background:inherit;background-size:cover;background-position:center;filter:blur(22px) saturate(1.45);transform:scale(1.1)}
+    .student-event-stage:after{z-index:1;background:linear-gradient(135deg,rgba(4,13,20,.62),rgba(4,13,20,.28) 48%,rgba(4,13,20,.68))}
     .student-event-stage-art{position:relative;z-index:2;width:100%;height:min(430px,48vw);min-height:250px;max-height:430px;object-fit:contain;filter:drop-shadow(0 18px 32px rgba(0,0,0,.35));border-radius:18px}
     .student-event-welcome[data-event-layout="futuristic_game"] .student-event-stage{background:radial-gradient(circle,rgba(105,232,255,.22),transparent 65%)}
     .student-event-welcome[data-event-layout="comic_action"] .student-event-stage{background:repeating-conic-gradient(from 8deg at 50% 50%,rgba(255,217,113,.12) 0 8deg,transparent 8deg 18deg)}
@@ -6267,21 +6275,36 @@
     function escapeEventHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
     const studentEventDate = value => value ? new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Phnom_Penh",dateStyle:"medium",timeStyle:"short"}).format(new Date(value)) : "Date to be confirmed";
     function updateStudentEventCountdown(event){
-      const target=$("#studentEventCountdown");if(!target)return;
+      const start=Date.parse(event?.starts_at||""),end=Date.parse(event?.ends_at||"");
       const tick=()=>{
-        const now=Date.now(),start=new Date(event.starts_at).getTime(),end=new Date(event.ends_at).getTime();
-        const remaining=now<start?start-now:end-now;
-        if(remaining<=0&&now>=end){target.textContent="Event ended";clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;return;}
-        const seconds=Math.max(0,Math.floor(remaining/1000));
-        const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
-        const clock=[hours,minutes,secs].map(n=>String(n).padStart(2,"0")).join(":");
+        const now=Date.now(),welcomeTarget=$("#studentEventCountdown"),detailTarget=$("#studentEventDetailCountdown");
+        if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){
+          if(welcomeTarget)welcomeTarget.textContent="Schedule unavailable";
+          if(detailTarget)detailTarget.textContent="Schedule unavailable";
+          if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
+          return;
+        }
+        if(now>=end){
+          if(welcomeTarget)welcomeTarget.textContent="Event ended";
+          if(detailTarget)detailTarget.textContent="Event ended";
+          if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
+          return;
+        }
+        const until=now<start?start-now:end-now;
+        const totalSeconds=Math.max(0,Math.floor(until/1000));
+        const days=Math.floor(totalSeconds/86400);
+        const hours=Math.floor((totalSeconds%86400)/3600);
+        const minutes=Math.floor((totalSeconds%3600)/60);
+        const seconds=totalSeconds%60;
         const label=now<start?"Begins in ":"Ends in ";
-        const value=days+" days : "+String(hours).padStart(2,"0")+" hours : "+String(minutes).padStart(2,"0")+" minutes";
-        target.textContent=label+value;
-        const detailTarget=$("#studentEventDetailCountdown");if(detailTarget)detailTarget.textContent=label+value;
+        const value=(days?days+"d ":"")+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+        const display=label+value;
+        if(welcomeTarget)welcomeTarget.textContent=display;
+        if(detailTarget)detailTarget.textContent=display;
       };
       if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
-      tick();studentEventCountdownTimer=setInterval(tick,1000);
+      tick();
+      if(Number.isFinite(start)&&Number.isFinite(end)&&end>Date.now())studentEventCountdownTimer=setInterval(tick,1000);
     }
     function showStudentEventError(error){
       console.error("Student events could not load:",error);
@@ -6372,7 +6395,7 @@
         const done=needsTeacher?verified>=Number(o.target||1):current>=Number(o.target||1);
         const percent=Math.min(100,Math.round(current/Math.max(1,Number(o.target||1))*100));
         const periodType=o.mission_period==="daily"?"daily":"weekly";
-        return '<article class="student-event-mission" data-mission-period="'+periodType+'"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+periodType+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ Complete":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
+        return '<article class="student-event-mission '+(done?"is-complete":"")+'" data-mission-period="'+periodType+'"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+periodType+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ COMPLETE":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
       }).join(""):'<div class="student-event-empty">'+(started?"Your teacher has not added any missions yet.":"The mission board will be available when the event starts.")+'</div>';
       const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
       const freeRewards=(rewards||[]).filter(r=>r.pass_track==="free");
@@ -6403,7 +6426,7 @@
       const frameImageMap=window.__studentEventFrameImages||{};
       const xpLogo='<span class="xp-coin bp-xp-logo" aria-label="XP token"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.2"/><circle class="coin-inner" cx="20" cy="20" r="12.8"/><path class="coin-star" d="M20 8.5l3.2 7.1 7.7.8-5.7 5.2 1.6 7.5-6.8-3.8-6.8 3.8 1.6-7.5-5.7-5.2 7.7-.8z"/></svg></span>';
       const chestMarkup=slug=>'<span class="lootbox-card bp-chest-card" data-chest="'+slug+'"><span class="lootbox-chest-art chest-'+slug+' bp-chest-logo" aria-label="'+slug+' chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></span></span>';
-      const passRewardsHtml=["free","paid"].map(track=>{const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";const configured=(rewards||[]).filter(r=>r.pass_track===track);return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"FREE")+'</div><div class="bp-lane-track">'+Array.from({length:8},(_,i)=>{const level=i+1,r=configured.find(x=>Number(x.level)===level);if(!r)return '<article class="bp-reward is-pending"><small>'+level+'</small><span class="bp-art">?</span><b>Coming soon</b></article>';const type=r.reward_type||"reward",value=String(r.reward_value||"");const names={xp:Number(value||0).toLocaleString()+" XP",helix:value+" Helixes",lootbox:value.replaceAll("_"," ")+" Chest",avatar_frame:"Avatar Frame",avatar:"Exclusive Avatar",double_xp:"Double XP"};const art=r.reward_config?.image_url||r.reward_config?.asset_url||r.reward_config?.image||"";let visual="🎁";if(type==="xp")visual=xpLogo;else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';else if(type==="lootbox"){let slug=value.toLowerCase().replace(/_chest$/,"").replace(/_lootbox$/,"");if(!["free","basic","gold","royal","legendary","prestige"].includes(slug))slug="basic";visual=chestMarkup(slug);}else if(type==="avatar_frame"){const frameUrl=art||frameImageMap[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame silhouette">':'<span class="bp-frame-fallback">◉</span>';}else if(type==="avatar"){visual='<span class="bp-avatar-pair">'+(avatarMarkup||'<span class="bp-silhouette">♟</span>')+'</span>';}else if(type==="double_xp")visual="⚡";const locked=premium&&!unlocked,earned=totalBpxp>=Number(r.required_bpxp||0);return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+(type==="lootbox"||type==="avatar"||type==="xp"||type==="helix"||type==="avatar_frame"?visual:(art?'<img src="'+escapeEventHtml(art)+'" alt="">':visual))+'</span><b>'+escapeEventHtml(names[type]||value||"Reward")+'</b><em>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP</em>'+(locked?'<i>🔒</i>':"")+'</article>';}).join("")+'</div></div>';}).join("");
+      const passRewardsHtml=["free","paid"].map(track=>{const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";const configured=(rewards||[]).filter(r=>r.pass_track===track);return '<div class="bp-lane '+(premium&&!unlocked?"is-locked":"")+'"><div class="bp-lane-label">'+(premium?"PREMIUM":"FREE")+'</div><div class="bp-lane-track">'+Array.from({length:8},(_,i)=>{const level=i+1,r=configured.find(x=>Number(x.level)===level);if(!r)return '<article class="bp-reward is-pending"><small>'+level+'</small><span class="bp-art">?</span><b>Coming soon</b></article>';const type=r.reward_type||"reward",value=String(r.reward_value||"");const names={xp:Number(value||0).toLocaleString()+" XP",helix:value+" Helixes",lootbox:value.replaceAll("_"," ")+" Chest",avatar_frame:"Avatar Frame",avatar:"Exclusive Avatar",double_xp:"Double XP"};const art=r.reward_config?.image_url||r.reward_config?.asset_url||r.reward_config?.image||"";let visual="🎁";if(type==="xp")visual=xpLogo;else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';else if(type==="lootbox"){const slug="gold";visual=chestMarkup(slug);}else if(type==="avatar_frame"){const frameUrl=art||frameImageMap[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame silhouette">':'<span class="bp-frame-fallback">◉</span>';}else if(type==="avatar"){visual='<span class="bp-avatar-pair">'+(avatarMarkup||'<span class="bp-silhouette">♟</span>')+'</span>';}else if(type==="double_xp")visual="⚡";const locked=premium&&!unlocked,earned=totalBpxp>=Number(r.required_bpxp||0);return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+(type==="lootbox"||type==="avatar"||type==="xp"||type==="helix"||type==="avatar_frame"?visual:(art?'<img src="'+escapeEventHtml(art)+'" alt="">':visual))+'</span><b>'+escapeEventHtml(names[type]||value||"Reward")+'</b><em>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP</em>'+(locked?'<i>🔒</i>':"")+'</article>';}).join("")+'</div></div>';}).join("");
 detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" id="studentEventBack">‹ BACK</button><div class="bp-game-tabs"><span>HOME</span><b>BATTLE PASS</b><button type="button" data-event-nav="customize">CUSTOMISATION</button><button type="button" data-event-nav="shop">STORE</button></div><span class="bp-season-mark">⚙</span></nav><header class="bp-season-head"><div><small>✦ LIMITED TIME EVENT</small><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>THE NORTHERN STARS</p></div><div class="bp-season-timer">◷ <strong id="studentEventDetailCountdown">Calculating countdown…</strong></div></header><nav class="bp-mini-tabs" aria-label="Event sections"><button type="button" class="active" data-event-tab="pass" aria-selected="true">BATTLE PASS</button><button type="button" data-event-tab="missions" aria-selected="false">MISSIONS <span>'+objectives.length+'</span></button></nav><section class="bp-content" id="studentEventPassPanel"><div class="bp-track-panel"><div class="bp-progression"><span>LEVEL 1–8</span><strong>'+totalBpxp.toLocaleString()+' BPXP</strong></div><div class="bp-progress"><span style="width:'+passPercent+'%"></span></div><div class="bp-progress-label"><span>Level '+Math.min(8,nextLevel)+'</span><span>'+(totalBpxp>=maxBpxp?"PASS COMPLETE":nextThreshold.toLocaleString()+" BPXP TO NEXT LEVEL")+'</span></div>'+passRewardsHtml+'<button type="button" class="bp-purchase" id="studentEventPremiumCta" disabled>'+(passProgress?.paid_pass_status==="active"?"PREMIUM PASS UNLOCKED":"PURCHASE PREMIUM PASS")+'</button></div><aside class="bp-featured"><div class="bp-featured-art">'+(avatarMarkup||'<div class="bp-silhouette">♟</div>')+'</div><div class="bp-featured-copy"><small>EXCLUSIVE REWARD</small><h3>'+escapeEventHtml(event.theme_config?.featured_reward_name||"Exclusive Avatar")+'</h3><p>Unlock this exclusive event reward by progressing through the Battle Pass.</p><span>LOCKED · EVENT REWARD</span></div></aside></section><section class="bp-missions-panel" id="studentEventMissionsPanel" hidden><header><div><small>EVENT CHALLENGES</small><h3>Mission Board</h3></div><div class="bp-mission-filters"><button type="button" data-mission-filter="daily" aria-pressed="true">DAILY</button><button type="button" data-mission-filter="weekly" aria-pressed="false">WEEKLY</button><button type="button" data-mission-filter="all" aria-pressed="false">ALL</button></div></header><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><p class="bp-footnote">BPXP is earned through event missions and eligible regular XP.</p>';
       detail.hidden=false;
       $("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;showStudentEventWelcome(event.id);});
