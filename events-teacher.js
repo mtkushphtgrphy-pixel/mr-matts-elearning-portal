@@ -3,7 +3,9 @@ import { supabase } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
 const allowedTypes = ["quiz_completion","exam_completion","flashcard_reviews","topic_mastery","xp_earned","daily_participation","teacher_verified"];
-const rewardTypes = ["xp","avatar_frame","helix","xp_boost","lootbox","avatar"];
+const rewardTypes = ["xp","lootbox","avatar_frame","helix","double_xp"];
+let lootboxCatalog=[];let frameCatalog=[];
+async function loadRewardCatalogs(){const [a,b]=await Promise.all([supabase.from("avatar_lootbox_catalog").select("chest_slug,chest_name,cost_xp").eq("is_active",true).order("display_order"),supabase.from("avatar_frames").select("slug,name,image_url,event_id").eq("is_active",true).order("display_order")]);if(a.error)throw a.error;if(b.error)throw b.error;lootboxCatalog=a.data||[];frameCatalog=b.data||[];}
 let currentTeacher = null;
 let eventRows = [];
 let activeEventId = null;
@@ -19,7 +21,7 @@ function notify(message,type){const box=$("toastContainer");if(!box)return;const
 function dateLabel(value){if(!value)return "Date not set";return new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 function setStatus(message,type){const el=$("eventEditorStatus");if(!el)return;el.textContent=message;el.className="events-status"+(type?" "+type:"");el.hidden=!message;}
 function localDateTime(value){const d=value?new Date(value):new Date();const offset=d.getTimezoneOffset()*60000;return new Date(d.getTime()-offset).toISOString().slice(0,16);}
-function blankReward(track,level){return {level,pass_track:track,reward_type:"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
+function blankReward(track,level){return {level,pass_track:track,reward_type:level===8?"avatar":"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
 function renderEventCards(){
  const host=$("eventsAdminList");if(!host)return;
  if(!eventRows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-calendar-star"></i>No events yet. Create your first limited-time event.</div>';return;}
@@ -82,7 +84,7 @@ async function openEvent(id){
 }
 function readMissionDraftRows(){
  return [...$("eventsMissionList").querySelectorAll(".events-mission-row")].map(row=>({
-  title:row.querySelector(".mission-title").value.trim(),description:row.querySelector(".mission-description").value.trim(),
+  id:row.dataset.missionId||null,title:row.querySelector(".mission-title").value.trim(),description:row.querySelector(".mission-description").value.trim(),
   objective_type:row.querySelector(".mission-type").value,mission_period:row.querySelector(".mission-period").value,
   target:Number(row.querySelector(".mission-target").value),bpxp_reward:Number(row.querySelector(".mission-bpxp").value),
   verification_mode:row.querySelector(".mission-type").value==="teacher_verified"?"teacher":"automatic",
@@ -94,13 +96,13 @@ function addMission(data={}){
  // Capture the live form before rendering; otherwise edits disappear when a row is added.
  if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows();
  if(missionDrafts.filter(m=>m.approved!==false).length>=5){notify("An event can contain a maximum of five approved missions.","error");return;}
- missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
+ missionDrafts.push({id:null,title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"daily",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
  renderMissions();
 }
 function renderMissions(){
  const host=$("eventsMissionList");if(!host)return;
  if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions added yet. Add one manually or ask AI for suggestions.</div>';return;}
- host.innerHTML=missionDrafts.map((m,i)=>'<div class="events-mission-row" data-mission-index="'+i+'"><input type="checkbox" class="mission-approved" '+(m.approved===false?'':'checked')+' aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title"><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description"></div><select class="mission-type" aria-label="Activity type">'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency"><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target"><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward"><select class="mission-difficulty" aria-label="Difficulty"><option '+(m.difficulty==="Easy"?"selected":"")+' value="Easy">Easy</option><option '+(m.difficulty==="Medium"||!m.difficulty?"selected":"")+' value="Medium">Medium</option><option '+(m.difficulty==="Hard"?"selected":"")+' value="Hard">Hard</option></select><select class="mission-category" aria-label="Mission category"><option '+(m.mission_category==="Practice"?"selected":"")+' value="Practice">Practice</option><option '+(m.mission_category==="Mastery"?"selected":"")+' value="Mastery">Mastery</option><option '+(m.mission_category==="Participation"?"selected":"")+' value="Participation">Participation</option><option '+(m.mission_category==="Challenge"||!m.mission_category?"selected":"")+' value="Challenge">Challenge</option><option '+(m.mission_category==="Teacher task"?"selected":"")+' value="Teacher task">Teacher task</option></select><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission"><i class="fa-solid fa-xmark"></i></button></div>').join("");
+ host.innerHTML=missionDrafts.map((m,i)=>{const locked=Boolean(activeEventId&&eventRows.find(e=>e.id===activeEventId)?.status==="published"&&m.id);const dis=locked?"disabled":"";return '<div class="events-mission-row '+(locked?"is-live-locked":"")+'" data-mission-index="'+i+'" data-mission-id="'+esc(m.id||"")+'"><input type="checkbox" class="mission-approved" '+(m.approved===false?'':'checked')+' '+dis+' aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title" '+dis+'><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description" '+dis+'></div><select class="mission-type" aria-label="Activity type" '+dis+'>'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency" '+dis+'><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target" '+dis+'><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward" '+dis+'><select class="mission-difficulty" aria-label="Difficulty" '+dis+'><option '+(m.difficulty==="Easy"?"selected":"")+' value="Easy">Easy</option><option '+(m.difficulty==="Medium"||!m.difficulty?"selected":"")+' value="Medium">Medium</option><option '+(m.difficulty==="Hard"?"selected":"")+' value="Hard">Hard</option></select><select class="mission-category" aria-label="Mission category" '+dis+'><option '+(m.mission_category==="Practice"?"selected":"")+' value="Practice">Practice</option><option '+(m.mission_category==="Mastery"?"selected":"")+' value="Mastery">Mastery</option><option '+(m.mission_category==="Participation"?"selected":"")+' value="Participation">Participation</option><option '+(m.mission_category==="Challenge"||!m.mission_category?"selected":"")+' value="Challenge">Challenge</option><option '+(m.mission_category==="Teacher task"?"selected":"")+' value="Teacher task">Teacher task</option></select><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission" '+dis+'><i class="fa-solid fa-xmark"></i></button></div>';})
  host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts=readMissionDraftRows();missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
 }
 function readMissions(){
@@ -109,19 +111,25 @@ function readMissions(){
 function renderRewards(){
  for(const track of ["free","paid"]){
   const host=$("eventsRewards_"+track);if(!host)continue;
-  host.innerHTML=rewardDrafts[track].map((r,i)=>'<div class="events-reward-level" data-track="'+track+'" data-level="'+(i+1)+'"><b>LEVEL '+(i+1)+'</b><label class="events-admin-hint">Reward type</label><select class="reward-type">'+rewardTypes.map(t=>'<option value="'+t+'" '+(r.reward_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><label class="events-admin-hint">Reward value</label><input class="reward-value" value="'+esc(r.reward_value||"")+'" placeholder="'+(r.reward_type==="avatar"?"choose_one_of_two":"e.g. 100")+'"><label class="events-admin-hint">Required BPXP</label><input class="reward-bpxp" type="number" min="0" value="'+Number(r.required_bpxp||0)+'"><label class="events-admin-hint">Extra config (avatar slugs / boost hours)</label><input class="reward-config" value="'+esc(r.reward_config?.choices?.join(", ")||r.reward_config?.duration_hours||"")+'" placeholder="Optional"></div>').join("");
-  host.querySelectorAll(".events-reward-level").forEach(card=>{
-   card.querySelector(".reward-type").addEventListener("change",()=>{const v=card.querySelector(".reward-type").value;card.querySelector(".reward-value").placeholder=v==="avatar"?"choose_one_of_two":v==="xp_boost"?"e.g. 2x": "e.g. 100";});
-  });
+  host.innerHTML=rewardDrafts[track].map((r,i)=>{
+   const level=i+1,locked=level===8;
+   const opts=rewardTypes.map(t=>'<option value="'+t+'" '+(r.reward_type===t?"selected":"")+'>'+({xp:"XP",lootbox:"Lootbox",avatar_frame:"Avatar frame",helix:"Helix",double_xp:"Double XP boost"}[t])+'</option>').join("");
+   let field="";
+   if(locked)field='<div class="reward-avatar-choice"><strong>Exclusive avatar choice</strong><span>'+(avatarArtworkDraft.name?esc(avatarArtworkDraft.name)+" · Male or Female":"Upload the event avatar above to enable the two-avatar choice")+'</span></div>';
+   else if(r.reward_type==="lootbox")field='<select class="reward-value"><option value="">Choose a lootbox…</option>'+lootboxCatalog.map(x=>'<option value="'+esc(x.chest_slug)+'" '+(r.reward_value===x.chest_slug?"selected":"")+'>'+esc(x.chest_name)+' · '+Number(x.cost_xp).toLocaleString()+' XP</option>').join("")+'</select>';
+   else if(r.reward_type==="avatar_frame")field='<select class="reward-value"><option value="">Choose an avatar frame…</option>'+frameCatalog.map(x=>'<option value="'+esc(x.slug)+'" '+(r.reward_value===x.slug?"selected":"")+'>'+esc(x.name)+(x.event_id?' · Event frame':'')+'</option>').join("")+'</select>';
+   else field='<input class="reward-value" type="number" min="0" step="1" value="'+esc(r.reward_value||"")+'" placeholder="'+(r.reward_type==="double_xp"?"Duration in minutes":r.reward_type==="helix"?"Helix quantity":"XP amount")+'">';
+   return '<div class="events-reward-level '+(locked?"is-avatar-milestone":"")+'" data-track="'+track+'" data-level="'+level+'"><div class="reward-level-heading"><b>LEVEL '+level+'</b>'+(locked?'<span>FINAL REWARD</span>':'')+'</div>'+(locked?'<input type="hidden" class="reward-type" value="avatar">':'<label class="events-admin-hint">Reward type</label><select class="reward-type">'+opts+'</select>')+'<label class="events-admin-hint">'+(locked?"Avatar reward":"Select reward")+'</label>'+field+'<label class="events-admin-hint">Required BPXP</label><input class="reward-bpxp" type="number" min="0" value="'+Number(r.required_bpxp||0)+'"></div>';
+  }).join("");
+  host.querySelectorAll(".events-reward-level").forEach(card=>{const type=card.querySelector(".reward-type");if(type&&type.tagName==="SELECT")type.addEventListener("change",()=>{rewardDrafts[track]=readRewards(track);const level=Number(card.dataset.level),bpxp=card.querySelector(".reward-bpxp").value;rewardDrafts[track][level-1]={...blankReward(track,level),...rewardDrafts[track][level-1],reward_type:type.value,reward_value:"",required_bpxp:Number(bpxp)||0,reward_config:{}};renderRewards();});});
  }
 }
 function readRewards(track){
  return [...$("eventsRewards_"+track).querySelectorAll(".events-reward-level")].map(card=>{
-  const type=card.querySelector(".reward-type").value,value=card.querySelector(".reward-value").value.trim(),extra=card.querySelector(".reward-config").value.trim();
-  let config={};
-  if(type==="avatar")config.choices=extra.split(",").map(s=>s.trim()).filter(Boolean).slice(0,2);
-  if(type==="xp_boost"){config.multiplier=2;config.duration_hours=Math.max(1,Number(extra)||3);config.excludes_achievement_xp=true;}
-  return {level:Number(card.dataset.level),pass_track:track,reward_type:type,reward_value:value,required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};
+  const level=Number(card.dataset.level),type=card.querySelector(".reward-type").value,field=card.querySelector(".reward-value"),value=field?String(field.value||"").trim():"";let config={};
+  if(level===8){config.choices=avatarArtworkDraft.slug?[avatarArtworkDraft.slug+"_male",avatarArtworkDraft.slug+"_female"]:[];return {level,pass_track:track,reward_type:"avatar",reward_value:avatarArtworkDraft.slug||"",required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};}
+  if(type==="double_xp")config={multiplier:2,duration_minutes:Math.max(15,Number(value)||180),excludes_achievement_xp:true};
+  return {level,pass_track:track,reward_type:type,reward_value:value,required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};
  });
 }
 function renderThemePreview(){
