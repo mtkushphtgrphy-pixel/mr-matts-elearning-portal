@@ -228,7 +228,7 @@ async function saveEventArtwork(eventId,publish){
   if(error)throw error;
   frameArtworkDraft={slug:frameSlug,name:frameName,imageUrl:frameUrl};
   
-  await loadRewardCatalogs();$("eventFrameArtworkStatus").textContent="Profile frame saved. It is now available in the avatar-frame reward selector.";
+  await loadRewardCatalogs();renderRewards();$("eventFrameArtworkStatus").textContent="Profile frame saved. It is now available in the avatar-frame reward selector.";
  }
 }
 
@@ -265,8 +265,6 @@ async function saveEvent(publish){
   const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
   let eventId=activeEventId;
   if(eventId){
-   // Temporarily return to draft so the published-event protection trigger allows teacher edits.
-
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
    // Existing mission and reward rows are replaced atomically by save_limited_event_configuration.
   }else{
@@ -284,6 +282,8 @@ async function saveEvent(publish){
   });
   if(saveError)throw saveError;
   if(!saveResult?.success)throw new Error("The event configuration could not be confirmed as saved.");
+  const {data:reloadedMissions,error:reloadMissionError}=await supabase.from("limited_time_event_objectives").select("*").eq("event_id",eventId).order("display_order");
+  if(reloadMissionError)throw reloadMissionError;missionDrafts=reloadedMissions||[];renderMissions();
   setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
   notify(publish?"Event published.":"Event draft saved.");
   await loadRewardCatalogs();
