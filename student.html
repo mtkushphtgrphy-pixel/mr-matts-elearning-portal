@@ -6040,14 +6040,16 @@
       }).join(""):'<div class="student-event-empty">'+(started?"Your teacher has not added any missions yet.":"The mission board will be available when the event starts.")+'</div>';
       const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
       const renderTrack=track=>{
-        const rows=(rewards||[]).filter(r=>r.pass_track===track).sort((a,b)=>Number(a.level)-Number(b.level));
-        if(!rows.length)return '<div class="student-event-empty">Your teacher is preparing the '+track+' rewards.</div>';
-        return '<div class="student-event-reward-grid">'+rows.map(r=>{
+        const configured=(rewards||[]).filter(r=>r.pass_track===track);
+        const slots=Array.from({length:8},(_,i)=>configured.find(r=>Number(r.level)===i+1)||{level:i+1,reward_type:i===7?"avatar":"pending",reward_value:"",required_bpxp:null,_pending:true});
+        return '<div class="student-event-reward-grid">'+slots.map(r=>{
           const type=r.reward_type||"reward",value=String(r.reward_value||"");
-          const label=type==="avatar"?"Exclusive avatar choice":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?(value.replaceAll("_"," ")+" frame"):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
-          const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":"✧";
-          const earned=totalBpxp>=Number(r.required_bpxp||0),claimed=claimMap.has(track+":"+r.level);
-          return '<article class="student-event-reward '+(claimed?"is-earned":"")+'"><span class="student-event-reward-level">LEVEL '+Number(r.level)+'</span><span class="student-event-reward-icon">'+icon+'</span><strong>'+escapeEventHtml(label)+'</strong><small>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP required · '+(claimed?"Claimed":earned?"BPXP target reached":"In progress")+'</small></article>';
+          const pending=Boolean(r._pending);
+          const label=pending?(Number(r.level)===8?"Exclusive avatar choice":"Reward being prepared"):type==="avatar"?"Exclusive avatar choice":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?(value.replaceAll("_"," ")+" frame"):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
+          const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":pending?"◌":"✧";
+          const earned=!pending&&totalBpxp>=Number(r.required_bpxp||0),claimed=!pending&&claimMap.has(track+":"+r.level);
+          const threshold=pending?(Number(r.level)===8?"Final avatar reward":"Reward details pending"):Number(r.required_bpxp||0).toLocaleString()+" BPXP required";
+          return '<article class="student-event-reward '+(claimed?"is-earned":"")+'"><span class="student-event-reward-level">LEVEL '+Number(r.level)+'</span><span class="student-event-reward-icon">'+icon+'</span><strong>'+escapeEventHtml(label)+'</strong><small>'+threshold+(pending?"":' · '+(claimed?"Claimed":earned?"BPXP target reached":"In progress"))+'</small></article>';
         }).join("")+'</div>';
       };
       const status=ended?"Event ended":started?"Event is live":"Starts "+studentEventDate(event.starts_at);
