@@ -95,3 +95,24 @@
 .reward-avatar-choice span{font-size:10px;color:#746b5a;line-height:1.4}
 .events-reward-level .reward-value{width:100%;min-width:0;padding:8px;border:1px solid #e1e6ee;border-radius:8px;background:#fff;color:#283244;font:11px "DM Sans",sans-serif}
 @media(max-width:700px){.events-mission-toolbar{display:grid}.events-mission-actions{display:grid;grid-template-columns:1fr 1fr}.events-mission-actions button:last-child{grid-column:1/-1}.events-reward-level{min-height:175px}}
+
+
+/* Mission cards replace the dense spreadsheet-like row layout. */
+.events-mission-list{gap:12px}
+.events-mission-row{display:grid;grid-template-columns:1fr;gap:12px;padding:15px;border:1px solid #e3e9ef;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(20,38,55,.04)}
+.events-mission-row .mission-card-head{display:flex;align-items:center;gap:8px;min-height:26px}
+.mission-schedule-pill,.mission-live-pill{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;letter-spacing:.03em}
+.mission-schedule-pill.daily{background:#fff4d8;color:#96691a}
+.mission-schedule-pill.weekly{background:#e9f1ff;color:#4266a3}
+.mission-live-pill{background:#e9f5ef;color:#287653}
+.mission-include{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:10px;font-weight:700;color:#64748b}
+.mission-include input{width:auto!important;margin:0}
+.events-mission-row .mission-remove{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:#fff0f0;color:#b74d57;cursor:pointer}
+.events-mission-row .mission-copy{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.events-mission-row label{display:grid;gap:5px;min-width:0;font-size:10px;font-weight:800;color:#586477}
+.events-mission-row .mission-copy input,.events-mission-row .mission-settings input,.events-mission-row .mission-settings select{width:100%;min-width:0;padding:9px 10px;border:1px solid #e1e7ee;border-radius:8px;background:#fff;color:#263447;font:11px "DM Sans",sans-serif}
+.events-mission-row .mission-settings{display:grid;grid-template-columns:1.2fr .8fr .55fr .65fr .7fr .9fr;gap:9px}
+.events-mission-row.is-live-locked{background:#f8fafc;border-color:#e2e8f0}
+.events-mission-row.is-live-locked input:disabled,.events-mission-row.is-live-locked select:disabled{background:#f1f4f7;color:#738094}
+@media(max-width:850px){.events-mission-row .mission-settings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.events-mission-row .mission-copy{grid-template-columns:1fr}.events-mission-row .mission-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.events-mission-row{padding:12px}}
