@@ -9452,7 +9452,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
     function removeRankImageBackground(img) {
       if(!img||img.dataset.bgProcessed==="true"||img.dataset.bgProcessing==="true")return;
       // Rank tier marks are transparent vector assets; keep their alpha channel intact.
-      if(/\\.svg(?:[?#]|$)/i.test(img.src)){img.dataset.bgProcessed="true";return;}
+      if(/\.svg(?:[?#]|$)/i.test(img.src)){img.dataset.bgProcessed="true";return;}
       const process=()=>{
         if(!img.isConnected||!img.naturalWidth||!img.naturalHeight)return;
         img.dataset.bgProcessing="true";
