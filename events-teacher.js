@@ -339,8 +339,7 @@ async function initialiseEvents(){
  if(catalogErrors.length)setStatus("Some reward selectors could not load. Events and missions remain available. "+catalogErrors.join(" · "),"error");
  $("createEventBtn").addEventListener("click",resetEditor);
  $("cancelEventEditorBtn").addEventListener("click",()=>{$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;});
- $("addEventDailyMissionBtn").addEventListener("click",()=>addMission({mission_period:"daily"}));
- $("addEventWeeklyMissionBtn").addEventListener("click",()=>addMission({mission_period:"weekly"}));
+
  $("generateEventPlanBtn").addEventListener("click",generateEventPlan);
  $("addSelectedAiMissionsBtn").addEventListener("click",addSelectedSuggestions);
  $("saveEventDraftBtn").addEventListener("click",()=>saveEvent(false));
@@ -349,5 +348,28 @@ async function initialiseEvents(){
  ["primary","secondary","accent","background","surface","text"].forEach(k=>$("eventColor_"+k).addEventListener("input",renderThemePreview));
  $("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
 }
-function startEventManager(){if(!$("page-events"))return;initialiseEvents().catch(e=>{console.error("Event management initialization failed:",e);const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state">Event management could not start: '+esc(e.message||"unknown error")+'</div>';notify("Event management could not be initialized: "+(e.message||"unknown error"),"error");});}
+function bindMissionControls(){
+ const page=$("page-events");
+ if(!page||page.dataset.missionControlsBound==="true")return;
+ page.dataset.missionControlsBound="true";
+ page.addEventListener("click",event=>{
+  const button=event.target instanceof Element?event.target.closest("#addEventDailyMissionBtn, #addEventWeeklyMissionBtn"):null;
+  if(!button||button.disabled)return;
+  event.preventDefault();
+  const period=button.id==="addEventDailyMissionBtn"?"daily":"weekly";
+  addMission({mission_period:period});
+  const rows=$("eventsMissionList")?.querySelectorAll(".events-mission-row");
+  const newest=rows?.[rows.length-1];
+  if(newest){
+   newest.scrollIntoView({behavior:"smooth",block:"nearest"});
+   newest.querySelector(".mission-title")?.focus({preventScroll:true});
+  }
+ });
+}
+function startEventManager(){
+ if(!$("page-events"))return;
+ // Bind synchronously, before asynchronous auth/catalog requests; delegation survives board rerenders.
+ bindMissionControls();
+ initialiseEvents().catch(e=>{console.error("Event management initialization failed:",e);const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state">Event management could not start: '+esc(e.message||"unknown error")+'</div>';notify("Event management could not be initialized: "+(e.message||"unknown error"),"error");});
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startEventManager,{once:true});else startEventManager();
