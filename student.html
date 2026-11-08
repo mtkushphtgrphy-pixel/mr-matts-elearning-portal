@@ -2883,6 +2883,8 @@
     .lootbox-card-actions{display:flex;gap:7px;width:100%;margin-top:13px}
     .lootbox-card-actions button{flex:1;min-width:0;padding:9px 7px;border:1px solid #61718b;border-radius:10px;background:#2c3d56;color:#fff;font:800 10px inherit;cursor:pointer}
     .lootbox-card-actions .lootbox-open-button{background:linear-gradient(135deg,#f0d28b,#b68b49);border-color:#e5c77f;color:#1c2636}
+.lootbox-card-actions .lootbox-buy-button{background:linear-gradient(135deg,#263d58,#17283d);border-color:#67d7e8;color:#b9f5ff;box-shadow:inset 0 0 0 1px #67d7e822}
+.lootbox-card-actions button{font-size:9px;padding:8px 5px}
     .lootbox-card-actions button:disabled{opacity:.4;cursor:not-allowed}
     .lootbox-info-panel{margin-top:16px;padding:17px;border:1px solid #53647f;border-radius:15px;background:#202f45}
     .lootbox-info-panel h3{margin:0 0 10px;color:#fff}
@@ -8625,12 +8627,12 @@
     // Rarity odds below are absolute percentages per complete chest opening.
     // Keep these aligned with avatar_lootbox_catalog in Supabase; do not apply a second scale.
     const LOOTBOXES=[
-      {slug:'free',name:'Free XP Chest',cost:0,xpOnly:100,free:true,icon:'✦',avatarOdds:{}},
-      {slug:'basic',name:'Basic Chest',cost:7500,xpOnly:30,icon:'',avatarOdds:{Bronze:52.5,Silver:14,Gold:3.43,Platinum:.0693,Diamond:.00063,Elite:.0000665,Mythical:.0000035}},
-      {slug:'gold',name:'Gold Chest',cost:22500,xpOnly:25,icon:'',avatarOdds:{Bronze:33.76350540,Silver:30.01200480,Gold:9.75390156,Platinum:1.35054022,Diamond:.11254502,Elite:.00675270,Mythical:.00075030}},
-      {slug:'royal',name:'Royal Chest',cost:39000,xpOnly:20,icon:'',avatarOdds:{Bronze:20,Silver:32,Gold:21.6,Platinum:5.2,Diamond:1.04,Elite:.144,Mythical:.016}},
-      {slug:'legendary',name:'Legendary Chest',cost:67500,xpOnly:15,icon:'',avatarOdds:{Bronze:8.5,Silver:21.25,Gold:29.75,Platinum:17,Diamond:5.95,Elite:2.125,Mythical:.425}},
-      {slug:'prestige',name:'Prestige Chest',cost:135000,xpOnly:10,icon:'',avatarOdds:{Bronze:1.8,Silver:7.2,Gold:18,Platinum:27,Diamond:19.8,Elite:11.7,Mythical:4.5}}
+      {slug:'free',name:'Free XP Chest',cost:0,helixCost:0,xpOnly:100,free:true,icon:'✦',avatarOdds:{}},
+      {slug:'basic',name:'Basic Chest',cost:7500,helixCost:2,xpOnly:30,icon:'',avatarOdds:{Bronze:52.5,Silver:14,Gold:3.43,Platinum:.0693,Diamond:.00063,Elite:.0000665,Mythical:.0000035}},
+      {slug:'gold',name:'Gold Chest',cost:22500,helixCost:4,xpOnly:25,icon:'',avatarOdds:{Bronze:33.76350540,Silver:30.01200480,Gold:9.75390156,Platinum:1.35054022,Diamond:.11254502,Elite:.00675270,Mythical:.00075030}},
+      {slug:'royal',name:'Royal Chest',cost:39000,helixCost:7,xpOnly:20,icon:'',avatarOdds:{Bronze:20,Silver:32,Gold:21.6,Platinum:5.2,Diamond:1.04,Elite:.144,Mythical:.016}},
+      {slug:'legendary',name:'Legendary Chest',cost:67500,helixCost:11,xpOnly:15,icon:'',avatarOdds:{Bronze:8.5,Silver:21.25,Gold:29.75,Platinum:17,Diamond:5.95,Elite:2.125,Mythical:.425}},
+      {slug:'prestige',name:'Prestige Chest',cost:135000,helixCost:16,xpOnly:10,icon:'',avatarOdds:{Bronze:1.8,Silver:7.2,Gold:18,Platinum:27,Diamond:19.8,Elite:11.7,Mythical:4.5}}
     ];
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
@@ -8710,11 +8712,43 @@
         const ownedCount=Number(inventory[chest.slug]||0);
         const freeClaimed=chest.free&&!!lootboxStatus.free_claimed;
         const disabled=freeClaimed||(!ownedCount&&Number(lootboxStatus.xp_balance||0)<chest.cost);
+        const helixDisabled=chest.free||Number(lootboxStatus.helix_balance||0)<Number(chest.helixCost||0);
         const label=ownedCount?('RANK REWARD · '+ownedCount+' FREE CHEST'+(ownedCount===1?'':'S')+' IN INVENTORY'):chest.free?(lootboxStatus.free_claimed?'Cooling down':'Free · every 24h'):(chest.cost.toLocaleString()+' XP');
         const buttonLabel=freeClaimed?'Cooling down':ownedCount?('Open Free Chest ('+ownedCount+')'):chest.free?'Claim Free Chest':'Open Chest';
-        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div>'+(chest.free?'<div class="lootbox-free-countdown" data-free-countdown hidden></div>':'')+'<div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+buttonLabel+'</button></div></article>';
+        return '<article class="lootbox-card" data-chest="'+chest.slug+'"><div class="lootbox-chest-art chest-'+chest.slug+'" aria-hidden="true"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><h3>'+chest.name+'</h3><div class="lootbox-price">'+label+'</div>'+(chest.free?'<div class="lootbox-free-countdown" data-free-countdown hidden></div>':'')+'<div class="lootbox-card-actions"><button type="button" data-lootbox-info="'+chest.slug+'">ⓘ Odds</button><button type="button" class="lootbox-open-button" data-open-chest="'+chest.slug+'" data-cost="'+chest.cost+'" '+(disabled?'disabled':'')+'>'+buttonLabel+'</button>'+(chest.free?'':'<button type="button" class="lootbox-buy-button" data-buy-chest="'+chest.slug+'" '+(helixDisabled?'disabled':'')+'>Buy · '+chest.helixCost+' Helixes</button>')+'</div></article>';
       }).join('');
       startFreeChestCountdown();
+    }
+    let helixPurchaseInProgress=false;
+    async function buyChestWithHelixes(slug,button){
+      const chest=LOOTBOXES.find(item=>item.slug===slug);
+      if(!chest||chest.free||helixPurchaseInProgress)return;
+      const cost=Number(chest.helixCost||0),balance=Number(lootboxStatus?.helix_balance||0);
+      if(balance<cost){showToast('You need '+cost+' Helixes to buy this chest.');return;}
+      if(!window.crypto?.randomUUID){showToast('Secure purchase IDs are unavailable in this browser. Please update your browser and try again.');return;}
+      helixPurchaseInProgress=true;
+      const buttons=[...document.querySelectorAll('[data-buy-chest]')];
+      buttons.forEach(item=>item.disabled=true);
+      if(button)button.textContent='Processing…';
+      try{
+        const {data,error}=await supabase.rpc('purchase_lootbox_with_helixes',{
+          p_chest_slug:slug,p_request_id:window.crypto.randomUUID()
+        });
+        if(error)throw error;
+        if(!data?.success||!Number.isFinite(Number(data.helix_balance)))throw new Error('The purchase could not be confirmed. Refresh the Shop before trying again.');
+        lootboxStatus.helix_balance=Number(data.helix_balance);
+        renderLootboxStatus();
+        renderLootboxes();
+        showToast(chest.name+' purchased for '+cost+' Helixes. It has been added to your chest inventory.');
+        loadLootboxStatus().catch(error=>console.warn('Helix wallet refresh failed:',error));
+      }catch(error){
+        console.error('Helix chest purchase failed:',error);
+        showToast(error?.message||'The Helix purchase failed. Your balance has not been charged.');
+      }finally{
+        helixPurchaseInProgress=false;
+        renderLootboxStatus();
+        renderLootboxes();
+      }
     }
     function formatLootboxPct(value){
       if(value===0)return '0%';
@@ -10562,7 +10596,7 @@
     $('#achievement-search').addEventListener('input',renderAchievements);
     $('#achievement-filter').addEventListener('change',renderAchievements);
     $('#customize-hub').addEventListener('click',event=>{const button=event.target.closest('[data-customize-open]');if(button)openCustomizeView(button.dataset.customizeOpen);});
-    $('#lootbox-grid').addEventListener('click',event=>{const info=event.target.closest('[data-lootbox-info]'),open=event.target.closest('[data-open-chest]');if(info)showLootboxOdds(info.dataset.lootboxInfo);if(open&&!open.disabled)openLootbox(open.dataset.openChest);});
+    $('#lootbox-grid').addEventListener('click',event=>{const info=event.target.closest('[data-lootbox-info]'),open=event.target.closest('[data-open-chest]'),buy=event.target.closest('[data-buy-chest]');if(info)showLootboxOdds(info.dataset.lootboxInfo);if(open&&!open.disabled)openLootbox(open.dataset.openChest);if(buy&&!buy.disabled)buyChestWithHelixes(buy.dataset.buyChest,buy);});
     $('#lootbox-opening-close').addEventListener('click',()=>{$('#lootbox-opening').hidden=true;$('#lootbox-opening').classList.remove('is-revealed','is-shaking');});
     document.querySelectorAll('[data-customize-home]').forEach(button=>button.addEventListener('click',returnCustomizeHome));
     document.querySelectorAll('[data-avatar-gender]').forEach(button=>button.addEventListener('click',()=>{
