@@ -78,13 +78,13 @@ async function openEvent(id){
  renderMissions();renderRewards();renderThemePreview();
 }
 function addMission(data={}){
- missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Practice",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||500,is_battle_pass_mission:true});
+ missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||500,is_battle_pass_mission:true});
  renderMissions();
 }
 function renderMissions(){
  const host=$("eventsMissionList");if(!host)return;
  if(!missionDrafts.length){host.innerHTML='<div class="empty-state">No missions added yet. Add one manually or ask AI for suggestions.</div>';return;}
- host.innerHTML=missionDrafts.map((m,i)=>'<div class="events-mission-row" data-mission-index="'+i+'"><input type="checkbox" class="mission-approved" checked aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title"><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description"><small>'+esc(m.mission_category||m.category||"Challenge")+' · '+esc(m.difficulty||"Medium")+'</small></div><select class="mission-type" aria-label="Activity type">'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency"><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target mission-target-input" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target"><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward"><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission"><i class="fa-solid fa-xmark"></i></button></div>').join("");
+ host.innerHTML=missionDrafts.map((m,i)=>'<div class="events-mission-row" data-mission-index="'+i+'"><input type="checkbox" class="mission-approved" checked aria-label="Include mission '+(i+1)+'"><div class="mission-copy"><input class="mission-title" value="'+esc(m.title||"")+'" maxlength="120" aria-label="Mission title"><input class="mission-description" value="'+esc(m.description||"")+'" maxlength="500" placeholder="Student-facing instructions" aria-label="Mission description"></div><select class="mission-type" aria-label="Activity type">'+allowedTypes.map(t=>'<option value="'+t+'" '+(m.objective_type===t?"selected":"")+'>'+t.replaceAll("_"," ")+'</option>').join("")+'</select><select class="mission-period" aria-label="Mission frequency"><option value="daily" '+(m.mission_period==="daily"?"selected":"")+'>Daily</option><option value="weekly" '+(m.mission_period!=="daily"?"selected":"")+'>Weekly</option></select><input class="mission-target" type="number" min="1" max="100000" value="'+Number(m.target||1)+'" aria-label="Target"><input class="mission-bpxp" type="number" min="0" max="100000" value="'+Number(m.bpxp_reward||0)+'" aria-label="BPXP reward"><select class="mission-difficulty" aria-label="Difficulty"><option '+(m.difficulty==="Easy"?"selected":"")+' value="Easy">Easy</option><option '+(m.difficulty==="Medium"||!m.difficulty?"selected":"")+' value="Medium">Medium</option><option '+(m.difficulty==="Hard"?"selected":"")+' value="Hard">Hard</option></select><select class="mission-category" aria-label="Mission category"><option '+(m.mission_category==="Practice"?"selected":"")+' value="Practice">Practice</option><option '+(m.mission_category==="Mastery"?"selected":"")+' value="Mastery">Mastery</option><option '+(m.mission_category==="Participation"?"selected":"")+' value="Participation">Participation</option><option '+(m.mission_category==="Challenge"||!m.mission_category?"selected":"")+' value="Challenge">Challenge</option><option '+(m.mission_category==="Teacher task"?"selected":"")+' value="Teacher task">Teacher task</option></select><button class="mission-remove" type="button" data-remove-mission="'+i+'" title="Remove mission"><i class="fa-solid fa-xmark"></i></button></div>').join("");
  host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
 }
 function readMissions(){
@@ -93,7 +93,7 @@ function readMissions(){
   objective_type:row.querySelector(".mission-type").value,mission_period:row.querySelector(".mission-period").value,
   target:Number(row.querySelector(".mission-target").value),bpxp_reward:Number(row.querySelector(".mission-bpxp").value),
   verification_mode:row.querySelector(".mission-type").value==="teacher_verified"?"teacher":"automatic",
-  mission_category:"Challenge",difficulty:"Medium",is_battle_pass_mission:true
+  mission_category:row.querySelector(".mission-category").value,difficulty:row.querySelector(".mission-difficulty").value,is_battle_pass_mission:true
  }));
 }
 function renderRewards(){
@@ -155,6 +155,9 @@ async function saveEvent(publish){
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
  const missions=readMissions();
  const free=readRewards("free"),paid=readRewards("paid");
+ const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
+ const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
+ if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
   if(!missions.length||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve at least one daily mission and one weekly mission.","error");return;}
   if([...free,...paid].some(r=>!r.reward_value)){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards.","error");return;}
