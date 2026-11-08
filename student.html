@@ -5087,13 +5087,19 @@
     let profile = null;
     let studentEventRows=[];
     let selectedStudentEventId=null;
-    // Keep student event access disabled until Chunks 1–7 are complete and approved for release.
+    // Keep student event access disabled for everyone until Chunks 1–7 are complete.
+    // tester01 is the explicitly approved student-mode QA account and may preview events only.
     const STUDENT_EVENT_ACCESS_ENABLED=false;
+    function isStudentEventAccessAllowed(){
+      const isApprovedTester=String(profile?.username||"").trim().toLowerCase()==="tester01";
+      return STUDENT_EVENT_ACCESS_ENABLED||isApprovedTester;
+    }
     function configureStudentEventAccess(){
+      const allowed=isStudentEventAccessAllowed();
       const nav=document.querySelector("[data-page=events]");
       const page=document.getElementById("page-events");
-      if(nav){nav.hidden=!STUDENT_EVENT_ACCESS_ENABLED;nav.style.display=STUDENT_EVENT_ACCESS_ENABLED?"":"none";nav.setAttribute("aria-hidden",String(!STUDENT_EVENT_ACCESS_ENABLED));}
-      if(page){page.hidden=!STUDENT_EVENT_ACCESS_ENABLED;page.style.display=STUDENT_EVENT_ACCESS_ENABLED?"":"none";}
+      if(nav){nav.hidden=!allowed;nav.style.display=allowed?"":"none";nav.setAttribute("aria-hidden",String(!allowed));}
+      if(page){page.hidden=!allowed;page.style.display=allowed?"":"none";}
     }
     configureStudentEventAccess();
     let studentEventCountdownTimer=null;
@@ -6308,7 +6314,7 @@
     }
 
     function setPage(page) {
-      if(page==="events"&&!STUDENT_EVENT_ACCESS_ENABLED){configureStudentEventAccess();page="dashboard";}
+      if(page==="events"&&!isStudentEventAccessAllowed()){configureStudentEventAccess();page="dashboard";}
       const validPages = ["dashboard", "lessons", "events", "study-studio", "brain-dump", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
       if (!validPages.includes(page)) page = "dashboard";
 
@@ -6357,7 +6363,7 @@
       if (page === "generate-quiz") { renderStudentQuizResourceOptions(); loadStudentGeneratedQuizzes().catch(error => showToast(error.message || "Could not load your generated quizzes.")); }
       if (page === "brain-dump") loadBrainDumpMap().catch(error => showToast(error.message || "Could not load your Brain Dump."));
       if (page === "classmates") loadClassmates();
-      if (page === "events" && STUDENT_EVENT_ACCESS_ENABLED) loadStudentEvents().catch(error => showStudentEventError(error));
+      if (page === "events" && isStudentEventAccessAllowed()) loadStudentEvents().catch(error => showStudentEventError(error));
       if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
       // Avatar art is now previewed directly in the animated carousel.
     }
@@ -6907,6 +6913,8 @@
         if (profileError) throw profileError;
 
         profile = profileData;
+        // Re-evaluate the event preview gate after the signed-in student profile is known.
+        configureStudentEventAccess();
 
         if (profile.role === "teacher") {
           window.location.href = "teacher.html";
