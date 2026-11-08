@@ -1701,23 +1701,101 @@
     }
 
     .loading-card {
-      background: white;
-      padding: 35px;
-      border-radius: 20px;
-      box-shadow: var(--shadow);
-      max-width: 360px;
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      width:min(100%,390px);
+      background:var(--surface,white);
+      color:var(--text,#20332c);
+      padding:38px 32px 32px;
+      border:1px solid var(--line,rgba(20,80,55,.14));
+      border-radius:24px;
+      box-shadow:0 24px 70px rgba(0,0,0,.13);
+      animation:loading-card-arrive .65s cubic-bezier(.2,.8,.2,1) both;
     }
-
+    .loading-card:before {
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:0 0 auto;
+      height:3px;
+      background:linear-gradient(90deg,transparent,var(--primary,#26845f),#9dd9b5,transparent);
+      background-size:220% 100%;
+      animation:loading-sheen 2s linear infinite;
+    }
     .loading-mark {
-      width: 45px;
-      height: 45px;
-      border-radius: 15px;
-      background: var(--primary);
-      color: white;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      margin: 0 auto 16px;
+      position:relative;
+      width:54px;
+      height:54px;
+      border-radius:18px;
+      background:var(--primary);
+      color:white;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      margin:0 auto 20px;
+      box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 28%,transparent);
+      animation:loading-mark-float 2.2s ease-in-out infinite;
+    }
+    .loading-mark:after {
+      content:"";
+      position:absolute;
+      inset:-6px;
+      border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);
+      border-radius:22px;
+      animation:loading-mark-pulse 2s ease-out infinite;
+    }
+    .loading-card strong {
+      display:block;
+      font-size:15px;
+      font-weight:800;
+      letter-spacing:-.025em;
+      background:linear-gradient(100deg,var(--text,#20332c) 15%,var(--primary,#26845f) 45%,var(--text,#20332c) 75%);
+      background-size:220% auto;
+      color:var(--text,#20332c);
+      -webkit-background-clip:text;
+      background-clip:text;
+      animation:loading-text-shimmer 2.4s ease-in-out infinite;
+    }
+    .loading-card p {
+      margin:9px 0 18px;
+      color:var(--muted,#718078);
+      font-size:12px;
+      animation:loading-copy-breathe 1.8s ease-in-out infinite;
+    }
+    .loading-dots { display:inline-flex; gap:4px; margin-left:2px; vertical-align:middle; }
+    .loading-dots i {
+      width:4px;height:4px;border-radius:50%;
+      background:var(--primary,#26845f);
+      animation:loading-dot-bounce 1s ease-in-out infinite;
+    }
+    .loading-dots i:nth-child(2){animation-delay:.15s}
+    .loading-dots i:nth-child(3){animation-delay:.3s}
+    .loading-progress {
+      height:4px;
+      overflow:hidden;
+      border-radius:99px;
+      background:color-mix(in srgb,var(--primary,#26845f) 12%,transparent);
+    }
+    .loading-progress:after {
+      content:"";
+      display:block;
+      width:38%;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--primary,#26845f),#a4d9b9);
+      animation:loading-progress-sweep 1.5s ease-in-out infinite;
+    }
+    @keyframes loading-card-arrive { from{opacity:0;transform:translateY(12px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes loading-sheen { to{background-position:-220% 0} }
+    @keyframes loading-mark-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    @keyframes loading-mark-pulse { 0%{transform:scale(.88);opacity:.7} 100%{transform:scale(1.28);opacity:0} }
+    @keyframes loading-text-shimmer { 0%,100%{background-position:100% center} 50%{background-position:0 center} }
+    @keyframes loading-copy-breathe { 0%,100%{opacity:.65} 50%{opacity:1} }
+    @keyframes loading-dot-bounce { 0%,60%,100%{opacity:.35;transform:translateY(0)} 30%{opacity:1;transform:translateY(-4px)} }
+    @keyframes loading-progress-sweep { from{transform:translateX(-115%)} to{transform:translateX(285%)} }
+    @media(prefers-reduced-motion:reduce) {
+      .loading-card,.loading-card:before,.loading-mark,.loading-mark:after,.loading-card strong,.loading-card p,.loading-dots i,.loading-progress:after {animation:none!important}
     }
 
     .hidden {
@@ -4067,8 +4145,9 @@
   <div id="loading-screen" class="loading-screen">
     <div class="loading-card">
       <div class="loading-mark">MM</div>
-      <strong>Preparing your learning space...</strong>
-      <p>Please wait a moment.</p>
+      <strong>Preparing your learning space<span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></strong>
+      <p>Please wait while your classes and progress load.</p>
+      <div class="loading-progress" aria-hidden="true"></div>
     </div>
   </div>
 
