@@ -6544,7 +6544,13 @@
         const done=needsTeacher?verified>=Number(o.target||1):current>=Number(o.target||1);
         const percent=Math.min(100,Math.round(current/Math.max(1,Number(o.target||1))*100));
         const periodType=o.mission_period==="daily"?"daily":"weekly";
-        return '<article class="student-event-mission '+(done?"is-complete":"")+'" data-mission-period="'+periodType+'"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+periodType+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ COMPLETE":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
+        const targetCount=Math.max(1,Number(o.target||1));
+        const requirementNote=o.objective_type==="quiz_completion"
+          ? "Score at least 80% on each of "+targetCount+" different quizzes. Repeating the same quiz will not increase progress during this "+periodType+" period."
+          : o.objective_type==="exam_completion"
+            ? "Score at least 80% on each exam simulation to count toward this mission."
+            : "";
+        return '<article class="student-event-mission '+(done?"is-complete":"")+'" data-mission-period="'+periodType+'"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+periodType+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ COMPLETE":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p>'+(requirementNote?'<p style="font-size:12px;line-height:1.5;opacity:.82;margin-top:-5px"><strong>Requirement:</strong> '+escapeEventHtml(requirementNote)+'</p>':'')+'<div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
       }).join(""):'<div class="student-event-empty">'+(started?"Your teacher has not added any missions yet.":"The mission board will be available when the event starts.")+'</div>';
       const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
       const freeRewards=(rewards||[]).filter(r=>r.pass_track==="free");
