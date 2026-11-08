@@ -31,7 +31,22 @@ function notify(message,type){const box=$("toastContainer");if(!box)return;const
 function dateLabel(value){if(!value)return "Date not set";return new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 function setStatus(message,type){const el=$("eventEditorStatus");if(!el)return;el.textContent=message;el.className="events-status"+(type?" "+type:"");el.hidden=!message;}
 function localDateTime(value){const d=value?new Date(value):new Date();const offset=d.getTimezoneOffset()*60000;return new Date(d.getTime()-offset).toISOString().slice(0,16);}
-function blankReward(track,level){return {level,pass_track:track,reward_type:level===8?"avatar":"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
+function blankReward(track,level,totalLevels=9){return {level,pass_track:track,reward_type:level===totalLevels?"avatar":"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
+function calculatePassConfig(starts,ends,missions){
+ const days=Math.max(1,Math.ceil((new Date(ends)-new Date(starts))/86400000)),weeks=Math.ceil(days/7);
+ const daily=(missions||[]).filter(m=>m.mission_period==="daily").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward)||1000),0)*days;
+ const weekly=(missions||[]).filter(m=>m.mission_period==="weekly").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward)||1000),0)*weeks;
+ const available=daily+weekly,completion=Math.max(1000,Math.floor(available*.75/1000)*1000);
+ return {duration_days:days,available_bpxp:available,completion_bpxp:completion,levels:Math.ceil(completion/1000),bonus_interval_bpxp:600,bonus_rewards:Math.floor(Math.max(0,available-completion)/600),regular_bonus:{chest:"basic",xp:4000},premium_bonus:{chest:"gold",xp:7500}};
+}
+function resizeRewardDrafts(levels){
+ for(const track of ["free","paid"]){
+  const prior=rewardDrafts[track]||[];
+  rewardDrafts[track]=Array.from({length:levels},(_,i)=>prior[i]||blankReward(track,i+1,levels));
+  rewardDrafts[track].forEach((r,i)=>{r.level=i+1;r.pass_track=track;r.required_bpxp=(i+1)*1000;if(i<levels-1&&r.reward_type==="avatar")Object.assign(r,blankReward(track,i+1,levels));});
+  rewardDrafts[track][levels-1]={...rewardDrafts[track][levels-1],reward_type:"avatar",reward_value:avatarArtworkDraft.slug||rewardDrafts[track][levels-1].reward_value||""};
+ }
+}
 function renderEventCards(){
  const host=$("eventsAdminList");if(!host)return;
  if(!eventRows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-calendar-star"></i>No events yet. Create your first limited-time event.</div>';return;}
@@ -53,7 +68,7 @@ function resetEditor(){
  for(let i=1;i<=9;i++){rewardDrafts.free.push(blankReward("free",i,9));rewardDrafts.paid.push(blankReward("paid",i,9));}
  themeDraft={};avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
  $("eventEditorTitle").textContent="Create an event";$("saveEventDraftBtn").innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save draft';
- $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";if($("eventPremiumPrice"))$("eventPremiumPrice").value="0";
+ $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";if($("eventPremiumPrice"))$("eventPremiumPrice").value="0";if($("eventPremiumPrice"))$("eventPremiumPrice").value="0";
  $("eventStartsAt").value=localDateTime(new Date(Date.now()+3600000));$("eventEndsAt").value=localDateTime(new Date(Date.now()+7*86400000));
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
@@ -66,7 +81,7 @@ async function openEvent(id){
  activeEventId=id;$("eventEditorTitle").textContent=event.status==="published"?"Manage live event":"Configure event";$("saveEventDraftBtn").innerHTML=event.status==="published"?'<i class="fa-solid fa-cloud-arrow-up"></i> Save live updates':'<i class="fa-solid fa-floppy-disk"></i> Save draft';
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
- $("eventStartsAt").value=localDateTime(event.starts_at);$("eventEndsAt").value=localDateTime(event.ends_at);if($("eventPremiumPrice"))$("eventPremiumPrice").value=Number(event.premium_pass_price||0).toFixed(2);
+ $("eventStartsAt").value=localDateTime(event.starts_at);$("eventEndsAt").value=localDateTime(event.ends_at);if($("eventPremiumPrice"))$("eventPremiumPrice").value=Number(event.premium_pass_price||0).toFixed(2);if($("eventPremiumPrice"))$("eventPremiumPrice").value=Number(event.premium_pass_price||0).toFixed(2);
  const t=event.theme_config||{};themeDraft=t;
  $("eventThemeName").value=t.theme_name||event.title||"";
  $("eventLayoutStyle").value=t.layout_style||"festival_celebration";
@@ -139,7 +154,7 @@ function renderRewards(){
  for(const track of ["free","paid"]){
   const host=$("eventsRewards_"+track);if(!host)continue;
   host.innerHTML=rewardDrafts[track].map((r,i)=>{
-   const level=i+1,locked=level===8;
+   const level=i+1,locked=level===rewardDrafts[track].length;
    const opts=rewardTypes.map(t=>'<option value="'+t+'" '+(r.reward_type===t?"selected":"")+'>'+({xp:"XP",lootbox:"Lootbox",avatar_frame:"Avatar frame",helix:"Helix",double_xp:"Double XP boost"}[t])+'</option>').join("");
    let field="";
    if(locked)field='<div class="reward-avatar-choice"><strong>Exclusive avatar choice</strong><span>'+(avatarArtworkDraft.name?esc(avatarArtworkDraft.name)+" · Male or Female":"Upload the event avatar above to enable the two-avatar choice")+'</span></div>';
@@ -154,7 +169,7 @@ function renderRewards(){
 function readRewards(track){
  return [...$("eventsRewards_"+track).querySelectorAll(".events-reward-level")].map(card=>{
   const level=Number(card.dataset.level),type=card.querySelector(".reward-type").value,field=card.querySelector(".reward-value"),value=field?String(field.value||"").trim():"";let config={};
-  if(level===8){config.choices=avatarArtworkDraft.slug?[avatarArtworkDraft.slug+"_male",avatarArtworkDraft.slug+"_female"]:[];return {level,pass_track:track,reward_type:"avatar",reward_value:avatarArtworkDraft.slug||"",required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};}
+  if(level===rewardDrafts[track].length){config.choices=avatarArtworkDraft.slug?[avatarArtworkDraft.slug+"_male",avatarArtworkDraft.slug+"_female"]:[];return {level,pass_track:track,reward_type:"avatar",reward_value:avatarArtworkDraft.slug||"",required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};}
   if(type==="double_xp")config={multiplier:2,duration_minutes:Math.max(15,Number(value)||180),excludes_achievement_xp:true};
   return {level,pass_track:track,reward_type:type,reward_value:value,required_bpxp:Number(card.querySelector(".reward-bpxp").value)||0,reward_config:config};
  });
