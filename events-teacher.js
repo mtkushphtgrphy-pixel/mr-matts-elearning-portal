@@ -301,6 +301,7 @@ async function initialiseEvents(){
  const {data:{session},error}=await supabase.auth.getSession();if(error||!session)return;
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
  if(profile?.role!=="teacher")return;currentTeacher=session.user;
+ await loadRewardCatalogs();
  await loadEvents();
  $("createEventBtn").addEventListener("click",resetEditor);
  $("cancelEventEditorBtn").addEventListener("click",()=>{$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;});
