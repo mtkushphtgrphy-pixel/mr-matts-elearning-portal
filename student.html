@@ -4962,7 +4962,9 @@
     .student-event-welcome-meta{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
     .student-event-welcome-meta span{padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(2,20,31,.3);color:#e6edf0;font-size:10px}
     .student-event-welcome-meta .student-event-countdown{border-color:color-mix(in srgb,var(--event-accent,#e8c36f) 65%,transparent);background:rgba(2,17,29,.62);color:var(--event-accent,#f3d68b);font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
-    .student-event-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;gap:11px}
+    .student-event-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:11px}
+    .student-event-welcome-back{order:0}
+    .student-event-enter{order:1}
     .student-event-enter{display:inline-flex;align-items:center;gap:15px;padding:14px 22px;border:1px solid color-mix(in srgb,var(--event-accent) 72%,white);border-radius:12px;background:linear-gradient(135deg,var(--event-accent,#f5d98f),var(--event-secondary,#c98d36));color:#1b2a2d;font-size:12px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 8px 25px rgba(227,177,87,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}
     .student-event-enter:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(227,177,87,.35)}
     .student-event-welcome-back{padding:12px 15px;border:1px solid rgba(255,255,255,.22);border-radius:11px;background:rgba(4,25,37,.35);color:#f5f2e8;font-size:11px;font-weight:800;cursor:pointer}
@@ -6237,7 +6239,7 @@
       const title=theme.event_title||theme.concept_name||event.title;
       welcome.style.cssText=studentEventThemeStyle(event);welcome.dataset.eventLayout=theme.layout_style||"festival_celebration";
       const artworkUrl=[theme.reference_image_url,event.banner_url].find(url=>/^https?:\/\//i.test(String(url||"")))||"";
-      welcome.innerHTML='<div class="student-event-stage" aria-hidden="true">'+(artworkUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(artworkUrl)+'" alt="" loading="eager">':'')+'</div><div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div>';
+      welcome.innerHTML='<div class="student-event-stage" aria-hidden="true">'+(artworkUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(artworkUrl)+'" alt="" loading="eager">':'')+'</div><div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">← Back to Events</button><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button></div></div>';
       welcome.hidden=false;
       updateStudentEventCountdown(event);
       $("#studentEventEnterBtn").addEventListener("click",()=>enterStudentEvent(eventId).catch(showStudentEventError));
