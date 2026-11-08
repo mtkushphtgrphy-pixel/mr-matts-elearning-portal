@@ -299,8 +299,9 @@ async function saveEvent(publish){
   if(!saveResult?.success)throw new Error("The event configuration could not be confirmed as saved.");
   const {data:reloadedMissions,error:reloadMissionError}=await supabase.from("limited_time_event_objectives").select("*").eq("event_id",eventId).order("display_order");
   if(reloadMissionError)throw reloadMissionError;missionDrafts=reloadedMissions||[];renderMissions();
-  setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
-  notify(publish?"Event published.":"Event draft saved.");
+  const liveUpdate=!publish&&existingEvent?.status==="published";
+  setStatus(publish?"Event published successfully.":liveUpdate?"Live event updated successfully.":"Draft saved successfully.", "success");
+  notify(publish?"Event published.":liveUpdate?"Live event updated.":"Event draft saved.");
   await loadRewardCatalogs();
   await loadEvents();
   if(publish){$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;}
