@@ -349,21 +349,31 @@ async function initialiseEvents(){
  $("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
 }
 function bindMissionControls(){
- const page=$("page-events");
- if(!page||page.dataset.missionControlsBound==="true")return;
- page.dataset.missionControlsBound="true";
- page.addEventListener("click",event=>{
-  const button=event.target instanceof Element?event.target.closest("#addEventDailyMissionBtn, #addEventWeeklyMissionBtn"):null;
-  if(!button||button.disabled)return;
-  event.preventDefault();
-  const period=button.id==="addEventDailyMissionBtn"?"daily":"weekly";
-  addMission({mission_period:period});
-  const rows=$("eventsMissionList")?.querySelectorAll(".events-mission-row");
-  const newest=rows?.[rows.length-1];
-  if(newest){
-   newest.scrollIntoView({behavior:"smooth",block:"nearest"});
-   newest.querySelector(".mission-title")?.focus({preventScroll:true});
-  }
+ const controls=[
+  ["addEventDailyMissionBtn","daily"],
+  ["addEventWeeklyMissionBtn","weekly"]
+ ];
+ controls.forEach(([id,period])=>{
+  const button=$(id);
+  if(!button||button.dataset.missionClickBound==="true")return;
+  button.dataset.missionClickBound="true";
+  button.addEventListener("click",event=>{
+   event.preventDefault();
+   if(button.disabled)return;
+   try{
+    addMission({mission_period:period});
+    const rows=$("eventsMissionList")?.querySelectorAll(".events-mission-row");
+    const newest=rows?.[rows.length-1];
+    if(newest){
+     newest.scrollIntoView({behavior:"smooth",block:"nearest"});
+     newest.querySelector(".mission-title")?.focus({preventScroll:true});
+    }
+   }catch(error){
+    console.error("Could not add "+period+" mission:",error);
+    setStatus("Could not add mission: "+(error.message||"unknown error"),"error");
+    notify("Could not add mission. Please try again.","error");
+   }
+  });
  });
 }
 function startEventManager(){
