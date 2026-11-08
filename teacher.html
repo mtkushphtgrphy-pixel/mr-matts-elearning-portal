@@ -1318,7 +1318,8 @@
               <div class="events-admin-field full"><label for="eventDescription">Event description</label><textarea id="eventDescription" maxlength="1200" placeholder="What is this event celebrating?"></textarea></div>
               <div class="events-admin-field"><label for="eventGradeScope">Student audience</label><select id="eventGradeScope"><option value="shared">Both grades</option><option value="9">Grade 9 only</option><option value="11">Grade 11 only</option></select></div>
               <div class="events-admin-field"><label for="eventStartsAt">Starts at *</label><input id="eventStartsAt" type="datetime-local"></div>
-              <div class="events-admin-field"><label for="eventEndsAt">Ends at *</label><input id="eventEndsAt" type="datetime-local"></div>
+              <div c
+              <div class="events-admin-field"><label for="eventPremiumPrice">Premium Pass price (USD)</label><input id="eventPremiumPrice" type="number" min="0" step="0.01" value="0" placeholder="e.g. 4.99"></div>lass="events-admin-field"><label for="eventEndsAt">Ends at *</label><input id="eventEndsAt" type="datetime-local"></div>
             </div>
           </section>
           <section class="events-admin-panel">
@@ -1349,15 +1350,15 @@
                 <label for="eventFrameName">Frame name</label><input id="eventFrameName" maxlength="100" placeholder="e.g. Water Festival Frame">
                 <label for="eventFrameFile">Frame artwork</label><input id="eventFrameFile" type="file" accept="image/png,image/webp"><small>PNG or WEBP · Max 5 MB · transparent PNG recommended</small>
                 <div id="eventFramePreview" class="events-artwork-preview frame"><span>Frame preview</span></div>
-                <p class="events-admin-hint">After uploading, this frame appears in the avatar-frame selector for any free or paid reward slot (Levels 1–7).</p>
+                <p class="events-admin-hint">After uploading, this frame appears in the avatar-frame selector for any free or paid reward slot (All levels before the final avatar).</p>
                 <div id="eventFrameArtworkStatus" class="events-admin-hint">Optional. Upload a frame here, then select it in any Battle Pass reward slot.</div>
               </div>
             </div>
           </section>
           <section class="events-admin-panel">
-            <h3>Battle Pass rewards</h3><p>Configure levels 1–7 independently. Level 8 is always the exclusive choice between the two uploaded avatar variants. Choose a specific lootbox or avatar frame from the selectors.</p>
-            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>8 levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
-            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>8 levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
+            <h3>Battle Pass rewards</h3><p>The number of levels is calculated from event duration and available BPXP. Each level requires 1,000 BPXP; the final level is the exclusive avatar. After completion, bonus choices repeat every 600 BPXP.</p>
+            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>Dynamic levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
+            <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>Dynamic levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
             <p class="events-admin-hint">Lootboxes and avatar frames are selected from the available catalog. Level 8 is reserved for the male/female event avatar choice. Double XP boost duration is set in minutes.</p>
           </section>
           <section class="events-admin-panel">
