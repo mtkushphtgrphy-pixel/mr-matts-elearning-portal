@@ -6481,7 +6481,7 @@
       const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
       const freeRewards=(rewards||[]).filter(r=>r.pass_track==="free");
       const nextThreshold=totalBpxp>=availableBpxp?availableBpxp:Math.min(availableBpxp,(Math.floor(totalBpxp/1000)+1)*1000);
-      const passPercent=Math.max(0,Math.min(100,Math.round(totalBpxp/Math.max(1,availableBpxp)*100)));
+      const passPercent=Math.max(0,Math.min(100,Math.round(totalBpxp/Math.max(1,completionBpxp)*100)));
       const currentLevel=Math.min(levelCount,Math.floor(totalBpxp/1000));
       const xpLogo='<span class="xp-coin bp-xp-logo" aria-label="XP token"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.2"/><circle class="coin-inner" cx="20" cy="20" r="12.8"/><path class="coin-star" d="M20 8.5l3.2 7.1 7.7.8-5.7 5.2 1.6 7.5-6.8-3.8-6.8 3.8 1.6-7.5-5.7-5.2 7.7-.8z"/></svg></span>';
       const chestMarkup=slug=>'<span class="lootbox-card bp-chest-card" data-chest="'+slug+'"><span class="lootbox-chest-art chest-'+slug+' bp-chest-logo" aria-label="'+slug+' chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></span></span>';
@@ -6509,7 +6509,7 @@
           else if(type==="double_xp")visual="⚡";
           return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked ":"")+(claimed?"claimed":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+visual+'</span><b>'+escapeEventHtml(label)+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+state+'</small>'+claimButton+(locked?'<i>🔒</i>':"")+'</article>';
         }).join("");
-        const bonusCount=Math.floor(Math.max(0,availableBpxp-completionBpxp)/bonusInterval);
+        const bonusCount=Math.floor(Math.max(0,Math.max(availableBpxp,totalBpxp)-completionBpxp)/bonusInterval);
         const bonusCards=Array.from({length:bonusCount},(_,i)=>{
           const index=i+1,claimLevel=levelCount+index,required=completionBpxp+index*bonusInterval,claimed=claimMap.has(track+":"+claimLevel),earned=totalBpxp>=required,locked=premium&&!unlocked;
           const chest=premium?"gold":"basic",xp=premium?7500:4000;
