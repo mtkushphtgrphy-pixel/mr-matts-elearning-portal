@@ -4945,7 +4945,15 @@
     .student-event-welcome{border-color:color-mix(in srgb,var(--event-accent) 48%,transparent)}
     .student-event-welcome:before{content:"";position:absolute;inset:10px;border:1px solid rgba(232,194,111,.28);border-radius:21px;pointer-events:none;z-index:-1}
     .student-event-welcome:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background-image:repeating-linear-gradient(135deg,transparent 0 28px,rgba(232,194,111,.22) 29px 30px,transparent 31px 58px);mask-image:linear-gradient(90deg,#000,transparent 75%)}
-    .student-event-welcome-copy{position:relative;z-index:2;max-width:650px}
+    .student-event-welcome{display:grid;grid-template-columns:1fr;place-items:center;text-align:center;min-height:clamp(500px,72vh,760px);padding:clamp(24px,5vw,64px)}
+    .student-event-welcome:after{z-index:1;opacity:.78;background:linear-gradient(90deg,rgba(3,12,20,.68),rgba(3,12,20,.38) 48%,rgba(3,12,20,.68))}
+    .student-event-welcome-copy{position:relative;z-index:3;max-width:780px;margin:auto;text-align:center}
+    .student-event-welcome-copy>p{margin-inline:auto}
+    .student-event-welcome-meta,.student-event-welcome-actions{justify-content:center}
+    .student-event-stage{position:absolute;inset:0;z-index:0;min-height:0;display:block;pointer-events:none;background:radial-gradient(ellipse at center,rgba(8,40,54,.12),rgba(3,12,20,.38))}
+    .student-event-stage-art{position:absolute;inset:0;width:100%;height:100%;min-height:100%;max-height:none;object-fit:cover;object-position:center;filter:saturate(.95);border-radius:0}
+    .student-event-stage:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,12,20,.2),rgba(2,12,20,.48))}
+    .student-event-stage-glow,.student-event-stage-temple,.student-event-lantern,.student-event-boat,.student-event-waterline{display:none!important}
     .student-event-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(233,195,106,.42);border-radius:999px;background:rgba(6,27,40,.42);color:#f1d58e;font-size:10px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
     .student-event-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#f5d57e;box-shadow:0 0 13px #f5d57e}
     .student-event-welcome h1{margin:22px 0 13px;color:#fff8e8;font:900 clamp(34px,5.6vw,66px)/.98 "Plus Jakarta Sans",sans-serif;letter-spacing:-.055em;text-wrap:balance}
@@ -4995,16 +5003,16 @@
     .student-event-section h3{color:#fff3d5;font-size:clamp(17px,2vw,22px)}
     .student-event-section-head{margin-bottom:16px}
     .student-event-section-head small{color:#a7c4c8}
-    .student-event-pass-overview{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:stretch}
-    .student-event-avatar-preview{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0;min-height:260px;padding:15px 10px 12px;border:1px solid rgba(239,204,128,.25);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(38,180,193,.24),transparent 60%),linear-gradient(160deg,#0e4555,#082534)}
+    .student-event-pass-overview{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:stretch}
+    .student-event-avatar-preview{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0;min-height:360px;padding:22px 14px 16px;border:1px solid rgba(239,204,128,.25);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(38,180,193,.24),transparent 60%),linear-gradient(160deg,#0e4555,#082534)}
     .student-event-avatar-preview:before{content:"EXCLUSIVE";position:absolute;top:13px;left:0;right:0;text-align:center;color:#e7c77f;font-size:9px;font-weight:1000;letter-spacing:.22em}
     .student-event-avatar-preview figure{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;min-width:0;margin:0}
     .student-event-avatar-preview .student-event-avatar-lock{position:absolute;z-index:3;top:42%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(232,198,125,.72);border-radius:50%;background:rgba(3,15,24,.88);color:#f2d17e;font-size:16px;box-shadow:0 0 16px rgba(232,198,125,.25)}
     .student-event-avatar-preview figure.student-event-avatar-locked img{filter:grayscale(1) brightness(0) contrast(1.25) drop-shadow(0 0 10px rgba(111,229,231,.72));opacity:.82}
     .student-event-avatar-preview figure.student-event-avatar-locked figcaption{color:#e8c36f;letter-spacing:.12em}
-    .student-event-avatar-preview img{display:block;width:100%;height:190px;object-fit:contain;object-position:center bottom;filter:grayscale(1) brightness(0) contrast(1.2) drop-shadow(0 0 9px rgba(111,229,231,.8));opacity:.86}
+    .student-event-avatar-preview img{display:block;width:100%;height:285px;object-fit:contain;object-position:center bottom;filter:grayscale(1) brightness(0) contrast(1.2) drop-shadow(0 0 9px rgba(111,229,231,.8));opacity:.86}
     .student-event-avatar-preview figcaption{margin-top:5px;color:#d9e7df;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-    .student-event-avatar-placeholder{width:70px;height:170px;margin:auto auto 8px;border-radius:42% 42% 15% 15%;background:linear-gradient(180deg,rgba(10,16,23,.95),rgba(3,9,15,.98));box-shadow:0 0 18px rgba(105,222,226,.6);clip-path:polygon(50% 0,68% 7%,74% 20%,70% 34%,86% 47%,100% 100%,0 100%,14% 47%,30% 34%,26% 20%,32% 7%)}
+    .student-event-avatar-placeholder{width:100px;height:245px;margin:auto auto 8px;border-radius:42% 42% 15% 15%;background:linear-gradient(180deg,rgba(10,16,23,.95),rgba(3,9,15,.98));box-shadow:0 0 18px rgba(105,222,226,.6);clip-path:polygon(50% 0,68% 7%,74% 20%,70% 34%,86% 47%,100% 100%,0 100%,14% 47%,30% 34%,26% 20%,32% 7%)}
     .student-event-pass-main{min-width:0;padding:19px;border:1px solid rgba(237,201,124,.24);border-radius:18px;background:linear-gradient(145deg,#0c3547,#082432)}
     .student-event-pass-top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}
     .student-event-pass-top strong{display:block;color:#fff0c9;font-size:15px;letter-spacing:.07em;text-transform:uppercase}
@@ -5013,9 +5021,9 @@
     .student-event-bpxp-bar{height:10px;overflow:hidden;border:1px solid rgba(245,217,155,.25);border-radius:99px;background:#041a29}
     .student-event-bpxp-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#30aeb7,#e6c06c);box-shadow:0 0 15px rgba(66,204,205,.4);transition:width .5s ease}
     .student-event-bpxp-label{display:flex;justify-content:space-between;gap:10px;margin:7px 0 19px;color:#a9c8ca;font-size:9px}
-    .student-event-boat-track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(80px,1fr));gap:8px;min-width:0;padding:26px 8px 18px;overflow-x:auto;scrollbar-color:#c9a35c #082a3a;scrollbar-width:thin}
+    .student-event-boat-track{position:relative;display:flex;gap:10px;min-width:0;padding:26px 8px 18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-color:#c9a35c #082a3a;scrollbar-width:thin}
     .student-event-boat-track:before{content:"";position:absolute;left:0;right:0;top:50%;height:50px;transform:translateY(-50%);border:2px solid rgba(245,211,135,.65);border-radius:8px 8px 45% 45%/8px 8px 85% 85%;background:linear-gradient(180deg,#b87a39,#784b2b 55%,#392b27);box-shadow:0 8px 15px rgba(0,0,0,.28);clip-path:polygon(0 0,100% 0,94% 68%,75% 86%,50% 100%,25% 86%,6% 68%);pointer-events:none}
-    .student-event-boat-stop{position:relative;z-index:1;min-width:80px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 6px;border:1px solid rgba(242,211,145,.28);border-radius:12px;background:linear-gradient(160deg,rgba(13,68,82,.97),rgba(5,33,47,.97));text-align:center}
+    .student-event-boat-stop{position:relative;z-index:1;flex:0 0 142px;min-width:142px;min-height:138px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 6px;border:1px solid rgba(242,211,145,.28);border-radius:12px;background:linear-gradient(160deg,rgba(13,68,82,.97),rgba(5,33,47,.97));text-align:center}
     .student-event-boat-stop.is-reached{border-color:#e8c36f;box-shadow:0 0 17px rgba(231,190,103,.24),inset 0 0 0 1px rgba(231,190,103,.2)}
     .student-event-boat-stop.is-claimed{background:linear-gradient(160deg,#285c4e,#103b40)}
     .student-event-boat-stop .stop-level{color:#d6c28f;font-size:8px;font-weight:1000;letter-spacing:.1em}
@@ -5070,8 +5078,8 @@
     @keyframes studentEventArrival{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
     @media(prefers-reduced-motion:reduce){.student-event-welcome:not([hidden]),.student-event-detail:not([hidden]){animation:none}.student-event-enter{transition:none}}
     @keyframes eventLanternFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
-    @media(max-width:760px){.student-event-welcome{grid-template-columns:1fr;min-height:0;padding:28px 22px}.student-event-stage{min-height:250px;order:-1}.student-event-stage-temple{height:55%}.student-event-boat{height:70px}.student-event-detail-head{grid-template-columns:1fr}.student-event-pass-overview{grid-template-columns:1fr}.student-event-avatar-preview{min-height:210px;grid-template-columns:1fr 1fr}.student-event-avatar-preview img{height:150px}.student-event-pass-main{padding:13px}.student-event-boat-track{grid-template-columns:repeat(8,88px)}}
-    @media(max-width:420px){.student-event-welcome{border-radius:18px;padding:20px 16px}.student-event-welcome h1{font-size:36px}.student-event-stage{min-height:210px}.student-event-welcome-actions{align-items:stretch;flex-direction:column}.student-event-enter,.student-event-welcome-back{justify-content:center;width:100%}.student-event-section{padding:17px 13px}.student-event-track .student-event-reward{flex-basis:118px}}
+    @media(max-width:760px){.student-event-welcome{grid-template-columns:1fr;min-height:clamp(440px,75vh,680px);padding:28px 22px}.student-event-stage{min-height:0;order:0}.student-event-detail-head{grid-template-columns:1fr}.student-event-pass-overview{grid-template-columns:1fr}.student-event-avatar-preview{min-height:300px;grid-template-columns:1fr 1fr}.student-event-avatar-preview img{height:235px}.student-event-pass-main{padding:13px}}
+    @media(max-width:420px){.student-event-welcome{border-radius:18px;padding:20px 16px}.student-event-welcome h1{font-size:36px}.student-event-welcome-actions{align-items:center;flex-direction:row;flex-wrap:wrap}.student-event-enter,.student-event-welcome-back{justify-content:center;width:auto}.student-event-section{padding:17px 13px}.student-event-track .student-event-reward{flex-basis:118px}}
   </style>
   <script type="module">
     import { supabase } from "./supabase.js";
@@ -6155,7 +6163,10 @@
         const seconds=Math.max(0,Math.floor(remaining/1000));
         const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
         const clock=[hours,minutes,secs].map(n=>String(n).padStart(2,"0")).join(":");
-        target.textContent=now<start?"Begins in "+(days?days+"d ":"")+clock:"Ends in "+(days?days+"d ":"")+clock;
+        const label=now<start?"Begins in ":"Ends in ";
+        const value=days+" days : "+String(hours).padStart(2,"0")+" hours : "+String(minutes).padStart(2,"0")+" minutes";
+        target.textContent=label+value;
+        const detailTarget=$("#studentEventDetailCountdown");if(detailTarget)detailTarget.textContent=label+value;
       };
       if(studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
       tick();studentEventCountdownTimer=setInterval(tick,1000);
@@ -6200,8 +6211,8 @@
       const status=ended?"Event ended":started?"The celebration is live":"The celebration is approaching";
       const title=theme.event_title||theme.concept_name||event.title;
       welcome.style.cssText=studentEventThemeStyle(event);welcome.dataset.eventLayout=theme.layout_style||"festival_celebration";
-      const bannerUrl=/^https?:\/\//i.test(String(event.banner_url||""))?event.banner_url:"";
-      welcome.innerHTML='<div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span>◷ Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>⌛ Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div><div class="student-event-stage" aria-hidden="true">'+(bannerUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(bannerUrl)+'" alt="" loading="eager">':'<div class="student-event-stage-glow"></div><div class="student-event-stage-temple"></div><span class="student-event-lantern one"></span><span class="student-event-lantern two"></span><div class="student-event-boat"></div><div class="student-event-waterline"></div>')+'</div>';
+      const artworkUrl=[theme.reference_image_url,event.banner_url].find(url=>/^https?:\\/\\//i.test(String(url||"")))||"";
+      welcome.innerHTML='<div class="student-event-stage" aria-hidden="true">'+(artworkUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(artworkUrl)+'" alt="" loading="eager">':'')+'</div><div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span class="student-event-countdown" id="studentEventCountdown" aria-live="off">Calculating event time…</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div>';
       welcome.hidden=false;
       updateStudentEventCountdown(event);
       $("#studentEventEnterBtn").addEventListener("click",()=>enterStudentEvent(eventId).catch(showStudentEventError));
