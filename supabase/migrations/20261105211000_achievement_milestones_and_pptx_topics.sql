@@ -1,0 +1,84 @@
+-- Mr. Matt's eLearning Portal — SQL File 1B
+-- XP-rank achievements and the Grade 9/11 published-PPTX topic catalogue.
+-- Run only after SQL File 1A succeeds.
+
+begin;
+
+select set_config('app.skip_achievement_catalogue_refresh','on',true);
+
+-- Exact XP-rank achievements follow the established portal rank thresholds.
+insert into public.achievement_definitions
+  (slug,name,description,category,difficulty,condition_type,threshold,
+   reward_skin_tier,grade_scope,xp_reward)
+values
+  ('xp_rank_bronze','Bronze Rank','Reach Bronze rank at 7,500 lifetime XP.','xp','medium','xp_total',7500,null,'shared',10),
+  ('xp_rank_silver','Silver Rank','Reach Silver rank at 25,000 lifetime XP.','xp','hard','xp_total',25000,null,'shared',15),
+  ('xp_rank_gold','Gold Rank','Reach Gold rank at 50,000 lifetime XP.','xp','hard','xp_total',50000,null,'shared',15),
+  ('xp_rank_platinum','Platinum Rank','Reach Platinum rank at 80,000 lifetime XP.','xp','legendary','xp_total',80000,null,'shared',25),
+  ('xp_rank_diamond','Diamond Rank','Reach Diamond rank at 110,000 lifetime XP.','xp','legendary','xp_total',110000,null,'shared',25),
+  ('xp_rank_elite','Elite Rank','Reach Elite rank at 150,000 lifetime XP.','xp','legendary','xp_total',150000,null,'shared',25),
+  ('xp_rank_mythical','Mythical Rank','Reach Mythical rank at 240,000 lifetime XP.','xp','legendary','xp_total',240000,null,'shared',25)
+on conflict (slug) do update set
+  name=excluded.name,description=excluded.description,category=excluded.category,
+  difficulty=excluded.difficulty,condition_type=excluded.condition_type,
+  threshold=excluded.threshold,grade_scope=excluded.grade_scope,
+  xp_reward=excluded.xp_reward;
+
+-- 3. Create one grade-scoped mastery achievement for every published PPTX.
+-- Counts update automatically when a teacher publishes or changes a resource.
+create or replace function public.sync_pptx_topic_achievement_definitions(p_grade smallint)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_topic_count integer;
+begin
+  if p_grade not in (9,11) then return; end if;
+
+  select count(*)::integer into v_topic_count
+  from public.resources r
+  where r.grade=p_grade
+    and r.published is true
+    and (
+      right(lower(coalesce(r.file_name,'')),5) = '.pptx'
+      or right(lower(coalesce(r.file_path,'')),5) = '.pptx'
+      or lower(coalesce(r.mime_type,'')) = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    );
+
+  insert into public.achievement_definitions
+    (slug,name,description,category,difficulty,condition_type,threshold,
+     reward_skin_tier,grade_scope,xp_reward)
+  select
+    'pptx_topics_mastered_g' || p_grade || '_' || lpad(n::text,3,'0'),
+    'Master ' || n || ' ' || case when n=1 then 'Topic' else 'Topics' end,
+    'Reach at least 80% mastery across five or more practice questions in ' || n || ' different published Grade ' || p_grade || ' PowerPoint topics.',
+    'mastery',
+    case when n <= 3 then 'easy' when n <= 7 then 'medium' when n <= 15 then 'hard' else 'legendary' end,
+    'pptx_topics_mastered',
+    n,
+    null,
+    p_grade::text,
+    case when n <= 3 then 10 when n <= 7 then 15 when n <= 15 then 20 else 25 end
+  from generate_series(1,v_topic_count) n
+  on conflict (slug) do update set
+    name=excluded.name,
+    description=excluded.description,
+    category=excluded.category,
+    difficulty=excluded.difficulty,
+    condition_type=excluded.condition_type,
+    threshold=excluded.threshold,
+    grade_scope=excluded.grade_scope,
+    xp_reward=excluded.xp_reward;
+end;
+$function$;
+
+revoke all on function public.sync_pptx_topic_achievement_definitions(smallint) from public,anon,authenticated;
+
+
+-- Seed the current Grade 9 and Grade 11 PPTX topic catalogues.
+select public.sync_pptx_topic_achievement_definitions(9::smallint);
+select public.sync_pptx_topic_achievement_definitions(11::smallint);
+
+commit;
