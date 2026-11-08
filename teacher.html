@@ -1321,7 +1321,7 @@
               <div class="events-admin-field"><label for="eventEndsAt">Ends at *</label><input id="eventEndsAt" type="datetime-local"></div>
             </div>
           </section>
-            <div class="events-editor-head"><div><h3>Mission board</h3><p>Students will see daily and weekly missions. Set each mission's target and BPXP reward.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light btn-small" id="addEventMissionBtn" type="button"><i class="fa-solid fa-plus"></i> Add mission</button><button class="btn btn-primary btn-small" id="generateEventPlanBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI suggestions</button></div></div>
+            <div class="events-mission-toolbar"><div><h3>Mission board</h3><p>Add missions whenever you need them. Daily missions can be added during the live event; existing live missions stay unchanged.</p></div><div class="events-mission-actions"><button class="btn btn-light btn-small" id="addEventDailyMissionBtn" type="button"><i class="fa-solid fa-sun"></i> Add daily mission</button><button class="btn btn-light btn-small" id="addEventWeeklyMissionBtn" type="button"><i class="fa-solid fa-calendar-week"></i> Add weekly mission</button><button class="btn btn-primary btn-small" id="generateEventPlanBtn" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> AI suggestions</button></div></div>
             <div id="eventAiReviewPanel" hidden style="margin:13px 0;padding:13px;border:1px solid #dfe4fb;border-radius:12px;background:#f8f9ff"><strong style="font-size:11px">AI mission suggestions — teacher review required</strong><p class="events-admin-hint">Select the suggestions you want to add. You can edit every field before saving the event.</p><div class="events-ai-review" id="eventAiSuggestions"></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary btn-small" id="addSelectedAiMissionsBtn" type="button">Add selected missions</button></div></div>
             <div class="events-mission-list" id="eventsMissionList"><div class="empty-state">No missions added yet.</div></div>
             <p class="events-admin-hint">For teacher-verified projects, choose that activity type; submissions will require teacher review. BPXP values are separate from regular student XP.</p>
@@ -1342,16 +1342,16 @@
                 <label for="eventFrameName">Frame name</label><input id="eventFrameName" maxlength="100" placeholder="e.g. Water Festival Frame">
                 <label for="eventFrameFile">Frame artwork</label><input id="eventFrameFile" type="file" accept="image/png,image/webp"><small>PNG or WEBP · Max 5 MB · transparent PNG recommended</small>
                 <div id="eventFramePreview" class="events-artwork-preview frame"><span>Frame preview</span></div>
-                <div class="events-frame-reward-target"><label for="eventFrameTrack">Award on track</label><select id="eventFrameTrack"><option value="free">Free</option><option value="paid">Paid</option></select><label for="eventFrameLevel">Reward level</label><select id="eventFrameLevel"><option value="1" >Level 1</option><option value="2" >Level 2</option><option value="3" >Level 3</option><option value="4" >Level 4</option><option value="5" >Level 5</option><option value="6" selected>Level 6</option><option value="7" >Level 7</option><option value="8" >Level 8</option></select></div>
+                <p class="events-admin-hint">After uploading, this frame appears in the avatar-frame selector for any free or paid reward level (Levels 1–7).</p>
                 <div id="eventFrameArtworkStatus" class="events-admin-hint">Optional. Select the track and level where this frame should be awarded.</div>
               </div>
             </div>
           </section>
             <section class="events-admin-panel">
-            <h3>Battle Pass rewards</h3><p>Configure eight levels independently for the free and paid tracks. Level 8 can offer an exclusive avatar choice. Helix rewards are capped at 10 free and 25 paid per event.</p>
+            <h3>Battle Pass rewards</h3><p>Configure levels 1–7 independently. Level 8 is always the exclusive choice between the two uploaded avatar variants. Choose a specific lootbox or avatar frame from the selectors.</p>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Free track</h4><span>8 levels · up to 10 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_free"></div></div>
             <div class="events-reward-track"><div class="events-reward-track-head"><h4>Paid track</h4><span>8 levels · up to 25 Helixes</span></div><div class="events-reward-grid" id="eventsRewards_paid"></div></div>
-            <p class="events-admin-hint">Avatar reward extra config: enter exactly two avatar variant slugs separated by commas. XP booster extra config: enter duration in hours; the booster excludes achievement XP.</p>
+            <p class="events-admin-hint">Lootboxes and avatar frames are selected from the available catalog. Level 8 is reserved for the male/female event avatar choice. Double XP boost duration is set in minutes.</p>
           </section>
           <section class="events-admin-panel">
             <h3>Event visual identity</h3><p>Give each event its own visual direction. The student-facing game-style UI will be built separately and will use these event-specific settings.</p>
