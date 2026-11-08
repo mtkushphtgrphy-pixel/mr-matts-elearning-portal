@@ -11727,5 +11727,60 @@ body.dark-mode #portal .home-quick-actions button{
   }
 }
 
+
+/* HARD LAYOUT FIX: exactly four Battle Pass rewards in the visible track window.
+   Grid fixes tile count independently of legacy flex-basis/min-width rules. */
+.bp-lane{
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1fr)!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+.bp-lane-track{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 30px)/4)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:11px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  box-sizing:border-box!important;
+  scrollbar-gutter:stable;
+  scroll-snap-type:x mandatory!important;
+}
+.bp-lane-track>.bp-reward,
+.bp-lane-track>.bp-bonus-reward{
+  display:flex!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  grid-row:1!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  overflow:hidden;
+}
+.bp-lane-track>.bp-reward:nth-child(-n+4){grid-column:auto}
+.bp-lane-track>.bp-reward{scroll-snap-align:start!important}
+@media(max-width:760px){
+  .bp-lane{grid-template-columns:22px minmax(0,1fr)!important}
+  .bp-lane-track{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-columns:calc((100% - 21px)/4)!important;
+    gap:7px!important;
+    padding:8px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .bp-lane-track{scroll-behavior:auto!important}
+}
+
 </style></body>
 </html>
