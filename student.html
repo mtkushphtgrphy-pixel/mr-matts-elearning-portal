@@ -6146,7 +6146,7 @@
       const now=Date.now();
       host.innerHTML=studentEventRows.map(event=>{
         const live=new Date(event.starts_at).getTime()<=now;
-        const banner=/^https?:\\/\\//i.test(String(event.banner_url||""))?'<img class="student-event-card-art" src="'+escapeEventHtml(event.banner_url)+'" alt="" loading="lazy">':"";
+        const banner=/^https?:\/\//i.test(String(event.banner_url||""))?'<img class="student-event-card-art" src="'+escapeEventHtml(event.banner_url)+'" alt="" loading="lazy">':"";
         const layout=String(event.theme_config?.layout_style||"festival_celebration").replace(/[^a-z0-9_-]/gi,"");
         return '<article class="student-event-card" data-event-layout="'+layout+'">'+banner+'<div class="student-event-card-copy"><span class="student-event-status">'+(live?"Event live":"Upcoming event")+'</span><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-dates"><span>Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><button class="student-event-open" type="button" data-student-event-open="'+event.id+'">Explore event <span>→</span></button></div></article>';
       }).join("");
@@ -6162,7 +6162,7 @@
       const status=ended?"Event ended":started?"The celebration is live":"The celebration is approaching";
       const title=theme.event_title||theme.concept_name||event.title;
       welcome.style.cssText=studentEventThemeStyle(event);welcome.dataset.eventLayout=theme.layout_style||"festival_celebration";
-      const bannerUrl=/^https?:\\/\\//i.test(String(event.banner_url||""))?event.banner_url:"";
+      const bannerUrl=/^https?:\/\//i.test(String(event.banner_url||""))?event.banner_url:"";
       welcome.innerHTML='<div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span>◷ Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>⌛ Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div><div class="student-event-stage" aria-hidden="true">'+(bannerUrl?'<img class="student-event-stage-art" src="'+escapeEventHtml(bannerUrl)+'" alt="" loading="eager">':'<div class="student-event-stage-glow"></div><div class="student-event-stage-temple"></div><span class="student-event-lantern one"></span><span class="student-event-lantern two"></span><div class="student-event-boat"></div><div class="student-event-waterline"></div>')+'</div>';
       welcome.hidden=false;
       $("#studentEventEnterBtn").addEventListener("click",()=>enterStudentEvent(eventId).catch(showStudentEventError));
