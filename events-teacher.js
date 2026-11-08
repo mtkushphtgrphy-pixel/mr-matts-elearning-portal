@@ -80,7 +80,7 @@ async function openEvent(id){
 }
 function addMission(data={}){
  if(missionDrafts.length>=5){notify("An event can contain a maximum of five missions.","error");return;}
- missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||500,is_battle_pass_mission:true});
+ missionDrafts.push({title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"weekly",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true});
  renderMissions();
 }
 function renderMissions(){
