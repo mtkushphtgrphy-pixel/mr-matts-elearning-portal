@@ -4084,6 +4084,7 @@
         <button class="nav-button active" data-page="dashboard" data-tooltip="Home" aria-label="Home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Home</span></button>
         <button class="nav-button" data-page="announcements" data-tooltip="Announcements" aria-label="Announcements"><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-text">Announcements</span></button>
         <button class="nav-button" data-page="lessons" data-tooltip="Lessons" aria-label="Lessons"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-text">Lessons</span></button>
+        <button class="nav-button" data-page="events" data-tooltip="Events" aria-label="Events"><span class="nav-icon" aria-hidden="true">✦</span><span class="nav-text">Events</span></button>
         <button class="nav-button" data-page="study-studio" data-tooltip="Study Studio" aria-label="Study Studio"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-text">Study Studio</span></button>
         <button class="nav-button" data-page="library" data-tooltip="Resource Library" aria-label="Resource Library"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Resource Library</span></button>
         <button class="nav-button" data-page="progress" data-tooltip="Progress" aria-label="Progress"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-text">Progress</span></button>
@@ -4238,6 +4239,18 @@
             <div id="dashboard-announcement-list"></div>
           </div>
         </div>
+      </section>
+
+      <!-- LIMITED-TIME EVENTS -->
+      <section id="page-events" class="page-view student-events-page">
+        <div class="page-heading">
+          <p class="eyebrow">LIMITED-TIME CHALLENGES</p>
+          <h1>Events</h1>
+          <p>Take on classroom events, complete missions and work towards exclusive rewards.</p>
+        </div>
+        <div id="studentEventsNotice" class="student-events-notice" hidden></div>
+        <div id="studentEventsList" class="student-events-list"><div class="student-events-loading">Loading available events…</div></div>
+        <section id="studentEventDetail" class="student-event-detail" hidden></section>
       </section>
 
       <!-- LESSONS HUB -->
@@ -4876,6 +4889,54 @@
       }
     }, 45000);
   </script>
+  <style>
+    .student-events-page{max-width:1180px;margin:0 auto}
+    .student-events-notice{margin:0 0 14px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:12px}
+    .student-events-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+    .student-event-card{position:relative;overflow:hidden;min-height:210px;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,var(--surface),var(--surface-soft));box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    .student-event-card:before{content:"";position:absolute;width:170px;height:170px;right:-55px;top:-70px;border-radius:50%;background:var(--event-accent,rgba(59,130,246,.13));filter:blur(1px);opacity:.45}
+    .student-event-card>*{position:relative}
+    .student-event-status{display:inline-flex;padding:5px 9px;border-radius:20px;background:var(--surface-soft);color:var(--primary);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .student-event-card h2{margin:15px 0 7px;font:800 19px "Plus Jakarta Sans",sans-serif;color:var(--text)}
+    .student-event-card p{min-height:36px;margin:0 0 13px;color:var(--muted);font-size:12px;line-height:1.55}
+    .student-event-dates{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:15px;color:var(--muted);font-size:10px}
+    .student-event-open{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+    .student-event-detail{margin-top:18px;padding:clamp(14px,2.4vw,24px);border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 35px rgba(15,23,42,.06)}
+    .student-event-detail[hidden]{display:none}
+    .student-event-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .student-event-back{border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--text);padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer}
+    .student-event-detail h2{margin:12px 0 6px;color:var(--text);font:800 clamp(21px,3vw,30px) "Plus Jakarta Sans",sans-serif}
+    .student-event-detail p{color:var(--muted);font-size:12px;line-height:1.6}
+    .student-event-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+    .student-event-stat{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:10px;color:var(--muted)}
+    .student-event-stat strong{color:var(--text)}
+    .student-event-section{margin-top:22px}
+    .student-event-section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
+    .student-event-section h3{margin:0;color:var(--text);font:800 16px "Plus Jakarta Sans",sans-serif}
+    .student-event-section-head small{color:var(--muted);font-size:10px}
+    .student-event-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .student-event-mission{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft)}
+    .student-event-mission-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .student-event-mission-tag{font-size:9px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--primary)}
+    .student-event-mission h4{margin:8px 0 5px;color:var(--text);font:800 13px "Plus Jakarta Sans",sans-serif}
+    .student-event-mission p{margin:0 0 10px;font-size:10px}
+    .student-event-progress{height:6px;border-radius:8px;background:var(--line);overflow:hidden}
+    .student-event-progress span{display:block;height:100%;border-radius:8px;background:var(--primary)}
+    .student-event-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--muted);font-size:9px}
+    .student-event-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .student-event-track{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface-soft)}
+    .student-event-track h4{margin:0 0 3px;color:var(--text);font:800 14px "Plus Jakarta Sans",sans-serif}
+    .student-event-track>p{margin:0 0 12px;font-size:10px}
+    .student-event-reward-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .student-event-reward{min-width:0;min-height:95px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+    .student-event-reward.is-earned{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+    .student-event-reward-level{font-size:9px;font-weight:900;letter-spacing:.06em;color:var(--muted)}
+    .student-event-reward-icon{display:block;margin:6px 0;font-size:19px}
+    .student-event-reward strong{display:block;overflow-wrap:anywhere;color:var(--text);font-size:10px}
+    .student-event-reward small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+    .student-event-empty{padding:18px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:11px;text-align:center}
+    @media(max-width:650px){.student-event-tracks{grid-template-columns:1fr}.student-event-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
   <script type="module">
     import { supabase } from "./supabase.js";
 
@@ -4888,6 +4949,8 @@
 
     let currentUser = null;
     let profile = null;
+    let studentEventRows=[];
+    let selectedStudentEventId=null;
     let resources = [];
     let currentResource = null;
     let currentSignedUrl = null;
@@ -5929,8 +5992,85 @@
     }
 
 
+    const studentEventDate = value => value ? new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Phnom_Penh",dateStyle:"medium",timeStyle:"short"}).format(new Date(value)) : "Date to be confirmed";
+    function showStudentEventError(error){
+      console.error("Student events could not load:",error);
+      const host=$("#studentEventsList");if(host)host.innerHTML='<div class="student-event-empty">Events could not be loaded. '+escapeHtml(error?.message||"Please try again.")+'</div>';
+      const notice=$("#studentEventsNotice");if(notice){notice.hidden=false;notice.textContent=error?.message||"There was a problem loading events.";}
+    }
+    function renderStudentEventCards(){
+      const host=$("#studentEventsList");if(!host)return;
+      if(!studentEventRows.length){host.innerHTML='<div class="student-event-empty">There are no published events available for your class right now. Check back soon.</div>';return;}
+      const now=Date.now();
+      host.innerHTML=studentEventRows.map(event=>{
+        const live=new Date(event.starts_at).getTime()<=now;
+        const palette=event.theme_config?.palette||{};
+        const accent=palette.accent||palette.primary||"rgba(59,130,246,.18)";
+        return '<article class="student-event-card" style="--event-accent:'+escapeHtml(accent)+'"><span class="student-event-status">'+(live?"Event live":"Upcoming event")+'</span><h2>'+escapeHtml(event.title)+'</h2><p>'+escapeHtml(event.description||"A limited-time classroom challenge is waiting for you.")+'</p><div class="student-event-dates"><span>Starts '+escapeHtml(studentEventDate(event.starts_at))+'</span><span>Ends '+escapeHtml(studentEventDate(event.ends_at))+'</span></div><button class="student-event-open" type="button" data-student-event-open="'+event.id+'">Explore event <span>→</span></button></article>';
+      }).join("");
+      host.querySelectorAll("[data-student-event-open]").forEach(button=>button.addEventListener("click",()=>openStudentEvent(button.dataset.studentEventOpen).catch(showStudentEventError)));
+    }
+    async function loadStudentEvents(){
+      const host=$("#studentEventsList");if(host)host.innerHTML='<div class="student-events-loading">Loading available events…</div>';
+      const {data,error}=await supabase.from("limited_time_events").select("id,title,description,banner_url,grade_scope,starts_at,ends_at,status,theme_config,pass_config").eq("status","published").gt("ends_at",new Date().toISOString()).order("starts_at",{ascending:true});
+      if(error)throw error;
+      studentEventRows=data||[];selectedStudentEventId=null;$("#studentEventDetail").hidden=true;renderStudentEventCards();
+    }
+    function renderStudentEventDetail(event,objectives,rewards,progressRows,periodRows,passProgress,claims){
+      const detail=$("#studentEventDetail");if(!detail)return;
+      const now=Date.now(),started=new Date(event.starts_at).getTime()<=now,ended=new Date(event.ends_at).getTime()<=now;
+      const totalBpxp=Number(passProgress?.total_bpxp||0);
+      const objectiveMap=new Map((progressRows||[]).map(row=>[row.objective_id,row]));
+      const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Phnom_Penh"}).format(new Date());
+      const todayDate=new Date(today+"T00:00:00+07:00");
+      const monday=new Date(todayDate);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+      const weekStart=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Phnom_Penh"}).format(monday);
+      const periodMap=new Map((periodRows||[]).map(row=>[row.objective_id+":"+row.period_start,row]));
+      const missionHtml=objectives.length?objectives.map(o=>{
+        const progress=objectiveMap.get(o.id)||{};
+        const periodStart=o.mission_period==="daily"?today:weekStart;
+        const period=periodMap.get(o.id+":"+periodStart);
+        const current=Number(period?.current_value??progress.current_value??0);
+        const verified=Number(progress.verified_value||0);
+        const needsTeacher=["teacher","both"].includes(o.verification_mode);
+        const done=needsTeacher?verified>=Number(o.target||1):current>=Number(o.target||1);
+        const percent=Math.min(100,Math.round(current/Math.max(1,Number(o.target||1))*100));
+        return '<article class="student-event-mission"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+escapeHtml(o.mission_period||"weekly")+' · '+escapeHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ Complete":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeHtml(o.title)+'</h4><p>'+escapeHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
+      }).join(""):'<div class="student-event-empty">'+(started?"Your teacher has not added any missions yet.":"The mission board will be available when the event starts.")+'</div>';
+      const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
+      const renderTrack=track=>{
+        const rows=(rewards||[]).filter(r=>r.pass_track===track).sort((a,b)=>Number(a.level)-Number(b.level));
+        if(!rows.length)return '<div class="student-event-empty">Your teacher is preparing the '+track+' rewards.</div>';
+        return '<div class="student-event-reward-grid">'+rows.map(r=>{
+          const type=r.reward_type||"reward",value=String(r.reward_value||"");
+          const label=type==="avatar"?"Exclusive avatar choice":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?(value.replaceAll("_"," ")+" frame"):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
+          const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":"✧";
+          const earned=totalBpxp>=Number(r.required_bpxp||0),claimed=claimMap.has(track+":"+r.level);
+          return '<article class="student-event-reward '+(claimed?"is-earned":"")+'"><span class="student-event-reward-level">LEVEL '+Number(r.level)+'</span><span class="student-event-reward-icon">'+icon+'</span><strong>'+escapeHtml(label)+'</strong><small>'+Number(r.required_bpxp||0).toLocaleString()+' BPXP required · '+(claimed?"Claimed":earned?"BPXP target reached":"In progress")+'</small></article>';
+        }).join("")+'</div>';
+      };
+      const status=ended?"Event ended":started?"Event is live":"Starts "+studentEventDate(event.starts_at);
+      detail.innerHTML='<div class="student-event-detail-head"><div><button type="button" class="student-event-back" id="studentEventBack">← All events</button><h2>'+escapeHtml(event.title)+'</h2><p>'+escapeHtml(event.description||"Take part in this limited-time classroom challenge.")+'</p><div class="student-event-stats"><span class="student-event-stat"><strong>'+status+'</strong></span><span class="student-event-stat"><strong>'+totalBpxp.toLocaleString()+'</strong> BPXP earned</span><span class="student-event-stat">Ends '+escapeHtml(studentEventDate(event.ends_at))+'</span></div></div></div><section class="student-event-section"><div class="student-event-section-head"><h3>Mission board</h3><small>'+objectives.length+' objectives</small></div><div class="student-event-missions">'+missionHtml+'</div></section><section class="student-event-section"><div class="student-event-section-head"><h3>Battle Pass</h3><small>Free and premium reward tracks</small></div><div class="student-event-tracks"><div class="student-event-track"><h4>Free track</h4><p>Earn BPXP by completing event missions.</p>'+renderTrack("free")+'</div><div class="student-event-track"><h4>Premium track</h4><p>'+(passProgress?.paid_pass_status==="active"?"Premium pass active":"Premium rewards preview")+'</p>'+renderTrack("paid")+'</div></div></section><p class="student-event-detail-footnote">Reward claiming will be enabled once the event's eight-level reward tracks are fully configured.</p>';
+      detail.hidden=false;$("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;selectedStudentEventId=null;});
+      detail.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    async function openStudentEvent(eventId){
+      const event=studentEventRows.find(row=>row.id===eventId);if(!event)throw new Error("This event is no longer available.");
+      selectedStudentEventId=eventId;
+      const [objectives,rewards,progressRows,periodRows,passProgress,claims]=await Promise.all([
+        supabase.from("limited_time_event_objectives").select("*").eq("event_id",eventId).order("display_order"),
+        supabase.from("limited_time_event_pass_rewards").select("*").eq("event_id",eventId).in("pass_track",["free","paid"]).order("pass_track").order("level"),
+        supabase.from("student_event_progress").select("objective_id,current_value,verified_value").eq("event_id",eventId).eq("student_id",currentUser.id),
+        supabase.from("student_event_mission_period_progress").select("objective_id,period_start,current_value,completed_at").eq("event_id",eventId).eq("student_id",currentUser.id),
+        supabase.from("student_event_pass_progress").select("total_bpxp,paid_pass_status").eq("event_id",eventId).eq("student_id",currentUser.id).maybeSingle(),
+        supabase.from("student_event_pass_reward_claims").select("level,pass_track,claimed_at").eq("event_id",eventId).eq("student_id",currentUser.id)
+      ]);
+      for(const result of [objectives,rewards,progressRows,periodRows,passProgress,claims])if(result.error)throw result.error;
+      renderStudentEventDetail(event,objectives.data||[],rewards.data||[],progressRows.data||[],periodRows.data||[],passProgress.data||null,claims.data||[]);
+    }
+
     function setPage(page) {
-      const validPages = ["dashboard", "lessons", "study-studio", "brain-dump", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
+      const validPages = ["dashboard", "lessons", "events", "study-studio", "brain-dump", "subjects", "quizzes", "exams", "progress", "revision", "achievements", "classmates", "announcements", "library", "flashcards", "customize", "shop", "generate-quiz"];
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
@@ -5946,6 +6086,7 @@
       const labels = {
         dashboard: "Home",
         lessons: "Lessons",
+        events: "Events",
         "study-studio": "Study Studio",
         "brain-dump": "Brain Dump",
         subjects: "My subject",
@@ -5976,6 +6117,7 @@
       if (page === "generate-quiz") { renderStudentQuizResourceOptions(); loadStudentGeneratedQuizzes().catch(error => showToast(error.message || "Could not load your generated quizzes.")); }
       if (page === "brain-dump") loadBrainDumpMap().catch(error => showToast(error.message || "Could not load your Brain Dump."));
       if (page === "classmates") loadClassmates();
+      if (page === "events") loadStudentEvents().catch(error => showStudentEventError(error));
       if (page === "shop") { renderLootboxes(); loadLootboxStatus(); }
       // Avatar art is now previewed directly in the animated carousel.
     }
