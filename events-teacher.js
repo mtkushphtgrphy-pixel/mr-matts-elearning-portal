@@ -39,7 +39,7 @@ async function loadEvents(){
 function resetEditor(){
  activeEventId=null;missionDrafts=[];aiSuggestions=[];rewardDrafts={free:[],paid:[]};
  for(let i=1;i<=8;i++){rewardDrafts.free.push(blankReward("free",i));rewardDrafts.paid.push(blankReward("paid",i));}
- themeDraft={};
+ themeDraft={};avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
  $("eventEditorTitle").textContent="Create an event";
  $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";
  $("eventStartsAt").value=localDateTime(new Date(Date.now()+3600000));$("eventEndsAt").value=localDateTime(new Date(Date.now()+7*86400000));
@@ -245,6 +245,7 @@ async function saveEvent(publish){
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
+  if($("eventFrameFile").files[0]&&!$("eventFrameName").value.trim()){setStatus("Enter a name for the uploaded profile frame.","error");return;}
   if(missions.length!==5||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve exactly five missions, including at least one daily and one weekly mission.","error");return;}
   const frameTrack=$("eventFrameTrack").value,frameLevel=Number($("eventFrameLevel").value);const frameWillFill=Boolean($("eventFrameFile").files[0]&&$("eventFrameName").value.trim());if([...free,...paid].some(r=>!r.reward_value&&!(frameWillFill&&r.pass_track===frameTrack&&Number(r.level)===frameLevel))){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards (the uploaded frame can fill its selected level).","error");return;}
   if([...free,...paid].some(r=>r.reward_type==="avatar"&&r.reward_config.choices.length!==2)){setStatus("Avatar rewards must include exactly two avatar variant slugs in Extra config.","error");return;}
