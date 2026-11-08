@@ -196,8 +196,10 @@ async function loadEventArtwork(eventId){
 }
 async function saveEventArtwork(eventId,publish){
  const name=$("eventAvatarName").value.trim(),description=$("eventAvatarDescription").value.trim();
- const maleUrl=await uploadEventArtwork(eventId,"avatar-male",$("eventAvatarMaleFile").files[0])||avatarArtworkDraft.maleUrl;
- const femaleUrl=await uploadEventArtwork(eventId,"avatar-female",$("eventAvatarFemaleFile").files[0])||avatarArtworkDraft.femaleUrl;
+ const maleFile=$("eventAvatarMaleFile").files[0],femaleFile=$("eventAvatarFemaleFile").files[0];
+ const maleUrl=await uploadEventArtwork(eventId,"avatar-male",maleFile)||avatarArtworkDraft.maleUrl;
+ const femaleUrl=await uploadEventArtwork(eventId,"avatar-female",femaleFile)||avatarArtworkDraft.femaleUrl;
+ if((maleFile||femaleFile)&&(!name||!maleUrl||!femaleUrl))throw new Error("Upload both male and female avatar designs and enter an avatar name before saving.");
  if(publish&&(!name||!maleUrl||!femaleUrl))throw new Error("Upload both male and female avatar designs and enter an avatar name before publishing.");
  if(name&&maleUrl&&femaleUrl){
   const {data:slug,error}=await supabase.rpc("save_limited_event_avatar",{p_event_id:eventId,p_name:name,p_description:description,p_male_asset_url:maleUrl,p_female_asset_url:femaleUrl});
