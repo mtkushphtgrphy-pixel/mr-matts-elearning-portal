@@ -154,18 +154,19 @@ async function saveEvent(publish){
  if(title.length<3){setStatus("Event title must contain at least 3 characters.","error");return;}
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
  const missions=readMissions();
+ if(missions.length>5){setStatus("An event can contain no more than five approved missions.","error");return;}
  const free=readRewards("free"),paid=readRewards("paid");
  const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
-  if(!missions.length||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve at least one daily mission and one weekly mission.","error");return;}
+  if(missions.length!==5||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve exactly five missions, including at least one daily and one weekly mission.","error");return;}
   if([...free,...paid].some(r=>!r.reward_value)){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards.","error");return;}
   if([...free,...paid].some(r=>r.reward_type==="avatar"&&r.reward_config.choices.length!==2)){setStatus("Avatar rewards must include exactly two avatar variant slugs in Extra config.","error");return;}
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
  try{
-  const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:publish?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
+  const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
   let eventId=activeEventId;
   if(eventId){
    // Temporarily return to draft so the published-event protection trigger allows teacher edits.
@@ -182,6 +183,7 @@ async function saveEvent(publish){
   }
   const rewardRows=[...free,...paid].filter(r=>r.reward_value).map(r=>({...r,event_id:eventId,objective_id:null}));
   if(rewardRows.length){const {error}=await supabase.from("limited_time_event_pass_rewards").insert(rewardRows);if(error)throw error;}
+  if(publish){const {error}=await supabase.from("limited_time_events").update({status:"published"}).eq("id",eventId);if(error)throw error;}
   setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
   notify(publish?"Event published.":"Event draft saved.");
   await loadEvents();
