@@ -4,8 +4,18 @@ import { supabase } from "./supabase.js";
 const $ = id => document.getElementById(id);
 const allowedTypes = ["quiz_completion","exam_completion","flashcard_reviews","topic_mastery","xp_earned","daily_participation","teacher_verified"];
 const rewardTypes = ["xp","lootbox","avatar_frame","helix","double_xp"];
-let lootboxCatalog=[];let frameCatalog=[];
-async function loadRewardCatalogs(){const [a,b]=await Promise.all([supabase.from("avatar_lootbox_catalog").select("chest_slug,chest_name,cost_xp").eq("is_active",true).order("display_order"),supabase.from("avatar_frames").select("slug,name,image_url,event_id").eq("is_active",true).order("display_order")]);if(a.error)throw a.error;if(b.error)throw b.error;lootboxCatalog=a.data||[];frameCatalog=b.data||[];}
+let lootboxCatalog=[];let frameCatalog=[];let lootboxCatalogError="";let frameCatalogError="";
+async function loadRewardCatalogs(){
+ const [a,b]=await Promise.all([
+  supabase.from("avatar_lootbox_catalog").select("chest_slug,chest_name,cost_xp").eq("is_active",true).order("display_order"),
+  supabase.from("avatar_frames").select("slug,name,image_url,event_id").eq("is_active",true).order("display_order")
+ ]);
+ lootboxCatalogError=a.error?.message||"";frameCatalogError=b.error?.message||"";
+ lootboxCatalog=a.error?[]:(a.data||[]);frameCatalog=b.error?[]:(b.data||[]);
+ if(lootboxCatalogError)console.error("Lootbox catalog unavailable:",lootboxCatalogError);
+ if(frameCatalogError)console.error("Avatar-frame catalog unavailable:",frameCatalogError);
+ return [lootboxCatalogError,frameCatalogError].filter(Boolean);
+}
 let currentTeacher = null;
 let eventRows = [];
 let activeEventId = null;
@@ -29,7 +39,7 @@ function renderEventCards(){
   const status=e.status==="published"?"live":e.status==="archived"?"archived":"draft";
   return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'"><i class="fa-solid fa-pen"></i> Configure</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
  }).join("");
- host.querySelectorAll("[data-event-edit]").forEach(b=>b.addEventListener("click",()=>openEvent(b.dataset.eventEdit)));
+ host.querySelectorAll("[data-event-edit]").forEach(b=>b.addEventListener("click",()=>openEvent(b.dataset.eventEdit).catch(e=>{console.error(e);setStatus("Could not open this event: "+(e.message||"unknown error"),"error");})));
  host.querySelectorAll("[data-event-archive]").forEach(b=>b.addEventListener("click",()=>archiveEvent(b.dataset.eventArchive)));
 }
 async function loadEvents(){
@@ -80,7 +90,9 @@ async function openEvent(id){
    return found?{...found}:blankReward(track,i+1);
   });
  }
- await loadEventArtwork(id);renderMissions();renderRewards();renderThemePreview();
+ renderMissions();renderRewards();renderThemePreview();
+ try{await loadEventArtwork(id);}catch(artError){console.error("Event artwork could not be loaded:",artError);$("eventAvatarArtworkStatus").textContent="Avatar artwork could not be loaded: "+(artError.message||"unknown error");$("eventFrameArtworkStatus").textContent="Frame artwork could not be loaded: "+(artError.message||"unknown error");setStatus("The event missions and Battle Pass loaded, but its artwork could not be retrieved: "+(artError.message||"unknown error"),"error");}
+ renderRewards();
 }
 function readMissionDraftRows(){
  return [...$("eventsMissionList").querySelectorAll(".events-mission-row")].map(row=>({
@@ -129,8 +141,8 @@ function renderRewards(){
    const opts=rewardTypes.map(t=>'<option value="'+t+'" '+(r.reward_type===t?"selected":"")+'>'+({xp:"XP",lootbox:"Lootbox",avatar_frame:"Avatar frame",helix:"Helix",double_xp:"Double XP boost"}[t])+'</option>').join("");
    let field="";
    if(locked)field='<div class="reward-avatar-choice"><strong>Exclusive avatar choice</strong><span>'+(avatarArtworkDraft.name?esc(avatarArtworkDraft.name)+" · Male or Female":"Upload the event avatar above to enable the two-avatar choice")+'</span></div>';
-   else if(r.reward_type==="lootbox")field='<select class="reward-value"><option value="">Choose a lootbox…</option>'+lootboxCatalog.map(x=>'<option value="'+esc(x.chest_slug)+'" '+(r.reward_value===x.chest_slug?"selected":"")+'>'+esc(x.chest_name)+' · '+Number(x.cost_xp).toLocaleString()+' XP</option>').join("")+'</select>';
-   else if(r.reward_type==="avatar_frame")field='<select class="reward-value"><option value="">Choose an avatar frame…</option>'+frameCatalog.map(x=>'<option value="'+esc(x.slug)+'" '+(r.reward_value===x.slug?"selected":"")+'>'+esc(x.name)+(x.event_id?' · Event frame':'')+'</option>').join("")+'</select>';
+   else if(r.reward_type==="lootbox")field='<select class="reward-value"><option value="">Choose a lootbox…</option>'+(lootboxCatalog.length?"":'<option value="" disabled>No lootboxes available'+(lootboxCatalogError?' — '+esc(lootboxCatalogError):"")+'</option>')+lootboxCatalog.map(x=>'<option value="'+esc(x.chest_slug)+'" '+(r.reward_value===x.chest_slug?"selected":"")+'>'+esc(x.chest_name)+' · '+Number(x.cost_xp).toLocaleString()+' XP</option>').join("")+'</select>';
+   else if(r.reward_type==="avatar_frame")field='<select class="reward-value"><option value="">Choose an avatar frame…</option>'+(frameCatalog.length?"":'<option value="" disabled>No frames available'+(frameCatalogError?' — '+esc(frameCatalogError):"")+'</option>')+frameCatalog.map(x=>'<option value="'+esc(x.slug)+'" '+(r.reward_value===x.slug?"selected":"")+'>'+esc(x.name)+(x.event_id?' · Event frame':'')+'</option>').join("")+'</select>';
    else field='<input class="reward-value" type="number" min="0" step="1" value="'+esc(r.reward_value||"")+'" placeholder="'+(r.reward_type==="double_xp"?"Duration in minutes":r.reward_type==="helix"?"Helix quantity":"XP amount")+'">';
    return '<div class="events-reward-level '+(locked?"is-avatar-milestone":"")+'" data-track="'+track+'" data-level="'+level+'"><div class="reward-level-heading"><b>LEVEL '+level+'</b>'+(locked?'<span>FINAL REWARD</span>':'')+'</div>'+(locked?'<input type="hidden" class="reward-type" value="avatar">':'<label class="events-admin-hint">Reward type</label><select class="reward-type">'+opts+'</select>')+'<label class="events-admin-hint">'+(locked?"Avatar reward":"Select reward")+'</label>'+field+'<label class="events-admin-hint">Required BPXP</label><input class="reward-bpxp" type="number" min="0" value="'+Number(r.required_bpxp||0)+'"></div>';
   }).join("");
@@ -313,11 +325,16 @@ async function archiveEvent(id){
  if(error){notify(error.message,"error");return;}notify("Event archived.");await loadEvents();
 }
 async function initialiseEvents(){
- const {data:{session},error}=await supabase.auth.getSession();if(error||!session)return;
- const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
- if(profile?.role!=="teacher")return;currentTeacher=session.user;
- await loadRewardCatalogs();
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(!session){const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state">Please sign in as a teacher to manage events.</div>';return;}
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
+ if(profileError)throw profileError;
+ if(profile?.role!=="teacher"){const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state">Teacher access is required to manage events.</div>';return;}
+ currentTeacher=session.user;
  await loadEvents();
+ const catalogErrors=await loadRewardCatalogs();
+ if(catalogErrors.length)setStatus("Some reward selectors could not load. Events and missions remain available. "+catalogErrors.join(" · "),"error");
  $("createEventBtn").addEventListener("click",resetEditor);
  $("cancelEventEditorBtn").addEventListener("click",()=>{$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;});
  $("addEventDailyMissionBtn").addEventListener("click",()=>addMission({mission_period:"daily"}));
@@ -330,4 +347,5 @@ async function initialiseEvents(){
  ["primary","secondary","accent","background","surface","text"].forEach(k=>$("eventColor_"+k).addEventListener("input",renderThemePreview));
  $("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
 }
-document.addEventListener("DOMContentLoaded",()=>{if($("page-events"))initialiseEvents().catch(e=>{console.error(e);notify("Event management could not be initialized.","error");});});
+function startEventManager(){if(!$("page-events"))return;initialiseEvents().catch(e=>{console.error("Event management initialization failed:",e);const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state">Event management could not start: '+esc(e.message||"unknown error")+'</div>';notify("Event management could not be initialized: "+(e.message||"unknown error"),"error");});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startEventManager,{once:true});else startEventManager();
