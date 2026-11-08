@@ -4237,20 +4237,7 @@
           <button class="desktop-sidebar-toggle" id="studentDesktopMenuBtn" type="button" aria-label="Hide navigation sidebar" aria-controls="student-sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
           <button class="mobile-menu" id="studentMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
           <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
-          <div class="topbar-left-actions" aria-label="Quick controls">
-          <div class="notification-anchor" id="notification-anchor">
-            <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">🔔<span id="notification-badge" class="notification-badge" hidden>0</span></button>
-            <section id="notification-popover" class="notification-popover" aria-label="Notifications" hidden>
-              <div class="notification-head"><div><h3>Notifications</h3><p id="notification-summary">Your latest classroom updates</p></div><button type="button" id="notification-mark-all" class="notification-mark-all">Mark all as read</button></div>
-              <div class="notification-tabs" role="tablist" aria-label="Filter notifications">
-                <button type="button" class="notification-tab active" data-notification-filter="all" role="tab" aria-selected="true">All</button>
-                <button type="button" class="notification-tab" data-notification-filter="week" role="tab" aria-selected="false">This week</button>
-                <button type="button" class="notification-tab" data-notification-filter="lastweek" role="tab" aria-selected="false">Last week</button>
-              </div>
-              <div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
-            </section>
-          </div>
-          </div>
+          
         </div>
 
         <div class="topbar-right">
@@ -4276,7 +4263,18 @@
           </div>
 
           <div class="user-profile">
-            <div class="avatar" id="avatar">S</div>
+            <div class="notification-anchor profile-notification-anchor" id="notification-anchor">
+              <button id="notification-bell" class="avatar profile-notification-trigger" type="button" aria-label="Open notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications"><span id="avatar">S</span><span id="notification-badge" class="notification-badge" hidden>0</span></button>
+              <section id="notification-popover" class="notification-popover" aria-label="Notifications" hidden>
+              <div class="notification-head"><div><h3>Notifications</h3><p id="notification-summary">Your latest classroom updates</p></div><button type="button" id="notification-mark-all" class="notification-mark-all">Mark all as read</button></div>
+              <div class="notification-tabs" role="tablist" aria-label="Filter notifications">
+                <button type="button" class="notification-tab active" data-notification-filter="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="notification-tab" data-notification-filter="week" role="tab" aria-selected="false">This week</button>
+                <button type="button" class="notification-tab" data-notification-filter="lastweek" role="tab" aria-selected="false">Last week</button>
+              </div>
+              <div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
+            </section>
+            </div>
             <div class="user-info">
               <strong id="student-name">Student</strong>
               <small id="student-grade">Grade 11</small>
@@ -11942,6 +11940,14 @@ body.dark-mode #portal .home-quick-actions button{
   background:var(--surface-soft)!important;color:var(--text)!important;
 }
 #student-sidebar .sidebar-bottom .sidebar-theme-toggle .nav-icon{font-size:19px!important}
+
+/* Open notifications from the student profile avatar. */
+.user-profile{position:relative}
+.profile-notification-anchor{position:relative;flex:0 0 auto}
+.profile-notification-trigger{cursor:pointer;border:1px solid var(--line);padding:0;position:relative}
+.profile-notification-anchor .notification-popover{right:0;left:auto;top:calc(100% + 12px)}
+.profile-notification-anchor .notification-badge{top:-4px;right:-5px}
+@media(max-width:700px){.profile-notification-anchor .notification-popover{position:fixed;top:72px;right:12px;left:auto}}
 </style>
 </body>
 </html>
