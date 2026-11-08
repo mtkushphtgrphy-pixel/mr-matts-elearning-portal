@@ -6289,6 +6289,7 @@
       if (!validPages.includes(page)) page = "dashboard";
 
       currentPage = page;
+      if(page!=="events"&&studentEventCountdownTimer){clearInterval(studentEventCountdownTimer);studentEventCountdownTimer=null;}
 
       document.querySelectorAll(".page-view").forEach(section => {
         section.classList.toggle("active", section.id === `page-${page}`);
