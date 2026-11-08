@@ -157,7 +157,7 @@ function renderAiSuggestions(){
 function addSelectedSuggestions(){
  const selected=[...$("eventAiSuggestions").querySelectorAll(".ai-mission-check:checked")].map(x=>aiSuggestions[Number(x.value)]);
  if(!selected.length){setStatus("Select at least one AI suggestion to add.","error");return;}
- if(missionDrafts.length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
+ if(missionDrafts.filter(m=>m.approved!==false).length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
  selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
 }
 function setArtworkPreview(id,url,label){
@@ -266,8 +266,7 @@ async function saveEvent(publish){
    // Temporarily return to draft so the published-event protection trigger allows teacher edits.
    const {error:pauseError}=await supabase.from("limited_time_events").update({status:"draft"}).eq("id",eventId);if(pauseError)throw pauseError;
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
-   const {error:missionDeleteError}=await supabase.from("limited_time_event_objectives").delete().eq("event_id",eventId);if(missionDeleteError)throw missionDeleteError;
-   const {error:rewardDeleteError}=await supabase.from("limited_time_event_pass_rewards").delete().eq("event_id",eventId).in("pass_track",["free","paid"]);if(rewardDeleteError)throw rewardDeleteError;
+   // Existing mission and reward rows are replaced atomically by save_limited_event_configuration.
   }else{
    const {data,error}=await supabase.from("limited_time_events").insert({...eventPayload,created_by:currentTeacher.id}).select("id").single();if(error)throw error;eventId=data.id;activeEventId=eventId;
   }
