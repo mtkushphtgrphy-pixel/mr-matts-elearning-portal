@@ -4201,6 +4201,7 @@
         <div class="topbar-left">
           <button class="desktop-sidebar-toggle" id="studentDesktopMenuBtn" type="button" aria-label="Hide navigation sidebar" aria-controls="student-sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
           <button class="mobile-menu" id="studentMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+          <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
           <div class="topbar-left-actions" aria-label="Quick controls">
           <div class="notification-anchor" id="notification-anchor">
             <button id="notification-bell" class="notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover" title="Notifications">🔔<span id="notification-badge" class="notification-badge" hidden>0</span></button>
@@ -4216,7 +4217,6 @@
           </div>
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
           </div>
-          <div class="breadcrumb">MY LEARNING <span> / </span> <strong id="breadcrumb-course">Dashboard</strong></div>
         </div>
 
         <div class="topbar-right">
@@ -11863,9 +11863,6 @@ body.dark-mode #portal .home-quick-actions button{
  #studentEventDetail .bp-reward[data-bp-reward-type="avatar"] .bp-avatar-pair figure img{height:60px!important;max-height:60px!important}
 }
 
-</style></body>
-</html>
-
 /* BONUS REWARDS — animated rainbow mystery icon. The reward remains a
    deliberate choice between XP and a chest when the level is claimed. */
 #studentEventDetail .bp-bonus-reward .bp-art{overflow:visible!important}
@@ -11898,7 +11895,6 @@ body.dark-mode #portal .home-quick-actions button{
 #studentEventDetail .bp-choice-cancel{margin-top:16px}
 @media(max-width:420px){#studentEventDetail .bp-choice-modal-card{padding:24px 12px 16px}#studentEventDetail .bp-choice-tiles{gap:8px}#studentEventDetail .bp-choice-tile{min-height:160px;padding:10px 5px}#studentEventDetail .bp-choice-tile strong{font-size:13px}}
 
-<style>
 
 /* Stable student topbar: keep quick controls pinned beside the menu and let search yield space. */
 .topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important}
@@ -11906,7 +11902,7 @@ body.dark-mode #portal .home-quick-actions button{
 .topbar-left-actions{display:flex!important;align-items:center!important;flex:0 0 auto!important;gap:8px!important;position:relative!important}
 .topbar-left-actions .notification-anchor{flex:0 0 40px!important}
 .topbar-left-actions .theme-toggle{flex:0 0 40px!important}
-.topbar-left .breadcrumb{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.topbar-left .breadcrumb{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .topbar-right{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 1 auto!important;min-width:0!important;gap:9px!important}
 .topbar-right .search-box{width:clamp(112px,12vw,158px)!important;min-width:100px!important;max-width:158px!important;flex:0 1 158px!important}
 .topbar-right .search-box input{min-width:0!important;width:100%!important}
@@ -11921,3 +11917,5 @@ body.dark-mode #portal .home-quick-actions button{
  .topbar-right .search-box{display:none!important}
 }
 </style>
+</body>
+</html>
