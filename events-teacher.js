@@ -106,7 +106,7 @@ function readMissionDraftRows(){
 }
 function addMission(data={}){
  // Capture the live form before rendering; otherwise edits disappear when a row is added.
- if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows(); missionDrafts.push({id:null,title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"daily",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
+ if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows(); missionDrafts.push({id:null,title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"daily",bpxp_reward:Number(data.bpxp_reward)||1000,is_battle_pass_mission:true,approved:true});
  renderMissions();
 }
 function renderMissions(){
