@@ -162,7 +162,7 @@
     .player-profile-shell{position:relative;min-height:calc(100vh - 30px);overflow:hidden;padding:22px 24px 26px;background:radial-gradient(ellipse at 50% 46%,#242725 0%,#111312 56%,#090b0a 100%);color:#f5f5f1;font-family:"Plus Jakarta Sans",sans-serif}
     .player-profile-shell:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 32%,rgba(255,255,255,.018));pointer-events:none}
     .player-profile-back{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;padding:10px 14px;border:1px solid #46544a;border-radius:10px;background:rgba(27,39,31,.88);color:#edf6ed;font:800 10px "Plus Jakarta Sans",sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-    .player-profile-back:hover{background:#2b4233;border-color:#8edbb4;transform:translateX(-2px)}.player-profile-back span{font-size:16px;line-height:10px;color:#9fe0bb}
+    .player-profile-back:hover{background:#2b4233;border-color:#8edbb4;transform:translateX(-2px)}\n    .classmates-return-row{position:relative;z-index:20;display:flex;align-items:center;max-width:1500px;margin:0 auto 12px;padding:0 24px}.classmates-return-button{display:inline-flex!important;visibility:visible!important;opacity:1!important;min-height:42px;position:relative;z-index:21;pointer-events:auto!important}\n    @media(max-width:700px){.classmates-return-row{padding:0 13px;margin-bottom:10px}.classmates-return-button{width:auto!important;min-width:142px;order:0!important;justify-content:center}}.player-profile-back span{font-size:16px;line-height:10px;color:#9fe0bb}
     @media(max-width:700px){.player-profile-back{order:4;width:100%;justify-content:center}.player-profile-top{gap:9px}}
     .player-profile-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1500px;margin:0 auto 24px}
     .player-profile-brand{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.13em;font-weight:800;color:#f4f4ee}
@@ -9608,7 +9608,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       }).join("");
       host.innerHTML=`
         <section class="classmates-directory" aria-label="Search students in your grade">
-          <div class="classmates-directory-inner">
+          <div class="classmates-return-row"><button type="button" class="player-profile-back classmates-return-button" data-classmates-back aria-label="Back to Home"><span aria-hidden="true">←</span> Back to Home</button></div><div class="classmates-directory-inner">
             <div class="classmates-directory-heading">
               <div><h2>Find your classmates</h2><p>Search student profiles in Grade ${Number(profile.grade)} · ${ordered.length} students</p></div>
               <input id="classmates-directory-search" class="classmates-directory-search" type="search" placeholder="⌕  Search by student name…" autocomplete="off" aria-label="Search classmates by name" value="${escapeHTML(classmatesSearchTerm)}">
@@ -9618,7 +9618,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         </section>
         <section class="player-profile-shell" aria-label="Classmate player profile">
           <header class="player-profile-top">
-            <button type="button" class="player-profile-back" data-classmates-back aria-label="Back to Home"><span aria-hidden="true">←</span> Back to Home</button>
+            
             <div class="player-profile-brand"><span class="player-profile-brand-mark">MM</span><span>MR. MATT'S <b>PLAYER PROFILE</b></span></div>
             <div class="player-profile-selector"><span class="player-grade-chip">SEARCH ABOVE · SELECT A PROFILE</span></div>
             <span class="player-grade-chip">GRADE ${Number(profile.grade)}</span>

@@ -23,7 +23,17 @@ body:before,body:after{content:"";position:fixed;z-index:0;border-radius:50%;poi
 .password-wrap{position:relative}.password-wrap input{padding-right:64px}.show-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:#5c7d7b;font:inherit;font-size:10px;font-weight:800;cursor:pointer}.login-options{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 17px}.remember-option{display:inline-flex;align-items:center;gap:9px;margin:0;color:#53666d;font-size:11px;font-weight:700;cursor:pointer}.remember-option input{width:15px;height:15px;margin:0;accent-color:#367f70}
 button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;background:linear-gradient(110deg,#1d514d,#276f66);color:#fff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 10px 24px rgba(38,111,102,.22);transition:transform .18s,filter .18s}button[type=submit]:hover{transform:translateY(-1px);filter:brightness(1.08)}button:disabled{opacity:.65;cursor:wait}#message{display:none;margin-top:14px;padding:12px 14px;border-radius:11px;font-size:11px;line-height:1.5}#message.error{display:block;background:#fff0ee;color:#ad4d45}#message.success{display:block;background:#e8f6ef;color:#34775d}.login-footnote{margin-top:25px;padding-top:16px;border-top:1px solid #e0e9e7;text-align:center;color:#87969a;font-size:9px;letter-spacing:.03em}
 @media(max-width:760px){body{padding:12px}.login-shell{grid-template-columns:1fr;min-height:0;max-width:480px;border-radius:24px}.login-showcase{min-height:190px;padding:23px 25px 20px}.login-showcase:before{width:250px;height:250px;right:-100px;top:-50px}.showcase-copy{margin:25px 0 8px}.showcase-copy h1{font-size:32px;max-width:320px}.showcase-copy p{display:none}.showcase-footer{display:none}.login-panel{padding:27px 25px 25px}.intro{margin-bottom:19px}}@media(max-width:380px){.login-panel{padding:24px 19px}.login-showcase{padding:20px}.showcase-copy h1{font-size:29px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-  </style>
+/* Immersive sign-in loading transition */
+.login-loading{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:24px;background:rgba(5,15,20,.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.login-loading.is-visible{display:grid;animation:login-fade-in .22s ease both}
+.login-loading-card{width:min(420px,100%);padding:34px 30px 28px;border:1px solid rgba(186,235,214,.22);border-radius:24px;background:linear-gradient(145deg,rgba(25,57,57,.96),rgba(12,28,39,.98));box-shadow:0 28px 90px #0008;text-align:center;color:#f2fbf6}
+.login-loading-mark{width:58px;height:58px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #8edbb455;border-radius:19px;background:linear-gradient(145deg,#a4e2c6,#4c9e8c);color:#102a26;font-size:20px;font-weight:900;box-shadow:0 0 38px #75d7b34a;animation:login-float 2.4s ease-in-out infinite}
+.login-loading-card h2{margin:0;font-size:21px;letter-spacing:-.04em}.login-loading-card p{margin:9px 0 22px;color:#b5cfca;font-size:12px;line-height:1.6}
+.login-loading-track{height:5px;overflow:hidden;border-radius:9px;background:#ffffff18}.login-loading-track:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#71c6a3,#c4f4d9);box-shadow:0 0 16px #9de8c4;animation:login-sweep 1.35s ease-in-out infinite}
+.login-loading-steps{display:flex;justify-content:center;gap:7px;margin-top:19px}.login-loading-steps span{width:6px;height:6px;border-radius:50%;background:#8edbb4;opacity:.28;animation:login-dot 1.2s ease-in-out infinite}.login-loading-steps span:nth-child(2){animation-delay:.18s}.login-loading-steps span:nth-child(3){animation-delay:.36s}
+@keyframes login-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}@keyframes login-dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.25)}}@keyframes login-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes login-fade-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.login-loading-track:after,.login-loading-steps span,.login-loading-mark{animation:none!important}}
+\n  </style>
 </head>
 
 <body><main class="login-shell">
@@ -38,7 +48,7 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
 <div class="login-options"><label class="remember-option" for="rememberMe"><input id="rememberMe" type="checkbox" checked> Remember me on this device</label></div>
 <button type="submit" id="submitButton">Sign In</button><div id="message" role="status" aria-live="polite"></div></form>
 <div class="login-footnote">© 2026 Mr. Matt's eLearning Portal</div></section></main>
-  <script type="module">
+<div class="login-loading" id="loginLoading" role="status" aria-live="polite" aria-hidden="true"><div class="login-loading-card"><div class="login-loading-mark">M.</div><h2>Preparing your learning space</h2><p>Signing you in and gathering your classes, progress and study tools.</p><div class="login-loading-track"></div><div class="login-loading-steps" aria-hidden="true"><span></span><span></span><span></span></div></div></div>\n  <script type="module">
     import { supabase } from "./supabase.js";
 
     const STUDENT_EMAIL_DOMAIN =
@@ -50,7 +60,7 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
     const submitButton = document.getElementById("submitButton");
     const message = document.getElementById("message");
     const togglePassword = document.getElementById("togglePassword");
-    const rememberCheckbox = document.getElementById("rememberMe");
+    const rememberCheckbox = document.getElementById("rememberMe");\n    const loginLoading = document.getElementById("loginLoading");\n    function setLoginLoading(visible) { loginLoading.classList.toggle("is-visible", visible); loginLoading.setAttribute("aria-hidden", String(!visible)); }
     const REMEMBER_KEY = "mrmatts-remember-session";
     try { rememberCheckbox.checked = localStorage.getItem(REMEMBER_KEY) !== "false"; } catch (_) {}
     rememberCheckbox.addEventListener("change", () => {
@@ -73,7 +83,7 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
 
       try { localStorage.setItem(REMEMBER_KEY, rememberCheckbox.checked ? "true" : "false"); } catch (_) {}
       submitButton.disabled = true;
-      submitButton.textContent = "Signing in...";
+      submitButton.textContent = "Signing in...";\n      setLoginLoading(true);
       message.className = "";
       message.textContent = "";
 
