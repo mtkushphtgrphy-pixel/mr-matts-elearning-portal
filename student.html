@@ -6562,7 +6562,7 @@
         const cards=slots.map(r=>{
           const level=Number(r.level),type=r.reward_type||"reward",value=String(r.reward_value||"");
           const pending=Boolean(r._pending)||(!value&&type!=="avatar");
-          const label=pending?(level===levelCount?"Exclusive avatar choice":"Reward being prepared"):type==="avatar"?"Exclusive event avatar":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?(value.replaceAll("_"," ")+" frame"):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
+          const label=pending?(level===levelCount?"Exclusive avatar choice":"Reward being prepared"):type==="avatar"?"Exclusive event avatar":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?((window.__studentEventFrameNames||{})[value]||value.replaceAll("_"," ")):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
           const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":pending?"◌":"✧";
           const required=Number(r.required_bpxp||level*1000),earned=!pending&&totalBpxp>=required,claimed=claimMap.has(track+":"+level),locked=premium&&!unlocked;
           const claimButton=earned&&!claimed&&!locked&&!pending?'<button type="button" class="bp-claim-btn" data-claim-level="'+level+'" data-claim-track="'+track+'" data-claim-avatar="'+(type==="avatar"?"true":"false")+'">CLAIM REWARD</button>':"";
@@ -6645,7 +6645,7 @@
         supabase.from("student_event_pass_progress").select("total_bpxp,paid_pass_status").eq("event_id",eventId).eq("student_id",currentUser.id).maybeSingle(),
         supabase.from("student_event_pass_reward_claims").select("level,pass_track,claimed_at").eq("event_id",eventId).eq("student_id",currentUser.id),
         supabase.from("limited_time_event_rewards").select("character_slug").eq("event_id",eventId).limit(1),
-        supabase.from("avatar_frames").select("slug,image_url").eq("is_active",true)
+        supabase.from("avatar_frames").select("slug,name,image_url").eq("is_active",true)
       ]);
       for(const result of [objectives,rewards,progressRows,periodRows,passProgress,claims,avatarReward])if(result.error)throw result.error;
       let avatarVariants=[];
@@ -6657,6 +6657,7 @@
       }
       const welcome=$("#studentEventWelcome");if(welcome)welcome.hidden=true;
       window.__studentEventFrameImages=Object.fromEntries((frameCatalog.data||[]).filter(x=>x.slug&&x.image_url).map(x=>[x.slug,x.image_url]));
+      window.__studentEventFrameNames=Object.fromEntries((frameCatalog.data||[]).filter(x=>x.slug&&x.name).map(x=>[x.slug,x.name]));
       renderStudentEventDetail(event,objectives.data||[],rewards.data||[],progressRows.data||[],periodRows.data||[],passProgress.data||null,claims.data||[],avatarVariants);
     }
 
