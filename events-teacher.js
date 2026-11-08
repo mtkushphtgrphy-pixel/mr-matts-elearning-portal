@@ -74,7 +74,7 @@ function resetEditor(){
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
  ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$("eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
  $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";["eventAvatarMaleFile","eventAvatarFemaleFile","eventFrameFile"].forEach(id=>$(id).value="");$("eventAvatarName").value="";$("eventAvatarDescription").value="";$("eventFrameName").value="";setArtworkPreview("eventAvatarMalePreview","","Male avatar");setArtworkPreview("eventAvatarFemalePreview","","Female avatar");setArtworkPreview("eventFramePreview","","Frame");$("eventAvatarArtworkStatus").textContent="Upload both variants. The avatar remains locked until a student earns it.";$("eventFrameArtworkStatus").textContent="Optional. Upload a frame here, then select it in any Battle Pass reward slot.";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
- renderMissions();renderRewards();renderThemePreview();
+ renderMissions();renderRewards();renderThemePreview();updatePassMathPreview();
 }
 async function openEvent(id){
  const event=eventRows.find(e=>e.id===id);if(!event)return;resetEditor();
@@ -105,7 +105,7 @@ async function openEvent(id){
    return found?{...found}:blankReward(track,i+1,Math.max(1,Number(event.pass_config?.levels)||9));
   });
  }
- renderMissions();renderRewards();renderThemePreview();
+ renderMissions();renderRewards();renderThemePreview();updatePassMathPreview();
  try{await loadEventArtwork(id);}catch(artError){console.error("Event artwork could not be loaded:",artError);$("eventAvatarArtworkStatus").textContent="Avatar artwork could not be loaded: "+(artError.message||"unknown error");$("eventFrameArtworkStatus").textContent="Frame artwork could not be loaded: "+(artError.message||"unknown error");setStatus("The event missions and Battle Pass loaded, but its artwork could not be retrieved: "+(artError.message||"unknown error"),"error");}
  renderRewards();
 }
@@ -147,6 +147,14 @@ function renderMissions(){
  }).join("");
  host.querySelectorAll("[data-remove-mission]").forEach(b=>b.addEventListener("click",()=>{missionDrafts=readMissionDraftRows();missionDrafts.splice(Number(b.dataset.removeMission),1);renderMissions();}));
 }
+
+function updatePassMathPreview(){
+ const host=$("eventPassMathPreview"),starts=$("eventStartsAt")?.value,ends=$("eventEndsAt")?.value;
+ if(!host||!starts||!ends||new Date(ends)<=new Date(starts))return;
+ const missions=readMissionDraftRows().filter(m=>m.approved!==false),cfg=calculatePassConfig(starts,ends,missions);
+ host.textContent="Estimated available BPXP: "+cfg.available_bpxp.toLocaleString()+" · Completion: "+cfg.completion_bpxp.toLocaleString()+" BPXP · "+cfg.levels+" levels · "+cfg.bonus_rewards+" bonus reward milestones (every 600 BPXP).";
+}
+
 function readMissions(){
  return readMissionDraftRows().filter(m=>m.approved!==false).map(({approved,...mission})=>mission);
 }
@@ -364,7 +372,7 @@ async function initialiseEvents(){
  $("publishEventBtn").addEventListener("click",()=>saveEvent(true));
  ["eventThemeName","eventTitle","eventMotifs","eventLayoutStyle"].forEach(id=>$(id).addEventListener("input",renderThemePreview));
  ["primary","secondary","accent","background","surface","text"].forEach(k=>$("eventColor_"+k).addEventListener("input",renderThemePreview));
- $("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
+ $("eventStartsAt").addEventListener("change",updatePassMathPreview);$("eventEndsAt").addEventListener("change",updatePassMathPreview);$("refreshEventsBtn").addEventListener("click",loadEvents);$("eventAvatarMaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarMaleFile","eventAvatarMalePreview","Male avatar"));$("eventAvatarFemaleFile").addEventListener("change",()=>previewSelectedArtwork("eventAvatarFemaleFile","eventAvatarFemalePreview","Female avatar"));$("eventFrameFile").addEventListener("change",()=>previewSelectedArtwork("eventFrameFile","eventFramePreview","Frame"));
 }
 function bindMissionControls(){
  const controls=[
