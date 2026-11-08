@@ -53,7 +53,7 @@ function resetEditor(){
  for(let i=1;i<=9;i++){rewardDrafts.free.push(blankReward("free",i,9));rewardDrafts.paid.push(blankReward("paid",i,9));}
  themeDraft={};avatarArtworkDraft={slug:null,name:"",description:"",maleUrl:"",femaleUrl:""};frameArtworkDraft={slug:null,name:"",imageUrl:""};
  $("eventEditorTitle").textContent="Create an event";$("saveEventDraftBtn").innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save draft';
- $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";
+ $("eventTitle").value="";$("eventDescription").value="";$("eventGradeScope").value="shared";if($("eventPremiumPrice"))$("eventPremiumPrice").value="0";
  $("eventStartsAt").value=localDateTime(new Date(Date.now()+3600000));$("eventEndsAt").value=localDateTime(new Date(Date.now()+7*86400000));
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
@@ -66,7 +66,7 @@ async function openEvent(id){
  activeEventId=id;$("eventEditorTitle").textContent=event.status==="published"?"Manage live event":"Configure event";$("saveEventDraftBtn").innerHTML=event.status==="published"?'<i class="fa-solid fa-cloud-arrow-up"></i> Save live updates':'<i class="fa-solid fa-floppy-disk"></i> Save draft';
  $("eventTitle").value=event.title||"";$("eventDescription").value=event.description||"";
  $("eventGradeScope").value=event.grade_scope||"shared";
- $("eventStartsAt").value=localDateTime(event.starts_at);$("eventEndsAt").value=localDateTime(event.ends_at);
+ $("eventStartsAt").value=localDateTime(event.starts_at);$("eventEndsAt").value=localDateTime(event.ends_at);if($("eventPremiumPrice"))$("eventPremiumPrice").value=Number(event.premium_pass_price||0).toFixed(2);
  const t=event.theme_config||{};themeDraft=t;
  $("eventThemeName").value=t.theme_name||event.title||"";
  $("eventLayoutStyle").value=t.layout_style||"festival_celebration";
@@ -281,6 +281,7 @@ async function saveEvent(publish){
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
  const missions=readMissions(); let free=readRewards("free"),paid=readRewards("paid");
  const passConfig=calculatePassConfig(starts,ends,missions);
+ rewardDrafts.free=free;rewardDrafts.paid=paid;
  resizeRewardDrafts(passConfig.levels);renderRewards();free=readRewards("free");paid=readRewards("paid");
  const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
