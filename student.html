@@ -4250,6 +4250,7 @@
         </div>
         <div id="studentEventsNotice" class="student-events-notice" hidden></div>
         <div id="studentEventsList" class="student-events-list"><div class="student-events-loading">Loading available events…</div></div>
+        <section id="studentEventWelcome" class="student-event-welcome" hidden></section>
         <section id="studentEventDetail" class="student-event-detail" hidden></section>
       </section>
 
@@ -4936,6 +4937,102 @@
     .student-event-reward small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
     .student-event-empty{padding:18px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:11px;text-align:center}
     @media(max-width:650px){.student-event-tracks{grid-template-columns:1fr}.student-event-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* Chunk 3 — event worlds are visually separate from the academic portal. */
+    .student-events-page{max-width:1320px!important}
+    .student-events-page>.page-heading{display:none}
+    .student-event-welcome[hidden],.student-event-detail[hidden],.student-events-list[hidden]{display:none!important}
+    .student-event-welcome{--festival-ink:#f8f4e8;--festival-gold:#e9c36a;--festival-water:#0a526b;position:relative;isolation:isolate;overflow:hidden;min-height:clamp(430px,62vh,650px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:24px;padding:clamp(25px,5vw,68px);border:1px solid rgba(244,207,122,.36);border-radius:28px;background:radial-gradient(ellipse at 78% 20%,rgba(46,184,203,.25),transparent 36%),linear-gradient(125deg,#071d2c 0%,#0b3b4b 52%,#0c5965 100%);color:var(--festival-ink);box-shadow:0 24px 70px rgba(4,26,39,.28)}
+    .student-event-welcome:before{content:"";position:absolute;inset:10px;border:1px solid rgba(232,194,111,.28);border-radius:21px;pointer-events:none;z-index:-1}
+    .student-event-welcome:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background-image:repeating-linear-gradient(135deg,transparent 0 28px,rgba(232,194,111,.22) 29px 30px,transparent 31px 58px);mask-image:linear-gradient(90deg,#000,transparent 75%)}
+    .student-event-welcome-copy{position:relative;z-index:2;max-width:650px}
+    .student-event-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(233,195,106,.42);border-radius:999px;background:rgba(6,27,40,.42);color:#f1d58e;font-size:10px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
+    .student-event-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#f5d57e;box-shadow:0 0 13px #f5d57e}
+    .student-event-welcome h1{margin:22px 0 13px;color:#fff8e8;font:900 clamp(34px,5.6vw,66px)/.98 "Plus Jakarta Sans",sans-serif;letter-spacing:-.055em;text-wrap:balance}
+    .student-event-welcome h1 em{display:block;margin-top:7px;color:#f0cb78;font-style:normal}
+    .student-event-welcome-copy>p{max-width:510px;margin:0;color:rgba(246,244,231,.78);font-size:clamp(13px,1.4vw,16px);line-height:1.75}
+    .student-event-welcome-meta{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}
+    .student-event-welcome-meta span{padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(2,20,31,.3);color:#e6edf0;font-size:10px}
+    .student-event-welcome-actions{display:flex;flex-wrap:wrap;align-items:center;gap:11px}
+    .student-event-enter{display:inline-flex;align-items:center;gap:15px;padding:14px 22px;border:1px solid #ffe5a2;border-radius:12px;background:linear-gradient(135deg,#f5d98f,#c98d36);color:#1b2a2d;font-size:12px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 8px 25px rgba(227,177,87,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .student-event-enter:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(227,177,87,.35)}
+    .student-event-welcome-back{padding:12px 15px;border:1px solid rgba(255,255,255,.22);border-radius:11px;background:rgba(4,25,37,.35);color:#f5f2e8;font-size:11px;font-weight:800;cursor:pointer}
+    .student-event-stage{position:relative;min-height:340px;display:grid;place-items:center}
+    .student-event-stage-glow{position:absolute;width:min(90%,390px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(91,215,224,.26),rgba(233,195,106,.09) 48%,transparent 72%);filter:blur(5px)}
+    .student-event-stage-temple{position:absolute;bottom:13%;width:100%;height:48%;opacity:.45;background:linear-gradient(180deg,transparent 0 15%,#c9a86a 16% 18%,transparent 19%),linear-gradient(90deg,transparent 0 9%,#d7b775 9% 12%,transparent 12% 18%,#d7b775 18% 21%,transparent 21% 79%,#d7b775 79% 82%,transparent 82% 88%,#d7b775 88% 91%,transparent 91%);clip-path:polygon(0 100%,0 65%,10% 65%,10% 48%,18% 48%,18% 28%,26% 28%,30% 0,34% 28%,42% 28%,42% 48%,58% 48%,58% 28%,66% 28%,70% 0,74% 28%,82% 28%,82% 48%,90% 48%,90% 65%,100% 65%,100% 100%);filter:drop-shadow(0 0 12px rgba(239,195,106,.3))}
+    .student-event-lantern{position:absolute;top:8%;width:24px;height:34px;border:1px solid #f2ce7e;border-radius:45% 45% 38% 38%;background:linear-gradient(90deg,#9d4930,#f4c96d,#9d4930);box-shadow:0 0 22px rgba(245,196,104,.55);animation:eventLanternFloat 4s ease-in-out infinite}
+    .student-event-lantern:before{content:"";position:absolute;left:50%;top:-22px;height:22px;border-left:1px solid rgba(245,218,158,.65)}
+    .student-event-lantern.one{left:15%}.student-event-lantern.two{right:14%;top:20%;transform:scale(.75);animation-delay:-1.4s}
+    .student-event-boat{position:absolute;bottom:8%;left:50%;width:88%;height:92px;transform:translateX(-50%);border:2px solid rgba(255,220,143,.78);border-radius:12% 12% 48% 48%/20% 20% 75% 75%;background:linear-gradient(180deg,#b77b3b 0%,#754321 47%,#3b2b25 100%);box-shadow:0 18px 35px rgba(0,0,0,.34),inset 0 5px 0 rgba(255,229,169,.28);clip-path:polygon(0 0,100% 0,91% 65%,75% 85%,50% 100%,25% 85%,9% 65%)}
+    .student-event-boat:before{content:"";position:absolute;inset:10px 8% 30px;border-top:3px solid #f3d58b;border-bottom:2px solid rgba(246,218,154,.7);background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,228,164,.45) 23px 25px,transparent 26px 44px)}
+    .student-event-boat:after{content:"✦   ✧   ✦   ✧   ✦";position:absolute;inset:28px 0 auto;text-align:center;color:#f7d98d;font-size:13px;letter-spacing:9px}
+    .student-event-waterline{position:absolute;left:-10%;right:-10%;bottom:2%;height:70px;border-top:2px solid rgba(125,229,231,.5);border-radius:50%;box-shadow:0 -9px 0 -7px rgba(125,229,231,.4),0 -20px 0 -18px rgba(125,229,231,.3)}
+    .student-event-detail{--festival-ink:#f7f3e7;--festival-gold:#e8c36f;max-width:none;margin-top:0;padding:0;border:0;border-radius:24px;background:#071c2b;box-shadow:0 24px 70px rgba(3,19,31,.24);overflow:hidden;color:var(--festival-ink)}
+    .student-event-detail-head{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;padding:clamp(23px,4vw,42px);border:0;background:radial-gradient(ellipse at 82% 15%,rgba(48,190,205,.23),transparent 35%),linear-gradient(120deg,#082335,#0d4a58)}
+    .student-event-detail-head:after{content:"";position:absolute;right:5%;bottom:-42px;width:290px;height:150px;border:2px solid rgba(234,197,116,.32);border-radius:50%;transform:rotate(-9deg);z-index:-1}
+    .student-event-detail-head h2{margin:14px 0 7px;color:#fff6df;font-size:clamp(25px,3.4vw,42px);letter-spacing:-.04em}
+    .student-event-detail-head p{max-width:660px;margin:0;color:rgba(245,242,226,.72)}
+    .student-event-detail .student-event-back{border-color:rgba(241,215,154,.32);background:rgba(3,24,37,.5);color:#f5e8c5}
+    .student-event-detail .student-event-stats{margin-top:17px}
+    .student-event-detail .student-event-stat{border-color:rgba(241,215,154,.22);background:rgba(4,26,39,.45);color:#d5e4e4}
+    .student-event-detail .student-event-stat strong{color:#f5d58b}
+    .student-event-live-mark{align-self:start;padding:9px 13px;border:1px solid rgba(240,207,132,.35);border-radius:999px;background:rgba(4,28,42,.45);color:#f0d18a;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+    .student-event-section{margin:0;padding:clamp(18px,3vw,32px);border-bottom:1px solid rgba(230,197,126,.12)}
+    .student-event-section h3{color:#fff3d5;font-size:clamp(17px,2vw,22px)}
+    .student-event-section-head{margin-bottom:16px}
+    .student-event-section-head small{color:#a7c4c8}
+    .student-event-pass-overview{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:stretch}
+    .student-event-avatar-preview{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0;min-height:260px;padding:15px 10px 12px;border:1px solid rgba(239,204,128,.25);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(38,180,193,.24),transparent 60%),linear-gradient(160deg,#0e4555,#082534)}
+    .student-event-avatar-preview:before{content:"EXCLUSIVE";position:absolute;top:13px;left:0;right:0;text-align:center;color:#e7c77f;font-size:9px;font-weight:1000;letter-spacing:.22em}
+    .student-event-avatar-preview figure{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;min-width:0;margin:0}
+    .student-event-avatar-preview img{display:block;width:100%;height:190px;object-fit:contain;object-position:center bottom;filter:grayscale(1) brightness(0) contrast(1.2) drop-shadow(0 0 9px rgba(111,229,231,.8));opacity:.86}
+    .student-event-avatar-preview figcaption{margin-top:5px;color:#d9e7df;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    .student-event-avatar-placeholder{width:70px;height:170px;margin:auto auto 8px;border-radius:42% 42% 15% 15%;background:linear-gradient(180deg,rgba(10,16,23,.95),rgba(3,9,15,.98));box-shadow:0 0 18px rgba(105,222,226,.6);clip-path:polygon(50% 0,68% 7%,74% 20%,70% 34%,86% 47%,100% 100%,0 100%,14% 47%,30% 34%,26% 20%,32% 7%)}
+    .student-event-pass-main{min-width:0;padding:19px;border:1px solid rgba(237,201,124,.24);border-radius:18px;background:linear-gradient(145deg,#0c3547,#082432)}
+    .student-event-pass-top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}
+    .student-event-pass-top strong{display:block;color:#fff0c9;font-size:15px;letter-spacing:.07em;text-transform:uppercase}
+    .student-event-pass-top small{display:block;margin-top:4px;color:#9fc4c8;font-size:10px}
+    .student-event-bpxp{color:#f1d18a;font-size:clamp(18px,2.5vw,25px);font-weight:1000;white-space:nowrap}
+    .student-event-bpxp-bar{height:10px;overflow:hidden;border:1px solid rgba(245,217,155,.25);border-radius:99px;background:#041a29}
+    .student-event-bpxp-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#30aeb7,#e6c06c);box-shadow:0 0 15px rgba(66,204,205,.4);transition:width .5s ease}
+    .student-event-bpxp-label{display:flex;justify-content:space-between;gap:10px;margin:7px 0 19px;color:#a9c8ca;font-size:9px}
+    .student-event-boat-track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(80px,1fr));gap:8px;min-width:0;padding:26px 8px 18px;overflow-x:auto;scrollbar-color:#c9a35c #082a3a;scrollbar-width:thin}
+    .student-event-boat-track:before{content:"";position:absolute;left:0;right:0;top:50%;height:50px;transform:translateY(-50%);border:2px solid rgba(245,211,135,.65);border-radius:8px 8px 45% 45%/8px 8px 85% 85%;background:linear-gradient(180deg,#b87a39,#784b2b 55%,#392b27);box-shadow:0 8px 15px rgba(0,0,0,.28);clip-path:polygon(0 0,100% 0,94% 68%,75% 86%,50% 100%,25% 86%,6% 68%);pointer-events:none}
+    .student-event-boat-stop{position:relative;z-index:1;min-width:80px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 6px;border:1px solid rgba(242,211,145,.28);border-radius:12px;background:linear-gradient(160deg,rgba(13,68,82,.97),rgba(5,33,47,.97));text-align:center}
+    .student-event-boat-stop.is-reached{border-color:#e8c36f;box-shadow:0 0 17px rgba(231,190,103,.24),inset 0 0 0 1px rgba(231,190,103,.2)}
+    .student-event-boat-stop.is-claimed{background:linear-gradient(160deg,#285c4e,#103b40)}
+    .student-event-boat-stop .stop-level{color:#d6c28f;font-size:8px;font-weight:1000;letter-spacing:.1em}
+    .student-event-boat-stop .stop-icon{font-size:22px;color:#f2d17e;text-shadow:0 0 12px rgba(241,204,111,.4)}
+    .student-event-boat-stop strong{max-width:100%;overflow-wrap:anywhere;color:#fff4d8;font-size:9px;line-height:1.3}
+    .student-event-boat-stop small{color:#a9c5c6;font-size:8px}
+    .student-event-tracks{display:grid;grid-template-columns:1fr;gap:15px}
+    .student-event-track{padding:17px;border:1px solid rgba(239,204,128,.2);border-radius:17px;background:linear-gradient(145deg,#0b3344,#082330)}
+    .student-event-track h4{color:#fff0cc;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+    .student-event-track>p{color:#a7c6c8}
+    .student-event-track .student-event-reward-grid{display:flex;gap:9px;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:thin;scrollbar-color:#b58b4c #082a3a}
+    .student-event-track .student-event-reward{flex:0 0 130px;min-height:130px;border-color:rgba(235,201,132,.22);background:linear-gradient(160deg,#11465a,#092b3c);color:#f6edda}
+    .student-event-track .student-event-reward.is-earned{border-color:#e6c16d;box-shadow:inset 0 0 0 1px #e6c16d,0 0 16px rgba(230,193,109,.16)}
+    .student-event-track .student-event-reward-level{color:#c9b77f}
+    .student-event-track .student-event-reward-icon{color:#f2d17e}
+    .student-event-track .student-event-reward strong{color:#fff1d2}
+    .student-event-track .student-event-reward small{color:#a7c4c7}
+    .student-event-mission-filters{display:flex;gap:8px;flex-wrap:wrap}
+    .student-event-mission-filter{padding:8px 13px;border:1px solid rgba(230,198,129,.28);border-radius:999px;background:#0b3445;color:#c4d7d5;font-size:10px;font-weight:900;cursor:pointer}
+    .student-event-mission-filter[aria-pressed="true"]{border-color:#e8c36f;background:linear-gradient(135deg,#e8c36f,#b9853f);color:#142b31}
+    .student-event-missions{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+    .student-event-mission{position:relative;overflow:hidden;padding:16px;border:1px solid rgba(232,198,125,.19);border-radius:15px;background:linear-gradient(145deg,#104052,#092c3b);color:#f7f0df}
+    .student-event-mission:before{content:"";position:absolute;right:-35px;top:-45px;width:105px;height:105px;border:1px solid rgba(232,198,125,.2);border-radius:50%;box-shadow:0 0 0 12px rgba(232,198,125,.025),0 0 0 25px rgba(232,198,125,.02)}
+    .student-event-mission>*{position:relative}
+    .student-event-mission h4{color:#fff1d2;font-size:14px}
+    .student-event-mission p{color:#b4ccca}
+    .student-event-mission-tag{color:#e9cb85}
+    .student-event-progress{background:#062230}
+    .student-event-progress span{background:linear-gradient(90deg,#38b9be,#e8c36f)}
+    .student-event-progress-label{color:#a9c7c8}
+    .student-event-detail-footnote{margin:0;padding:18px 24px;background:#061724;color:#8eafb4;font-size:10px;line-height:1.6}
+    .student-event-empty{border-color:rgba(232,198,125,.24);background:rgba(7,36,49,.7);color:#b5cdcb}
+    @keyframes eventLanternFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+    @media(max-width:760px){.student-event-welcome{grid-template-columns:1fr;min-height:0;padding:28px 22px}.student-event-stage{min-height:250px;order:-1}.student-event-stage-temple{height:55%}.student-event-boat{height:70px}.student-event-detail-head{grid-template-columns:1fr}.student-event-pass-overview{grid-template-columns:1fr}.student-event-avatar-preview{min-height:210px;grid-template-columns:1fr 1fr}.student-event-avatar-preview img{height:150px}.student-event-pass-main{padding:13px}.student-event-boat-track{grid-template-columns:repeat(8,88px)}}
+    @media(max-width:420px){.student-event-welcome{border-radius:18px;padding:20px 16px}.student-event-welcome h1{font-size:36px}.student-event-stage{min-height:210px}.student-event-welcome-actions{align-items:stretch;flex-direction:column}.student-event-enter,.student-event-welcome-back{justify-content:center;width:100%}.student-event-section{padding:17px 13px}.student-event-track .student-event-reward{flex-basis:118px}}
   </style>
   <script type="module">
     import { supabase } from "./supabase.js";
@@ -5999,25 +6096,51 @@
       const host=$("#studentEventsList");if(host)host.innerHTML='<div class="student-event-empty">Events could not be loaded. '+escapeEventHtml(error?.message||"Please try again.")+'</div>';
       const notice=$("#studentEventsNotice");if(notice){notice.hidden=false;notice.textContent=error?.message||"There was a problem loading events.";}
     }
+    function studentEventThemeStyle(event){
+      const palette=event.theme_config?.palette||{};
+      const valid=value=>/^#[0-9a-f]{6}$/i.test(String(value||""))?value:null;
+      return "--event-primary:"+(valid(palette.primary)||"#34a8ff")+";--event-accent:"+(valid(palette.accent)||"#e8c36f")+";--event-secondary:"+(valid(palette.secondary)||"#ffc107");
+    }
+    function studentEventSubtitle(event){
+      const theme=event.theme_config||{};
+      return theme.event_subtitle||theme.design_summary||event.description||"Take part in the celebration, complete missions and earn exclusive rewards.";
+    }
     function renderStudentEventCards(){
       const host=$("#studentEventsList");if(!host)return;
       if(!studentEventRows.length){host.innerHTML='<div class="student-event-empty">There are no published events available for your class right now. Check back soon.</div>';return;}
       const now=Date.now();
       host.innerHTML=studentEventRows.map(event=>{
         const live=new Date(event.starts_at).getTime()<=now;
-        const palette=event.theme_config?.palette||{};
-        const accent=palette.accent||palette.primary||"rgba(59,130,246,.18)";
-        return '<article class="student-event-card" style="--event-accent:'+escapeEventHtml(accent)+'"><span class="student-event-status">'+(live?"Event live":"Upcoming event")+'</span><h2>'+escapeEventHtml(event.title)+'</h2><p>'+escapeEventHtml(event.description||"A limited-time classroom challenge is waiting for you.")+'</p><div class="student-event-dates"><span>Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><button class="student-event-open" type="button" data-student-event-open="'+event.id+'">Explore event <span>→</span></button></article>';
+        return '<article class="student-event-card"><span class="student-event-status">'+(live?"Event live":"Upcoming event")+'</span><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-dates"><span>Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><button class="student-event-open" type="button" data-student-event-open="'+event.id+'">View event <span>→</span></button></article>';
       }).join("");
-      host.querySelectorAll("[data-student-event-open]").forEach(button=>button.addEventListener("click",()=>openStudentEvent(button.dataset.studentEventOpen).catch(showStudentEventError)));
+      host.querySelectorAll("[data-student-event-open]").forEach(button=>button.addEventListener("click",()=>showStudentEventWelcome(button.dataset.studentEventOpen)));
+    }
+    function showStudentEventWelcome(eventId){
+      const event=studentEventRows.find(row=>row.id===eventId);if(!event)return;
+      selectedStudentEventId=eventId;
+      const list=$("#studentEventsList"),welcome=$("#studentEventWelcome"),detail=$("#studentEventDetail");
+      if(list)list.hidden=true;if(detail)detail.hidden=true;if(!welcome)return;
+      const theme=event.theme_config||{},isWater=/water|oum.?tuk|khmer|cambodia/i.test([event.title,theme.theme_name,theme.event_title,theme.motif].join(" "));
+      const now=Date.now(),started=new Date(event.starts_at).getTime()<=now,ended=new Date(event.ends_at).getTime()<=now;
+      const status=ended?"Event ended":started?"The celebration is live":"The celebration is approaching";
+      const title=theme.event_title||theme.concept_name||event.title;
+      welcome.innerHTML='<div class="student-event-welcome-scene" style="'+studentEventThemeStyle(event)+'" data-event-layout="'+escapeEventHtml(theme.layout_style||"festival_celebration")+'"><div class="student-event-welcome-copy"><span class="student-event-kicker">'+escapeEventHtml(theme.theme_name||"LIMITED-TIME EVENT")+'</span><h1>Welcome to the <em>'+escapeEventHtml(title)+'</em> event</h1><p>'+escapeEventHtml(studentEventSubtitle(event))+'</p><div class="student-event-welcome-meta"><span>✦ '+status+'</span><span>◷ Starts '+escapeEventHtml(studentEventDate(event.starts_at))+'</span><span>⌛ Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div><div class="student-event-welcome-actions"><button type="button" class="student-event-enter" id="studentEventEnterBtn">Enter event <span>➜</span></button><button type="button" class="student-event-welcome-back" id="studentEventWelcomeBack">Back to Events</button></div></div><div class="student-event-stage" aria-hidden="true"><div class="student-event-stage-glow"></div><div class="student-event-stage-temple"></div><span class="student-event-lantern one"></span><span class="student-event-lantern two"></span><div class="student-event-boat"></div><div class="student-event-waterline"></div></div></div>';
+      welcome.hidden=false;
+      $("#studentEventEnterBtn").addEventListener("click",()=>enterStudentEvent(eventId).catch(showStudentEventError));
+      $("#studentEventWelcomeBack").addEventListener("click",()=>{welcome.hidden=true;list.hidden=false;selectedStudentEventId=null;});
+      welcome.scrollIntoView({behavior:"smooth",block:"start"});
     }
     async function loadStudentEvents(){
-      const host=$("#studentEventsList");if(host)host.innerHTML='<div class="student-events-loading">Loading available events…</div>';
+      const host=$("#studentEventsList");if(host)host.hidden=false;
+      const welcome=$("#studentEventWelcome");if(welcome)welcome.hidden=true;
+      const detail=$("#studentEventDetail");if(detail)detail.hidden=true;
+      if(host)host.innerHTML='<div class="student-events-loading">Loading available events…</div>';
       const {data,error}=await supabase.from("limited_time_events").select("id,title,description,banner_url,grade_scope,starts_at,ends_at,status,theme_config,pass_config").eq("status","published").gt("ends_at",new Date().toISOString()).order("starts_at",{ascending:true});
       if(error)throw error;
-      studentEventRows=data||[];selectedStudentEventId=null;$("#studentEventDetail").hidden=true;renderStudentEventCards();
+      studentEventRows=data||[];selectedStudentEventId=null;renderStudentEventCards();
+      if(studentEventRows.length===1)showStudentEventWelcome(studentEventRows[0].id);
     }
-    function renderStudentEventDetail(event,objectives,rewards,progressRows,periodRows,passProgress,claims){
+    function renderStudentEventDetail(event,objectives,rewards,progressRows,periodRows,passProgress,claims,avatarVariants){
       const detail=$("#studentEventDetail");if(!detail)return;
       const now=Date.now(),started=new Date(event.starts_at).getTime()<=now,ended=new Date(event.ends_at).getTime()<=now;
       const totalBpxp=Number(passProgress?.total_bpxp||0);
@@ -6036,9 +6159,17 @@
         const needsTeacher=["teacher","both"].includes(o.verification_mode);
         const done=needsTeacher?verified>=Number(o.target||1):current>=Number(o.target||1);
         const percent=Math.min(100,Math.round(current/Math.max(1,Number(o.target||1))*100));
-        return '<article class="student-event-mission"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+escapeEventHtml(o.mission_period||"weekly")+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ Complete":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
+        const periodType=o.mission_period==="daily"?"daily":"weekly";
+        return '<article class="student-event-mission" data-mission-period="'+periodType+'"><div class="student-event-mission-top"><span class="student-event-mission-tag">'+periodType+' · '+escapeEventHtml(o.mission_category||"Mission")+'</span><span class="student-event-mission-tag">'+(done?"✓ Complete":needsTeacher&&current>=Number(o.target||1)?"Awaiting review":"In progress")+'</span></div><h4>'+escapeEventHtml(o.title)+'</h4><p>'+escapeEventHtml(o.description||"Complete this objective during the event.")+'</p><div class="student-event-progress"><span style="width:'+percent+'%"></span></div><div class="student-event-progress-label"><span>'+current.toLocaleString()+' / '+Number(o.target||1).toLocaleString()+'</span><span>'+Number(o.bpxp_reward||0).toLocaleString()+' BPXP</span></div></article>';
       }).join(""):'<div class="student-event-empty">'+(started?"Your teacher has not added any missions yet.":"The mission board will be available when the event starts.")+'</div>';
       const claimMap=new Set((claims||[]).map(row=>row.pass_track+":"+row.level));
+      const freeRewards=(rewards||[]).filter(r=>r.pass_track==="free");
+      const thresholds=freeRewards.map(r=>Number(r.required_bpxp||0)).filter(n=>n>0).sort((a,b)=>a-b);
+      const maxBpxp=thresholds.length?thresholds[thresholds.length-1]:8000;
+      const nextThreshold=thresholds.find(n=>n>totalBpxp)||maxBpxp;
+      const previousThreshold=thresholds.filter(n=>n<=totalBpxp).slice(-1)[0]||0;
+      const passPercent=Math.max(0,Math.min(100,Math.round(totalBpxp/Math.max(1,maxBpxp)*100)));
+      const nextLevel=(freeRewards.filter(r=>Number(r.required_bpxp||Infinity)<=totalBpxp).length)+1;
       const renderTrack=track=>{
         const configured=(rewards||[]).filter(r=>r.pass_track===track);
         const slots=Array.from({length:8},(_,i)=>configured.find(r=>Number(r.level)===i+1)||{level:i+1,reward_type:i===7?"avatar":"pending",reward_value:"",required_bpxp:null,_pending:true});
@@ -6049,27 +6180,45 @@
           const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":pending?"◌":"✧";
           const earned=!pending&&totalBpxp>=Number(r.required_bpxp||0),claimed=!pending&&claimMap.has(track+":"+r.level);
           const threshold=pending?(Number(r.level)===8?"Final avatar reward":"Reward details pending"):Number(r.required_bpxp||0).toLocaleString()+" BPXP required";
-          return '<article class="student-event-reward '+(claimed?"is-earned":"")+'"><span class="student-event-reward-level">LEVEL '+Number(r.level)+'</span><span class="student-event-reward-icon">'+icon+'</span><strong>'+escapeEventHtml(label)+'</strong><small>'+threshold+(pending?"":' · '+(claimed?"Claimed":earned?"BPXP target reached":"In progress"))+'</small></article>';
+          const state=claimed?"Claimed":earned?"Threshold reached":"Locked";
+          return '<article class="student-event-reward '+(earned?"is-earned ":"")+(claimed?"is-claimed":"")+'"><span class="student-event-reward-level">LEVEL '+Number(r.level)+'</span><span class="student-event-reward-icon">'+icon+'</span><strong>'+escapeEventHtml(label)+'</strong><small>'+threshold+(pending?"":" · "+state)+'</small></article>';
         }).join("")+'</div>';
       };
-      const status=ended?"Event ended":started?"Event is live":"Starts "+studentEventDate(event.starts_at);
-      detail.innerHTML='<div class="student-event-detail-head"><div><button type="button" class="student-event-back" id="studentEventBack">← All events</button><h2>'+escapeEventHtml(event.title)+'</h2><p>'+escapeEventHtml(event.description||"Take part in this limited-time classroom challenge.")+'</p><div class="student-event-stats"><span class="student-event-stat"><strong>'+status+'</strong></span><span class="student-event-stat"><strong>'+totalBpxp.toLocaleString()+'</strong> BPXP earned</span><span class="student-event-stat">Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div></div></div><section class="student-event-section"><div class="student-event-section-head"><h3>Mission board</h3><small>'+objectives.length+' objectives</small></div><div class="student-event-missions">'+missionHtml+'</div></section><section class="student-event-section"><div class="student-event-section-head"><h3>Battle Pass</h3><small>Free and premium reward tracks</small></div><div class="student-event-tracks"><div class="student-event-track"><h4>Free track</h4><p>Earn BPXP by completing event missions.</p>'+renderTrack("free")+'</div><div class="student-event-track"><h4>Premium track</h4><p>'+(passProgress?.paid_pass_status==="active"?"Premium pass active":"Premium rewards preview")+'</p>'+renderTrack("paid")+'</div></div></section><p class="student-event-detail-footnote">Reward details appear as your teacher configures the eight-level tracks. Rewards can only be earned during the live event.</p>';
-      detail.hidden=false;$("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;selectedStudentEventId=null;});
+      const avatarMarkup=(avatarVariants||[]).map(v=>'<figure><img src="'+escapeEventHtml(v.asset_path)+'" alt="" loading="lazy"><figcaption>'+(v.variant_code==="male"?"Warrior":"Guardian")+'</figcaption></figure>').join("");
+      const status=ended?"Event ended":started?"Event live":"Starts "+studentEventDate(event.starts_at);
+      const subtitle=studentEventSubtitle(event);
+      detail.innerHTML='<div class="student-event-detail-head" style="'+studentEventThemeStyle(event)+'"><div><button type="button" class="student-event-back" id="studentEventBack">← Event welcome</button><span class="student-event-kicker" style="margin-top:17px">'+escapeEventHtml(event.theme_config?.theme_name||"LIMITED-TIME EVENT")+'</span><h2>'+escapeEventHtml(event.theme_config?.event_title||event.title)+'</h2><p>'+escapeEventHtml(subtitle)+'</p><div class="student-event-stats"><span class="student-event-stat"><strong>'+status+'</strong></span><span class="student-event-stat"><strong>'+totalBpxp.toLocaleString()+'</strong> BPXP earned</span><span class="student-event-stat">Ends '+escapeEventHtml(studentEventDate(event.ends_at))+'</span></div></div><span class="student-event-live-mark">'+(started&&!ended?"● LIVE":"EVENT QUEST")+'</span></div><section class="student-event-section"><div class="student-event-section-head"><h3>Battle Pass journey</h3><small>Eight milestones · two reward tracks</small></div><div class="student-event-pass-overview"><aside class="student-event-avatar-preview">'+(avatarMarkup||'<figure><span class="student-event-avatar-placeholder"></span><figcaption>Warrior</figcaption></figure><figure><span class="student-event-avatar-placeholder"></span><figcaption>Guardian</figcaption></figure>')+'</aside><div class="student-event-pass-main"><div class="student-event-pass-top"><div><strong>Water Festival Quest</strong><small>Follow the river · unlock each reward stop</small></div><span class="student-event-bpxp">'+totalBpxp.toLocaleString()+' BPXP</span></div><div class="student-event-bpxp-bar"><span style="width:'+passPercent+'%"></span></div><div class="student-event-bpxp-label"><span>Level '+Math.min(8,nextLevel)+' journey</span><span>'+(totalBpxp>=maxBpxp?"Pass complete":nextThreshold.toLocaleString()+" BPXP next milestone")+'</span></div><div class="student-event-boat-track">'+Array.from({length:8},(_,i)=>{const r=freeRewards.find(x=>Number(x.level)===i+1);const threshold=Number(r?.required_bpxp||0);const reached=Boolean(r&&totalBpxp>=threshold&&threshold>0);const rewardType=r?.reward_type||"pending";const icon=rewardType==="avatar"?"◈":rewardType==="lootbox"?"▣":rewardType==="avatar_frame"?"◇":rewardType==="helix"?"✦":rewardType==="double_xp"?"ϟ":rewardType==="xp"?"✧":"○";return '<div class="student-event-boat-stop '+(reached?"is-reached":"")+'"><span class="stop-level">STOP '+(i+1)+'</span><span class="stop-icon">'+icon+'</span><strong>'+(r?escapeEventHtml(rewardType==="avatar"?"Avatar choice":rewardType==="pending"?"Reward pending":rewardType.replaceAll("_"," ")):"Reward pending")+'</strong><small>'+(r?threshold.toLocaleString()+" BPXP":"Coming soon")+'</small></div>';}).join("")+'</div></div></div></section><section class="student-event-section"><div class="student-event-section-head"><div><h3>Mission board</h3><small>Complete daily challenges and weekly quests to earn BPXP</small></div><div class="student-event-mission-filters"><button class="student-event-mission-filter" type="button" data-mission-filter="daily" aria-pressed="true">Daily missions</button><button class="student-event-mission-filter" type="button" data-mission-filter="weekly" aria-pressed="false">Weekly missions</button><button class="student-event-mission-filter" type="button" data-mission-filter="all" aria-pressed="false">All</button></div></div><div class="student-event-missions" id="studentEventMissionGrid">'+missionHtml+'</div></section><section class="student-event-section"><div class="student-event-section-head"><h3>Battle Pass rewards</h3><small>Free and premium tracks · 8 levels each</small></div><div class="student-event-tracks"><div class="student-event-track"><h4>✦ Free voyage</h4><p>Earn every milestone through event BPXP.</p>'+renderTrack("free")+'</div><div class="student-event-track"><h4>✧ Premium voyage</h4><p>'+(passProgress?.paid_pass_status==="active"?"Premium pass active":"Premium rewards preview")+'</p>'+renderTrack("paid")+'</div></div></section><p class="student-event-detail-footnote">Your BPXP comes from event missions and eligible regular XP. Achievement XP does not contribute. Reward claiming and premium-pass purchases will be enabled separately once their secure reward and payment workflows are ready.</p>';
+      detail.hidden=false;
+      $("#studentEventBack").addEventListener("click",()=>{detail.hidden=true;showStudentEventWelcome(event.id);});
+      detail.querySelectorAll("[data-mission-filter]").forEach(button=>button.addEventListener("click",()=>{
+        const filter=button.dataset.missionFilter;
+        detail.querySelectorAll("[data-mission-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+        detail.querySelectorAll("#studentEventMissionGrid [data-mission-period]").forEach(card=>{card.hidden=filter!=="all"&&card.dataset.missionPeriod!==filter;});
+      }));
       detail.scrollIntoView({behavior:"smooth",block:"start"});
     }
-    async function openStudentEvent(eventId){
+    async function enterStudentEvent(eventId){
       const event=studentEventRows.find(row=>row.id===eventId);if(!event)throw new Error("This event is no longer available.");
       selectedStudentEventId=eventId;
-      const [objectives,rewards,progressRows,periodRows,passProgress,claims]=await Promise.all([
+      const [objectives,rewards,progressRows,periodRows,passProgress,claims,avatarReward]=await Promise.all([
         supabase.from("limited_time_event_objectives").select("*").eq("event_id",eventId).order("display_order"),
         supabase.from("limited_time_event_pass_rewards").select("*").eq("event_id",eventId).in("pass_track",["free","paid"]).order("pass_track").order("level"),
         supabase.from("student_event_progress").select("objective_id,current_value,verified_value").eq("event_id",eventId).eq("student_id",currentUser.id),
         supabase.from("student_event_mission_period_progress").select("objective_id,period_start,current_value,completed_at").eq("event_id",eventId).eq("student_id",currentUser.id),
         supabase.from("student_event_pass_progress").select("total_bpxp,paid_pass_status").eq("event_id",eventId).eq("student_id",currentUser.id).maybeSingle(),
-        supabase.from("student_event_pass_reward_claims").select("level,pass_track,claimed_at").eq("event_id",eventId).eq("student_id",currentUser.id)
+        supabase.from("student_event_pass_reward_claims").select("level,pass_track,claimed_at").eq("event_id",eventId).eq("student_id",currentUser.id),
+        supabase.from("limited_time_event_rewards").select("character_slug").eq("event_id",eventId).limit(1)
       ]);
-      for(const result of [objectives,rewards,progressRows,periodRows,passProgress,claims])if(result.error)throw result.error;
-      renderStudentEventDetail(event,objectives.data||[],rewards.data||[],progressRows.data||[],periodRows.data||[],passProgress.data||null,claims.data||[]);
+      for(const result of [objectives,rewards,progressRows,periodRows,passProgress,claims,avatarReward])if(result.error)throw result.error;
+      let avatarVariants=[];
+      const slug=avatarReward.data?.[0]?.character_slug;
+      if(slug){
+        const {data,error}=await supabase.from("avatar_character_variants").select("variant_code,asset_path").eq("character_slug",slug).eq("is_active",true);
+        if(error)throw error;
+        avatarVariants=data||[];
+      }
+      const welcome=$("#studentEventWelcome");if(welcome)welcome.hidden=true;
+      renderStudentEventDetail(event,objectives.data||[],rewards.data||[],progressRows.data||[],periodRows.data||[],passProgress.data||null,claims.data||[],avatarVariants);
     }
 
     function setPage(page) {
