@@ -162,9 +162,7 @@ function renderAiSuggestions(){
 }
 function addSelectedSuggestions(){
  const selected=[...$("eventAiSuggestions").querySelectorAll(".ai-mission-check:checked")].map(x=>aiSuggestions[Number(x.value)]);
- if(!selected.length){setStatus("Select at least one AI suggestion to add.","error");return;}
- if(missionDrafts.filter(m=>m.approved!==false).length+selected.length>5){setStatus("An event can have a maximum of five approved missions. Select fewer suggestions.","error");return;}
- selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
+ if(!selected.length){setStatus("Select at least one AI suggestion to add.","error");return;} selected.forEach(m=>addMission(m));$("eventAiReviewPanel").hidden=true;setStatus(selected.length+" mission suggestions added to your editable draft. Review and save when ready.","success");
 }
 function setArtworkPreview(id,url,label){
  const host=$(id);if(!host)return;
@@ -204,7 +202,7 @@ async function loadEventArtwork(eventId){
  $("eventAvatarName").value=avatarArtworkDraft.name;$("eventAvatarDescription").value=avatarArtworkDraft.description;$("eventFrameName").value=frameArtworkDraft.name;
  setArtworkPreview("eventAvatarMalePreview",avatarArtworkDraft.maleUrl,"Male avatar");setArtworkPreview("eventAvatarFemalePreview",avatarArtworkDraft.femaleUrl,"Female avatar");setArtworkPreview("eventFramePreview",frameArtworkDraft.imageUrl,"Frame");
  $("eventAvatarArtworkStatus").textContent=avatarArtworkDraft.slug?"Existing event avatar loaded. Upload either image to replace that variant.":"Upload both gender variants before publishing.";
- $("eventFrameArtworkStatus").textContent=frameArtworkDraft.slug?"Existing profile frame loaded. Upload a new image to replace it.":"Optional. Select the track and level where this frame should be awarded.";
+ $("eventFrameArtworkStatus").textContent=frameArtworkDraft.slug?"Existing profile frame loaded. Upload a new image to replace it.":"Optional. Upload a frame here, then select it in any Battle Pass reward slot.";
 }
 async function saveEventArtwork(eventId,publish){
  const name=$("eventAvatarName").value.trim(),description=$("eventAvatarDescription").value.trim();
@@ -258,9 +256,9 @@ async function saveEvent(publish){
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
  if(publish){
   if($("eventFrameFile").files[0]&&!$("eventFrameName").value.trim()){setStatus("Enter a name for the uploaded profile frame.","error");return;}
-  if(missions.length!==5||!missions.some(m=>m.mission_period==="daily")||!missions.some(m=>m.mission_period==="weekly")){setStatus("Before publishing, approve exactly five missions, including at least one daily and one weekly mission.","error");return;}
-  const frameTrack=$("eventFrameTrack").value,frameLevel=Number($("eventFrameLevel").value);const frameWillFill=Boolean($("eventFrameFile").files[0]&&$("eventFrameName").value.trim());if([...free,...paid].some(r=>!r.reward_value&&!(frameWillFill&&r.pass_track===frameTrack&&Number(r.level)===frameLevel))){setStatus("Before publishing, complete all eight free rewards and all eight paid rewards (the uploaded frame can fill its selected level).","error");return;}
-  if([...free,...paid].some(r=>r.reward_type==="avatar"&&r.reward_config.choices.length!==2)){setStatus("Avatar rewards must include exactly two avatar variant slugs in Extra config.","error");return;}
+  if(!missions.some(m=>m.mission_period==="weekly")){setStatus("Add at least one weekly mission. Daily missions can be added throughout the event.","error");return;}
+  
+  
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
  try{
@@ -268,7 +266,7 @@ async function saveEvent(publish){
   let eventId=activeEventId;
   if(eventId){
    // Temporarily return to draft so the published-event protection trigger allows teacher edits.
-   const {error:pauseError}=await supabase.from("limited_time_events").update({status:"draft"}).eq("id",eventId);if(pauseError)throw pauseError;
+
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
    // Existing mission and reward rows are replaced atomically by save_limited_event_configuration.
   }else{
@@ -288,6 +286,7 @@ async function saveEvent(publish){
   if(!saveResult?.success)throw new Error("The event configuration could not be confirmed as saved.");
   setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
   notify(publish?"Event published.":"Event draft saved.");
+  await loadRewardCatalogs();
   await loadRewardCatalogs();
   await loadEvents();
   if(publish){$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;}
