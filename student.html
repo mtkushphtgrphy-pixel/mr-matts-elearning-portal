@@ -2828,7 +2828,7 @@
     .lootbox-wallet{display:flex;gap:8px;flex-wrap:wrap}
     .lootbox-wallet>div{min-width:125px;padding:11px 14px;border:1px solid #52617a;border-radius:13px;background:#202f45}
     .lootbox-wallet small{display:block;color:#aebbd0;font-size:9px;font-weight:900;letter-spacing:.12em}
-    .lootbox-wallet strong{display:block;margin-top:5px;color:#f8d990;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+    .lootbox-wallet strong{display:block;margin-top:5px;color:#f8d990;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.lootbox-wallet-helix{width:22px;height:22px;object-fit:contain;vertical-align:-4px;margin-right:5px;mix-blend-mode:screen}.lootbox-wallet #lootbox-active-boost{font-size:13px;line-height:1.3}.lootbox-wallet #lootbox-active-boost.is-active{color:#9ef2c2!important;text-shadow:0 0 12px #46e69a66}
     .lootbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
     .lootbox-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 13px;border:1px solid #465671;border-radius:17px;background:linear-gradient(155deg,#253650,#182438 72%);box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 25px rgba(0,0,0,.16);transition:transform .2s,border-color .2s}
     .lootbox-card:hover{transform:translateY(-4px);border-color:#d8bb78}
@@ -4898,7 +4898,7 @@
         <section id="page-shop" class="page-view lootbox-page">
           <div class="lootbox-heading">
             <div><p class="eyebrow">THE COLLECTION VAULT</p><h1>Shop</h1><p>Claim a free XP chest every 24 hours, earn bonus chests at each XP rank milestone, or spend XP to collect character variants.</p></div>
-            <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-balance">0</span></strong></div><div><small>XP TOTAL</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-total">0</span></strong></div></div>
+            <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-balance">0</span></strong></div><div><small>XP TOTAL</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-total">0</span></strong></div><div><small>HELIXES</small><strong><img class="lootbox-wallet-helix" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt=""><span id="lootbox-helix-balance">0</span></strong></div><div><small>ACTIVE XP BOOST</small><strong id="lootbox-active-boost" aria-live="off">Inactive</strong></div></div>
           </div>
           <div class="lootbox-grid" id="lootbox-grid">
             <div class="lootbox-loading">Preparing the vault…</div>
@@ -6569,7 +6569,7 @@
         const cards=slots.map(r=>{
           const level=Number(r.level),type=r.reward_type||"reward",value=String(r.reward_value||"");
           const pending=Boolean(r._pending)||(!value&&type!=="avatar");
-          const label=pending?(level===levelCount?"Exclusive avatar choice":"Reward being prepared"):type==="avatar"?"Exclusive event avatar":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?((window.__studentEventFrameNames||{})[value]||value.replaceAll("_"," ")):type==="double_xp"?"Double XP boost":type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
+          const label=pending?(level===levelCount?"Exclusive avatar choice":"Reward being prepared"):type==="avatar"?"Exclusive event avatar":type==="lootbox"?(value.replaceAll("_"," ")+" lootbox"):type==="avatar_frame"?((window.__studentEventFrameNames||{})[value]||value.replaceAll("_"," ")):["double_xp","xp_boost"].includes(type)?("Double XP boost · "+(Number(value||180).toLocaleString()+" min")):type==="helix"?(value+" Helixes"):type==="xp"?(Number(value||0).toLocaleString()+" XP"):value;
           const icon=type==="avatar"?"◈":type==="lootbox"?"▣":type==="avatar_frame"?"◇":type==="helix"?"✦":type==="double_xp"?"ϟ":pending?"◌":"✧";
           const required=Number(r.required_bpxp||level*1000),earned=!pending&&totalBpxp>=required,claimed=claimMap.has(track+":"+level),locked=premium&&!unlocked;
           const claimButton=earned&&!claimed&&!locked&&!pending?'<button type="button" class="bp-claim-btn" data-claim-level="'+level+'" data-claim-track="'+track+'" data-claim-avatar="'+(type==="avatar"?"true":"false")+'">CLAIM REWARD</button>':"";
@@ -6581,7 +6581,7 @@
           else if(type==="avatar")visual=avatarMarkup||'<span class="bp-silhouette">♟</span>';
           else if(type==="avatar_frame"){const frameUrl=art||(window.__studentEventFrameImages||{})[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame">':'<span class="bp-frame-fallback">◉</span>';}
           else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';
-          else if(type==="double_xp")visual="⚡";
+          else if(type==="double_xp"||type==="xp_boost")visual="⚡";
           return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked ":"")+(claimed?"claimed":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+visual+'</span><b>'+escapeEventHtml(label)+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+state+'</small>'+claimButton+(locked?'<i>🔒</i>':"")+'</article>';
         }).join("");
         const bonusCount=Math.floor(Math.max(0,Math.max(availableBpxp,totalBpxp)-completionBpxp)/bonusInterval);
@@ -6621,6 +6621,8 @@
         try{
           const {data,error}=await supabase.rpc("claim_limited_event_pass_reward",{p_event_id:event.id,p_level:level,p_pass_track:track,p_bonus_choice:choice,p_avatar_gender:gender});
           if(error)throw error;
+          if(data?.reward_type==="helix"){lootboxStatus=lootboxStatus||{};lootboxStatus.helix_balance=Number(data.helix_balance||0);const helixBalance=$("#lootbox-helix-balance");if(helixBalance)helixBalance.textContent=lootboxStatus.helix_balance.toLocaleString();}
+          if(["double_xp","xp_boost"].includes(data?.reward_type))loadLootboxStatus().catch(error=>console.warn("XP boost status refresh failed:",error));
           const rewardCard=button.closest(".bp-reward");
           const rewardName=choice
             ? (choice==="xp" ? (track==="paid"?"7,500 XP":"4,000 XP") : (track==="paid"?"Gold Chest":"Basic Chest"))
@@ -8582,7 +8584,7 @@
     ];
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
-      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
+      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();$('#lootbox-helix-balance').textContent=Number(lootboxStatus.helix_balance||0).toLocaleString();updateActiveXpBoostDisplay();
       const inventory=lootboxStatus.chest_inventory||{};
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const slug=button.dataset.chest;
@@ -8594,8 +8596,20 @@
         else button.textContent='Open Chest';
       });
     }
+    function updateActiveXpBoostDisplay(){
+      const target=$("#lootbox-active-boost");if(!target)return;
+      const now=Date.now();
+      const active=(lootboxStatus?.active_xp_boosts||[]).filter(boost=>new Date(boost.starts_at).getTime()<=now&&new Date(boost.ends_at).getTime()>now).sort((a,b)=>new Date(a.ends_at)-new Date(b.ends_at));
+      const boost=active[0];
+      if(!boost){target.textContent="Inactive";target.classList.remove("is-active");return;}
+      const seconds=Math.max(0,Math.ceil((new Date(boost.ends_at).getTime()-now)/1000));
+      const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),remaining=seconds%60;
+      target.textContent=Number(boost.multiplier||2).toLocaleString()+"× XP · "+[hours,minutes,remaining].map(v=>String(v).padStart(2,"0")).join(":");
+      target.classList.add("is-active");
+    }
     let freeChestCountdownInterval=null;
     function updateFreeChestCountdown(){
+      updateActiveXpBoostDisplay();
       const countdown=document.querySelector('[data-free-countdown]');
       if(!countdown)return;
       const isCoolingDown=!!lootboxStatus.free_claimed;
@@ -8630,7 +8644,7 @@
     async function loadLootboxStatus(){
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
       if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
-      lootboxStatus=data||{xp_balance:0,xp_total:0,owned_variants:[],chest_inventory:{},free_claimed:false,free_available_at:null};
+      lootboxStatus=data||{xp_balance:0,xp_total:0,helix_balance:0,active_xp_boosts:[],owned_variants:[],chest_inventory:{},free_claimed:false,free_available_at:null};
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
       renderLootboxes();
