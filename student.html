@@ -6485,7 +6485,8 @@
       const currentLevel=Math.min(levelCount,Math.floor(totalBpxp/1000));
       const xpLogo='<span class="xp-coin bp-xp-logo" aria-label="XP token"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.2"/><circle class="coin-inner" cx="20" cy="20" r="12.8"/><path class="coin-star" d="M20 8.5l3.2 7.1 7.7.8-5.7 5.2 1.6 7.5-6.8-3.8-6.8 3.8 1.6-7.5-5.7-5.2 7.7-.8z"/></svg></span>';
       const chestMarkup=slug=>'<span class="lootbox-card bp-chest-card" data-chest="'+slug+'"><span class="lootbox-chest-art chest-'+slug+' bp-chest-logo" aria-label="'+slug+' chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></span></span>';
-      const avatarMarkup=(avatarVariants||[]).map(v=>'<figure class="student-event-avatar-locked '+(v.variant_code==="female"?"is-female":"is-male")+'"><span class="student-event-avatar-lock" aria-hidden="true">⌑</span><img src="'+escapeEventHtml(v.asset_path)+'" alt="" loading="lazy"><figcaption>'+(v.variant_code==="male"?"Warrior":"Guardian")+' · LOCKED</figcaption></figure>').join("");
+      const eventAvatarUnlocked=claimMap.has("free:"+levelCount)||claimMap.has("paid:"+levelCount);
+      const avatarMarkup=(avatarVariants||[]).map(v=>'<figure class="student-event-avatar-locked '+(v.variant_code==="female"?"is-female":"is-male")+(eventAvatarUnlocked?" is-unlocked":"")+'">'+(eventAvatarUnlocked?'<span class="event-avatar-halo" aria-hidden="true"></span>':'<span class="student-event-avatar-lock" aria-hidden="true">⌑</span>')+'<img src="'+escapeEventHtml(v.asset_path)+'" alt="" loading="lazy"><figcaption>'+(v.variant_code==="male"?"Warrior":"Guardian")+(eventAvatarUnlocked?" · UNLOCKED":" · LOCKED")+'</figcaption></figure>').join("");
       const renderTrack=track=>{
         const premium=track==="paid",unlocked=passProgress?.paid_pass_status==="active";
         const configured=(rewards||[]).filter(r=>r.pass_track===track);
@@ -6498,7 +6499,15 @@
           const required=Number(r.required_bpxp||level*1000),earned=!pending&&totalBpxp>=required,claimed=claimMap.has(track+":"+level),locked=premium&&!unlocked;
           const claimButton=earned&&!claimed&&!locked&&!pending?'<button type="button" class="bp-claim-btn" data-claim-level="'+level+'" data-claim-track="'+track+'" data-claim-avatar="'+(type==="avatar"?"true":"false")+'">CLAIM REWARD</button>':"";
           const state=claimed?"Claimed":earned?"Ready to claim":locked?"Premium locked":"Locked";
-          return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked ":"")+(claimed?"claimed":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+(type==="lootbox"?chestMarkup(value||"basic"):type==="xp"?xpLogo:type==="avatar"?(avatarMarkup||'<span class="bp-silhouette">♟</span>'):icon)+'</span><b>'+escapeEventHtml(label)+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+state+'</small>'+claimButton+(locked?'<i>🔒</i>':"")+'</article>';
+          const art=r.reward_config?.image_url||r.reward_config?.asset_url||r.reward_config?.image||"";
+          let visual=icon;
+          if(type==="xp")visual=xpLogo;
+          else if(type==="lootbox")visual=chestMarkup(value||"basic");
+          else if(type==="avatar")visual=avatarMarkup||'<span class="bp-silhouette">♟</span>';
+          else if(type==="avatar_frame"){const frameUrl=art||(window.__studentEventFrameImages||{})[value]||"";visual=frameUrl?'<img class="bp-frame-silhouette" src="'+escapeEventHtml(frameUrl)+'" alt="Locked avatar frame">':'<span class="bp-frame-fallback">◉</span>';}
+          else if(type==="helix")visual='<img class="bp-helix-logo" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt="Helix token">';
+          else if(type==="double_xp")visual="⚡";
+          return '<article class="bp-reward '+(earned?"earned ":"")+(locked?"locked ":"")+(claimed?"claimed":"")+'" data-bp-reward-type="'+escapeEventHtml(type)+'"><small>'+level+'</small><span class="bp-art">'+visual+'</span><b>'+escapeEventHtml(label)+'</b><em>'+required.toLocaleString()+' BPXP</em><small>'+state+'</small>'+claimButton+(locked?'<i>🔒</i>':"")+'</article>';
         }).join("");
         const bonusCount=Math.floor(Math.max(0,availableBpxp-completionBpxp)/bonusInterval);
         const bonusCards=Array.from({length:bonusCount},(_,i)=>{
