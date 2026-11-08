@@ -181,6 +181,7 @@ button[type=submit]{width:100%;height:49px;border:0;border-radius:13px;backgroun
           "error"
         );
       } finally {
+        setLoginLoading(false);
         submitButton.disabled = false;
         submitButton.textContent = "Sign In";
       }
