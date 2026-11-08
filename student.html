@@ -9451,6 +9451,8 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
     }
     function removeRankImageBackground(img) {
       if(!img||img.dataset.bgProcessed==="true"||img.dataset.bgProcessing==="true")return;
+      // Rank tier marks are transparent vector assets; keep their alpha channel intact.
+      if(/\\.svg(?:[?#]|$)/i.test(img.src)){img.dataset.bgProcessed="true";return;}
       const process=()=>{
         if(!img.isConnected||!img.naturalWidth||!img.naturalHeight)return;
         img.dataset.bgProcessing="true";
@@ -9521,7 +9523,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
         return '<button type="button" class="classmates-directory-card'+(isSelected?' is-selected':'')+'" data-classmate-index="'+originalIndex+'" aria-pressed="'+String(isSelected)+'">'+
           '<span class="classmates-directory-avatar">'+art+'</span>'+
           '<span class="classmates-directory-copy"><strong>'+escapeHTML(name)+(student.is_self?' · You':'')+'</strong><small><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span> '+xp.toLocaleString()+' XP</small></span>'+
-          '<span class="classmates-directory-rank"><img data-rank-art src="assets/frames/'+slug+'_logo.png" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
+          '<span class="classmates-directory-rank"><img data-rank-art src="assets/frames/'+slug+'_logo.svg" alt="" onerror="this.hidden=true"><small>'+escapeHTML(rank)+'</small></span></button>';
       }).join("");
       attachAvatarSpriteFallbacks(results);
       results.querySelectorAll("[data-rank-art]").forEach(removeRankImageBackground);
@@ -9553,7 +9555,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
       const viewedArt=characterArt(viewedSlug,viewedVariant,viewedGender,viewedAssetPath,true);
       const rankName=classmateRank(viewedXp),rankSlug=classmateRankSlug(viewedXp);
       const rankAsset="assets/frames/"+rankSlug+".jpg";
-      const rankLogoPng="assets/frames/"+rankSlug+"_logo.png";
+      const rankLogoSvg="assets/frames/"+rankSlug+"_logo.svg";
       const rankProgress=classmateRankProgress(viewedXp);
       const displayName=viewed?.display_name||(viewed?.is_self?(profile.display_name||profile.username):"Student")||"Student";
       const position=viewedIndex>=0?viewedIndex+1:"—";
@@ -9588,7 +9590,7 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
                 <div class="player-quickstat"><span class="quickstat-icon trophy">🏅</span><div><small>ACHIEVEMENTS EARNED</small><strong>${viewedAchievementCount.toLocaleString()} <em>unlocked</em></strong></div></div>
               </div>
               <div class="player-profile-rankcard">
-                <img class="player-rank-icon" data-rank-icon data-rank-art src="${rankLogoPng}" alt="${escapeHTML(rankName)} rank logo">
+                <img class="player-rank-icon" data-rank-icon data-rank-art src="${rankLogoSvg}" alt="${escapeHTML(rankName)} rank logo">
                 <div><small>CURRENT RANK TIER</small><strong>${escapeHTML(rankName)}</strong><span>${rankProgress.next?"Next: "+escapeHTML(rankProgress.next.name):"Highest rank achieved"}</span></div>
               </div>
               <div class="player-profile-statline"><span>XP TO NEXT RANK</span><strong>${rankProgress.next?'<span class="xp-coin xp-coin-small" aria-hidden="true">✦</span>'+rankProgress.remaining.toLocaleString()+" XP":"MAX RANK"}</strong></div>
@@ -9647,9 +9649,13 @@ detail.innerHTML='<nav class="bp-topbar"><button type="button" class="bp-back" i
     let xpSummary = { total_xp: 0, recent_awards: [] };
     let xpSummaryWarningShown = false;
     const XP_RANKS = [
-      { name:"Mythical", min:720000 }, { name:"Elite", min:450000 },
-      { name:"Diamond", min:330000 }, { name:"Platinum", min:240000 },
-      { name:"Gold", min:150000 }, { name:"Silver", min:75000 },
+      { name:"Ascendant II", min:1750000 }, { name:"Ascendant I", min:1350000 },
+      { name:"Mythical II", min:1150000 }, { name:"Mythical I", min:1000000 },
+      { name:"Elite II", min:850000 }, { name:"Elite I", min:720000 },
+      { name:"Diamond II", min:600000 }, { name:"Diamond I", min:490000 },
+      { name:"Platinum II", min:390000 }, { name:"Platinum I", min:300000 },
+      { name:"Gold II", min:225000 }, { name:"Gold I", min:160000 },
+      { name:"Silver II", min:110000 }, { name:"Silver I", min:75000 },
       { name:"Bronze", min:22500 }, { name:"Basic", min:0 }
     ];
     function getXpRank(totalXp) {

@@ -1,1 +1,0 @@
-alter table public.student_unlocked_character_variants drop constraint if exists student_unlocked_character_variants_source_check; alter table public.student_unlocked_character_variants add constraint student_unlocked_character_variants_source_check check (source = any (array['legacy'::text,'lootbox'::text,'limited_event'::text]));
