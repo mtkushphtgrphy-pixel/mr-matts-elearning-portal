@@ -48,7 +48,7 @@ function resetEditor(){
  $("eventThemeName").value="";$("eventLayoutStyle").value="festival_celebration";$("eventArtDirection").value="";
  $("eventMotifs").value="";$("eventTypographyMood").value="";$("eventMissionDirection").value="";$("eventBattlePassDirection").value="";
  ["primary","secondary","accent","background","surface","text"].forEach((k,i)=>$( "eventColor_"+k).value=["#155e75","#0f766e","#f59e0b","#071a2b","#102b3c","#f8fafc"][i]);
- $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";["eventAvatarMaleFile","eventAvatarFemaleFile","eventFrameFile"].forEach(id=>$(id).value="");$("eventAvatarName").value="";$("eventAvatarDescription").value="";$("eventFrameName").value="";setArtworkPreview("eventAvatarMalePreview","","Male avatar");setArtworkPreview("eventAvatarFemalePreview","","Female avatar");setArtworkPreview("eventFramePreview","","Frame");$("eventAvatarArtworkStatus").textContent="Upload both variants. The avatar remains locked until a student earns it.";$("eventFrameArtworkStatus").textContent="Optional. Select the track and level where this frame should be awarded.";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
+ $("eventEditorStatus").hidden=true;$("eventReferenceImage").value="";["eventAvatarMaleFile","eventAvatarFemaleFile","eventFrameFile"].forEach(id=>$(id).value="");$("eventAvatarName").value="";$("eventAvatarDescription").value="";$("eventFrameName").value="";setArtworkPreview("eventAvatarMalePreview","","Male avatar");setArtworkPreview("eventAvatarFemalePreview","","Female avatar");setArtworkPreview("eventFramePreview","","Frame");$("eventAvatarArtworkStatus").textContent="Upload both variants. The avatar remains locked until a student earns it.";$("eventFrameArtworkStatus").textContent="Optional. Upload a frame here, then select it in any Battle Pass reward slot.";$("eventReferenceImageStatus").textContent="PNG or WEBP · Maximum 5 MB. This reference is stored with the event for the visual design phase.";$("eventEditor").hidden=false;$("eventsListPanel").hidden=true;
  renderMissions();renderRewards();renderThemePreview();
 }
 async function openEvent(id){
@@ -94,9 +94,7 @@ function readMissionDraftRows(){
 }
 function addMission(data={}){
  // Capture the live form before rendering; otherwise edits disappear when a row is added.
- if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows();
- if(missionDrafts.filter(m=>m.approved!==false).length>=5){notify("An event can contain a maximum of five approved missions.","error");return;}
- missionDrafts.push({id:null,title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"daily",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
+ if($("eventsMissionList").querySelector(".events-mission-row"))missionDrafts=readMissionDraftRows(); missionDrafts.push({id:null,title:data.title||"New mission",description:data.description||"",objective_type:allowedTypes.includes(data.objective_type)?data.objective_type:"quiz_completion",target:Number(data.target)||3,verification_mode:data.verification_mode||"automatic",mission_category:data.category||data.mission_category||"Challenge",difficulty:data.difficulty||"Medium",mission_period:data.mission_period||"daily",bpxp_reward:Number(data.bpxp_reward)||({Easy:250,Medium:500,Hard:1000}[data.difficulty]||500),is_battle_pass_mission:true,approved:true});
  renderMissions();
 }
 function renderMissions(){
@@ -231,8 +229,8 @@ async function saveEventArtwork(eventId,publish){
   const {error}=await supabase.from("avatar_frames").upsert({slug:frameSlug,name:frameName,description:"Limited event profile avatar frame",border_color:"#D6A84F",glow_color:"#F5D58A",border_width_px:4,display_order:9000,is_active:true,image_url:frameUrl,event_id:eventId},{onConflict:"slug"});
   if(error)throw error;
   frameArtworkDraft={slug:frameSlug,name:frameName,imageUrl:frameUrl};
-  if(frameFile||!frameArtworkDraft.slug){const track=$("eventFrameTrack").value,level=Number($("eventFrameLevel").value)-1;rewardDrafts[track][level]={...rewardDrafts[track][level],reward_type:"avatar_frame",reward_value:frameSlug,reward_config:{}};renderRewards();}
-  $("eventFrameArtworkStatus").textContent="Profile frame saved. Reward placement is shown in the selected Battle Pass level.";
+  
+  await loadRewardCatalogs();$("eventFrameArtworkStatus").textContent="Profile frame saved. It is now available in the avatar-frame reward selector.";
  }
 }
 
@@ -254,9 +252,7 @@ async function saveEvent(publish){
  const title=$("eventTitle").value.trim(),starts=$("eventStartsAt").value,ends=$("eventEndsAt").value;
  if(title.length<3){setStatus("Event title must contain at least 3 characters.","error");return;}
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
- const missions=readMissions();
- if(missions.length>5){setStatus("An event can contain no more than five approved missions.","error");return;}
- let free=readRewards("free"),paid=readRewards("paid");
+ const missions=readMissions(); let free=readRewards("free"),paid=readRewards("paid");
  const freeHelixes=free.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  const paidHelixes=paid.filter(r=>r.reward_type==="helix").reduce((n,r)=>n+(Number(r.reward_value)||0),0);
  if(freeHelixes>10||paidHelixes>25){setStatus("Helix rewards exceed the event caps: maximum 10 on the free track and 25 on the paid track.","error");return;}
@@ -268,7 +264,7 @@ async function saveEvent(publish){
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
  try{
-  const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
+  const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:80,pass_config:{tracks:["free","paid"],levels:8}};
   let eventId=activeEventId;
   if(eventId){
    // Temporarily return to draft so the published-event protection trigger allows teacher edits.
@@ -292,6 +288,7 @@ async function saveEvent(publish){
   if(!saveResult?.success)throw new Error("The event configuration could not be confirmed as saved.");
   setStatus(publish?"Event published successfully.":"Draft saved successfully.", "success");
   notify(publish?"Event published.":"Event draft saved.");
+  await loadRewardCatalogs();
   await loadEvents();
   if(publish){$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;}
  }catch(error){console.error("Event save error",error);setStatus(error.message||"Could not save event.","error");}
@@ -309,7 +306,8 @@ async function initialiseEvents(){
  await loadEvents();
  $("createEventBtn").addEventListener("click",resetEditor);
  $("cancelEventEditorBtn").addEventListener("click",()=>{$("eventEditor").hidden=true;$("eventsListPanel").hidden=false;});
- $("addEventMissionBtn").addEventListener("click",()=>addMission());
+ $("addEventDailyMissionBtn").addEventListener("click",()=>addMission({mission_period:"daily"}));
+ $("addEventWeeklyMissionBtn").addEventListener("click",()=>addMission({mission_period:"weekly"}));
  $("generateEventPlanBtn").addEventListener("click",generateEventPlan);
  $("addSelectedAiMissionsBtn").addEventListener("click",addSelectedSuggestions);
  $("saveEventDraftBtn").addEventListener("click",()=>saveEvent(false));
