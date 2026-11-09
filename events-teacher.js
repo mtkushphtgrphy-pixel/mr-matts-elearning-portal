@@ -32,12 +32,17 @@ function dateLabel(value){if(!value)return "Date not set";return new Date(value)
 function setStatus(message,type){const el=$("eventEditorStatus");if(!el)return;el.textContent=message;el.className="events-status"+(type?" "+type:"");el.hidden=!message;}
 function localDateTime(value){const d=value?new Date(value):new Date();const offset=d.getTimezoneOffset()*60000;return new Date(d.getTime()-offset).toISOString().slice(0,16);}
 function blankReward(track,level,totalLevels=9){return {level,pass_track:track,reward_type:level===totalLevels?"avatar":"xp",reward_value:"",required_bpxp:level*1000,reward_config:{}};}
+function premiumPassPriceForDays(days){
+ if(days>=21)return 4.99;
+ if(days>=14)return 2.99;
+ return 1.99;
+}
 function calculatePassConfig(starts,ends,missions){
- const days=Math.max(1,Math.ceil((new Date(ends)-new Date(starts))/86400000)),weeks=Math.ceil(days/7);
+ const days=Math.max(1,Math.ceil((new Date(ends)-new Date(starts))/86400000)),weeks=Math.ceil(days/7),premium_pass_price=premiumPassPriceForDays(days);
  const daily=(missions||[]).filter(m=>m.mission_period==="daily").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward??1000)),0)*days;
  const weekly=(missions||[]).filter(m=>m.mission_period==="weekly").reduce((n,m)=>n+Math.max(0,Number(m.bpxp_reward??1000)),0)*weeks;
  const available=daily+weekly,completion=Math.max(1000,Math.floor(available*.75/1000)*1000);
- return {duration_days:days,available_bpxp:available,completion_bpxp:completion,levels:Math.ceil(completion/1000),bonus_interval_bpxp:600,bonus_rewards:Math.floor(Math.max(0,available-completion)/600),regular_bonus:{chest:"basic",xp:4000},premium_bonus:{chest:"gold",xp:7500}};
+ return {duration_days:days,premium_pass_price,available_bpxp:available,completion_bpxp:completion,levels:Math.ceil(completion/1000),bonus_interval_bpxp:600,bonus_rewards:Math.floor(Math.max(0,available-completion)/600),regular_bonus:{chest:"basic",xp:4000},premium_bonus:{chest:"gold",xp:7500}};
 }
 function resizeRewardDrafts(levels){
  for(const track of ["free","paid"]){
@@ -155,7 +160,8 @@ function updatePassMathPreview(){
  const host=$("eventPassMathPreview"),starts=$("eventStartsAt")?.value,ends=$("eventEndsAt")?.value;
  if(!host||!starts||!ends||new Date(ends)<=new Date(starts))return;
  const missions=readMissionDraftRows().filter(m=>m.approved!==false),cfg=calculatePassConfig(starts,ends,missions);
- host.textContent="Estimated available BPXP: "+cfg.available_bpxp.toLocaleString()+" · Completion: "+cfg.completion_bpxp.toLocaleString()+" BPXP · "+cfg.levels+" levels · "+cfg.bonus_rewards+" bonus reward milestones (every 600 BPXP).";
+ const priceField=$("eventPremiumPrice");if(priceField)priceField.value=cfg.premium_pass_price.toFixed(2);
+  host.textContent="Event duration: "+cfg.duration_days+" days · Premium Pass: $"+cfg.premium_pass_price.toFixed(2)+" · Estimated available BPXP: "+cfg.available_bpxp.toLocaleString()+" · Completion: "+cfg.completion_bpxp.toLocaleString()+" BPXP · "+cfg.levels+" levels · "+cfg.bonus_rewards+" bonus reward milestones (every 600 BPXP).";
 }
 
 function readMissions(){
@@ -305,6 +311,8 @@ async function saveEvent(publish){
  const title=$("eventTitle").value.trim(),starts=$("eventStartsAt").value,ends=$("eventEndsAt").value;
  if(title.length<3){setStatus("Event title must contain at least 3 characters.","error");return;}
  if(!starts||!ends||new Date(ends)<=new Date(starts)){setStatus("Choose a valid start and end time.","error");return;}
+  const durationDays=Math.max(1,Math.ceil((new Date(ends)-new Date(starts))/86400000));
+  if(durationDays<5){setStatus("Limited-time events must run for at least 5 days.","error");return;}
  const missions=readMissions(); let free=readRewards("free"),paid=readRewards("paid");
  const passConfig=calculatePassConfig(starts,ends,missions);
  rewardDrafts.free=free;rewardDrafts.paid=paid;
@@ -320,7 +328,7 @@ async function saveEvent(publish){
  }
  const button=$(publish?"publishEventBtn":"saveEventDraftBtn");button.disabled=true;setStatus("Saving event configuration…");
  try{
-  const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:75,premium_pass_price:Math.max(0,Number($("eventPremiumPrice")?.value)||0),pass_config:{...passConfig,tracks:["free","paid"]}};
+  const existingEvent=eventRows.find(e=>e.id===activeEventId);const eventPayload={title,description:$("eventDescription").value.trim(),grade_scope:$("eventGradeScope").value,starts_at:new Date(starts).toISOString(),ends_at:new Date(ends).toISOString(),status:existingEvent?.status==="published"?"published":"draft",theme_config:readTheme(),free_helix_cap:10,paid_helix_cap:25,regular_xp_to_bpxp_percent:10,pass_completion_percent:75,premium_pass_price:passConfig.premium_pass_price,pass_config:{...passConfig,tracks:["free","paid"]}};
   let eventId=activeEventId;
   if(eventId){
    const {error}=await supabase.from("limited_time_events").update(eventPayload).eq("id",eventId);if(error)throw error;
