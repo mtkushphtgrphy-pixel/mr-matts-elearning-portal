@@ -241,6 +241,35 @@ begin
 end;
 $function$;
 
+-- Backfill already-resolved flashcard review items that predate the new
+-- trigger. The unique ledger key makes this safe to re-run; skip boosts so
+-- historical resolutions receive exactly the intended 2 XP.
+do $backfill$
+declare
+  r record;
+begin
+  for r in
+    select fr.student_id, fr.id, fr.deck_id
+    from public.student_flashcard_reviews fr
+    where fr.understood_at is not null
+  loop
+    perform public._apply_student_xp(
+      r.student_id,
+      'recovery',
+      'flashcard-review-resolved:' || r.id::text,
+      2,
+      jsonb_build_object(
+        'flashcard_review_id', r.id,
+        'deck_id', r.deck_id,
+        'reward_rule', 'review_resolution',
+        'historical_backfill', true,
+        'skip_double_xp', true
+      )
+    );
+  end loop;
+end;
+$backfill$;
+
 -- 5. Student-facing recent reward wording matches the actual deck-completion
 -- trigger; updated in student.html in the same change set.
 
