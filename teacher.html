@@ -3487,6 +3487,38 @@
     const editingId = $("editingQuizId").value;
     const isPublished = status === "published";
 
+    // Check every teacher-authored question against the shared question bank
+    // (including student-generated quizzes) before changing or saving records.
+    const { data: uniquenessSessionData, error: uniquenessSessionError } = await supabase.auth.getSession();
+    if (uniquenessSessionError) throw uniquenessSessionError;
+    const uniquenessToken = uniquenessSessionData?.session?.access_token;
+    if (!uniquenessToken) throw new Error("Your session has expired. Please sign in again.");
+
+    const uniquenessResponse = await fetch("/api/quiz-question-check", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + uniquenessToken
+      },
+      body: JSON.stringify({
+        prompts: questions.map(question => question.prompt),
+        excludeQuizId: editingId || null
+      })
+    });
+    const uniquenessResult = await uniquenessResponse.json().catch(() => ({}));
+    if (!uniquenessResponse.ok || !uniquenessResult.success) {
+      throw new Error(uniquenessResult.error || "Could not verify question uniqueness. Nothing has been saved.");
+    }
+    if (!uniquenessResult.unique) {
+      const duplicateSummary = (uniquenessResult.duplicates || [])
+        .map(item => "Question " + item.questionNumber + " is too similar to an existing question: " + item.matchedPrompt)
+        .join("\\n");
+      throw new Error(
+        "This quiz contains repeated or overly similar questions. Rewrite the flagged questions so each tests a genuinely different concept or reasoning task.\\n" +
+        duplicateSummary
+      );
+    }
+
     const contentPayload = {
       title,
       description: description || null,
