@@ -49,6 +49,9 @@ begin
 end;
 $$;
 
+create index if not exists idx_quiz_questions_normalized_prompt
+  on public.quiz_questions (public.normalize_quiz_question_prompt(prompt));
+
 drop trigger if exists quiz_questions_global_prompt_unique on public.quiz_questions;
 create trigger quiz_questions_global_prompt_unique
 before insert or update of prompt, quiz_id
