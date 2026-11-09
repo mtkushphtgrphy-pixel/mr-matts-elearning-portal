@@ -281,6 +281,83 @@ export async function onRequestPost({ request, env }) {
       Math.max(5, Number(questionCount) || 10)
     );
 
+    // Extraction-first pass: if the PDF already contains assessment questions,
+    // preserve those questions instead of inventing a replacement set.
+    const extractionPrompt = `
+You are extracting an existing assessment from a PDF's selectable text.
+Determine whether the document contains actual numbered or clearly presented student questions (not lesson objectives, examples, discussion prompts, or headings).
+If it does, extract EVERY complete question in the order shown. Do not create, paraphrase, simplify, or omit questions.
+Preserve original wording, sub-parts, numerical data, units, answer choices and marks as closely as possible.
+For each question return:
+- type: "mcq" only when the source provides multiple-choice options; "true_false" only when the source explicitly asks true/false; otherwise "short_answer".
+- question: complete question text, including subparts.
+- options: exact options in source order (empty array if none).
+- answer: exact answer/key only if printed in the source; otherwise empty string.
+- accepted_answers: [] unless the source gives accepted alternatives.
+- explanation: source explanation/working only if present, otherwise empty.
+- marks: printed marks if available, otherwise 1.
+- confidence: 0 to 1 based on extraction certainty.
+- needs_review: true if text, options, answer, or layout is unclear or incomplete.
+Do not invent missing answers. If no actual assessment questions exist, return has_existing_questions=false and an empty questions array.
+Return JSON only:
+{"has_existing_questions":true,"questions":[{"type":"mcq","question":"...","options":["..."],"answer":"","accepted_answers":[],"explanation":"","marks":1,"confidence":0.9,"needs_review":true}]}
+
+SOURCE PDF TEXT:
+${text}
+`;
+    const extractionResult = await env.AI.run(
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      {
+        messages: [
+          { role: "system", content: "You are a careful assessment-document extractor. Fidelity is more important than rewriting. Return valid JSON only." },
+          { role: "user", content: extractionPrompt }
+        ],
+        max_tokens: 6144,
+        temperature: 0.05
+      }
+    );
+    const extractedAssessment = extractJSON(extractionResult.response);
+    if (extractedAssessment.has_existing_questions === true &&
+        Array.isArray(extractedAssessment.questions) &&
+        extractedAssessment.questions.length) {
+      const sourceQuestions = extractedAssessment.questions
+        .filter(q => q && typeof q.question === "string" && q.question.trim())
+        .map(q => {
+          const type = allowedTypes.includes(q.type) ? q.type : "short_answer";
+          const options = Array.isArray(q.options) ? q.options.map(option => String(option)).slice(0, 4) : [];
+          const answer = String(q.answer ?? "").trim();
+          const validMcq = type !== "mcq" || options.length === 4;
+          return {
+            type: validMcq ? type : "short_answer",
+            question: q.question.trim(),
+            options: validMcq && type === "mcq" ? options : [],
+            answer: validMcq ? answer : "",
+            accepted_answers: Array.isArray(q.accepted_answers) ? q.accepted_answers : [],
+            explanation: String(q.explanation ?? ""),
+            hints: "",
+            marking_criteria: [],
+            marks: Math.max(1, Number(q.marks) || 1),
+            confidence: Math.min(1, Math.max(0, Number(q.confidence) || 0)),
+            needs_review: Boolean(q.needs_review) || !answer || !validMcq
+          };
+        });
+      if (!sourceQuestions.length) {
+        throw new Error("The PDF appears to contain questions, but none could be extracted reliably. Please use a clearer PDF.");
+      }
+      if (sourceQuestions.length > 30) {
+        throw new Error("The PDF contains " + sourceQuestions.length + " questions. The teacher quiz editor currently supports up to 30 questions per quiz; no questions were omitted or saved.");
+      }
+      return json({
+        success: true,
+        questions: sourceQuestions,
+        generatedCount: sourceQuestions.length,
+        sourceQuestionCount: sourceQuestions.length,
+        sourceQuestionsExtracted: true,
+        source: "cloudflare-workers-ai-pdf-extraction"
+      });
+    }
+
+
     // Generate in smaller batches so a 30-question request does not exceed
     // the model's output-token budget or get truncated halfway through JSON.
     const batchSize = 10;
