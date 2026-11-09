@@ -293,13 +293,13 @@ For each question return:
 - type: "mcq" only when the source provides multiple-choice options; "true_false" only when the source explicitly asks true/false; otherwise "short_answer".
 - question: complete question text, including subparts.
 - options: exact options in source order (empty array if none).
-- answer: exact answer/key only if printed in the source; otherwise empty string.
-- accepted_answers: [] unless the source gives accepted alternatives.
-- explanation: source explanation/working only if present, otherwise empty.
+- answer: copy the exact answer/key if printed. If no key is printed, solve the question and provide the correct answer only when confident; otherwise leave it empty.
+- accepted_answers: copy source alternatives, or add valid alternatives for a solved short-answer question when appropriate.
+- explanation: copy source working if present; otherwise provide concise verified working/explanation when you can solve it.
 - marks: printed marks if available, otherwise 1.
 - confidence: 0 to 1 based on extraction certainty.
-- needs_review: true if text, options, answer, or layout is unclear or incomplete.
-Do not invent missing answers. If no actual assessment questions exist, return has_existing_questions=false and an empty questions array.
+- needs_review: true if text, options, answer, or layout is unclear, incomplete, or if you supplied an answer that was not printed in the source.
+Never change the original question to make it easier or more answerable. If no actual assessment questions exist, return has_existing_questions=false and an empty questions array.
 Return JSON only:
 {"has_existing_questions":true,"questions":[{"type":"mcq","question":"...","options":["..."],"answer":"","accepted_answers":[],"explanation":"","marks":1,"confidence":0.9,"needs_review":true}]}
 
