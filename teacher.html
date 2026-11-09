@@ -3180,7 +3180,7 @@
       String(resource.grade) === String(grade) &&
       String(resource.subject || "").toLowerCase() === subject &&
       String(resource.resource_type || "").toLowerCase() === "presentation" &&
-      /\\.pptx$/i.test(String(resource.file_name || ""))
+      /\.pptx$/i.test(String(resource.file_name || ""))
     ).sort((a,b) => String(a.title || a.file_name || "").localeCompare(String(b.title || b.file_name || "")));
     select.innerHTML = '<option value="">Not linked to a specific lesson</option>' +
       lessons.map(resource => {
