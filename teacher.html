@@ -835,6 +835,41 @@
       .option-row { grid-template-columns: 1fr; }
     }
   
+
+    /* Payment store management */
+    .payment-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:6px;background:#f4f6fb;border:1px solid var(--border);border-radius:14px}
+    .payment-tab{border:0;border-radius:10px;background:transparent;color:#7c8496;padding:10px 15px;font-size:11px;font-weight:800}
+    .payment-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(30,42,75,.08)}
+    .payment-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px}
+    .payment-stat{background:#fff;border:1px solid var(--border);border-radius:15px;padding:15px;box-shadow:var(--shadow)}
+    .payment-stat small{display:block;color:var(--muted);font-size:10px;font-weight:700}
+    .payment-stat strong{display:block;margin-top:7px;font:800 23px "Plus Jakarta Sans",sans-serif;color:var(--text)}
+    .payment-product-grid,.payment-promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    .payment-product-card,.payment-promo-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0;box-shadow:var(--shadow)}
+    .payment-product-art{width:54px;height:54px;border-radius:15px;background:#f0f2ff;display:grid;place-items:center;font-size:26px;overflow:hidden;margin-bottom:13px}
+    .payment-product-art img{width:100%;height:100%;object-fit:cover}
+    .payment-product-card h3,.payment-promo-card h3{font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
+    .payment-product-card p,.payment-promo-card p{font-size:10px;line-height:1.55;color:var(--muted);min-height:30px;overflow-wrap:anywhere}
+    .payment-credit-line{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+    .payment-credit-line span{font-size:10px;font-weight:800;padding:6px 8px;border-radius:8px;background:#f1f3fa;color:#606b84}
+    .payment-price{font:800 19px "Plus Jakarta Sans",sans-serif;color:var(--text);margin:10px 0}
+    .payment-card-meta{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 12px}
+    .payment-card-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid #f0f2f6;padding-top:11px}
+    .payment-card-actions .btn{flex:1}
+    .payment-table-wrap{overflow-x:auto}
+    .payment-table{width:100%;border-collapse:collapse;min-width:720px}
+    .payment-table th,.payment-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #eef0f5;font-size:10px;vertical-align:middle}
+    .payment-table th{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+    .payment-table td strong{display:block;font-size:11px;color:var(--text)}
+    .payment-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:capitalize;background:#f1f3f8;color:#687187}
+    .payment-status.paid,.payment-status.live{background:#e5f7ef;color:#278b68}
+    .payment-status.pending,.payment-status.scheduled{background:#fff5df;color:#a47b2c}
+    .payment-status.failed,.payment-status.expired,.payment-status.cancelled,.payment-status.inactive{background:#fff0f1;color:#b94b5a}
+    .payment-form-note{padding:11px 13px;border-radius:10px;background:#f4f6fb;color:#667087;font-size:10px;line-height:1.55;margin:12px 0}
+    .payment-inline-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#626b7e}
+    .payment-inline-label input{width:auto}
+    @media(max-width:1050px){.payment-product-grid,.payment-promo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.payment-stats{grid-template-columns:1fr}.payment-product-grid,.payment-promo-grid{grid-template-columns:1fr}.payment-tabs{display:grid;grid-template-columns:1fr 1fr}.payment-tab{padding:10px 7px}}
   </style>
 </head>
 
@@ -861,6 +896,7 @@
     <button class="nav-item" data-page="quizzes"><i class="fa-solid fa-clipboard-question"></i> Quiz Builder</button>
     <button class="nav-item" data-page="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
     <button class="nav-item" data-page="events"><i class="fa-solid fa-calendar-star"></i> Limited Time Events</button>
+    <button class="nav-item" data-page="payments"><i class="fa-solid fa-credit-card"></i> Payments</button>
     <button class="nav-item" data-page="maintenance"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Mode</button>
 
     <div class="sidebar-bottom">
@@ -1452,7 +1488,114 @@
       </div>
     </section>
 
+
+    <!-- PAYMENTS: STORE MANAGER, PROMOTIONS, AND PAYMENT HISTORY -->
+    <section class="page" id="page-payments">
+      <div class="welcome">
+        <div>
+          <h1>Payments & Store</h1>
+          <p class="subtitle">Manage the student top-up store, limited-time offers, and payment records.</p>
+        </div>
+        <button class="btn btn-light" id="refreshPaymentStoreBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+
+      <div class="payment-stats">
+        <div class="payment-stat"><small>Store Products</small><strong id="paymentProductsCount">0</strong></div>
+        <div class="payment-stat"><small>Published Products</small><strong id="paymentPublishedCount">0</strong></div>
+        <div class="payment-stat"><small>Recorded Payments</small><strong id="paymentTransactionsCount">0</strong></div>
+      </div>
+
+      <div class="payment-tabs" role="tablist" aria-label="Payment management sections">
+        <button class="payment-tab active" type="button" data-payment-tab="products"><i class="fa-solid fa-store"></i> Store Manager</button>
+        <button class="payment-tab" type="button" data-payment-tab="promotions"><i class="fa-solid fa-tags"></i> Promotions</button>
+        <button class="payment-tab" type="button" data-payment-tab="history"><i class="fa-solid fa-receipt"></i> Payment History</button>
+      </div>
+
+      <section class="payment-panel" id="paymentPanel-products">
+        <div class="section-heading" style="margin-top:0">
+          <div><h2>Store Products</h2><p>Create the XP and Helix bundles students will be able to purchase.</p></div>
+          <button class="btn btn-primary" id="addPaymentProductBtn" type="button"><i class="fa-solid fa-plus"></i> Add Product</button>
+        </div>
+        <div class="payment-form-note">Prices and reward quantities are entirely teacher-controlled. Products remain hidden from students until you publish them. Checkout and actual payment processing will be connected in the Bakong setup stage.</div>
+        <div class="payment-product-grid" id="paymentProductList"><div class="empty-state">Loading store products...</div></div>
+      </section>
+
+      <section class="payment-panel hidden" id="paymentPanel-promotions">
+        <div class="section-heading" style="margin-top:0">
+          <div><h2>Limited-Time Promotions</h2><p>Schedule discounts, set purchase caps, and control offer visibility.</p></div>
+          <button class="btn btn-primary" id="addPaymentPromotionBtn" type="button"><i class="fa-solid fa-plus"></i> Create Offer</button>
+        </div>
+        <div class="payment-form-note">Promotion windows use your browser's local time (Cambodia time when using your usual device). Purchase caps are saved as offer rules and will be enforced during checkout once Bakong checkout is enabled.</div>
+        <div class="payment-promo-grid" id="paymentPromotionList"><div class="empty-state">Loading promotions...</div></div>
+      </section>
+
+      <section class="payment-panel hidden" id="paymentPanel-history">
+        <div class="section-heading" style="margin-top:0">
+          <div><h2>Payment History</h2><p>Review successful, pending, failed, expired, and cancelled orders.</p></div>
+        </div>
+        <div class="toolbar" style="margin-top:0">
+          <input class="field" id="paymentHistorySearch" placeholder="Search student or product...">
+          <select class="select" id="paymentHistoryStatus">
+            <option value="">All statuses</option><option value="paid">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div class="payment-table-wrap" id="paymentTransactionList"><div class="empty-state">No payment records yet. Payment records will appear here after the Bakong checkout flow is connected.</div></div>
+        </div>
+      </section>
+    </section>
+
   </main>
+</div>
+
+
+<!-- PAYMENT PRODUCT MODAL -->
+<div class="modal-backdrop" id="paymentProductModal">
+  <div class="modal">
+    <div class="modal-header"><div><h2 id="paymentProductModalTitle">Add Store Product</h2><p class="subtitle" style="margin-top:5px">Set the bundle contents, price, and visibility.</p></div><button class="close-btn" type="button" data-close="paymentProductModal"><i class="fa-solid fa-xmark"></i></button></div>
+    <form id="paymentProductForm">
+      <input type="hidden" id="paymentProductId">
+      <div class="form-grid">
+        <div class="form-group full"><label for="paymentProductName">Product name *</label><input class="field" id="paymentProductName" required maxlength="100" placeholder="e.g. Explorer Bundle"></div>
+        <div class="form-group full"><label for="paymentProductDescription">Description</label><textarea class="field" id="paymentProductDescription" rows="2" maxlength="500" placeholder="Explain what the student receives."></textarea></div>
+        <div class="form-group"><label for="paymentProductIcon">Icon / emoji</label><input class="field" id="paymentProductIcon" maxlength="12" value="✨" placeholder="✨"></div>
+        <div class="form-group"><label for="paymentProductArtwork">Artwork image URL (optional)</label><input class="field" id="paymentProductArtwork" type="url" placeholder="https://..."></div>
+        <div class="form-group"><label for="paymentProductXP">XP quantity</label><input class="field" id="paymentProductXP" type="number" min="0" step="1" value="0" required></div>
+        <div class="form-group"><label for="paymentProductHelix">Helix quantity</label><input class="field" id="paymentProductHelix" type="number" min="0" step="1" value="0" required></div>
+        <div class="form-group"><label for="paymentProductPrice">Price *</label><input class="field" id="paymentProductPrice" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+        <div class="form-group"><label for="paymentProductCurrency">Currency</label><select class="select" id="paymentProductCurrency"><option value="USD">USD ($)</option><option value="KHR">KHR (៛)</option></select></div>
+        <div class="form-group"><label for="paymentProductOrder">Display order</label><input class="field" id="paymentProductOrder" type="number" step="1" value="0"></div>
+        <div class="form-group" style="display:flex;flex-direction:column;gap:10px;justify-content:center">
+          <label class="payment-inline-label"><input id="paymentProductPublished" type="checkbox"> Publish to student store</label>
+          <label class="payment-inline-label"><input id="paymentProductFeatured" type="checkbox"> Feature this product</label>
+        </div>
+      </div>
+      <p class="payment-form-note">At least one reward quantity (XP or Helixes) must be greater than zero. A product can be saved as a draft before it is published.</p>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-close="paymentProductModal">Cancel</button><button class="btn btn-primary" type="submit" id="savePaymentProductBtn">Save Product</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- PAYMENT PROMOTION MODAL -->
+<div class="modal-backdrop" id="paymentPromotionModal">
+  <div class="modal">
+    <div class="modal-header"><div><h2 id="paymentPromotionModalTitle">Create Limited-Time Offer</h2><p class="subtitle" style="margin-top:5px">Schedule a discounted price for a store product.</p></div><button class="close-btn" type="button" data-close="paymentPromotionModal"><i class="fa-solid fa-xmark"></i></button></div>
+    <form id="paymentPromotionForm">
+      <input type="hidden" id="paymentPromotionId">
+      <div class="form-grid">
+        <div class="form-group full"><label for="paymentPromotionProduct">Store product *</label><select class="select" id="paymentPromotionProduct" required><option value="">Select a product</option></select><small class="hint" id="paymentPromotionBasePrice">Choose a product to see its regular price.</small></div>
+        <div class="form-group"><label for="paymentPromotionPrice">Offer price *</label><input class="field" id="paymentPromotionPrice" type="number" min="0.01" step="0.01" required placeholder="Discounted price"></div>
+        <div class="form-group"><label for="paymentPromotionBadge">Offer badge</label><input class="field" id="paymentPromotionBadge" maxlength="40" value="LIMITED TIME OFFER"></div>
+        <div class="form-group"><label for="paymentPromotionStart">Starts *</label><input class="field" id="paymentPromotionStart" type="datetime-local" required></div>
+        <div class="form-group"><label for="paymentPromotionEnd">Ends *</label><input class="field" id="paymentPromotionEnd" type="datetime-local" required></div>
+        <div class="form-group"><label for="paymentPromotionMax">Maximum total purchases</label><input class="field" id="paymentPromotionMax" type="number" min="1" step="1" placeholder="No overall limit"></div>
+        <div class="form-group"><label for="paymentPromotionPerStudent">Maximum per student</label><input class="field" id="paymentPromotionPerStudent" type="number" min="1" step="1" placeholder="No per-student limit"></div>
+        <div class="form-group full"><label class="payment-inline-label"><input id="paymentPromotionActive" type="checkbox" checked> Offer is active (within its scheduled dates)</label></div>
+      </div>
+      <p class="payment-form-note">The offer price must be lower than the product's regular price. The original price will remain stored on the product and can be shown as a crossed-out price in the student store.</p>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-close="paymentPromotionModal">Cancel</button><button class="btn btn-primary" type="submit" id="savePaymentPromotionBtn">Save Offer</button></div>
+    </form>
+  </div>
 </div>
 
 <!-- STUDENT MODAL -->
@@ -1896,6 +2039,7 @@
     if (page === "announcements") loadAnnouncements();
     if (page === "maintenance") loadMaintenanceSettings();
     if (page === "analytics") loadTeacherAnalytics();
+    if (page === "payments") { setPaymentTab(activePaymentTab); loadPaymentStore(); }
   }
 
   document.querySelectorAll(".nav-item[data-page]").forEach(button => {
@@ -3864,6 +4008,336 @@
   $("refreshMaintenanceBtn")?.addEventListener("click",loadMaintenanceSettings);
   $("maintenanceMessage")?.addEventListener("input",event=>{event.target.dataset.edited="true";});
 
+
+
+  // -------------------------------------------------------
+  // PAYMENTS: STORE PRODUCTS, PROMOTIONS, AND HISTORY
+  // -------------------------------------------------------
+  let paymentProducts = [];
+  let paymentPromotions = [];
+  let paymentTransactions = [];
+  let activePaymentTab = "products";
+
+  function paymentMoney(amount, currency) {
+    const value = Number(amount || 0);
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "USD", maximumFractionDigits: currency === "KHR" ? 0 : 2 }).format(value);
+    } catch (_) {
+      return (currency || "USD") + " " + value.toFixed(2);
+    }
+  }
+
+  function paymentDateTime(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function paymentLocalDateTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const offset = date.getTimezoneOffset();
+    return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16);
+  }
+
+  function setPaymentTab(tab) {
+    activePaymentTab = tab;
+    document.querySelectorAll("[data-payment-tab]").forEach(button => button.classList.toggle("active", button.dataset.paymentTab === tab));
+    ["products", "promotions", "history"].forEach(name => {
+      const panel = $("paymentPanel-" + name);
+      if (panel) panel.classList.toggle("hidden", name !== tab);
+    });
+    if (tab === "history") renderPaymentTransactions();
+  }
+
+  function renderPaymentStats() {
+    $("paymentProductsCount").textContent = String(paymentProducts.length);
+    $("paymentPublishedCount").textContent = String(paymentProducts.filter(product => product.is_published).length);
+    $("paymentTransactionsCount").textContent = String(paymentTransactions.length);
+  }
+
+  function renderPaymentProducts() {
+    const target = $("paymentProductList");
+    if (!paymentProducts.length) {
+      target.innerHTML = '<div class="empty-state"><i class="fa-solid fa-box-open"></i>No store products yet. Add your first XP or Helix bundle.</div>';
+      return;
+    }
+    target.innerHTML = paymentProducts.map(product => {
+      const safeArtwork = /^https?:\/\//i.test(product.artwork_url || "") ? escapeHTML(product.artwork_url) : "";
+      const art = safeArtwork ? '<img src="' + safeArtwork + '" alt="">' : escapeHTML(product.icon || "✨");
+      const tags = (product.is_published ? '<span class="tag published">Published</span>' : '<span class="tag draft">Draft</span>') +
+        (product.is_featured ? '<span class="tag important">Featured</span>' : "");
+      const xp = Number(product.xp_amount || 0).toLocaleString() + " XP";
+      const helix = Number(product.helix_amount || 0).toLocaleString() + " Helixes";
+      return '<article class="payment-product-card"><div class="payment-product-art">' + art + '</div><div class="payment-card-meta">' + tags + '</div><h3>' + escapeHTML(product.name) + '</h3><p>' + escapeHTML(product.description || "No description added.") + '</p><div class="payment-credit-line"><span>' + xp + '</span><span>' + helix + '</span></div><div class="payment-price">' + paymentMoney(product.price_amount, product.currency) + '</div><div class="payment-card-actions"><button class="btn btn-light btn-small" type="button" data-edit-payment-product="' + product.id + '"><i class="fa-solid fa-pen"></i> Edit</button><button class="btn btn-light btn-small" type="button" data-toggle-payment-product="' + product.id + '">' + (product.is_published ? "Unpublish" : "Publish") + '</button><button class="btn btn-danger btn-small" type="button" data-delete-payment-product="' + product.id + '">Delete</button></div></article>';
+    }).join("");
+  }
+
+  function promotionState(promotion) {
+    const now = Date.now();
+    if (!promotion.is_active) return "inactive";
+    if (new Date(promotion.ends_at).getTime() <= now) return "expired";
+    if (new Date(promotion.starts_at).getTime() > now) return "scheduled";
+    return "live";
+  }
+
+  function renderPaymentPromotions() {
+    const target = $("paymentPromotionList");
+    if (!paymentPromotions.length) {
+      target.innerHTML = '<div class="empty-state"><i class="fa-solid fa-tags"></i>No promotions created yet. Schedule a limited-time offer when you are ready.</div>';
+      return;
+    }
+    target.innerHTML = paymentPromotions.map(promo => {
+      const product = paymentProducts.find(item => item.id === promo.product_id);
+      const currency = product ? product.currency : "USD";
+      const regular = product ? Number(product.price_amount) : 0;
+      const offer = Number(promo.discounted_price);
+      const discount = regular > 0 ? Math.max(0, Math.round((1 - offer / regular) * 100)) : 0;
+      const state = promotionState(promo);
+      const cap = promo.max_total_purchases ? "Total cap: " + promo.max_total_purchases : "No total cap";
+      const perStudent = promo.max_purchases_per_student ? "Per student: " + promo.max_purchases_per_student : "No student cap";
+      return '<article class="payment-promo-card"><div class="payment-card-meta"><span class="payment-status ' + state + '">' + state + '</span><span class="tag">' + escapeHTML(promo.badge_text || "OFFER") + '</span></div><h3>' + escapeHTML(product ? product.name : "Deleted product") + '</h3><p>' + escapeHTML(cap) + ' · ' + escapeHTML(perStudent) + '</p><div class="payment-price">' + paymentMoney(offer, currency) + ' <span style="font-size:11px;color:var(--muted);text-decoration:line-through;font-weight:600">' + paymentMoney(regular, currency) + '</span></div><div class="payment-card-meta"><span class="tag">' + discount + '% off</span><span class="tag">From ' + paymentDateTime(promo.starts_at) + '</span></div><p>Until ' + paymentDateTime(promo.ends_at) + '</p><div class="payment-card-actions"><button class="btn btn-light btn-small" type="button" data-edit-payment-promotion="' + promo.id + '"><i class="fa-solid fa-pen"></i> Edit</button><button class="btn btn-danger btn-small" type="button" data-delete-payment-promotion="' + promo.id + '">Delete</button></div></article>';
+    }).join("");
+  }
+
+  function renderPaymentTransactions() {
+    const target = $("paymentTransactionList");
+    const query = ($("paymentHistorySearch")?.value || "").trim().toLowerCase();
+    const status = $("paymentHistoryStatus")?.value || "";
+    const rows = paymentTransactions.filter(row => {
+      const haystack = [row.student_name, row.student_username, row.product_name_snapshot, row.provider_reference].join(" ").toLowerCase();
+      return (!query || haystack.includes(query)) && (!status || row.status === status);
+    });
+    if (!rows.length) {
+      target.innerHTML = '<div class="empty-state"><i class="fa-solid fa-receipt"></i>' + (paymentTransactions.length ? "No payment records match these filters." : "No payment records yet. Records will appear here after the Bakong checkout flow is connected.") + '</div>';
+      return;
+    }
+    target.innerHTML = '<table class="payment-table"><thead><tr><th>Date</th><th>Student</th><th>Product</th><th>Amount</th><th>Rewards</th><th>Status</th></tr></thead><tbody>' + rows.map(row => {
+      const statusClass = ["paid","pending","failed","expired","cancelled"].includes(row.status) ? row.status : "pending";
+      const rewards = Number(row.xp_amount || 0).toLocaleString() + " XP · " + Number(row.helix_amount || 0).toLocaleString() + " Helixes";
+      return '<tr><td>' + paymentDateTime(row.created_at) + '</td><td><strong>' + escapeHTML(row.student_name || "Student account unavailable") + '</strong><span style="color:var(--muted)">' + escapeHTML(row.student_username || "") + '</span></td><td>' + escapeHTML(row.product_name_snapshot || "Store purchase") + '</td><td><strong>' + paymentMoney(row.amount, row.currency) + '</strong></td><td>' + rewards + '</td><td><span class="payment-status ' + statusClass + '">' + escapeHTML(row.status) + '</span></td></tr>';
+    }).join("") + '</tbody></table>';
+  }
+
+  async function loadPaymentStore() {
+    const productTarget = $("paymentProductList");
+    if (productTarget) productTarget.innerHTML = '<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i>Loading payment store...</div>';
+    try {
+      const results = await Promise.all([
+        supabase.from("payment_store_products").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: false }),
+        supabase.from("payment_store_promotions").select("*").order("starts_at", { ascending: false }),
+        supabase.from("payment_store_transactions").select("*").order("created_at", { ascending: false }).limit(100)
+      ]);
+      results.forEach(result => { if (result.error) throw result.error; });
+      paymentProducts = results[0].data || [];
+      paymentPromotions = results[1].data || [];
+      const transactions = results[2].data || [];
+      const studentIds = [...new Set(transactions.map(row => row.student_id).filter(Boolean))];
+      let profileMap = {};
+      if (studentIds.length) {
+        const profileResult = await supabase.from("profiles").select("id,display_name,username").in("id", studentIds);
+        if (profileResult.error) throw profileResult.error;
+        profileMap = Object.fromEntries((profileResult.data || []).map(profile => [profile.id, profile]));
+      }
+      paymentTransactions = transactions.map(row => {
+        const profile = profileMap[row.student_id] || {};
+        return { ...row, student_name: profile.display_name || "", student_username: profile.username || "" };
+      });
+      renderPaymentStats();
+      renderPaymentProducts();
+      renderPaymentPromotions();
+      renderPaymentTransactions();
+    } catch (error) {
+      console.error("Payment store load error:", error);
+      if (productTarget) productTarget.innerHTML = '<div class="empty-state">Could not load payment store: ' + escapeHTML(error.message || "Unknown error") + '</div>';
+      toast(error.message || "Could not load payment store.", "error");
+    }
+  }
+
+  function openPaymentProductModal(product) {
+    $("paymentProductForm").reset();
+    $("paymentProductId").value = product?.id || "";
+    $("paymentProductName").value = product?.name || "";
+    $("paymentProductDescription").value = product?.description || "";
+    $("paymentProductIcon").value = product?.icon || "✨";
+    $("paymentProductArtwork").value = product?.artwork_url || "";
+    $("paymentProductXP").value = product?.xp_amount ?? 0;
+    $("paymentProductHelix").value = product?.helix_amount ?? 0;
+    $("paymentProductPrice").value = product?.price_amount ?? "";
+    $("paymentProductCurrency").value = product?.currency || "USD";
+    $("paymentProductOrder").value = product?.display_order ?? 0;
+    $("paymentProductPublished").checked = !!product?.is_published;
+    $("paymentProductFeatured").checked = !!product?.is_featured;
+    $("paymentProductModalTitle").textContent = product ? "Edit Store Product" : "Add Store Product";
+    $("savePaymentProductBtn").textContent = product ? "Save Changes" : "Save Product";
+    showModal("paymentProductModal");
+  }
+
+  async function savePaymentProduct(event) {
+    event.preventDefault();
+    const id = $("paymentProductId").value;
+    const xp = Number($("paymentProductXP").value || 0);
+    const helix = Number($("paymentProductHelix").value || 0);
+    const price = Number($("paymentProductPrice").value);
+    const artwork = $("paymentProductArtwork").value.trim();
+    if (xp < 0 || helix < 0 || (!xp && !helix)) return toast("Add an XP amount, a Helix amount, or both.", "error");
+    if (!Number.isFinite(price) || price <= 0) return toast("Enter a valid product price.", "error");
+    if (artwork && !/^https?:\/\//i.test(artwork)) return toast("Artwork URL must begin with https:// or http://.", "error");
+    const payload = {
+      name: $("paymentProductName").value.trim(),
+      description: $("paymentProductDescription").value.trim(),
+      icon: $("paymentProductIcon").value.trim() || "✨",
+      artwork_url: artwork || null,
+      xp_amount: Math.round(xp),
+      helix_amount: Math.round(helix),
+      price_amount: price,
+      currency: $("paymentProductCurrency").value,
+      display_order: Number.parseInt($("paymentProductOrder").value || "0", 10) || 0,
+      is_published: $("paymentProductPublished").checked,
+      is_featured: $("paymentProductFeatured").checked,
+      updated_by: currentUser.id,
+      updated_at: new Date().toISOString()
+    };
+    const button = $("savePaymentProductBtn");
+    setBusy(button, true, "Saving...");
+    try {
+      const result = id
+        ? await supabase.from("payment_store_products").update(payload).eq("id", id).select().single()
+        : await supabase.from("payment_store_products").insert({ ...payload, created_by: currentUser.id }).select().single();
+      if (result.error) throw result.error;
+      closeModal("paymentProductModal");
+      toast(id ? "Store product updated." : "Store product created.");
+      await loadPaymentStore();
+    } catch (error) {
+      console.error("Save payment product error:", error);
+      toast(error.message || "Could not save product.", "error");
+    } finally { setBusy(button, false); }
+  }
+
+  async function deletePaymentProduct(id) {
+    const product = paymentProducts.find(item => item.id === id);
+    if (!product || !confirm('Delete "' + product.name + '"? Any attached promotion will also be removed. Existing payment history will be retained.')) return;
+    try {
+      const { error } = await supabase.from("payment_store_products").delete().eq("id", id);
+      if (error) throw error;
+      toast("Product deleted.");
+      await loadPaymentStore();
+    } catch (error) { toast(error.message || "Could not delete product.", "error"); }
+  }
+
+  async function togglePaymentProduct(id) {
+    const product = paymentProducts.find(item => item.id === id);
+    if (!product) return;
+    try {
+      const { error } = await supabase.from("payment_store_products").update({ is_published: !product.is_published, updated_by: currentUser.id, updated_at: new Date().toISOString() }).eq("id", id);
+      if (error) throw error;
+      toast(product.is_published ? "Product unpublished." : "Product published.");
+      await loadPaymentStore();
+    } catch (error) { toast(error.message || "Could not update product.", "error"); }
+  }
+
+  function refreshPromotionProductHint() {
+    const product = paymentProducts.find(item => item.id === $("paymentPromotionProduct").value);
+    $("paymentPromotionBasePrice").textContent = product ? "Regular price: " + paymentMoney(product.price_amount, product.currency) + " · Offer must be lower." : "Choose a product to see its regular price.";
+    $("paymentPromotionPrice").step = product && product.currency === "KHR" ? "1" : "0.01";
+  }
+
+  function openPaymentPromotionModal(promotion) {
+    $("paymentPromotionForm").reset();
+    $("paymentPromotionId").value = promotion?.id || "";
+    $("paymentPromotionProduct").innerHTML = '<option value="">Select a product</option>' + paymentProducts.map(product => '<option value="' + product.id + '">' + escapeHTML(product.name) + ' · ' + paymentMoney(product.price_amount, product.currency) + '</option>').join("");
+    $("paymentPromotionProduct").value = promotion?.product_id || "";
+    $("paymentPromotionPrice").value = promotion?.discounted_price ?? "";
+    $("paymentPromotionBadge").value = promotion?.badge_text || "LIMITED TIME OFFER";
+    $("paymentPromotionStart").value = paymentLocalDateTime(promotion?.starts_at);
+    $("paymentPromotionEnd").value = paymentLocalDateTime(promotion?.ends_at);
+    $("paymentPromotionMax").value = promotion?.max_total_purchases ?? "";
+    $("paymentPromotionPerStudent").value = promotion?.max_purchases_per_student ?? "";
+    $("paymentPromotionActive").checked = promotion ? !!promotion.is_active : true;
+    $("paymentPromotionModalTitle").textContent = promotion ? "Edit Limited-Time Offer" : "Create Limited-Time Offer";
+    $("savePaymentPromotionBtn").textContent = promotion ? "Save Changes" : "Save Offer";
+    refreshPromotionProductHint();
+    showModal("paymentPromotionModal");
+  }
+
+  async function savePaymentPromotion(event) {
+    event.preventDefault();
+    const id = $("paymentPromotionId").value;
+    const product = paymentProducts.find(item => item.id === $("paymentPromotionProduct").value);
+    if (!product) return toast("Choose a store product for this offer.", "error");
+    const price = Number($("paymentPromotionPrice").value);
+    if (!Number.isFinite(price) || price <= 0 || price >= Number(product.price_amount)) return toast("Offer price must be greater than zero and lower than the regular product price.", "error");
+    const start = new Date($("paymentPromotionStart").value);
+    const end = new Date($("paymentPromotionEnd").value);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return toast("Choose a valid offer start and end time.", "error");
+    const max = $("paymentPromotionMax").value.trim();
+    const perStudent = $("paymentPromotionPerStudent").value.trim();
+    const payload = {
+      product_id: product.id,
+      discounted_price: price,
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString(),
+      max_total_purchases: max ? Number.parseInt(max, 10) : null,
+      max_purchases_per_student: perStudent ? Number.parseInt(perStudent, 10) : null,
+      badge_text: $("paymentPromotionBadge").value.trim() || "LIMITED TIME OFFER",
+      is_active: $("paymentPromotionActive").checked,
+      updated_by: currentUser.id,
+      updated_at: new Date().toISOString()
+    };
+    if ((payload.max_total_purchases !== null && payload.max_total_purchases < 1) || (payload.max_purchases_per_student !== null && payload.max_purchases_per_student < 1)) return toast("Purchase limits must be positive whole numbers.", "error");
+    const button = $("savePaymentPromotionBtn");
+    setBusy(button, true, "Saving...");
+    try {
+      const result = id
+        ? await supabase.from("payment_store_promotions").update(payload).eq("id", id).select().single()
+        : await supabase.from("payment_store_promotions").insert({ ...payload, created_by: currentUser.id }).select().single();
+      if (result.error) throw result.error;
+      closeModal("paymentPromotionModal");
+      toast(id ? "Promotion updated." : "Promotion created.");
+      await loadPaymentStore();
+    } catch (error) {
+      console.error("Save payment promotion error:", error);
+      toast(error.message || "Could not save promotion.", "error");
+    } finally { setBusy(button, false); }
+  }
+
+  async function deletePaymentPromotion(id) {
+    if (!confirm("Delete this promotion?")) return;
+    try {
+      const { error } = await supabase.from("payment_store_promotions").delete().eq("id", id);
+      if (error) throw error;
+      toast("Promotion deleted.");
+      await loadPaymentStore();
+    } catch (error) { toast(error.message || "Could not delete promotion.", "error"); }
+  }
+
+  document.querySelectorAll("[data-payment-tab]").forEach(button => button.addEventListener("click", () => setPaymentTab(button.dataset.paymentTab)));
+  $("addPaymentProductBtn")?.addEventListener("click", () => openPaymentProductModal(null));
+  $("addPaymentPromotionBtn")?.addEventListener("click", () => {
+    if (!paymentProducts.length) return toast("Create a store product before adding a promotion.", "error");
+    openPaymentPromotionModal(null);
+  });
+  $("refreshPaymentStoreBtn")?.addEventListener("click", loadPaymentStore);
+  $("paymentProductForm")?.addEventListener("submit", savePaymentProduct);
+  $("paymentPromotionForm")?.addEventListener("submit", savePaymentPromotion);
+  $("paymentPromotionProduct")?.addEventListener("change", refreshPromotionProductHint);
+  $("paymentHistorySearch")?.addEventListener("input", renderPaymentTransactions);
+  $("paymentHistoryStatus")?.addEventListener("change", renderPaymentTransactions);
+  $("paymentProductList")?.addEventListener("click", event => {
+    const edit = event.target.closest("[data-edit-payment-product]");
+    const toggle = event.target.closest("[data-toggle-payment-product]");
+    const remove = event.target.closest("[data-delete-payment-product]");
+    if (edit) openPaymentProductModal(paymentProducts.find(item => item.id === edit.dataset.editPaymentProduct));
+    if (toggle) togglePaymentProduct(toggle.dataset.togglePaymentProduct);
+    if (remove) deletePaymentProduct(remove.dataset.deletePaymentProduct);
+  });
+  $("paymentPromotionList")?.addEventListener("click", event => {
+    const edit = event.target.closest("[data-edit-payment-promotion]");
+    const remove = event.target.closest("[data-delete-payment-promotion]");
+    if (edit) openPaymentPromotionModal(paymentPromotions.find(item => item.id === edit.dataset.editPaymentPromotion));
+    if (remove) deletePaymentPromotion(remove.dataset.deletePaymentPromotion);
+  });
 
   // -------------------------------------------------------
   // INITIALISE
