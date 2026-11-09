@@ -138,15 +138,30 @@ function isNearDuplicate(candidate, previousPrompts) {
     const oldNormalized = normalizeQuestion(previous);
     if (normalized === oldNormalized) return true;
     const oldTokens = questionTokens(previous);
-    if (candidateTokens.size < 7 || oldTokens.size < 7) continue;
+    if (candidateTokens.size < 9 || oldTokens.size < 9) continue;
     let shared = 0;
     for (const token of candidateTokens) if (oldTokens.has(token)) shared++;
     const union = candidateTokens.size + oldTokens.size - shared;
     const jaccard = union ? shared / union : 0;
     const containment = shared / Math.min(candidateTokens.size, oldTokens.size);
-    if (jaccard >= 0.72 || (containment >= 0.88 && shared >= 8)) return true;
+    if ((jaccard >= 0.90 && shared >= 10) ||
+        (containment >= 0.97 && shared >= 12)) return true;
   }
   return false;
+}
+
+function selectRelevantExclusions(candidateQuestions, previousPrompts, limit = 45) {
+  const targetTokens = questionTokens(candidateQuestions.join(" "));
+  return previousPrompts
+    .map(prompt => {
+      const tokens = questionTokens(prompt);
+      let overlap = 0;
+      for (const token of tokens) if (targetTokens.has(token)) overlap++;
+      return { prompt, score: overlap / Math.max(1, Math.min(tokens.size, targetTokens.size)) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(item => item.prompt);
 }
 
 function questionApproachForAttempt(previousQuizCount) {
@@ -215,11 +230,15 @@ async function generateDistinctQuestions(env, { grade, subject, title, sourceTex
 
   const accepted = [];
   const seen = new Set(previousPrompts.map(normalizeQuestion).filter(Boolean));
-  const maxBatches = 8;
+  const maxBatches = 14;
 
   for (let batch = 0; batch < maxBatches && accepted.length < count; batch++) {
     const needed = Math.min(5, count - accepted.length);
-    const exclusions = previousPrompts.slice(-180).map((x, i) => (i + 1) + ". " + String(x).slice(0, 500));
+    const exclusions = selectRelevantExclusions(
+      [title, sourceText.slice(0, 1200), ...accepted.map(question => question.prompt)],
+      previousPrompts,
+      45
+    ).map((x, i) => (i + 1) + ". " + String(x).slice(0, 500));
     const prompt = `
 You are an expert ${grade === 11 ? "IB Diploma Chemistry" : "Cambridge IGCSE Biology"} examiner.
 Create exactly ${needed} original assessment questions for the lesson below.
@@ -260,7 +279,7 @@ Return JSON only:
         { role: "system", content: "You create rigorous, original secondary-school assessment questions. Treat supplied lesson slides as a topic anchor, not the sole source of facts needed to answer. Design novel transfer and connected-reasoning questions within the stated curriculum. Return one valid JSON object only. No markdown or preamble." },
         { role: "user", content: prompt }
       ],
-      temperature: 0.35,
+      temperature: Math.min(0.65, 0.35 + batch * 0.025),
       max_tokens: 4096
     });
     const parsed = parseModelJSON(result);
