@@ -334,9 +334,16 @@ export async function onRequestPost({ request, env }) {
     );
     const ownedQuizIds = new Set((ownedGeneratedQuizzes || []).map(x => x.id));
     const previousQuizCount = priorIds.filter(id => ownedQuizIds.has(id)).length;
+    // Compare against the shared question bank, not just this student's prior
+    // attempts or this one PPTX. This includes teacher quizzes and every
+    // student's generated quizzes across both grades and subjects.
+    const allQuizRows = await restAll(env,
+      "/rest/v1/quizzes?select=id&order=created_at.asc"
+    );
+    const allQuizIds = [...new Set((allQuizRows || []).map(x => x.id).filter(Boolean))];
     let previousPrompts = [];
-    for (let offset = 0; offset < priorIds.length; offset += 100) {
-      const batchIds = priorIds.slice(offset, offset + 100);
+    for (let offset = 0; offset < allQuizIds.length; offset += 100) {
+      const batchIds = allQuizIds.slice(offset, offset + 100);
       const inList = "in.(" + batchIds.map(encodeURIComponent).join(",") + ")";
       const previousRows = await restAll(env,
         "/rest/v1/quiz_questions?quiz_id=" + inList + "&select=prompt&order=created_at.asc"
