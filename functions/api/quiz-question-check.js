@@ -39,13 +39,17 @@ function duplicateMatch(candidate, previous) {
     const oldNormalized = normalizeQuestion(oldPrompt);
     if (normalized === oldNormalized) return oldPrompt;
     const oldTokens = tokens(oldPrompt);
-    if (candidateTokens.size < 7 || oldTokens.size < 7) continue;
+    // Shared subject vocabulary alone should not block a valid imported
+    // source question. Keep exact matching strict and use a high bar for
+    // near-duplicate warnings, consistent with the AI generation endpoint.
+    if (candidateTokens.size < 9 || oldTokens.size < 9) continue;
     let shared = 0;
     for (const token of candidateTokens) if (oldTokens.has(token)) shared++;
     const union = candidateTokens.size + oldTokens.size - shared;
     const jaccard = union ? shared / union : 0;
     const containment = shared / Math.min(candidateTokens.size, oldTokens.size);
-    if (jaccard >= 0.72 || (containment >= 0.88 && shared >= 8)) return oldPrompt;
+    if ((jaccard >= 0.90 && shared >= 10) ||
+        (containment >= 0.97 && shared >= 12)) return oldPrompt;
   }
   return null;
 }
