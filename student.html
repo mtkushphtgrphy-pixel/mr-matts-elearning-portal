@@ -514,6 +514,14 @@
     .notification-tabs{display:flex;gap:6px;padding:11px 14px;border-bottom:1px solid var(--line)}
     .notification-tab{border:0;border-radius:20px;padding:7px 12px;background:var(--surface-soft);color:var(--muted);font-size:10px;font-weight:800;cursor:pointer}
     .notification-tab.active{background:var(--primary-light);color:var(--primary)}
+    .notification-active-boost{margin:10px 12px 4px;padding:12px 13px;border:1px solid rgba(67,190,139,.42);border-radius:14px;background:linear-gradient(125deg,rgba(35,119,91,.16),rgba(71,163,126,.07));color:var(--text)}
+    .notification-active-boost[hidden]{display:none}
+    .notification-active-boost-head{display:flex;align-items:center;gap:9px}
+    .notification-active-boost-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(65,190,135,.17);font-size:18px}
+    .notification-active-boost-copy{min-width:0;flex:1}
+    .notification-active-boost-copy strong{display:block;font-size:11px;line-height:1.35}
+    .notification-active-boost-copy small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+    .notification-active-boost-time{margin-left:auto;color:#2ca875;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
     .notification-list{overflow:auto;padding:7px 10px 12px}
     .notification-group-label{padding:10px 7px 6px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
     .notification-item{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 7px;align-items:start;gap:10px;padding:11px 9px;border-radius:13px;cursor:pointer;transition:background .15s ease}
@@ -4314,7 +4322,7 @@
                 <button type="button" class="notification-tab" data-notification-filter="week" role="tab" aria-selected="false">This week</button>
                 <button type="button" class="notification-tab" data-notification-filter="lastweek" role="tab" aria-selected="false">Last week</button>
               </div>
-              <div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
+              <div id="notification-active-boost" class="notification-active-boost" role="status" aria-live="polite" hidden></div><div id="notification-list" class="notification-list"><div class="notification-empty">Loading classroom updates…</div></div>
             </section>
             </div>
             <div class="user-info">
@@ -4985,7 +4993,7 @@
         <section id="page-shop" class="page-view lootbox-page">
           <div class="lootbox-heading">
             <div><p class="eyebrow">THE COLLECTION VAULT</p><h1>Shop</h1><p>Claim a free XP chest every 24 hours, earn bonus chests at each XP rank milestone, or spend XP to collect character variants.</p></div>
-            <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-balance">0</span></strong></div><div><small>XP TOTAL</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-total">0</span></strong></div><div><small>HELIXES</small><strong><img class="lootbox-wallet-helix" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt=""><span id="lootbox-helix-balance">0</span></strong></div><div><small>ACTIVE XP BOOST</small><strong id="lootbox-active-boost" aria-live="off">Inactive</strong></div></div>
+            <div class="lootbox-wallet"><div><small>XP BALANCE</small><strong><span class="xp-coin xp-coin-small" aria-hidden="true">✦</span><span id="lootbox-xp-balance">0</span></strong></div><div><small>HELIXES</small><strong><img class="lootbox-wallet-helix" src="https://cdn.dribbble.com/userupload/44185306/file/original-8c890cf2a876e249bb6fdf6a38407da5.jpg?resize=752x&amp;vertical=center" alt=""><span id="lootbox-helix-balance">0</span></strong></div></div>
           </div>
           <div class="lootbox-grid" id="lootbox-grid">
             <div class="lootbox-loading">Preparing the vault…</div>
@@ -7775,6 +7783,7 @@
         const opening=popover.hidden;
         popover.hidden=!opening;bell.setAttribute('aria-expanded',String(opening));
         if(opening){
+          updateActiveXpBoostDisplay();
           try{
             if(Date.now()-lastNotificationRefresh>60000){
               await Promise.allSettled([loadResources(),loadPublishedQuizzes(),loadAnnouncements()]);
@@ -8779,11 +8788,9 @@
     ];
     function renderLootboxStatus(){
       $('#lootbox-xp-balance').textContent=Number(lootboxStatus.xp_balance||0).toLocaleString();
-      $('#lootbox-xp-total').textContent=Number(lootboxStatus.xp_total||0).toLocaleString();
       const helixBalance=Number(lootboxStatus.helix_balance||0).toLocaleString();
       $('#lootbox-helix-balance').textContent=helixBalance;
       const topHelix=$('#top-helix');if(topHelix)topHelix.textContent=helixBalance;
-      updateActiveXpBoostDisplay();
       const inventory=lootboxStatus.chest_inventory||{};
       document.querySelectorAll('[data-open-chest]').forEach(button=>{
         const slug=button.dataset.chest;
@@ -8795,20 +8802,27 @@
         else button.textContent='Open Chest';
       });
     }
+    let activeXpBoostCountdownInterval=null;
     function updateActiveXpBoostDisplay(){
-      const target=$("#lootbox-active-boost");if(!target)return;
+      const target=$("#notification-active-boost");if(!target)return;
       const now=Date.now();
       const active=(lootboxStatus?.active_xp_boosts||[]).filter(boost=>new Date(boost.starts_at).getTime()<=now&&new Date(boost.ends_at).getTime()>now).sort((a,b)=>new Date(a.ends_at)-new Date(b.ends_at));
       const boost=active[0];
-      if(!boost){target.textContent="Inactive";target.classList.remove("is-active");return;}
+      if(!boost){target.hidden=true;target.innerHTML="";return;}
       const seconds=Math.max(0,Math.ceil((new Date(boost.ends_at).getTime()-now)/1000));
       const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),remaining=seconds%60;
-      target.textContent=Number(boost.multiplier||2).toLocaleString()+"× XP · "+[hours,minutes,remaining].map(v=>String(v).padStart(2,"0")).join(":");
-      target.classList.add("is-active");
+      const time=[hours,minutes,remaining].map(value=>String(value).padStart(2,"0")).join(":");
+      const multiplier=Number(boost.multiplier||2).toLocaleString();
+      target.innerHTML='<div class="notification-active-boost-head"><span class="notification-active-boost-icon" aria-hidden="true">⚡</span><span class="notification-active-boost-copy"><strong>Active XP Booster · '+multiplier+'× XP</strong><small>Your XP boost is active. Time remaining:</small></span><span class="notification-active-boost-time">'+time+'</span></div>';
+      target.hidden=false;
+    }
+    function startActiveXpBoostCountdown(){
+      updateActiveXpBoostDisplay();
+      if(activeXpBoostCountdownInterval)window.clearInterval(activeXpBoostCountdownInterval);
+      activeXpBoostCountdownInterval=window.setInterval(updateActiveXpBoostDisplay,1000);
     }
     let freeChestCountdownInterval=null;
     function updateFreeChestCountdown(){
-      updateActiveXpBoostDisplay();
       const countdown=document.querySelector('[data-free-countdown]');
       if(!countdown)return;
       const isCoolingDown=!!lootboxStatus.free_claimed;
@@ -8844,6 +8858,7 @@
       const {data,error}=await supabase.rpc('get_my_lootbox_status');
       if(error){console.warn('Lootbox status unavailable:',error.message);$('#lootbox-grid').innerHTML='<div class="lootbox-loading">The lootbox database setup has not been completed yet.</div>';return;}
       lootboxStatus=data||{xp_balance:0,xp_total:0,helix_balance:0,active_xp_boosts:[],owned_variants:[],chest_inventory:{},free_claimed:false,free_available_at:null};
+      startActiveXpBoostCountdown();
       unlockedVariantSlugs=new Set(lootboxStatus.owned_variants||[]);
       renderLootboxStatus();
       renderLootboxes();
