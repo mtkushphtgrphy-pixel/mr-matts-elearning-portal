@@ -8802,22 +8802,28 @@
       startFreeChestCountdown();
     }
     let helixPurchaseInProgress=false;
+    const helixPurchaseRequestIds=new Map();
     async function buyChestWithHelixes(slug,button){
       const chest=LOOTBOXES.find(item=>item.slug===slug);
       if(!chest||chest.free||helixPurchaseInProgress)return;
       const cost=Number(chest.helixCost||0),balance=Number(lootboxStatus?.helix_balance||0);
       if(balance<cost){showToast('You need '+cost+' Helixes to buy this chest.');return;}
       if(!window.crypto?.randomUUID){showToast('Secure purchase IDs are unavailable in this browser. Please update your browser and try again.');return;}
+      // Reuse the same request ID after an uncertain network result. The server
+      // can then return the original receipt instead of charging twice.
+      if(!helixPurchaseRequestIds.has(slug))helixPurchaseRequestIds.set(slug,window.crypto.randomUUID());
+      const requestId=helixPurchaseRequestIds.get(slug);
       helixPurchaseInProgress=true;
       const buttons=[...document.querySelectorAll('[data-buy-chest]')];
       buttons.forEach(item=>item.disabled=true);
       if(button)button.textContent='Processing…';
       try{
         const {data,error}=await supabase.rpc('purchase_lootbox_with_helixes',{
-          p_chest_slug:slug,p_request_id:window.crypto.randomUUID()
+          p_chest_slug:slug,p_request_id:requestId
         });
         if(error)throw error;
         if(!data?.success||!Number.isFinite(Number(data.helix_balance)))throw new Error('The purchase could not be confirmed. Refresh the Shop before trying again.');
+        helixPurchaseRequestIds.delete(slug);
         lootboxStatus.helix_balance=Number(data.helix_balance);
         renderLootboxStatus();
         renderLootboxes();
@@ -8827,7 +8833,7 @@
         loadLootboxStatus().catch(error=>console.warn('Helix wallet refresh failed:',error));
       }catch(error){
         console.error('Helix chest purchase failed:',error);
-        showToast(error?.message||'The Helix purchase failed. Your balance has not been charged.');
+        showToast(error?.message||'The Helix purchase failed. If the connection was interrupted, retrying will safely check the original purchase.');
       }finally{
         helixPurchaseInProgress=false;
         renderLootboxStatus();
