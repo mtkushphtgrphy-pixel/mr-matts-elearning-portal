@@ -9009,7 +9009,7 @@
         $('#lootbox-reveal-inner').innerHTML=rewardMarkup;
         $('#lootbox-opening-status').textContent=data.reward_type==='xp'?'You received an XP prize!':(data.free_from_inventory?'You opened a free rank reward '+chest.name+'!':'You opened a '+chest.name+'!');
         if(Number.isFinite(Number(data.xp_balance)))$('#lootbox-xp-balance').textContent=Number(data.xp_balance).toLocaleString();
-        if(Number.isFinite(Number(data.xp_total)))$('#lootbox-xp-total').textContent=Number(data.xp_total).toLocaleString();
+        const xpTotalTarget=$('#lootbox-xp-total');if(xpTotalTarget&&Number.isFinite(Number(data.xp_total)))xpTotalTarget.textContent=Number(data.xp_total).toLocaleString();
         window.setTimeout(()=>{
           overlay.classList.remove('is-shaking');overlay.classList.add('is-revealed');
           $('#lootbox-opening-close').hidden=false;
