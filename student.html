@@ -9040,13 +9040,13 @@
           const rarityKey=String(data.rarity||'bronze').toLowerCase().replace(/[^a-z]/g,'');
           const rarity=rarityKey.toUpperCase();
           const variantKey=String(data.variant_slug||'').toLowerCase();
-          const genderCode=String(data.variant_code||variantKey.match(/_(male|female|m|f)$/)?.[1]||'male').toLowerCase();
-          const genderSuffix=['female','f'].includes(genderCode)?'f':'m';
+          const genderCode=String(data.variant_code||'').toLowerCase();
+          const genderSuffix=['female','f'].includes(genderCode)||variantKey.endsWith('_female')||variantKey.endsWith('_f')?'f':'m';
           const characterSlug=variantKey.replace(/_(male|female|m|f)$/,'');
-          const characterIndex=({explorer:1,scientist:2,guardian:3,enchanter:4,alchemist:5,cartographer:6,botanist:7,astronomer:8,engineer:9,historian:10,detective:11,ranger:12,chronomancer:13,elementalist:14,archivist:15,phoenix_scholar:16,character_17:17,character_18:18,character_19:19})[characterSlug]||Number(characterSlug.match(/^character_(\\d+)$/)?.[1]||0);
+          const characterIndex=({explorer:1,scientist:2,guardian:3,enchanter:4,alchemist:5,cartographer:6,botanist:7,astronomer:8,engineer:9,historian:10,detective:11,ranger:12,chronomancer:13,elementalist:14,archivist:15,phoenix_scholar:16,character_17:17,character_18:18,character_19:19})[characterSlug]||(characterSlug.startsWith('character_')?Number(characterSlug.slice(10)):0);
           const fallbackAsset=characterIndex?('assets/characters/character_'+characterIndex+'_'+genderSuffix+'.webp'):'';
           const assetPath=String(data.asset_path||fallbackAsset||'');
-          const image=assetPath?( /^https?:\\/\\//i.test(assetPath)?assetPath:(assetPath.startsWith('/')?assetPath:'/'+assetPath) ):'';
+          const image=assetPath?(assetPath.startsWith('http://')||assetPath.startsWith('https://')?assetPath:(assetPath.startsWith('/')?assetPath:'/'+assetPath)):'';
           const rewardName=data.variant_name||data.variant_slug||'Avatar';
           const safeName=String(rewardName).replace(/["<>]/g,'');
           const extra=data.duplicate?'<strong>Duplicate · +'+Number(data.duplicate_refund||0).toLocaleString()+' XP refund</strong>':'<strong>New avatar collected!</strong>';
