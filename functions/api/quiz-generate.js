@@ -368,7 +368,7 @@ Return valid JSON only, in this structure:
       for (let attempt = 0; attempt < 6 && !acceptedBatch; attempt++) {
         const exclusions = [
           ...selectRelevantExclusions(
-            [title || topic || subject, ...questions.map(question => question.question)],
+            [title || topic || subject, subject, topic || "", text.slice(0, 3000), ...questions.map(question => question.question)],
             previousPrompts,
             45
           ),
@@ -436,9 +436,84 @@ Return valid JSON only, in this structure:
         if (!duplicateQuestions.length) acceptedBatch = batchQuestions;
       }
 
+      // Last-resort recovery: if a multi-question batch keeps repeating
+      // itself, ask the model for one question at a time. This avoids throwing
+      // away otherwise usable questions because of one duplicate candidate.
+      if (!acceptedBatch) {
+        const individuallyGenerated = [];
+        for (let slot = 0; slot < batchCount; slot++) {
+          let uniqueQuestion = null;
+          for (let attempt = 0; attempt < 5 && !uniqueQuestion; attempt++) {
+            const exclusions = [
+              ...selectRelevantExclusions(
+                [title || topic || subject, subject, topic || "", text.slice(0, 3000),
+                 ...questions.map(question => question.question),
+                 ...individuallyGenerated.map(question => question.question)],
+                previousPrompts,
+                45
+              ),
+              ...questions.map(question => question.question),
+              ...individuallyGenerated.map(question => question.question)
+            ];
+            const result = await env.AI.run(
+              "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+              {
+                messages: [
+                  {
+                    role: "system",
+                    content: "Create exactly one original, curriculum-aligned assessment question. Avoid every item in the exclusion list and choose a different concept or reasoning pathway. Return valid JSON only."
+                  },
+                  {
+                    role: "user",
+                    content: promptForBatch(
+                      1,
+                      batchNumber,
+                      totalBatches,
+                      exclusions
+                    )
+                  }
+                ],
+                max_tokens: 1400,
+                temperature: Math.min(0.75, 0.45 + attempt * 0.07)
+              }
+            );
+            const parsed = extractJSON(result.response);
+            const raw = Array.isArray(parsed.questions) ? parsed.questions[0] : null;
+            if (!raw || !allowedTypes.includes(raw.type) ||
+                typeof raw.question !== "string" || !raw.question.trim()) continue;
+            const candidate = {
+              type: raw.type,
+              question: raw.question.trim(),
+              options: Array.isArray(raw.options) ? raw.options : [],
+              answer: String(raw.answer ?? ""),
+              accepted_answers: Array.isArray(raw.accepted_answers) ? raw.accepted_answers : [],
+              explanation: String(raw.explanation ?? ""),
+              hints: String(raw.hints ?? ""),
+              marking_criteria: Array.isArray(raw.marking_criteria) ? raw.marking_criteria : [],
+              marks: Math.max(1, Number(raw.marks) || 1),
+              confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
+              needs_review: Boolean(raw.needs_review)
+            };
+            const comparisonPool = [
+              ...previousPrompts,
+              ...questions.map(question => question.question),
+              ...individuallyGenerated.map(question => question.question)
+            ];
+            if (!isNearDuplicate(candidate.question, comparisonPool)) {
+              uniqueQuestion = candidate;
+            }
+          }
+          if (!uniqueQuestion) break;
+          individuallyGenerated.push(uniqueQuestion);
+        }
+        if (individuallyGenerated.length === batchCount) {
+          acceptedBatch = individuallyGenerated;
+        }
+      }
+
       if (!acceptedBatch) {
         throw new Error(
-          "The AI could not produce a complete set of sufficiently distinct questions after six attempts. No incomplete quiz was returned. Please retry; the generator has already broadened its question approaches."
+          "The AI service could not produce enough distinct questions after batch and individual retries. Please try again in a moment; no incomplete quiz was returned."
         );
       }
 
