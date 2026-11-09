@@ -6,7 +6,7 @@ function json(data, status = 200) {
 }
 
 async function verifyTeacher(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) throw new Error("Please sign in again.");
   const headers = { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token };
   const auth = await fetch(env.SUPABASE_URL + "/auth/v1/user", { headers });
