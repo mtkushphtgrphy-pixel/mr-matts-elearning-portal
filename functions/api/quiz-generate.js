@@ -300,7 +300,7 @@ REQUIREMENTS:
 - Flag questions that require teacher verification.
 
 ALREADY USED QUESTIONS — DO NOT REPEAT, PARAPHRASE OR TEST THE SAME UNDERLYING TASK:
-${excludedQuestions.slice(-180).map((question, index) => (index + 1) + ". " + String(question).slice(0, 420)).join("\\n") || "None"}
+${excludedQuestions.slice(-180).map((question, index) => (index + 1) + ". " + String(question).slice(0, 420)).join("\n") || "None"}
 
 ALLOWED TYPES:
 mcq, true_false, short_answer
