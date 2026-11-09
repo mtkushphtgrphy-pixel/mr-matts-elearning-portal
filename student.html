@@ -2968,8 +2968,9 @@
     .lootbox-avatar-name{font-size:19px!important;line-height:1.2;text-shadow:0 2px 12px #000}
     /* Character rewards appear directly in the opening scene, without a reveal card. */
     .lootbox-opening.is-avatar-reward .lootbox-opening-stage{height:440px;grid-template-rows:1fr auto}
-    .lootbox-opening.is-avatar-reward .lootbox-reveal-card{position:relative;inset:auto;width:100%;height:auto;min-height:0;opacity:0;transform:translateY(22px) scale(.96);transition:opacity .35s ease,transform .45s ease;pointer-events:none}
-    .lootbox-opening.is-avatar-reward.is-revealed .lootbox-reveal-card{opacity:1;transform:translateY(0) scale(1)}
+    .lootbox-opening.is-avatar-reward .lootbox-reveal-card{display:none!important}
+    .lootbox-opening.is-avatar-reward .lootbox-opening-stage>.lootbox-reveal-inner{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;opacity:0;transform:translateY(22px) scale(.96);transition:opacity .45s ease,transform .55s ease;pointer-events:none}
+    .lootbox-opening.is-avatar-reward.is-revealed .lootbox-opening-stage>.lootbox-reveal-inner{opacity:1;transform:translateY(0) scale(1)}
     .lootbox-opening.is-avatar-reward .lootbox-reveal-inner{width:100%;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
     .lootbox-opening.is-avatar-reward .lootbox-avatar-art{height:310px;width:min(300px,78vw)}
     .lootbox-opening.is-avatar-reward .lootbox-reveal-inner img.lootbox-avatar-portrait{width:min(245px,68vw);height:300px}
@@ -5048,7 +5049,7 @@
             </div>
           </section>
           <div class="lootbox-opening" id="lootbox-opening" hidden aria-live="polite">
-            <div class="lootbox-opening-stage"><div class="lootbox-opening-chest chest-basic" id="lootbox-opening-chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
+            <div class="lootbox-opening-stage" id="lootbox-opening-stage"><div class="lootbox-opening-chest chest-basic" id="lootbox-opening-chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
             <p class="lootbox-opening-status" id="lootbox-opening-status">The chest is opening…</p>
             <button type="button" class="btn btn-primary" id="lootbox-opening-close" hidden>Continue</button>
           </div>
@@ -9023,7 +9024,7 @@
       $('#lootbox-opening-chest').className='lootbox-opening-chest chest-'+chest.slug;
       $('#lootbox-opening-chest').innerHTML='<span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span>';
       $('#lootbox-opening-status').textContent=ownedCount?'Your rank reward '+chest.name+' is unlocking…':'The '+chest.name+' is unlocking…';
-      $('#lootbox-opening-close').hidden=true;delete $('#lootbox-reveal-inner').dataset.rarity;$('#lootbox-reveal-inner').innerHTML='';
+      $('#lootbox-opening-close').hidden=true;const revealInner=$('#lootbox-reveal-inner'),revealCard=$('#lootbox-reveal-card');if(revealInner.parentElement!==revealCard)revealCard.appendChild(revealInner);delete revealInner.dataset.rarity;revealInner.innerHTML='';
       overlay.classList.add('is-shaking');
       try{
         const rpc= supabase.rpc('open_my_lootbox',{p_chest_slug:slug});
@@ -9046,6 +9047,7 @@
           rewardMarkup='<small class="lootbox-rarity-label">'+rarity+' RARITY</small>'+(image?'<div class="lootbox-avatar-art"><img class="lootbox-avatar-portrait" src="'+image+'" alt="'+safeName+'"></div>':'<div class="lootbox-avatar-art"><div style="font-size:90px">✨</div></div>')+'<strong class="lootbox-avatar-name">'+safeName+'</strong>'+extra;
         }
         $('#lootbox-reveal-inner').innerHTML=rewardMarkup;
+        if(data.reward_type==='avatar')$('#lootbox-opening-stage').appendChild($('#lootbox-reveal-inner'));
         $('#lootbox-opening-status').textContent=data.reward_type==='xp'?'You received an XP prize!':(data.free_from_inventory?'You opened a free rank reward '+chest.name+'!':'You opened a '+chest.name+'!');
         if(Number.isFinite(Number(data.xp_balance)))$('#lootbox-xp-balance').textContent=Number(data.xp_balance).toLocaleString();
         const xpTotalTarget=$('#lootbox-xp-total');if(xpTotalTarget&&Number.isFinite(Number(data.xp_total)))xpTotalTarget.textContent=Number(data.xp_total).toLocaleString();
