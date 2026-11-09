@@ -79,7 +79,7 @@ function normalizeQuestion(value) {
 }
 
 function questionTokens(value) {
-  return new Set(normalizeQuestion(value).split(/\\s+/).filter(token => token.length > 2));
+  return new Set(normalizeQuestion(value).split(/\s+/).filter(token => token.length > 2));
 }
 
 function isNearDuplicate(candidate, previousPrompts) {
