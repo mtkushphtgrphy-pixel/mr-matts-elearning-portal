@@ -2901,6 +2901,19 @@
 .lootbox-card-actions .lootbox-buy-button{background:linear-gradient(135deg,#263d58,#17283d);border-color:#67d7e8;color:#b9f5ff;box-shadow:inset 0 0 0 1px #67d7e822}
 .lootbox-card-actions button{font-size:9px;padding:8px 5px}
     .lootbox-card-actions button:disabled{opacity:.4;cursor:not-allowed}
+    .helix-history{margin-top:18px;padding:16px;border:1px solid #40536d;border-radius:16px;background:linear-gradient(145deg,rgba(31,47,69,.96),rgba(19,31,48,.96))}
+    .helix-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .helix-history-head h3{margin:0;color:#f5f7fc;font-size:15px}
+    .helix-history-actions{display:flex;gap:7px}
+    .helix-history-actions button{padding:8px 11px;border:1px solid #62758e;border-radius:9px;background:#2b405b;color:#edf5ff;font-size:10px;font-weight:800;cursor:pointer}
+    .helix-history-list{display:grid;gap:7px;margin-top:12px}
+    .helix-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid #40516a;border-radius:11px;background:rgba(10,20,34,.45)}
+    .helix-history-copy{min-width:0;display:grid;gap:3px}
+    .helix-history-copy strong{color:#f2f6fc;font-size:11px}
+    .helix-history-copy small{color:#aab9cc;font-size:9px}
+    .helix-history-amount{flex:0 0 auto;text-align:right;color:#9ff0ce;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+    .helix-history-amount.is-spent{color:#ffbd9e}
+    .helix-history-empty{padding:16px;text-align:center;color:#aab9cc;font-size:11px}
     .lootbox-info-panel{margin-top:16px;padding:17px;border:1px solid #53647f;border-radius:15px;background:#202f45}
     .lootbox-info-panel h3{margin:0 0 10px;color:#fff}
     .lootbox-odds-table{width:100%;border-collapse:collapse;font-size:11px}
@@ -4966,6 +4979,18 @@
             <div class="lootbox-loading">Preparing the vault…</div>
           </div>
           <div class="lootbox-info-panel" id="lootbox-info-panel" hidden></div>
+          <section class="helix-history" aria-label="Helix transaction history">
+            <div class="helix-history-head">
+              <h3>Helix wallet activity</h3>
+              <div class="helix-history-actions">
+                <button type="button" id="helix-history-toggle" aria-expanded="false" aria-controls="helix-history-list">View history</button>
+                <button type="button" id="helix-history-refresh" hidden>Refresh</button>
+              </div>
+            </div>
+            <div class="helix-history-list" id="helix-history-list" hidden>
+              <div class="helix-history-empty">Open your history to view Helix rewards and purchases.</div>
+            </div>
+          </section>
           <div class="lootbox-opening" id="lootbox-opening" hidden aria-live="polite">
             <div class="lootbox-opening-stage"><div class="lootbox-opening-chest chest-basic" id="lootbox-opening-chest"><span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span></div><div class="lootbox-reveal-card" id="lootbox-reveal-card"><div class="lootbox-reveal-inner" id="lootbox-reveal-inner"></div></div></div>
             <p class="lootbox-opening-status" id="lootbox-opening-status">The chest is opening…</p>
@@ -8721,6 +8746,48 @@
       renderLootboxes();
       renderCharacterSelect();
     }
+    let helixHistoryLoaded=false;
+    async function loadHelixHistory(){
+      const target=$('#helix-history-list');
+      if(!target)return;
+      target.innerHTML='<div class="helix-history-empty">Loading wallet activity…</div>';
+      const {data,error}=await supabase.rpc('get_my_helix_history',{p_limit:25});
+      if(error){
+        console.warn('Helix history unavailable:',error.message);
+        target.innerHTML='<div class="helix-history-empty">Your Helix history could not be loaded. Please try again.</div>';
+        helixHistoryLoaded=false;
+        return;
+      }
+      const rows=Array.isArray(data)?data:[];
+      helixHistoryLoaded=true;
+      if(!rows.length){
+        target.innerHTML='<div class="helix-history-empty">No Helix transactions yet. Event rewards will appear here when you earn them.</div>';
+        return;
+      }
+      const chestNames={basic:'Basic Chest',gold:'Gold Chest',royal:'Royal Chest',legendary:'Legendary Chest',prestige:'Prestige Chest'};
+      target.innerHTML=rows.map(row=>{
+        const amount=Number(row.amount||0);
+        const spent=amount<0;
+        const chest=row.chest_slug?chestNames[row.chest_slug]||'Chest':null;
+        const title=chest?(spent?chest+' purchase':chest+' transaction'):
+          row.entry_type==='event_reward'?'Event reward':
+          row.entry_type==='teacher_adjustment'?'Teacher adjustment':
+          row.entry_type==='system_adjustment'?'Wallet adjustment':'Helix activity';
+        const when=row.created_at?new Date(row.created_at).toLocaleString():'Date unavailable';
+        const balance=row.balance_after==null?'':' · Balance after: '+Number(row.balance_after).toLocaleString();
+        return '<article class="helix-history-row"><div class="helix-history-copy"><strong>'+escapeEventHtml(title)+'</strong><small>'+escapeEventHtml(when+balance)+'</small></div><div class="helix-history-amount '+(spent?'is-spent':'')+'">'+(spent?'−':'+')+Math.abs(amount).toLocaleString()+' Helix'+(Math.abs(amount)===1?'':'es')+'</div></article>';
+      }).join('');
+    }
+    $('#helix-history-toggle').addEventListener('click',async()=>{
+      const button=$('#helix-history-toggle'),list=$('#helix-history-list'),refresh=$('#helix-history-refresh');
+      const opening=list.hidden;
+      list.hidden=!opening;
+      refresh.hidden=!opening;
+      button.setAttribute('aria-expanded',String(opening));
+      button.textContent=opening?'Hide history':'View history';
+      if(opening&&!helixHistoryLoaded)await loadHelixHistory();
+    });
+    $('#helix-history-refresh').addEventListener('click',loadHelixHistory);
     function renderLootboxes(){
       const inventory=lootboxStatus.chest_inventory||{};
       $('#lootbox-grid').innerHTML=LOOTBOXES.map(chest=>{
@@ -8755,6 +8822,8 @@
         renderLootboxStatus();
         renderLootboxes();
         showToast(chest.name+' purchased for '+cost+' Helixes. It has been added to your chest inventory.');
+        helixHistoryLoaded=false;
+        if(!$('#helix-history-list').hidden)loadHelixHistory().catch(error=>console.warn('Helix history refresh failed:',error));
         loadLootboxStatus().catch(error=>console.warn('Helix wallet refresh failed:',error));
       }catch(error){
         console.error('Helix chest purchase failed:',error);
