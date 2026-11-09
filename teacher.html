@@ -3512,7 +3512,7 @@
     if (!uniquenessResult.unique) {
       const duplicateSummary = (uniquenessResult.duplicates || [])
         .map(item => "Question " + item.questionNumber + " is too similar to an existing question: " + item.matchedPrompt)
-        .join("\\n");
+        .join("\n");
       throw new Error(
         "This quiz contains repeated or overly similar questions. Rewrite the flagged questions so each tests a genuinely different concept or reasoning task.\\n" +
         duplicateSummary
