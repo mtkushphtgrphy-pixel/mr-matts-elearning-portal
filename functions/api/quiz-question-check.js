@@ -28,7 +28,7 @@ function normalizeQuestion(value) {
 }
 
 function tokens(value) {
-  return new Set(normalizeQuestion(value).split(/\\s+/).filter(token => token.length > 2));
+  return new Set(normalizeQuestion(value).split(/\s+/).filter(token => token.length > 2));
 }
 
 function duplicateMatch(candidate, previous) {
