@@ -52,10 +52,11 @@ function renderEventCards(){
  if(!eventRows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-calendar-star"></i>No events yet. Create your first limited-time event.</div>';return;}
  host.innerHTML=eventRows.map(e=>{
   const status=e.status==="published"?"live":e.status==="archived"?"archived":"draft";
-  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'"><i class="fa-solid fa-pen"></i> Configure</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button></div></article>';
+  return '<article class="events-admin-card"><div class="events-admin-meta"><span class="events-admin-pill '+status+'">'+esc(e.status.toUpperCase())+'</span><span class="events-admin-pill">'+esc(e.grade_scope==="shared"?"Both grades":"Grade "+e.grade_scope)+'</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"No event description added.")+'</p><div class="events-admin-meta"><span class="events-admin-pill"><i class="fa-regular fa-calendar"></i>'+esc(dateLabel(e.starts_at))+'</span><span class="events-admin-pill"><i class="fa-regular fa-clock"></i>'+esc(dateLabel(e.ends_at))+'</span></div><div class="events-admin-actions"><button class="btn btn-light btn-small" data-event-edit="'+e.id+'"><i class="fa-solid fa-pen"></i> Configure</button><button class="btn btn-light btn-small" data-event-archive="'+e.id+'" '+(e.status==="archived"?'disabled':'')+'><i class="fa-solid fa-box-archive"></i> Archive</button><button class="btn btn-danger btn-small" data-event-delete="'+e.id+'"><i class="fa-solid fa-trash"></i> Delete</button></div></article>';
  }).join("");
  host.querySelectorAll("[data-event-edit]").forEach(b=>b.addEventListener("click",()=>openEvent(b.dataset.eventEdit).catch(e=>{console.error(e);setStatus("Could not open this event: "+(e.message||"unknown error"),"error");})));
  host.querySelectorAll("[data-event-archive]").forEach(b=>b.addEventListener("click",()=>archiveEvent(b.dataset.eventArchive)));
+ host.querySelectorAll("[data-event-delete]").forEach(b=>b.addEventListener("click",()=>deleteEvent(b.dataset.eventDelete)));
 }
 async function loadEvents(){
  const host=$("eventsAdminList");if(host)host.innerHTML='<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i>Loading events…</div>';
@@ -350,9 +351,31 @@ async function saveEvent(publish){
  finally{button.disabled=false;}
 }
 async function archiveEvent(id){
- if(!confirm("Archive this event? Students will no longer be able to join it."))return;
+ const event=eventRows.find(row=>row.id===id);
+ if(!event||event.status==="archived")return;
+ if(!confirm('Archive "'+event.title+'"? Students will no longer be able to join it. Its exclusive avatars and reward records will remain available.'))return;
  const {error}=await supabase.from("limited_time_events").update({status:"archived"}).eq("id",id);
- if(error){notify(error.message,"error");return;}notify("Event archived.");await loadEvents();
+ if(error){notify(error.message,"error");return;}notify("Event archived. Exclusive avatars were kept.");await loadEvents();
+}
+async function deleteEvent(id){
+ const event=eventRows.find(row=>row.id===id);if(!event)return;
+ if(!confirm('PERMANENTLY DELETE "'+event.title+'"? This removes the event, its event data and its exclusive avatars. This cannot be undone.'))return;
+ if(!currentTeacher?.email){notify("Your teacher account has no email available for password re-confirmation. Please contact the portal administrator.", "error");return;}
+ const password=window.prompt("Re-enter your teacher account password to permanently delete this event:");
+ if(password===null)return;
+ if(!password){notify("Password is required. The event was not deleted.","error");return;}
+ const button=document.querySelector('[data-event-delete="'+CSS.escape(id)+'"]');
+ if(button){button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Verifying…';}
+ try{
+  const {data:authData,error:authError}=await supabase.auth.signInWithPassword({email:currentTeacher.email,password});
+  if(authError||!authData?.user||authData.user.id!==currentTeacher.id)throw new Error("Teacher password could not be verified. The event was not deleted.");
+  const {data,error}=await supabase.rpc("delete_limited_time_event",{p_event_id:id});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"The event deletion could not be confirmed.");
+  notify("Event deleted. Its exclusive avatars were removed.");
+  await loadEvents();
+ }catch(error){console.error("Event deletion failed:",error);notify(error.message||"Could not delete event.","error");}
+ finally{if(button){button.disabled=false;button.innerHTML='<i class="fa-solid fa-trash"></i> Delete';}}
 }
 async function initialiseEvents(){
  const {data:{session},error}=await supabase.auth.getSession();
