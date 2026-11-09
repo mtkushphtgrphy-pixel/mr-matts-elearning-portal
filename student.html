@@ -1862,6 +1862,18 @@
     .quiz-feedback.incorrect { background:#fff1e7; color:#8d542f; }
     .quiz-hint { border-left:3px solid var(--accent); padding:10px 12px; margin:12px 0; color:var(--muted); background:var(--surface-soft); font-size:11px; line-height:1.6; white-space:pre-wrap; }
     .quiz-runner-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+
+    /* Quiz and exam grading transition + odometer score reveal. */
+    .grading-odometer{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:.025em;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden}
+    .grading-odometer-digit{display:inline-block;height:1em;overflow:hidden;min-width:.58em}
+    .grading-odometer-track{display:flex;flex-direction:column;transform:translateY(0);transition:transform 1.45s cubic-bezier(.16,.78,.22,1);will-change:transform}
+    .grading-odometer-track span{display:block;height:1em;line-height:1em;text-align:center}
+    .grading-score-label{font-size:.42em;font-weight:700;opacity:.62;margin-left:.45em;letter-spacing:.04em}
+    .grading-overlay-mode .study-generation-kicker{color:#a8d8ff}
+    .grading-overlay-mode .study-generation-card:before{background:linear-gradient(90deg,#73c8ff,#a88cff,#73e0c2)}
+    .grading-overlay-mode .study-generation-core{background:linear-gradient(145deg,#b5e4ff,#8a9cff);color:#13243c}
+    @media(prefers-reduced-motion:reduce){.grading-odometer-track{transition:none!important}}
+
     .quiz-complete { text-align:center; padding:30px 15px; }
     .quiz-complete h2 { font-family:"Plus Jakarta Sans",sans-serif; }
     .quiz-complete-score { font-size:34px; font-weight:800; color:var(--primary); margin:12px; }
@@ -5600,6 +5612,60 @@
     }
     function hideStudyGenerationOverlay(){const overlay=$("#study-generation-overlay");if(overlay)overlay.hidden=true;document.body.style.overflow="";}
 
+
+    function showGradingOverlay(kind) {
+      const overlay=$("#study-generation-overlay");if(!overlay)return Date.now();
+      const quiz=kind==="quiz";
+      $("#study-generation-title").textContent=quiz?"Grading your Quiz":"Grading your Exam";
+      $("#study-generation-copy").textContent=quiz
+        ?"Checking your answers, calculating your score and preparing your feedback."
+        :"Marking your responses, reviewing written answers and calculating your examination score.";
+      const kicker=overlay.querySelector(".study-generation-kicker");
+      const foot=overlay.querySelector(".study-generation-foot");
+      if(kicker)kicker.textContent=quiz?"QUIZ ASSESSMENT":"EXAM ASSESSMENT";
+      if(foot)foot.textContent="Please wait while your work is carefully assessed.";
+      overlay.classList.add("grading-overlay-mode");overlay.hidden=false;document.body.style.overflow="hidden";
+      return Date.now();
+    }
+    async function finishGradingOverlay(startedAt) {
+      const remaining=Math.max(0,10000-(Date.now()-startedAt));
+      if(remaining)await new Promise(resolve=>setTimeout(resolve,remaining));
+      hideStudyGenerationOverlay();
+      $("#study-generation-overlay")?.classList.remove("grading-overlay-mode");
+    }
+    function renderScoreOdometer(value,label="") {
+      const target=Math.max(0,Math.floor(Number(value)||0));
+      const digits=String(target).split("");
+      const html=digits.map(digit=>'<span class="grading-odometer-digit" aria-hidden="true"><span class="grading-odometer-track" data-final-digit="'+digit+'">'+Array.from({length:10},(_,n)=>'<span>'+n+'</span>').join("")+'</span></span>').join("");
+      return '<span class="grading-odometer" data-score-odometer="'+target+'" aria-label="'+target+(label?' '+label:'')+'">'+html+(label?'<span class="grading-score-label">'+escapeHTML(label)+'</span>':"")+'</span>';
+    }
+    function animateScoreOdometers(root=document) {
+      const nodes=[...root.querySelectorAll("[data-score-odometer]")];if(!nodes.length)return;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        nodes.forEach(node=>node.querySelectorAll(".grading-odometer-track").forEach(track=>{
+          const digit=Number(track.dataset.finalDigit)||0;
+          track.style.transform="translateY(-"+digit+"em)";
+        }));
+        window.setTimeout(playScoreBell,1550);
+      }));
+    }
+    function playScoreBell() {
+      try{
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+        const ctx=new AudioCtx();if(ctx.state==="suspended")ctx.resume();
+        const now=ctx.currentTime;
+        [[880,0,.34],[1174.66,.12,.48]].forEach(([frequency,delay,duration])=>{
+          const osc=ctx.createOscillator(),gain=ctx.createGain();
+          osc.type="sine";osc.frequency.setValueAtTime(frequency,now+delay);
+          gain.gain.setValueAtTime(.0001,now+delay);
+          gain.gain.exponentialRampToValueAtTime(.12,now+delay+.018);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
+          osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+duration+.03);
+        });
+        window.setTimeout(()=>ctx.close().catch(()=>{}),900);
+      }catch(error){console.debug("Score bell unavailable:",error);}
+    }
+
     function storageKey() {
       return `mrmatts_student_activity_${currentUser.id}`;
     }
@@ -8156,6 +8222,7 @@
     }
     async function submitExamSimulation(auto=false){
       if(!activeExam||activeExam.submitting)return;activeExam.submitting=true;
+      const gradingStartedAt=showGradingOverlay("exam");
       try{
         if(examTimerInterval){clearInterval(examTimerInterval);examTimerInterval=null;}
         const q=activeExam.questions[examQuestionIndex],field=$('#exam-short-answer');
@@ -8194,16 +8261,17 @@
           p_exam_attempt_id: activeExam.attempt_id
         });
         if (reviewSyncError) console.error('Could not sync exam review entries:', reviewSyncError);
+        await finishGradingOverlay(gradingStartedAt);
         renderExamResult(finalResult,auto,markingWarning);
         loadXpSummary();
-      }catch(e){console.error('Exam submission error:',e);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
+      }catch(e){console.error('Exam submission error:',e);await finishGradingOverlay(gradingStartedAt);showToast(e.message||'Could not submit your exam.');activeExam.submitting=false;startExamClock();}
     }
     function renderExamResult(result,auto=false,markingWarning=''){
       if(examTimerInterval){clearInterval(examTimerInterval);examTimerInterval=null;}
       $('#exam-runner').classList.add('hidden');const target=$('#exam-result'),pct=Number(result.percentage)||0;
-      target.innerHTML=`<div class="page-heading"><p class="eyebrow">SIMULATION COMPLETE</p><h2>${auto?'Time is up — your paper was submitted':'Your results are ready'}</h2><div class="exam-score">${Number(result.score||0)} / ${Number(result.max_score||0)}</div><p>${pct.toFixed(1)}% · ${Number(result.correct_count||0)} of ${Number(result.question_count||activeExam.questions.length)} questions fully correct</p><p class="progress-note">${markingWarning?escapeHTML(markingWarning):'Written responses receive AI-assisted partial-credit marking against your teacher’s marking guide. This is a practice score, not an official IGCSE or IB grade.'}</p><button class="btn btn-primary" id="exam-new-paper">Build another paper</button></div>
+      target.innerHTML=`<div class="page-heading"><p class="eyebrow">SIMULATION COMPLETE</p><h2>${auto?'Time is up — your paper was submitted':'Your results are ready'}</h2><div class="exam-score">${Number(result.score||0)} / ${Number(result.max_score||0)}</div><p>${pct.toFixed(1)}% · ${renderScoreOdometer(result.correct_count||0,"out of "+Number(result.question_count||activeExam.questions.length))} questions fully correct</p><p class="progress-note">${markingWarning?escapeHTML(markingWarning):'Written responses receive AI-assisted partial-credit marking against your teacher’s marking guide. This is a practice score, not an official IGCSE or IB grade.'}</p><button class="btn btn-primary" id="exam-new-paper">Build another paper</button></div>
       <div class="exam-review-list">${(result.results||[]).map(x=>`<article class="exam-result-row"><div class="exam-question-meta"><strong>Question ${x.position}</strong><span>${x.correct?'✓ Correct':'Review this answer'} · ${Number(x.marks_awarded||0)}/${Number(x.marks||0)} marks</span></div><p><strong>${escapeHTML(x.prompt||'Question')}</strong></p>${renderExamMaterials({...activeExam.questions.find(q=>Number(q.position)===Number(x.position)),table:x.table||activeExam.questions.find(q=>Number(q.position)===Number(x.position))?.table,visuals:x.visuals||activeExam.questions.find(q=>Number(q.position)===Number(x.position))?.visuals})}<p>Your answer: ${escapeHTML(x.student_answer||'Not answered')}</p><p>Expected answer: ${escapeHTML(x.correct_answer||'Not available')}</p><p>${escapeHTML(x.feedback||'')}</p></article>`).join('')}</div>`;
-      target.classList.remove('hidden');activeExam=null;loadResumableExam();
+      target.classList.remove('hidden');animateScoreOdometers(target);activeExam=null;loadResumableExam();
     }
 
     let achievementDefinitions = [];
@@ -9642,6 +9710,7 @@
         renderActiveQuestion(activeQuizFeedback, activeQuizHintText);
         return;
       }
+      const gradingStartedAt=showGradingOverlay("quiz");
       try {
         const { data, error } = await supabase.rpc('finish_quiz_attempt', { p_attempt_id: activeQuizAttemptId });
         if (error) throw error;
@@ -9651,9 +9720,12 @@
         renderPptxMastery();
         renderAll();
         const pct = data?.percentage ?? 0;
-        $('#preview-content').innerHTML = `<div class="quiz-workspace"><section class="quiz-main-pane quiz-complete"><p class="eyebrow">PRACTICE COMPLETE</p><h2>Well done!</h2><div class="quiz-complete-score">${escapeHTML(data?.correct_count ?? 0)} / ${escapeHTML(data?.total_questions ?? activeQuizQuestions.length)}</div><p class="muted">You answered ${escapeHTML(pct)}% of the questions correctly in this attempt.</p><p class="muted" style="font-size:11px">You can take this quiz again whenever you want to practise.</p><button class="btn btn-primary" id="quiz-close-complete">Back to quizzes</button></section><aside class="quiz-notes-pane"><p class="eyebrow">YOUR NOTES</p><h3>Keep these for revision</h3><p style="white-space:pre-wrap;font-size:11px;line-height:1.6">${escapeHTML(localStorage.getItem(quizNotesKey(activeQuiz.id)) || 'No notes added.')}</p></aside></div>`;
+        await finishGradingOverlay(gradingStartedAt);
+        $('#preview-content').innerHTML = `<div class="quiz-workspace"><section class="quiz-main-pane quiz-complete"><p class="eyebrow">PRACTICE COMPLETE</p><h2>Well done!</h2><div class="quiz-complete-score">${renderScoreOdometer(data?.correct_count ?? 0,"out of "+(data?.total_questions ?? activeQuizQuestions.length))}</div><p class="muted">You answered ${escapeHTML(pct)}% of the questions correctly in this attempt.</p><p class="muted" style="font-size:11px">You can take this quiz again whenever you want to practise.</p><button class="btn btn-primary" id="quiz-close-complete">Back to quizzes</button></section><aside class="quiz-notes-pane"><p class="eyebrow">YOUR NOTES</p><h3>Keep these for revision</h3><p style="white-space:pre-wrap;font-size:11px;line-height:1.6">${escapeHTML(localStorage.getItem(quizNotesKey(activeQuiz.id)) || 'No notes added.')}</p></aside></div>`;
+        animateScoreOdometers($('#preview-content'));
         showToast('Quiz attempt saved successfully.');
       } catch (error) {
+        await finishGradingOverlay(gradingStartedAt);
         showToast(error.message || 'Could not finish this quiz attempt.');
       }
     }
