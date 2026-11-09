@@ -1701,7 +1701,7 @@
               <select class="select" id="quizMasteryResource">
                 <option value="">Not linked to a specific lesson</option>
               </select>
-              <small class="hint">Choose the lesson this quiz assesses. Student results will contribute to that PPTX's 75-point topic mastery.</small>
+              <small class="hint">Choose an uploaded PPTX lesson for this grade and subject. Draft and published presentations are available; student results will contribute to the selected lesson's 75-point topic mastery.</small>
             </div>
             <div class="form-group">
               <label for="quizSourceTitle">Source / reference title</label>
@@ -3155,11 +3155,12 @@
   $("quizGradeFilter").addEventListener("change", renderQuizzes);
   $("quizStatusFilter").addEventListener("change", renderQuizzes);
 
-  $("createQuizBtn").addEventListener("click", () => {
+  $("createQuizBtn").addEventListener("click", async () => {
     quizSourceView = "teacher";
     $("teacherQuizzesView").className = "btn btn-primary btn-small";
     $("studentQuizzesView").className = "btn btn-light btn-small";
     renderQuizzes();
+    await loadResources();
     openQuizEditor();
   });
   $("addQuestionBtn").addEventListener("click", () => addQuestionEditor());
@@ -3174,15 +3175,22 @@
   function renderQuizMasteryResourceOptions(grade, selectedId = "") {
     const select = $("quizMasteryResource");
     if (!select) return;
+    const subject = String($("quizSubject")?.value || "").toLowerCase();
     const lessons = resources.filter(resource =>
       String(resource.grade) === String(grade) &&
-      resource.published === true &&
+      String(resource.subject || "").toLowerCase() === subject &&
       String(resource.resource_type || "").toLowerCase() === "presentation" &&
-      String(resource.file_name || "").toLowerCase().endsWith(".pptx")
-    ).sort((a,b) => String(a.title || "").localeCompare(String(b.title || "")));
+      /\\.pptx$/i.test(String(resource.file_name || ""))
+    ).sort((a,b) => String(a.title || a.file_name || "").localeCompare(String(b.title || b.file_name || "")));
     select.innerHTML = '<option value="">Not linked to a specific lesson</option>' +
-      lessons.map(resource => '<option value="' + escapeHTML(resource.id) + '">' +
-        escapeHTML(resource.title || resource.file_name || "Untitled lesson") + '</option>').join("");
+      lessons.map(resource => {
+        const draftLabel = resource.published === true ? "" : " (Draft)";
+        return '<option value="' + escapeHTML(resource.id) + '">' +
+          escapeHTML((resource.title || resource.file_name || "Untitled lesson") + draftLabel) + '</option>';
+      }).join("");
+    if (!lessons.length) {
+      select.innerHTML += '<option value="" disabled>No PPTX lessons found for this grade and subject</option>';
+    }
     if (selectedId && lessons.some(resource => String(resource.id) === String(selectedId))) {
       select.value = String(selectedId);
     }
@@ -3209,6 +3217,11 @@
     if (quizGradeSelect && quizGradeSelect.dataset.masteryLinkBound !== "true") {
       quizGradeSelect.dataset.masteryLinkBound = "true";
       quizGradeSelect.addEventListener("change", () => renderQuizMasteryResourceOptions(quizGradeSelect.value));
+    }
+    const quizSubjectSelect = $("quizSubject");
+    if (quizSubjectSelect && quizSubjectSelect.dataset.masteryLinkBound !== "true") {
+      quizSubjectSelect.dataset.masteryLinkBound = "true";
+      quizSubjectSelect.addEventListener("change", () => renderQuizMasteryResourceOptions(quizGradeSelect.value));
     }
     renderQuizMasteryResourceOptions($("quizGrade").value);
     showModal("quizModal");
