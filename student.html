@@ -1866,7 +1866,7 @@
     /* Quiz and exam grading transition + odometer score reveal. */
     .grading-odometer{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:.025em;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden}
     .grading-odometer-digit{display:inline-block;height:1em;overflow:hidden;min-width:.58em}
-    .grading-odometer-track{display:flex;flex-direction:column;transform:translateY(0);transition:transform 1.45s cubic-bezier(.16,.78,.22,1);will-change:transform}
+    .grading-odometer-track{display:flex;flex-direction:column;transform:translateY(0);transition:transform 2.35s cubic-bezier(.16,.78,.22,1);will-change:transform}
     .grading-odometer-track span{display:block;height:1em;line-height:1em;text-align:center}
     .grading-score-label{font-size:max(.42em,10px);font-weight:700;opacity:.62;margin-left:.45em;letter-spacing:.04em}
     .grading-overlay-mode .study-generation-kicker{color:#a8d8ff}
@@ -5123,6 +5123,39 @@
     .student-event-reward strong{display:block;overflow-wrap:anywhere;color:var(--text);font-size:10px}
     .student-event-reward small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
     .student-event-empty{padding:18px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:11px;text-align:center}
+    .student-event-empty-state{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;min-height:390px;display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(18px,4vw,54px);padding:clamp(24px,5vw,58px);border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line));border-radius:24px;background:radial-gradient(ellipse at 18% 48%,color-mix(in srgb,var(--primary) 15%,transparent),transparent 48%),linear-gradient(135deg,var(--surface),var(--surface-soft));box-shadow:0 18px 48px rgba(15,23,42,.08)}
+    .student-event-empty-state:before,.student-event-empty-state:after{content:"";position:absolute;z-index:-1;border:1px solid color-mix(in srgb,var(--primary) 16%,transparent);border-radius:50%;pointer-events:none}
+    .student-event-empty-state:before{width:310px;height:310px;left:-150px;top:-170px}
+    .student-event-empty-state:after{width:230px;height:230px;right:-100px;bottom:-145px}
+    .student-event-empty-art{position:relative;width:min(100%,270px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
+    .student-event-empty-orbit{position:absolute;border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);border-radius:50%;animation:event-empty-orbit 12s linear infinite}
+    .student-event-empty-orbit.orbit-one{inset:5%;transform:rotate(-22deg) scaleY(.72)}
+    .student-event-empty-orbit.orbit-two{inset:15%;transform:rotate(35deg) scaleY(.78);animation-direction:reverse;animation-duration:16s}
+    .student-event-empty-calendar{position:relative;width:116px;height:126px;border:2px solid color-mix(in srgb,var(--primary) 50%,var(--line));border-radius:19px;background:var(--surface);box-shadow:0 18px 38px rgba(15,23,42,.15),inset 0 -7px 0 color-mix(in srgb,var(--primary) 9%,transparent);transform:rotate(-7deg);animation:event-empty-float 4s ease-in-out infinite}
+    .student-event-empty-calendar:before{content:"";position:absolute;left:0;right:0;top:20px;height:27px;background:linear-gradient(110deg,var(--primary),color-mix(in srgb,var(--primary) 48%,#a78bfa));border-radius:5px 5px 0 0}
+    .student-event-empty-calendar .calendar-top{position:absolute;top:-9px;left:28px;width:10px;height:20px;border:3px solid var(--primary);border-radius:8px;background:var(--surface);box-shadow:40px 0 0 -3px var(--surface),40px 0 0 0 var(--primary)}
+    .student-event-empty-calendar .calendar-rings{position:absolute;top:34px;left:17px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:25px 0 0 var(--primary),50px 0 0 var(--primary),75px 0 0 var(--primary)}
+    .student-event-empty-calendar .calendar-stars{position:absolute;top:52px;left:45px;color:var(--primary);font-size:25px}
+    .student-event-empty-calendar .calendar-dots{position:absolute;top:78px;left:24px;color:var(--muted);font-size:13px;line-height:1.45;letter-spacing:7px}
+    .student-event-empty-spark{position:absolute;color:var(--primary);font-size:25px;animation:event-empty-spark 2.8s ease-in-out infinite}
+    .student-event-empty-spark.spark-one{top:16%;right:17%}
+    .student-event-empty-spark.spark-two{bottom:17%;left:13%;font-size:19px;animation-delay:.8s}
+    .student-event-empty-copy{max-width:600px}
+    .student-event-empty-eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;color:var(--primary);font-size:10px;font-weight:900;letter-spacing:.18em}
+    .student-event-empty-eyebrow:before{content:"";width:19px;height:2px;border-radius:2px;background:var(--primary)}
+    .student-event-empty-copy h2{margin:0 0 9px;color:var(--text);font:800 clamp(28px,4vw,42px)/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.04em}
+    .student-event-empty-copy>p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+    .student-event-empty-copy>p:first-of-type{margin-bottom:6px;color:var(--text);font-size:15px;font-weight:700}
+    .student-event-empty-detail{max-width:510px}
+    .student-event-empty-footer{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--primary) 7%,var(--surface));color:var(--text);font-size:10px;font-weight:700}
+    .student-event-empty-pulse{width:8px;height:8px;flex:none;border-radius:50%;background:#34c98b;box-shadow:0 0 0 4px rgba(52,201,139,.13);animation:event-empty-pulse 2s ease-out infinite}
+    @keyframes event-empty-float{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-9px) rotate(-4deg)}}
+    @keyframes event-empty-orbit{to{rotate:360deg}}
+    @keyframes event-empty-spark{0%,100%{opacity:.45;transform:scale(.8) rotate(-12deg)}50%{opacity:1;transform:scale(1.15) rotate(12deg)}}
+    @keyframes event-empty-pulse{0%,100%{box-shadow:0 0 0 4px rgba(52,201,139,.13)}50%{box-shadow:0 0 0 7px rgba(52,201,139,.04)}}
+    @media(max-width:650px){.student-event-empty-state{grid-template-columns:1fr;text-align:center;gap:8px;padding:24px 19px}.student-event-empty-art{width:190px}.student-event-empty-copy{margin:auto}.student-event-empty-eyebrow{justify-content:center}.student-event-empty-footer{justify-content:center;line-height:1.5;border-radius:14px}}
+    @media(prefers-reduced-motion:reduce){.student-event-empty-orbit,.student-event-empty-calendar,.student-event-empty-spark,.student-event-empty-pulse{animation:none!important}}
+
     @media(max-width:650px){.student-event-tracks{grid-template-columns:1fr}.student-event-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     /* Chunk 3 — event worlds are visually separate from the academic portal. */
     .student-events-page{max-width:1320px!important}
@@ -5635,18 +5668,20 @@
     }
     function renderScoreOdometer(value,label="") {
       const target=Math.max(0,Math.floor(Number(value)||0));
-      const digits=String(target).split("");
-      const html=digits.map(digit=>'<span class="grading-odometer-digit" aria-hidden="true"><span class="grading-odometer-track" data-final-digit="'+digit+'">'+Array.from({length:10},(_,n)=>'<span>'+n+'</span>').join("")+'</span></span>').join("");
+      // Roll the complete score upward from 1 so the reveal reads as a count,
+      // rather than several unrelated digits spinning independently.
+      const steps=target>0?Array.from({length:target},(_,index)=>index+1):[0];
+      const html='<span class="grading-odometer-digit" aria-hidden="true"><span class="grading-odometer-track" data-final-score="'+target+'">'+steps.map(score=>'<span>'+score+'</span>').join("")+'</span></span>';
       return '<span class="grading-odometer" data-score-odometer="'+target+'" aria-label="'+target+(label?' '+label:'')+'">'+html+(label?'<span class="grading-score-label">'+escapeHTML(label)+'</span>':"")+'</span>';
     }
     function animateScoreOdometers(root=document) {
       const nodes=[...root.querySelectorAll("[data-score-odometer]")];if(!nodes.length)return;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         nodes.forEach(node=>node.querySelectorAll(".grading-odometer-track").forEach(track=>{
-          const digit=Number(track.dataset.finalDigit)||0;
-          track.style.transform="translateY(-"+digit+"em)";
+          const score=Number(track.dataset.finalScore)||0;
+          track.style.transform="translateY(-"+Math.max(0,score-1)+"em)";
         }));
-        window.setTimeout(playScoreBell,1550);
+        window.setTimeout(playScoreBell,2550);
       }));
     }
     function playScoreBell() {
@@ -6666,7 +6701,7 @@
       studentEventRows=(data||[]).filter(event=>event.grade_scope==="shared"||String(event.grade_scope??"")===studentGrade);
       selectedStudentEventId=null;
       if(!studentEventRows.length&&host){
-        host.innerHTML='<div class="student-event-empty"><strong>No events available for your class right now.</strong><span>When your teacher publishes an event for Grade '+escapeEventHtml(studentGrade||"your class")+', it will appear here.</span></div>';
+        host.innerHTML='<section class="student-event-empty-state" role="status" aria-live="polite"><div class="student-event-empty-art" aria-hidden="true"><span class="student-event-empty-orbit orbit-one"></span><span class="student-event-empty-orbit orbit-two"></span><span class="student-event-empty-spark spark-one">✦</span><span class="student-event-empty-spark spark-two">✧</span><div class="student-event-empty-calendar"><span class="calendar-top"></span><span class="calendar-rings"></span><span class="calendar-stars">✦</span><span class="calendar-dots">•••<br>•••<br>•••</span></div></div><div class="student-event-empty-copy"><span class="student-event-empty-eyebrow">THE EVENT HUB</span><h2>No Events Found</h2><p>It’s a little quiet in here… for now.</p><p class="student-event-empty-detail">There are no events available for Grade '+escapeEventHtml(studentGrade)+ ' at the moment. When your teacher publishes the next event, it will appear here ready for you to explore.</p><div class="student-event-empty-footer"><span class="student-event-empty-pulse"></span> Keep an eye out — something exciting may be coming soon!</div></div></section>';
       }else{
         renderStudentEventCards();
         if(studentEventRows.length===1)showStudentEventWelcome(studentEventRows[0].id);
