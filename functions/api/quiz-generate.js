@@ -325,14 +325,20 @@ ${text}
         .filter(q => q && typeof q.question === "string" && q.question.trim())
         .map(q => {
           const type = allowedTypes.includes(q.type) ? q.type : "short_answer";
-          const options = Array.isArray(q.options) ? q.options.map(option => String(option)).slice(0, 4) : [];
+          const sourceOptions = Array.isArray(q.options) ? q.options.map(option => String(option)) : [];
           const answer = String(q.answer ?? "").trim();
-          const validMcq = type !== "mcq" || options.length === 4;
+          const validMcq = type !== "mcq" || sourceOptions.length === 4;
+          const preserveOptionsInPrompt = type === "mcq" && !validMcq && sourceOptions.length > 0;
+          const questionText = q.question.trim() + (preserveOptionsInPrompt
+            ? "\\n" + sourceOptions.map((option, index) =>
+                String.fromCharCode(65 + index) + ". " + option
+              ).join("\\n")
+            : "");
           return {
             type: validMcq ? type : "short_answer",
-            question: q.question.trim(),
-            options: validMcq && type === "mcq" ? options : [],
-            answer: validMcq ? answer : "",
+            question: questionText,
+            options: validMcq && type === "mcq" ? sourceOptions : [],
+            answer,
             accepted_answers: Array.isArray(q.accepted_answers) ? q.accepted_answers : [],
             explanation: String(q.explanation ?? ""),
             hints: "",
