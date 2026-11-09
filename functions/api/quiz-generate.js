@@ -89,16 +89,38 @@ function isNearDuplicate(candidate, previousPrompts) {
   for (const previous of previousPrompts) {
     const oldNormalized = normalizeQuestion(previous);
     if (normalized === oldNormalized) return true;
+
+    // Lexical similarity is only a warning signal. The former 0.72 Jaccard /
+    // 0.88 containment thresholds rejected many valid questions that shared
+    // ordinary scientific vocabulary. Use a much higher bar and require
+    // substantial shared content before rejecting a candidate.
     const oldTokens = questionTokens(previous);
-    if (candidateTokens.size < 7 || oldTokens.size < 7) continue;
+    if (candidateTokens.size < 9 || oldTokens.size < 9) continue;
     let shared = 0;
     for (const token of candidateTokens) if (oldTokens.has(token)) shared++;
     const union = candidateTokens.size + oldTokens.size - shared;
     const jaccard = union ? shared / union : 0;
     const containment = shared / Math.min(candidateTokens.size, oldTokens.size);
-    if (jaccard >= 0.72 || (containment >= 0.88 && shared >= 8)) return true;
+    if ((jaccard >= 0.90 && shared >= 10) ||
+        (containment >= 0.97 && shared >= 12)) return true;
   }
   return false;
+}
+
+function selectRelevantExclusions(candidateQuestions, previousPrompts, limit = 45) {
+  const candidateText = normalizeQuestion(candidateQuestions.join(" "));
+  const targetTokens = questionTokens(candidateText);
+  return previousPrompts
+    .map(prompt => {
+      const tokens = questionTokens(prompt);
+      let overlap = 0;
+      for (const token of tokens) if (targetTokens.has(token)) overlap++;
+      const score = overlap / Math.max(1, Math.min(tokens.size, targetTokens.size));
+      return { prompt, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(item => item.prompt);
 }
 
 function repairJSONStringEscapes(input) {
@@ -340,13 +362,16 @@ Return valid JSON only, in this structure:
       const batchNumber = Math.floor(offset / batchSize) + 1;
       const totalBatches = Math.ceil(count / batchSize);
       let acceptedBatch = null;
-      let lastDuplicateCount = 0;
 
       // Regenerate a batch if it contains a duplicate of any existing teacher
       // or student question, or repeats another question in this same quiz.
-      for (let attempt = 0; attempt < 3 && !acceptedBatch; attempt++) {
+      for (let attempt = 0; attempt < 6 && !acceptedBatch; attempt++) {
         const exclusions = [
-          ...previousPrompts,
+          ...selectRelevantExclusions(
+            [title || topic || subject, ...questions.map(question => question.question)],
+            previousPrompts,
+            45
+          ),
           ...questions.map(question => question.question)
         ];
         const prompt = promptForBatch(batchCount, batchNumber, totalBatches, exclusions);
@@ -361,7 +386,7 @@ Return valid JSON only, in this structure:
               { role: "user", content: prompt }
             ],
             max_tokens: 4096,
-            temperature: 0.25
+            temperature: Math.min(0.65, 0.35 + attempt * 0.06)
           }
         );
 
@@ -408,14 +433,12 @@ Return valid JSON only, in this structure:
             duplicateQuestions.push(promptText);
           }
         }
-        lastDuplicateCount = duplicateQuestions.length;
         if (!duplicateQuestions.length) acceptedBatch = batchQuestions;
       }
 
       if (!acceptedBatch) {
         throw new Error(
-          "The AI repeatedly generated questions that duplicate existing teacher or student questions. " +
-          "No quiz was saved. Please change the source material, topic or question count and try again."
+          "The AI could not produce a complete set of sufficiently distinct questions after six attempts. No incomplete quiz was returned. Please retry; the generator has already broadened its question approaches."
         );
       }
 
