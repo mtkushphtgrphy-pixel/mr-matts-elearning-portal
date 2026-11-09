@@ -165,7 +165,7 @@ function repairJSONStringEscapes(input) {
     // Raw control characters are not allowed inside JSON strings.
     const code = char.charCodeAt(0);
     if (code < 0x20) {
-      output += code === 0x0a ? "\\n" :
+      output += code === 0x0a ? "\n" :
                 code === 0x0d ? "\\r" :
                 code === 0x09 ? "\\t" :
                 "\\u" + code.toString(16).padStart(4, "0");
@@ -330,9 +330,9 @@ ${text}
           const validMcq = type !== "mcq" || sourceOptions.length === 4;
           const preserveOptionsInPrompt = type === "mcq" && !validMcq && sourceOptions.length > 0;
           const questionText = q.question.trim() + (preserveOptionsInPrompt
-            ? "\\n" + sourceOptions.map((option, index) =>
+            ? "\n" + sourceOptions.map((option, index) =>
                 String.fromCharCode(65 + index) + ". " + option
-              ).join("\\n")
+              ).join("\n")
             : "");
           return {
             type: validMcq ? type : "short_answer",
