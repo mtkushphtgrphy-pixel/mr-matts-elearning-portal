@@ -3233,6 +3233,23 @@
     .character-roster-copy strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5fa}
     .character-roster-copy small{font-size:7px;letter-spacing:.1em;font-weight:900;color:#9fb1c7}
     .character-roster-item.selected .character-roster-copy small{color:#f0bd5a}
+    /* Customize character selection: gentle hover animation and rarity-coloured halo. */
+    @keyframes customizeHeroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes customizeHeroHalo{0%,100%{opacity:.48;transform:translate(-50%,-50%) scale(.88)}50%{opacity:.92;transform:translate(-50%,-50%) scale(1.08)}}
+    .character-roster-item{--character-rarity-glow:#aeb9c8}
+    .character-portrait{isolation:isolate;overflow:visible;background:transparent}
+    .character-portrait:before{content:"";position:absolute;z-index:-1;left:50%;top:46%;width:82%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--character-rarity-glow) 0, color-mix(in srgb,var(--character-rarity-glow) 52%,transparent) 34%,transparent 72%);filter:blur(9px);opacity:.68;animation:customizeHeroHalo 3s ease-in-out infinite}
+    .character-portrait .character-image-frame{position:relative;z-index:1;animation:customizeHeroFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 5px 8px color-mix(in srgb,var(--character-rarity-glow) 48%,transparent))}
+    .character-roster-item:nth-child(2n) .character-portrait .character-image-frame{animation-delay:-1.1s}
+    .character-roster-item:nth-child(3n) .character-portrait .character-image-frame{animation-delay:-2s}
+    .character-roster-item.locked .character-portrait{filter:none;opacity:.78}
+    .character-roster-item.locked .character-portrait .character-image-frame{filter:grayscale(1) brightness(.62) drop-shadow(0 5px 8px color-mix(in srgb,var(--character-rarity-glow) 38%,transparent))}
+    #avatar-showcase-stage{--character-rarity-glow:#aeb9c8;position:relative;isolation:isolate}
+    #avatar-showcase-stage:before{content:"";position:absolute;z-index:0;left:50%;top:48%;width:min(66%,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--character-rarity-glow) 0, color-mix(in srgb,var(--character-rarity-glow) 40%,transparent) 34%,transparent 70%);filter:blur(15px);opacity:.72;animation:customizeHeroHalo 3.4s ease-in-out infinite;pointer-events:none}
+    #avatar-showcase-stage .avatar-showcase-art{position:relative;z-index:1}
+    #avatar-showcase-stage .character-image-frame{animation:customizeHeroFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 10px 12px color-mix(in srgb,var(--character-rarity-glow) 44%,transparent))}
+    @media(prefers-reduced-motion:reduce){.character-portrait:before,#avatar-showcase-stage:before,.character-portrait .character-image-frame,#avatar-showcase-stage .character-image-frame{animation:none!important}}
+
     .character-preview-panel{display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#1b2d46,#142238)}
     .character-preview-panel .avatar-showcase-toolbar{padding:2px 3px 9px;border-bottom:1px solid #344762}
     .character-preview-panel .avatar-showcase-toolbar strong{font-size:20px;letter-spacing:-.04em;color:#fff}
@@ -8433,6 +8450,8 @@
       const title=$("#avatar-3d-name");
       const stage=$("#avatar-showcase-art");
       if(!stage)return;
+      const showcase=$("#avatar-showcase-stage");
+      if(showcase)showcase.style.setProperty('--character-rarity-glow',characterRarityGlow(character));
       const nextMarkup=characterArt(characterSlug,variant?.slug||null,gender,null);
       const currentSlug=stage.dataset.characterSlug||"";
       // Never create a pixel-teleport snapshot when either side of the transition
@@ -8763,6 +8782,10 @@
     }
 
     function characterRarity(character){const n=Number(character?.display_order||0);if(n>=2&&n<=4)return 'Bronze';if(n>=5&&n<=8)return 'Silver';if(n>=9&&n<=12)return 'Gold';if(n>=13&&n<=15)return 'Platinum';if(n===16)return 'Diamond';if(n===17)return 'Elite';if(n===18||n===19)return 'Mythical';return character?.slug==='rkbot'?'Achievement reward':'Starter';}
+    function characterRarityGlow(character){
+      const rarity=characterRarity(character).toLowerCase();
+      return ({bronze:'#cd8453',silver:'#becfe1',gold:'#f5c34c',platinum:'#5bdcd5',diamond:'#53a4ff',elite:'#ae70ff',mythical:'#ff5bae','achievement reward':'#72e6d2',starter:'#aeb9c8'})[rarity]||'#aeb9c8';
+    }
 
     function renderCharacterSelect(){
       const roster=$("#avatar-collection");
@@ -8783,7 +8806,7 @@
         const owned=!!variant&&unlockedVariantSlugs.has(variant.slug);
         const eventExclusive=!!c.event_id;
         return '<button type="button" class="character-roster-item'+(c.slug===selected.slug?' selected':'')+(owned?'':' locked')+(eventExclusive?' event-exclusive':'')+(eventExclusive&&owned?' event-exclusive-unlocked':'')+'" data-select-character="'+escapeHTML(c.slug)+'" aria-pressed="'+(c.slug===selected.slug?'true':'false')+'">'+
-          '<span class="character-portrait">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(eventExclusive&&owned?'<span class="event-avatar-halo" aria-hidden="true"></span>':'')+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
+          '<span class="character-portrait" style="--character-rarity-glow:'+characterRarityGlow(c)+'">'+characterArt(c.slug,variant?.slug||null,selectedAvatarGender,null)+(eventExclusive&&owned?'<span class="event-avatar-halo" aria-hidden="true"></span>':'')+(owned?'':'<span class="character-portrait-lock">🔒</span>')+'</span>'+
           '<span class="character-roster-copy"><strong>'+escapeHTML(characterDisplayMeta(c)?.name||c.name.replace(/^The /,''))+'</strong><small class="character-rarity-label">'+escapeHTML(characterRarity(c))+'</small><small>'+(characterDisplayMeta(c)?.epithet?escapeHTML(characterDisplayMeta(c).epithet):'')+'</small><small>'+(owned?(c.slug==="explorer"?"STARTER":"COLLECTED"):"NOT COLLECTED")+'</small></span></button>';
       }).join('');
       attachAvatarSpriteFallbacks(roster);
