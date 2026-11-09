@@ -1516,7 +1516,7 @@
           <div><h2>Store Products</h2><p>Create the XP and Helix bundles students will be able to purchase.</p></div>
           <button class="btn btn-primary" id="addPaymentProductBtn" type="button"><i class="fa-solid fa-plus"></i> Add Product</button>
         </div>
-        <div class="payment-form-note">Prices and reward quantities are entirely teacher-controlled. Products remain hidden from students until you publish them. Checkout and actual payment processing will be connected in the Bakong setup stage.</div>
+        <div class="payment-form-note">Prices and reward quantities are entirely teacher-controlled. Products remain hidden from students until you publish them. Checkout and actual payment processing will be connected through ABA PayWay once merchant credentials are configured.</div>
         <div class="payment-product-grid" id="paymentProductList"><div class="empty-state">Loading store products...</div></div>
       </section>
 
@@ -1525,7 +1525,7 @@
           <div><h2>Limited-Time Promotions</h2><p>Schedule discounts, set purchase caps, and control offer visibility.</p></div>
           <button class="btn btn-primary" id="addPaymentPromotionBtn" type="button"><i class="fa-solid fa-plus"></i> Create Offer</button>
         </div>
-        <div class="payment-form-note">Promotion windows use your browser's local time (Cambodia time when using your usual device). Purchase caps are saved as offer rules and will be enforced during checkout once Bakong checkout is enabled.</div>
+        <div class="payment-form-note">Promotion windows use your browser's local time (Cambodia time when using your usual device). Purchase caps are saved as offer rules and will be enforced during checkout once ABA PayWay checkout is enabled.</div>
         <div class="payment-promo-grid" id="paymentPromotionList"><div class="empty-state">Loading promotions...</div></div>
       </section>
 
@@ -1540,7 +1540,7 @@
           </select>
         </div>
         <div class="panel" style="padding:0;overflow:hidden">
-          <div class="payment-table-wrap" id="paymentTransactionList"><div class="empty-state">No payment records yet. Payment records will appear here after the Bakong checkout flow is connected.</div></div>
+          <div class="payment-table-wrap" id="paymentTransactionList"><div class="empty-state">No payment records yet. Payment records will appear here after the ABA PayWay checkout flow is connected.</div></div>
         </div>
       </section>
     </section>
@@ -4110,7 +4110,7 @@
       return (!query || haystack.includes(query)) && (!status || row.status === status);
     });
     if (!rows.length) {
-      target.innerHTML = '<div class="empty-state"><i class="fa-solid fa-receipt"></i>' + (paymentTransactions.length ? "No payment records match these filters." : "No payment records yet. Records will appear here after the Bakong checkout flow is connected.") + '</div>';
+      target.innerHTML = '<div class="empty-state"><i class="fa-solid fa-receipt"></i>' + (paymentTransactions.length ? "No payment records match these filters." : "No payment records yet. Records will appear here after the ABA PayWay checkout flow is connected.") + '</div>';
       return;
     }
     target.innerHTML = '<table class="payment-table"><thead><tr><th>Date</th><th>Student</th><th>Product</th><th>Amount</th><th>Rewards</th><th>Status</th></tr></thead><tbody>' + rows.map(row => {
