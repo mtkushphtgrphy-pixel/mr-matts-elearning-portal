@@ -9023,7 +9023,7 @@
       $('#lootbox-opening-chest').className='lootbox-opening-chest chest-'+chest.slug;
       $('#lootbox-opening-chest').innerHTML='<span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span>';
       $('#lootbox-opening-status').textContent=ownedCount?'Your rank reward '+chest.name+' is unlocking…':'The '+chest.name+' is unlocking…';
-      $('#lootbox-opening-close').hidden=true;$('#lootbox-reveal-inner').innerHTML='';
+      $('#lootbox-opening-close').hidden=true;delete $('#lootbox-reveal-inner').dataset.rarity;$('#lootbox-reveal-inner').innerHTML='';
       overlay.classList.add('is-shaking');
       try{
         const rpc= supabase.rpc('open_my_lootbox',{p_chest_slug:slug});
