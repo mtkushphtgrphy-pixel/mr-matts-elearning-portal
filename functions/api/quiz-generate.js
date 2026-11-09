@@ -50,6 +50,57 @@ async function verifyTeacher(request, env) {
   return user;
 }
 
+async function loadGlobalQuestionPrompts(env) {
+  const prompts = [];
+  const pageSize = 1000;
+  for (let offset = 0; offset < 100000; offset += pageSize) {
+    const response = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/quiz_questions?select=prompt&order=created_at.asc`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          Range: `${offset}-${offset + pageSize - 1}`
+        }
+      }
+    );
+    if (!response.ok) throw new Error("Unable to check the shared quiz question bank.");
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length === 0) break;
+    prompts.push(...rows.map(row => row.prompt).filter(Boolean));
+    if (rows.length < pageSize) break;
+  }
+  return prompts;
+}
+
+function normalizeQuestion(value) {
+  return String(value || "").normalize("NFKC").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function questionTokens(value) {
+  return new Set(normalizeQuestion(value).split(/\\s+/).filter(token => token.length > 2));
+}
+
+function isNearDuplicate(candidate, previousPrompts) {
+  const normalized = normalizeQuestion(candidate);
+  if (!normalized) return true;
+  const candidateTokens = questionTokens(candidate);
+  for (const previous of previousPrompts) {
+    const oldNormalized = normalizeQuestion(previous);
+    if (normalized === oldNormalized) return true;
+    const oldTokens = questionTokens(previous);
+    if (candidateTokens.size < 7 || oldTokens.size < 7) continue;
+    let shared = 0;
+    for (const token of candidateTokens) if (oldTokens.has(token)) shared++;
+    const union = candidateTokens.size + oldTokens.size - shared;
+    const jaccard = union ? shared / union : 0;
+    const containment = shared / Math.min(candidateTokens.size, oldTokens.size);
+    if (jaccard >= 0.72 || (containment >= 0.88 && shared >= 8)) return true;
+  }
+  return false;
+}
+
 function repairJSONStringEscapes(input) {
   // Repair invalid backslash escapes emitted inside JSON strings by the AI.
   // Valid JSON escapes are preserved; a literal backslash is doubled.
@@ -165,7 +216,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Cloudflare Workers AI is not configured." }, 500);
     }
 
-    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
       return json({ error: "Supabase configuration is missing." }, 500);
     }
 
@@ -211,14 +262,18 @@ export async function onRequestPost({ request, env }) {
     // Generate in smaller batches so a 30-question request does not exceed
     // the model's output-token budget or get truncated halfway through JSON.
     const batchSize = 10;
-    const promptForBatch = (batchCount, batchNumber, totalBatches) => `
-You are an expert secondary-school teacher and assessment designer.
+    const curriculum = String(grade) === "11"
+      ? "IB Diploma Programme Chemistry at Grade 11 level. Stay within IB Chemistry requirements and expected prior knowledge. The supplied PDF is the topic anchor, not the only permitted source: questions may test directly connected IB concepts, prerequisite ideas, applications and unfamiliar contexts, but every question must remain clearly relevant to the stated lesson topic."
+      : "Cambridge IGCSE Biology (0610) at Grade 9 level. Stay within the IGCSE Biology syllabus and expected prior knowledge. The supplied PDF is the topic anchor, not the only permitted source: questions may test directly connected IGCSE concepts, prerequisite ideas, applications and unfamiliar contexts, but every question must remain clearly relevant to the stated lesson topic.";
+    const promptForBatch = (batchCount, batchNumber, totalBatches, excludedQuestions = []) => `
+You are an expert secondary-school examiner and assessment designer.
 
-Create exactly ${batchCount} high-quality assessment questions using ONLY
-the supplied educational source material.
+Create exactly ${batchCount} high-quality, ORIGINAL assessment questions.
 
-This is batch ${batchNumber} of ${totalBatches}. Make these questions
-distinct from one another and focus on different concepts where possible.
+This is batch ${batchNumber} of ${totalBatches}. Every question must test a distinct knowledge target, conceptual relationship, application, calculation pathway or reasoning task. No two questions in this batch may test the same underlying learning outcome.
+
+CURRICULUM:
+${curriculum}
 
 CONTEXT:
 Title: ${title || "Educational assessment"}
@@ -228,17 +283,24 @@ Topic: ${topic || "Determine from source"}
 Difficulty: ${difficulty || "Mixed"}
 
 REQUIREMENTS:
-- Questions must be appropriate for Grade ${grade}.
-- Test understanding, application, analysis and reasoning.
-- Avoid vague or ambiguous questions.
-- Do not invent facts that are not supported by the source.
+- Keep every question clearly related to the supplied PDF topic and within the curriculum stated above.
+- You may go slightly beyond the exact facts printed in the PDF when making a relevant connection to another syllabus concept, prerequisite, application or unfamiliar context.
+- Do not drift into material outside the stated curriculum or require obscure unsupported facts.
+- Test understanding, application, analysis, evaluation and scientific reasoning.
+- Do not copy or lightly paraphrase any question in the exclusion list.
+- Changing only names, numbers, wording or scenario details does NOT make a repeated knowledge target unique.
+- Use unfamiliar contexts and new data where useful.
+- Every question must be self-contained, clear and unambiguous.
 - Include a balanced variety of question types.
-- MCQs must have exactly four plausible options.
+- MCQs must have exactly four plausible options and one correct answer.
 - True/false questions must have an unambiguous answer.
 - Short answers should have clear marking criteria.
 - Include correct answers and explanations.
 - Assign marks to every question.
 - Flag questions that require teacher verification.
+
+ALREADY USED QUESTIONS — DO NOT REPEAT, PARAPHRASE OR TEST THE SAME UNDERLYING TASK:
+${excludedQuestions.slice(-180).map((question, index) => (index + 1) + ". " + String(question).slice(0, 420)).join("\\n") || "None"}
 
 ALLOWED TYPES:
 mcq, true_false, short_answer
@@ -271,68 +333,93 @@ Return valid JSON only, in this structure:
 
     const allowedTypes = ["mcq", "true_false", "short_answer"];
     const questions = [];
+    const previousPrompts = await loadGlobalQuestionPrompts(env);
 
     for (let offset = 0; offset < count; offset += batchSize) {
       const batchCount = Math.min(batchSize, count - offset);
       const batchNumber = Math.floor(offset / batchSize) + 1;
       const totalBatches = Math.ceil(count / batchSize);
-      const prompt = promptForBatch(batchCount, batchNumber, totalBatches);
+      let acceptedBatch = null;
+      let lastDuplicateCount = 0;
 
-      // Each smaller response stays comfortably within the model output limit.
-      const result = await env.AI.run(
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-        {
-          messages: [
-            {
-              role: "system",
-              content: "You generate accurate educational assessments. Return valid JSON only. Do not omit requested questions."
-            },
-            { role: "user", content: prompt }
-          ],
-          max_tokens: 4096,
-          temperature: 0.2
+      // Regenerate a batch if it contains a duplicate of any existing teacher
+      // or student question, or repeats another question in this same quiz.
+      for (let attempt = 0; attempt < 3 && !acceptedBatch; attempt++) {
+        const exclusions = [
+          ...previousPrompts,
+          ...questions.map(question => question.question)
+        ];
+        const prompt = promptForBatch(batchCount, batchNumber, totalBatches, exclusions);
+        const result = await env.AI.run(
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          {
+            messages: [
+              {
+                role: "system",
+                content: "You generate accurate, curriculum-aligned and genuinely original assessments. Check every proposed question against the supplied exclusion list. Return valid JSON only and do not omit requested questions."
+              },
+              { role: "user", content: prompt }
+            ],
+            max_tokens: 4096,
+            temperature: 0.25
+          }
+        );
+
+        const parsed = extractJSON(result.response);
+        if (!Array.isArray(parsed.questions)) {
+          throw new Error("The AI returned an invalid question list in batch " + batchNumber + ".");
         }
-      );
 
-      const parsed = extractJSON(result.response);
-      if (!Array.isArray(parsed.questions)) {
-        throw new Error("The AI returned an invalid question list in batch " + batchNumber + ".");
+        const batchQuestions = parsed.questions
+          .filter(q =>
+            q &&
+            allowedTypes.includes(q.type) &&
+            typeof q.question === "string" &&
+            q.question.trim()
+          )
+          .map(q => ({
+            type: q.type,
+            question: q.question.trim(),
+            options: Array.isArray(q.options) ? q.options : [],
+            answer: String(q.answer ?? ""),
+            accepted_answers: Array.isArray(q.accepted_answers) ? q.accepted_answers : [],
+            explanation: String(q.explanation ?? ""),
+            hints: String(q.hints ?? ""),
+            marking_criteria: Array.isArray(q.marking_criteria) ? q.marking_criteria : [],
+            marks: Math.max(1, Number(q.marks) || 1),
+            confidence: Math.min(1, Math.max(0, Number(q.confidence) || 0)),
+            needs_review: Boolean(q.needs_review)
+          }));
+
+        if (batchQuestions.length !== batchCount) {
+          throw new Error(
+            "The AI generated " + batchQuestions.length + " of " + batchCount +
+            " questions in batch " + batchNumber +
+            ". No incomplete quiz was saved; please try generating again."
+          );
+        }
+
+        const comparisonPool = [...previousPrompts, ...questions.map(question => question.question)];
+        const duplicateQuestions = [];
+        for (let i = 0; i < batchQuestions.length; i++) {
+          const promptText = batchQuestions[i].question;
+          if (isNearDuplicate(promptText, comparisonPool) ||
+              batchQuestions.slice(0, i).some(question => isNearDuplicate(promptText, [question.question]))) {
+            duplicateQuestions.push(promptText);
+          }
+        }
+        lastDuplicateCount = duplicateQuestions.length;
+        if (!duplicateQuestions.length) acceptedBatch = batchQuestions;
       }
 
-      const batchQuestions = parsed.questions
-        .filter(q =>
-          q &&
-          allowedTypes.includes(q.type) &&
-          typeof q.question === "string" &&
-          q.question.trim()
-        )
-        .map(q => ({
-        type: q.type,
-        question: q.question.trim(),
-        options: Array.isArray(q.options) ? q.options : [],
-        answer: String(q.answer ?? ""),
-        accepted_answers: Array.isArray(q.accepted_answers)
-          ? q.accepted_answers
-          : [],
-        explanation: String(q.explanation ?? ""),
-        hints: String(q.hints ?? ""),
-        marking_criteria: Array.isArray(q.marking_criteria)
-          ? q.marking_criteria
-          : [],
-        marks: Math.max(1, Number(q.marks) || 1),
-        confidence: Math.min(1, Math.max(0, Number(q.confidence) || 0)),
-        needs_review: Boolean(q.needs_review)
-        }));
-
-      if (batchQuestions.length !== batchCount) {
+      if (!acceptedBatch) {
         throw new Error(
-          "The AI generated " + batchQuestions.length + " of " + batchCount +
-          " questions in batch " + batchNumber +
-          ". No incomplete quiz was saved; please try generating again."
+          "The AI repeatedly generated questions that duplicate existing teacher or student questions. " +
+          "No quiz was saved. Please change the source material, topic or question count and try again."
         );
       }
 
-      questions.push(...batchQuestions);
+      questions.push(...acceptedBatch);
     }
 
     if (questions.length !== count) {
