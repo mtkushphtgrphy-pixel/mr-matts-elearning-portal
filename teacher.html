@@ -3229,6 +3229,7 @@
 
   async function editQuiz(quiz) {
     try {
+      await loadResources();
       const { data: questions, error } = await supabase
         .from("quiz_questions")
         .select("*")
