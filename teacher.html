@@ -2860,11 +2860,32 @@
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent();
-      const line = content.items
-        .map(item => item.str || "")
+      // Reconstruct visual PDF lines (rather than flattening every text span
+      // into one sentence) so question numbers, sub-parts and answer choices
+      // remain much easier for the extractor to distinguish.
+      const positionedItems = content.items
+        .filter(item => item.str && item.str.trim())
+        .map(item => ({
+          text: item.str.trim(),
+          x: Number(item.transform?.[4] || 0),
+          y: Number(item.transform?.[5] || 0)
+        }))
+        .sort((a, b) => b.y - a.y || a.x - b.x);
+      const lines = [];
+      for (const item of positionedItems) {
+        let target = lines.find(entry => Math.abs(entry.y - item.y) <= 2.5);
+        if (!target) {
+          target = { y: item.y, items: [] };
+          lines.push(target);
+        }
+        target.items.push(item);
+      }
+      const pageText = lines
+        .sort((a, b) => b.y - a.y)
+        .map(line => line.items.sort((a, b) => a.x - b.x).map(item => item.text).join(" "))
         .filter(Boolean)
-        .join(" ");
-      if (line.trim()) pageTexts.push(line);
+        .join("\n");
+      if (pageText.trim()) pageTexts.push(pageText);
     }
 
     return {
