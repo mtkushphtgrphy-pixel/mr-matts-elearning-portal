@@ -280,6 +280,7 @@ export async function onRequestPost({ request, env }) {
       30,
       Math.max(5, Number(questionCount) || 10)
     );
+    const allowedTypes = ["mcq", "true_false", "short_answer"];
 
     // Extraction-first pass: if the PDF already contains assessment questions,
     // preserve those questions instead of inventing a replacement set.
@@ -430,7 +431,6 @@ Return valid JSON only, in this structure:
 }
 `;
 
-    const allowedTypes = ["mcq", "true_false", "short_answer"];
     const questions = [];
     const previousPrompts = await loadGlobalQuestionPrompts(env);
 
