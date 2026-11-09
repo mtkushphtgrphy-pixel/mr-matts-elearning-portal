@@ -2966,6 +2966,18 @@
     .lootbox-opening.is-revealed .lootbox-reveal-inner img.lootbox-avatar-portrait{animation-play-state:running}
     .lootbox-rarity-label{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 11px;border:1px solid color-mix(in srgb,var(--avatar-rarity,#c58b55) 72%,white);border-radius:999px;background:color-mix(in srgb,var(--avatar-rarity,#c58b55) 18%,#101c2e);color:#fff!important;text-shadow:0 0 12px var(--avatar-rarity,#c58b55);font-size:10px!important;letter-spacing:.16em}
     .lootbox-avatar-name{font-size:19px!important;line-height:1.2;text-shadow:0 2px 12px #000}
+    /* Character rewards appear directly in the opening scene, without a reveal card. */
+    .lootbox-opening.is-avatar-reward .lootbox-opening-stage{height:440px;grid-template-rows:1fr auto}
+    .lootbox-opening.is-avatar-reward .lootbox-reveal-card{position:relative;inset:auto;width:100%;height:auto;min-height:0;opacity:0;transform:translateY(22px) scale(.96);transition:opacity .35s ease,transform .45s ease;pointer-events:none}
+    .lootbox-opening.is-avatar-reward.is-revealed .lootbox-reveal-card{opacity:1;transform:translateY(0) scale(1)}
+    .lootbox-opening.is-avatar-reward .lootbox-reveal-inner{width:100%;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+    .lootbox-opening.is-avatar-reward .lootbox-avatar-art{height:310px;width:min(300px,78vw)}
+    .lootbox-opening.is-avatar-reward .lootbox-reveal-inner img.lootbox-avatar-portrait{width:min(245px,68vw);height:300px}
+    .lootbox-opening.is-avatar-reward .lootbox-rarity-label{order:2;margin-top:2px}
+    .lootbox-opening.is-avatar-reward .lootbox-avatar-name{order:1;font-size:22px!important}
+    .lootbox-opening.is-avatar-reward .lootbox-reveal-inner>strong:not(.lootbox-avatar-name){order:3;font-size:12px}
+    .lootbox-opening.is-avatar-reward .lootbox-opening-status{margin-top:0}
+    @media(max-width:480px){.lootbox-opening.is-avatar-reward .lootbox-opening-stage{height:min(72vh,440px)}.lootbox-opening.is-avatar-reward .lootbox-avatar-art{height:min(48vh,290px)}.lootbox-opening.is-avatar-reward .lootbox-reveal-inner img.lootbox-avatar-portrait{height:min(46vh,280px)}}
     @keyframes lootboxAvatarColour{
       0%{opacity:.72;transform:scale(.78);filter:grayscale(1) brightness(0) contrast(1.25) drop-shadow(0 0 0 transparent)}
       38%{opacity:1;transform:scale(1.08);filter:grayscale(1) brightness(.18) contrast(1.2) drop-shadow(0 0 18px var(--avatar-rarity,#c58b55))}
@@ -9007,7 +9019,7 @@
       lootboxOpeningInProgress=true;
       const overlay=$('#lootbox-opening'),openButtons=[...document.querySelectorAll('[data-open-chest]')];
       openButtons.forEach(button=>button.disabled=true);
-      overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed');
+      overlay.hidden=false;overlay.classList.remove('is-shaking','is-revealed','is-avatar-reward');
       $('#lootbox-opening-chest').className='lootbox-opening-chest chest-'+chest.slug;
       $('#lootbox-opening-chest').innerHTML='<span class="chest-aura"></span><span class="chest-lid"></span><span class="chest-body"></span><span class="chest-band"></span><span class="chest-lock"></span><span class="chest-gem"></span>';
       $('#lootbox-opening-status').textContent=ownedCount?'Your rank reward '+chest.name+' is unlocking…':'The '+chest.name+' is unlocking…';
@@ -9023,6 +9035,7 @@
         if(data.reward_type==='xp'){
           rewardMarkup='<small>XP REWARD</small><div class="lootbox-xp-prize-art"><span class="xp-coin xp-coin-large" aria-hidden="true">✦</span></div><strong>+'+Number(data.xp_prize||0).toLocaleString()+' XP</strong><span class="lootbox-reward-caption">Added to your XP balance</span>';
         }else{
+          overlay.classList.add('is-avatar-reward');
           const rarityKey=String(data.rarity||'bronze').toLowerCase().replace(/[^a-z]/g,'');
           const rarity=rarityKey.toUpperCase();
           const image=data.asset_path?('/'+String(data.asset_path).replace(/^\//,'')):'';
