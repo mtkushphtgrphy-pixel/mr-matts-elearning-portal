@@ -1232,7 +1232,7 @@
             <div class="ai-builder-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
             <div>
               <h3>Build a Quiz from PDF</h3>
-              <p>Upload lesson notes or a presentation PDF. AI will draft questions for you to review.</p>
+              <p>Upload a PDF. If it already contains questions, AI extracts the original questions and answer choices; otherwise it creates new questions from the lesson material.</p>
             </div>
           </div>
           <span class="tag">AI-assisted</span>
@@ -1274,7 +1274,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="aiPdfQuestionCount">Number of Questions</label>
+              <label for="aiPdfQuestionCount">Number of Questions (used only if the PDF has no questions)</label>
               <select class="select" id="aiPdfQuestionCount">
                 <option value="5">5 questions</option>
                 <option value="10" selected>10 questions</option>
@@ -1294,7 +1294,7 @@
                 </span>
               </label>
               <input id="aiPdfFile" type="file" accept="application/pdf,.pdf" hidden required>
-              <p class="hint">The PDF is stored privately in your learning-materials bucket as an unpublished resource. Scanned PDFs without selectable text need OCR and are not supported in this first version.</p>
+              <p class="hint">If the PDF contains assessment questions, the builder extracts all detected questions (up to the current 30-question quiz limit) and preserves their wording and printed choices. If it contains no questions, AI generates a new set using the selected count. Scanned PDFs without selectable text need OCR and are not supported yet.</p>
             </div>
           </div>
           <div style="display:flex;justify-content:flex-end;margin-top:16px">
@@ -3043,8 +3043,11 @@
       });
 
       await loadResources();
-      setAiStatus("Generated " + result.questions.length + " questions from " + extracted.pages + " page(s). Review the questions in the quiz editor, then save as a draft or publish when ready.", "success");
-      toast("AI questions are ready for your review.");
+      const extractionMessage = result.sourceQuestionsExtracted
+        ? "Extracted all " + result.questions.length + " existing question(s) from the PDF; the selected question count was ignored. Original question wording and printed choices were preserved where readable. "
+        : "No existing assessment questions were detected, so AI generated " + result.questions.length + " new question(s). ";
+      setAiStatus(extractionMessage + "Review the questions in the quiz editor, then save as a draft or publish when ready.", "success");
+      toast(result.sourceQuestionsExtracted ? "PDF questions extracted and added to the teacher quiz." : "AI questions are ready for your review.");
     } catch (error) {
       console.error("AI PDF quiz generation error:", error);
       if (storedPdfPath) {
