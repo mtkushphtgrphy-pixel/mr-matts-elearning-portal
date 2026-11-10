@@ -7177,7 +7177,7 @@
     }
 
     function findAssociatedPresentationPdf(presentation) {
-      const normalize = value => String(value || "").toLowerCase().replace(/\\.(pptx|ppt|pdf)$/i, "").replace(/[^a-z0-9]+/g, " ").trim();
+      const normalize = value => String(value || "").toLowerCase().replace(/\.(pptx|ppt|pdf)$/i, "").replace(/[^a-z0-9]+/g, " ").trim();
       const target = normalize(presentation.title);
       if (!target) return null;
       return resources.find(candidate => String(candidate.id) !== String(presentation.id) &&
