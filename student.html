@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#edf3fa">
   <meta name="description" content="Mr. Matt's eLearning Portal — your personal learning dashboard.">
   <title>My Learning Dashboard | Mr. Matt's eLearning Portal</title>
@@ -7631,15 +7631,21 @@
     }
 
     function currentPalette() {
+      // The colour swatches are buttons, not form inputs. Read the paired HEX fields
+      // so edits survive surface changes, theme switches and subsequent picker updates.
+      const grade=Number(profile?.grade)===9?9:11;
+      const defaults=DEFAULT_PALETTES[grade];
       return {
-        primary: $("#palette-primary")?.value || DEFAULT_PALETTES[9].primary,
-        secondary: $("#palette-secondary")?.value || DEFAULT_PALETTES[9].secondary
+        primary: normalizeHex($("#palette-primary-hex")?.value, defaults.primary),
+        secondary: normalizeHex($("#palette-secondary-hex")?.value, defaults.secondary)
       };
     }
 
     function commitPalette(which, hex) {
       const palette=currentPalette();
       palette[which]=normalizeHex(hex,palette[which]);
+      const field=$("#palette-"+which+"-hex");
+      if(field) { field.value=palette[which]; field.removeAttribute("aria-invalid"); }
       applyPalette(palette.primary,palette.secondary);
       savePalette(palette.primary,palette.secondary);
     }
@@ -10931,13 +10937,7 @@
     });
 
 
-  // Keep the student workspace framed consistently: block common browser zoom-out gestures.
-  document.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && ["-", "_", "Subtract"].includes(event.key)) event.preventDefault();
-  }, { capture: true });
-  document.addEventListener("wheel", event => {
-    if ((event.ctrlKey || event.metaKey) && event.deltaY > 0) event.preventDefault();
-  }, { capture: true, passive: false });
+  // Preserve native browser zoom controls and touch pinch-zoom for accessibility.
 
     // NAVIGATION
     document.querySelectorAll("[data-page]").forEach(button => {
@@ -11003,17 +11003,28 @@
         renderSurfacePaletteControls();
       });
     });
-    $("#surface-palette-controls").addEventListener("change",event=>{
-      const role=event.target.dataset.surfaceHex;
+    function commitSurfaceHexField(field) {
+      const role=field?.dataset?.surfaceHex;
       if(!role) return;
-      const value=event.target.value.trim();
-      if(!/^#[0-9a-fA-F]{6}$/.test(value)){event.target.setAttribute("aria-invalid","true");return;}
-      event.target.removeAttribute("aria-invalid");
-      advancedPaletteOverrides[activePaletteEditorMode][role]=value.toUpperCase();
+      const value=field.value.trim();
+      if(!/^#[0-9a-fA-F]{6}$/.test(value)){field.setAttribute("aria-invalid","true");return;}
+      field.removeAttribute("aria-invalid");
+      const normalized=value.toUpperCase();
+      advancedPaletteOverrides[activePaletteEditorMode][role]=normalized;
       const picker=$("#surface-palette-controls [data-color-open='surface:"+role+"']");
-      if(picker) picker.style.setProperty("--swatch-color",value.toUpperCase());
-      applyPalette(currentPalette().primary,currentPalette().secondary);
-      savePalette(currentPalette().primary,currentPalette().secondary);
+      if(picker) picker.style.setProperty("--swatch-color",normalized);
+      // Always reapply using the student's current primary/secondary colours.
+      const palette=currentPalette();
+      applyPalette(palette.primary,palette.secondary);
+      savePalette(palette.primary,palette.secondary);
+    }
+    $("#surface-palette-controls").addEventListener("change",event=>commitSurfaceHexField(event.target));
+    $("#surface-palette-controls").addEventListener("keydown",event=>{
+      if(event.target.matches("[data-surface-hex]") && event.key==="Enter") {
+        event.preventDefault();
+        commitSurfaceHexField(event.target);
+        event.target.blur();
+      }
     });
 
     // SEARCH
