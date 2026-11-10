@@ -4041,7 +4041,18 @@
 #studentEventDetail .bp-choice-cancel{margin-top:16px}
 @media(max-width:420px){#studentEventDetail .bp-choice-modal-card{padding:24px 12px 16px}#studentEventDetail .bp-choice-tiles{gap:8px}#studentEventDetail .bp-choice-tile{min-height:160px;padding:10px 5px}#studentEventDetail .bp-choice-tile strong{font-size:13px}}
 
-</style>
+
+    .hybrid-pptx-viewer{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;min-height:65vh;background:#eef1f5;padding:12px;box-sizing:border-box}
+    .hybrid-pptx-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px;background:#fff;border:1px solid #dce2ea;border-radius:10px;color:#253047;font-size:12px}
+    .hybrid-pptx-toolbar button,.hybrid-pptx-toolbar a{border:1px solid #d5dce6;border-radius:8px;padding:7px 10px;background:#fff;color:#253047;text-decoration:none;font:600 12px inherit;cursor:pointer}
+    .hybrid-pptx-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+    .hybrid-pptx-stage{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px}
+    .hybrid-pptx-stage canvas{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 5px 22px #17203322}
+    .hybrid-pptx-status{color:#526078;font-size:11px;text-align:center;padding:8px}
+    .hybrid-pptx-original{margin-left:8px}
+    @media(max-width:600px){.hybrid-pptx-viewer{padding:6px}.hybrid-pptx-toolbar{gap:5px}.hybrid-pptx-toolbar button,.hybrid-pptx-toolbar a{padding:7px 8px}}
+
+  </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
@@ -7165,6 +7176,74 @@
         </div>`;
     }
 
+    function findAssociatedPresentationPdf(presentation) {
+      const normalize = value => String(value || "").toLowerCase().replace(/\\.(pptx|ppt|pdf)$/i, "").replace(/[^a-z0-9]+/g, " ").trim();
+      const target = normalize(presentation.title);
+      if (!target) return null;
+      return resources.find(candidate => String(candidate.id) !== String(presentation.id) &&
+        getResourceCategory(candidate) === "pdf" &&
+        Number(candidate.grade) === Number(presentation.grade) &&
+        String(candidate.subject || "").toLowerCase() === String(presentation.subject || "").toLowerCase() &&
+        normalize(candidate.title) === target) || null;
+    }
+
+    async function mountHybridPdfViewer(pdfUrl, originalPptxUrl, title) {
+      const host = $("#hybrid-pptx-stage");
+      const status = $("#hybrid-pptx-status");
+      const pageLabel = $("#hybrid-pptx-page");
+      const previous = $("#hybrid-pptx-prev");
+      const next = $("#hybrid-pptx-next");
+      const zoomOut = $("#hybrid-pptx-zoom-out");
+      const zoomIn = $("#hybrid-pptx-zoom-in");
+      if (!host) return;
+      try {
+        status.textContent = "Loading presentation PDF…";
+        const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+        const loadingTask = pdfjs.getDocument({ url: pdfUrl, isEvalSupported: false });
+        const pdf = await loadingTask.promise;
+        let pageNumber = 1, zoom = 1;
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("aria-label", title + " — presentation page");
+        host.replaceChildren(canvas);
+        async function renderPage() {
+          status.textContent = "Rendering page " + pageNumber + " of " + pdf.numPages + "…";
+          const page = await pdf.getPage(pageNumber);
+          const base = page.getViewport({ scale: 1 });
+          const availableWidth = Math.max(280, host.clientWidth - 28);
+          const fitScale = Math.min(1.8, availableWidth / base.width);
+          const viewport = page.getViewport({ scale: fitScale * zoom });
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const context = canvas.getContext("2d", { alpha: false });
+          canvas.width = Math.ceil(viewport.width * dpr);
+          canvas.height = Math.ceil(viewport.height * dpr);
+          canvas.style.width = Math.ceil(viewport.width) + "px";
+          canvas.style.height = Math.ceil(viewport.height) + "px";
+          await page.render({ canvasContext: context, viewport, transform: dpr === 1 ? null : [dpr,0,0,dpr,0,0], background: "#ffffff" }).promise;
+          pageLabel.textContent = pageNumber + " / " + pdf.numPages;
+          previous.disabled = pageNumber <= 1;
+          next.disabled = pageNumber >= pdf.numPages;
+          status.textContent = "";
+        }
+        previous.onclick = () => { if (pageNumber > 1) { pageNumber--; renderPage().catch(showError); } };
+        next.onclick = () => { if (pageNumber < pdf.numPages) { pageNumber++; renderPage().catch(showError); } };
+        zoomOut.onclick = () => { zoom = Math.max(.6, +(zoom - .15).toFixed(2)); renderPage().catch(showError); };
+        zoomIn.onclick = () => { zoom = Math.min(2.4, +(zoom + .15).toFixed(2)); renderPage().catch(showError); };
+        await renderPage();
+      } catch (error) {
+        console.error("Hybrid presentation PDF viewer error:", error);
+        status.textContent = "The PDF preview could not be loaded. You can still open the original PowerPoint.";
+        const fallback = document.createElement("a");
+        fallback.href = originalPptxUrl;
+        fallback.target = "_blank";
+        fallback.rel = "noopener noreferrer";
+        fallback.textContent = "Open original PowerPoint";
+        status.appendChild(document.createTextNode(" "));
+        status.appendChild(fallback);
+      }
+      function showError(error) { console.error(error); status.textContent = "Could not render this page. Try reloading the presentation."; }
+    }
+
     async function openResource(id) {
       const resource = findResource(id);
       if (!resource) return;
@@ -7215,7 +7294,19 @@
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" referrerpolicy="no-referrer" allowfullscreen></iframe>`;
         } else if (extension === "txt") {
           content = `<iframe title="${escapeHTML(resource.title)}" src="${currentSignedUrl}"></iframe>`;
-        } else if (["ppt", "pptx", "doc", "docx", "xls", "xlsx"].includes(extension)) {
+        } else if (["ppt", "pptx"].includes(extension)) {
+          const associatedPdf = category === "pptx" ? findAssociatedPresentationPdf(resource) : null;
+          if (associatedPdf) {
+            const pdfUrl = await createSignedUrl(associatedPdf, false);
+            const originalOfficeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
+            content = `<div class="hybrid-pptx-viewer"><div class="hybrid-pptx-toolbar"><button type="button" id="hybrid-pptx-prev" disabled>← Previous</button><span id="hybrid-pptx-page">—</span><button type="button" id="hybrid-pptx-next" disabled>Next →</button><button type="button" id="hybrid-pptx-zoom-out" aria-label="Zoom out">−</button><button type="button" id="hybrid-pptx-zoom-in" aria-label="Zoom in">+</button><a class="hybrid-pptx-original" href="${originalOfficeUrl}" target="_blank" rel="noopener noreferrer">Open original PPTX ↗</a></div><div class="hybrid-pptx-stage" id="hybrid-pptx-stage"></div><div class="hybrid-pptx-status" id="hybrid-pptx-status" role="status">Preparing high-quality PDF viewer…</div></div>`;
+            $("#preview-content").innerHTML = content;
+            await mountHybridPdfViewer(pdfUrl, currentSignedUrl, resource.title);
+          } else {
+            const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
+            content = `<iframe class="office-preview" title="${escapeHTML(resource.title)}" src="${officeUrl}" referrerpolicy="no-referrer" allowfullscreen></iframe>`;
+          }
+        } else if (["doc", "docx", "xls", "xlsx"].includes(extension)) {
           const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
           content = `<iframe class="office-preview" title="${escapeHTML(resource.title)}" src="${officeUrl}" referrerpolicy="no-referrer" allowfullscreen></iframe>`;
         } else {
