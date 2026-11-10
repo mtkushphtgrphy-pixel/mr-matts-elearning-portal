@@ -7278,6 +7278,7 @@
         currentSignedUrl = await createSignedUrl(resource, false);
         const extension = getFileExtension(resource);
         let content = "";
+        let hybridPdfUrl = null;
 
         if (category === "quiz" && isHtmlResource(resource)) {
           content = buildQuizStudyLayout(resource, currentSignedUrl);
@@ -7297,11 +7298,10 @@
         } else if (["ppt", "pptx"].includes(extension)) {
           const associatedPdf = category === "pptx" ? findAssociatedPresentationPdf(resource) : null;
           if (associatedPdf) {
-            const pdfUrl = await createSignedUrl(associatedPdf, false);
+            hybridPdfUrl = await createSignedUrl(associatedPdf, false);
             const originalOfficeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
             content = `<div class="hybrid-pptx-viewer"><div class="hybrid-pptx-toolbar"><button type="button" id="hybrid-pptx-prev" disabled>← Previous</button><span id="hybrid-pptx-page">—</span><button type="button" id="hybrid-pptx-next" disabled>Next →</button><button type="button" id="hybrid-pptx-zoom-out" aria-label="Zoom out">−</button><button type="button" id="hybrid-pptx-zoom-in" aria-label="Zoom in">+</button><a class="hybrid-pptx-original" href="${originalOfficeUrl}" target="_blank" rel="noopener noreferrer">Open original PPTX ↗</a></div><div class="hybrid-pptx-stage" id="hybrid-pptx-stage"></div><div class="hybrid-pptx-status" id="hybrid-pptx-status" role="status">Preparing high-quality PDF viewer…</div></div>`;
-            $("#preview-content").innerHTML = content;
-            await mountHybridPdfViewer(pdfUrl, currentSignedUrl, resource.title);
+
           } else {
             const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentSignedUrl)}`;
             content = `<iframe class="office-preview" title="${escapeHTML(resource.title)}" src="${officeUrl}" referrerpolicy="no-referrer" allowfullscreen></iframe>`;
@@ -7321,6 +7321,7 @@
         }
 
         $("#preview-content").innerHTML = content;
+        if (hybridPdfUrl) await mountHybridPdfViewer(hybridPdfUrl, currentSignedUrl, resource.title);
         const videoPlayer = $("#resource-video-player");
         if (videoPlayer) {
           videoPlayer.addEventListener("error", async () => {
