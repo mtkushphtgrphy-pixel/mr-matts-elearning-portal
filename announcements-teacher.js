@@ -98,7 +98,8 @@ function render() {
 
 async function loadAnnouncements() {
   const container = $("announcementList");
-  if (!container || loading) return;
+  if (!container) return false;
+  if (loading) return false;
   loading = true;
   container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading announcements...</div>';
   try {
@@ -108,9 +109,11 @@ async function loadAnnouncements() {
     if (error) throw error;
     rows = Array.isArray(data) ? data : [];
     render();
+    return true;
   } catch (error) {
     console.error("Announcement load failed:", error);
     container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Unable to load announcements.</p><p>${escapeHtml(error.message || "Please try again.")}</p><button class="btn btn-light btn-small" id="retryAnnouncementsBtn" type="button">Try again</button></div>`;
+    return false;
   } finally {
     loading = false;
   }
@@ -167,14 +170,20 @@ async function submitAnnouncement(event, published) {
   event.preventDefault();
   event.stopPropagation();
   const button = published ? $("publishAnnouncementBtn") : $("saveAnnouncementDraftBtn");
+  if (button?.disabled) return;
   setBusy(button, true, published ? "Publishing..." : "Saving...");
   try {
     const saved = await save(published);
-    // Keep the teacher on the Announcements tab and refresh from the database.
-    $("announcementModal").classList.remove("show");
-    await loadAnnouncements();
+    if ($("announcementSearch")) $("announcementSearch").value = "";
+    if ($("announcementGradeFilter")) $("announcementGradeFilter").value = "";
+    if ($("announcementStatusFilter")) $("announcementStatusFilter").value = "";
+
+    const refreshed = await loadAnnouncements();
+    if (!refreshed) throw new Error("The announcement was saved, but the list could not refresh. Use Try again to reload it.");
     const visible = rows.some(row => row.id === saved.id);
-    if (!visible) throw new Error("Saved, but the announcement is not visible in the list. Please clear the filters and refresh.");
+    if (!visible) throw new Error("The announcement was saved, but it was not returned in your teacher list. Please refresh before trying again.");
+
+    $("announcementModal")?.classList.remove("show");
     notify(published ? "Announcement published successfully." : "Announcement saved as a draft.");
   } catch (error) {
     console.error("Announcement save failed:", error);
@@ -184,7 +193,7 @@ async function submitAnnouncement(event, published) {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initialiseAnnouncementControls() {
   $("createAnnouncementBtn")?.addEventListener("click", event => {
     event.preventDefault();
     openEditor();
@@ -237,4 +246,10 @@ document.addEventListener("DOMContentLoaded", () => {
       notify(error.message || "Could not complete the announcement action.", "error");
     }
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiseAnnouncementControls, { once: true });
+} else {
+  initialiseAnnouncementControls();
+}
