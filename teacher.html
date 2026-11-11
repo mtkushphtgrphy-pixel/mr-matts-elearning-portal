@@ -2127,37 +2127,17 @@
     updateStats();
   }
 
-  async function loadOverviewContentCounts() {
-    // Fetch KPI counts directly from Postgres instead of relying on whichever
-    // library panels have already loaded (or their current search/filter state).
-    const [resourceResult, quizResult, announcementResult] = await Promise.all([
-      supabase.from("resources").select("id", { count: "exact", head: true }).in("grade", ALLOWED_GRADES),
-      supabase.from("quizzes").select("id", { count: "exact", head: true }).eq("status", "published"),
-      supabase.from("announcements").select("id", { count: "exact", head: true })
-        .eq("created_by", currentUser.id).eq("published", true)
-    ]);
-
-    const results = [
-      ["resources", resourceResult, "statResources"],
-      ["published quizzes", quizResult, "statQuizzes"],
-      ["published announcements", announcementResult, "statAnnouncements"]
-    ];
-
-    results.forEach(([label, result, elementId]) => {
-      if (result.error) {
-        console.error("Overview " + label + " count error:", result.error);
-        $(elementId).textContent = "—";
-      } else {
-        $(elementId).textContent = Number(result.count || 0).toLocaleString();
-      }
-    });
-  }
-
   function updateStats() {
-    $("statStudents").textContent = students.length;
-    // Content KPIs are loaded with exact database counts, independently of
-    // the resources/quizzes/announcements panels and their local filters.
-    loadOverviewContentCounts();
+    // Use the same successfully loaded records as the teacher's library panels.
+    // HEAD/count requests were failing in the browser and leaving every KPI as an em dash.
+    $("statStudents").textContent = students.length.toLocaleString();
+    $("statResources").textContent = resources.length.toLocaleString();
+    $("statQuizzes").textContent = quizzes.filter(quiz =>
+      quiz.status === "published" && ALLOWED_GRADES.includes(String(quiz.grade))
+    ).length.toLocaleString();
+    $("statAnnouncements").textContent = announcements.filter(item =>
+      item.published === true
+    ).length.toLocaleString();
     renderRecentResources();
   }
 
