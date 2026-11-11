@@ -2220,7 +2220,8 @@
     const initials = (student.display_name || student.username || "S").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
     const quizAverage = summary.quiz_average == null ? null : Number(summary.quiz_average);
     const examAverage = summary.exam_average == null ? null : Number(summary.exam_average);
-    const assessedTopics = topics.filter(item => item.assessed === true || Number(item.questions_attempted || 0) > 0);\n    const masteryAverage = assessedTopics.length ? assessedTopics.reduce((total,item)=>total+Number(item.mastery_percent||0),0)/assessedTopics.length : null;
+    const assessedTopics = topics.filter(item => item.assessed === true || Number(item.questions_attempted || 0) > 0);
+    const masteryAverage = assessedTopics.length ? assessedTopics.reduce((total,item)=>total+Number(item.mastery_percent||0),0)/assessedTopics.length : null;
     $("detailStudentName").textContent = student.display_name || "Student profile";
     $("detailStudentSubtitle").textContent = gradeLabel(student.grade) + " · @" + (student.username || "no username") + " · Joined " + date(student.created_at);
 
