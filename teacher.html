@@ -4020,22 +4020,49 @@
 
   async function loadAnnouncements() {
     const container = $("announcementList");
+    if (!container) return;
 
-    const { data, error } = await supabase
-      .from("announcements")
-      .select("*")
-      .eq("created_by", currentUser.id)
-      .order("created_at", { ascending: false });
+    container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading announcements...</div>`;
 
-    if (error) {
+    let timeoutId;
+    try {
+      if (!currentUser?.id) throw new Error("Your teacher session could not be verified. Please sign in again.");
+
+      const request = supabase
+        .from("announcements")
+        .select("*")
+        .eq("created_by", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      // Do not leave the dashboard in a permanent loading state if the network stalls.
+      const timeout = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => {
+          reject(new Error("The announcements request timed out. Check your connection and try again."));
+        }, 15000);
+      });
+
+      const { data, error } = await Promise.race([request, timeout]);
+      if (error) throw error;
+
+      announcements = Array.isArray(data) ? data : [];
+      renderAnnouncements();
+      updateStats();
+    } catch (error) {
       console.error("Announcement loading error:", error);
-      container.innerHTML = `<div class="empty-state">Unable to load announcements. ${escapeHTML(error.message)}</div>`;
-      return;
+      const message = error?.message || "An unexpected error occurred while loading announcements.";
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <p>Unable to load announcements.</p>
+          <p>${escapeHTML(message)}</p>
+          <button class="btn btn-light btn-small" id="retryAnnouncementsBtn" type="button">
+            <i class="fa-solid fa-rotate"></i> Try again
+          </button>
+        </div>`;
+      $("retryAnnouncementsBtn")?.addEventListener("click", loadAnnouncements);
+    } finally {
+      if (timeoutId) window.clearTimeout(timeoutId);
     }
-
-    announcements = data || [];
-    renderAnnouncements();
-    updateStats();
   }
 
   function renderAnnouncements() {
