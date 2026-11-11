@@ -1092,6 +1092,31 @@
                 <input class="field" id="resourceTitle" required placeholder="e.g. Grade 11 - Acids and Bases">
                 <p class="hint" id="resourceCurriculumPreview">Lesson tracking: include a unit and lesson number in the title, e.g. “Unit 4 Periodicity L2: Ionisation Energy”. Only published lessons count.</p>
               </div>
+              <div class="form-group full curriculum-metadata-editor">
+                <details id="curriculumMetadataDetails">
+                  <summary style="cursor:pointer;font-weight:700;font-size:12px;padding:8px 0">Curriculum lesson details <span style="font-weight:400;color:var(--muted)">(optional — edit or enter manually)</span></summary>
+                  <p class="hint">These fields are detected from the resource title when possible. You can correct them here. Resources with the same grade, subject, unit and lesson number are grouped as one lesson.</p>
+                  <div class="form-grid" style="margin-top:10px">
+                    <div class="form-group">
+                      <label for="resourceCurriculumUnitNumber">Unit number</label>
+                      <input class="field" id="resourceCurriculumUnitNumber" type="text" placeholder="e.g. 4 or 7 &amp; 8">
+                    </div>
+                    <div class="form-group">
+                      <label for="resourceCurriculumUnitTitle">Unit / chapter title</label>
+                      <input class="field" id="resourceCurriculumUnitTitle" type="text" placeholder="e.g. Periodicity">
+                    </div>
+                    <div class="form-group">
+                      <label for="resourceCurriculumLessonNumber">Lesson number</label>
+                      <input class="field" id="resourceCurriculumLessonNumber" type="number" min="1" step="1" placeholder="e.g. 2">
+                    </div>
+                    <div class="form-group">
+                      <label for="resourceCurriculumLessonTitle">Lesson title</label>
+                      <input class="field" id="resourceCurriculumLessonTitle" type="text" placeholder="e.g. Ionisation Energy">
+                    </div>
+                  </div>
+                  <button type="button" id="resourceCurriculumRedetect" style="margin-top:8px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700;cursor:pointer">Re-detect from resource title</button>
+                </details>
+              </div>
 
               <div class="form-group full">
                 <label for="resourceDescription">Description</label>
@@ -2508,27 +2533,70 @@
     if (suggested) $("resourceType").value = suggested;
   }
 
-  function previewResourceCurriculum() {
+  function detectCurriculumFromTitle() {
     const title = $("resourceTitle")?.value.trim() || "";
     const unitMatch = title.match(/unit\s*([0-9]+(?:\s*[&/]\s*[0-9]+)?)/i);
     const lessonMatch = title.match(/\bL(?:esson)?\s*([0-9]+)\s*[:：-]?\s*(.*)$/i);
     const fallbackUnit = !unitMatch && lessonMatch ? title.match(/^(.+?)\s+L(?:esson)?\s*[0-9]+/i) : null;
-    const unitName = unitMatch ? title.slice(unitMatch.index + unitMatch[0].length, lessonMatch ? lessonMatch.index : title.length).replace(/^\s*[:：-]+|\s+$/g, "").trim() : fallbackUnit ? fallbackUnit[1].trim() : "";
+    const unitTitle = unitMatch
+      ? title.slice(unitMatch.index + unitMatch[0].length, lessonMatch ? lessonMatch.index : title.length).replace(/^\s*[:：-]+|\s+$/g, "").trim()
+      : fallbackUnit ? fallbackUnit[1].trim() : "";
+    const lessonTitle = lessonMatch ? lessonMatch[2].replace(/\s*\[[^]]+\]\s*$/, "").trim() : "";
+    return {
+      unitNumber: unitMatch ? unitMatch[1].replace(/\s+/g, "") : "",
+      unitTitle,
+      lessonNumber: lessonMatch ? lessonMatch[1] : "",
+      lessonTitle
+    };
+  }
+
+  function previewResourceCurriculum() {
+    const detected = detectCurriculumFromTitle();
+    const fields = {
+      unitNumber: $("resourceCurriculumUnitNumber"),
+      unitTitle: $("resourceCurriculumUnitTitle"),
+      lessonNumber: $("resourceCurriculumLessonNumber"),
+      lessonTitle: $("resourceCurriculumLessonTitle")
+    };
+    Object.entries(fields).forEach(([key, field]) => {
+      if (field && !field.dataset.manual && detected[key]) field.value = detected[key];
+    });
+    const values = {
+      unitNumber: fields.unitNumber?.value.trim() || detected.unitNumber,
+      unitTitle: fields.unitTitle?.value.trim() || detected.unitTitle,
+      lessonNumber: fields.lessonNumber?.value.trim() || detected.lessonNumber,
+      lessonTitle: fields.lessonTitle?.value.trim() || detected.lessonTitle
+    };
     const preview = $("resourceCurriculumPreview");
     if (!preview) return;
-    if (lessonMatch) {
-      const unitLabel = unitMatch ? "Unit " + unitMatch[1].replace(/\s+/g,"") + (unitName ? " — " + unitName : "") : unitName || "Unnumbered unit";
-      preview.textContent = "Detected: " + unitLabel + " · Lesson " + lessonMatch[1] + (lessonMatch[2] ? " — " + lessonMatch[2].replace(/\s*\[[^]]+\]\s*$/,"").trim() : "") + ". Matching uploads for this unit and lesson number will count once.";
+    if (values.lessonNumber) {
+      const unitLabel = [values.unitNumber ? "Unit " + values.unitNumber : "", values.unitTitle].filter(Boolean).join(" — ") || "Unnumbered unit";
+      preview.textContent = "Lesson tracking: " + unitLabel + " · Lesson " + values.lessonNumber + (values.lessonTitle ? " — " + values.lessonTitle : "") + ". Matching uploads count once.";
       preview.style.color = "var(--success)";
     } else {
-      preview.textContent = "No lesson number detected. This upload will remain a resource, but will not add to lesson mastery until its title includes L1, L2, etc.";
+      preview.textContent = "No lesson number entered or detected. This upload remains a resource but will not add to lesson mastery until a lesson number is supplied.";
       preview.style.color = "var(--muted)";
     }
   }
 
+  ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => {
+    const field = $(id);
+    field?.addEventListener("input", () => {
+      field.dataset.manual = "true";
+      previewResourceCurriculum();
+    });
+  });
+  $("resourceCurriculumRedetect")?.addEventListener("click", () => {
+    ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => {
+      const field = $(id);
+      if (field) { field.dataset.manual = ""; field.value = ""; }
+    });
+    previewResourceCurriculum();
+  });
   $("resourceTitle").addEventListener("input", previewResourceCurriculum);
   $("resourceGrade").addEventListener("change", previewResourceCurriculum);
   $("resourceSubject").addEventListener("change", previewResourceCurriculum);
+  previewResourceCurriculum();
 
   $("resourceFile").addEventListener("change", () => {
     const file = $("resourceFile").files[0];
@@ -2604,6 +2672,10 @@
           file_name: file.name,
           file_path: filePath,
           mime_type: mimeType,
+          curriculum_unit_number: $("resourceCurriculumUnitNumber").value.trim() || null,
+          curriculum_unit_title: $("resourceCurriculumUnitTitle").value.trim() || null,
+          curriculum_lesson_number: $("resourceCurriculumLessonNumber").value ? Number.parseInt($("resourceCurriculumLessonNumber").value, 10) : null,
+          curriculum_lesson_title: $("resourceCurriculumLessonTitle").value.trim() || null,
           published: false,
           created_by: currentUser.id
         });
@@ -4610,6 +4682,11 @@
     #page-analytics .analytics-topic-score.unassessed{color:#8991a3;background:#f0f2f6}
     #page-analytics .analytics-topic-track .unassessed{background:#d9dee8}
 </style>
+
+
+#curriculumMetadataDetails{padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-soft,rgba(120,130,150,.04))}
+#curriculumMetadataDetails summary::marker{color:var(--primary)}
+#curriculumMetadataDetails .form-grid{gap:10px}
 
 </body>
 </html>
