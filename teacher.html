@@ -1891,6 +1891,25 @@
 
 <div class="toast-container" id="toastContainer"></div>
 
+<!-- Prevent a broken dashboard module from falling back to a native GET form submission. -->
+<script>
+(() => {
+  document.addEventListener("submit", event => {
+    const form = event.target;
+    if (!form || form.id !== "uploadForm") return;
+    event.preventDefault();
+    if (form.dataset.uploadHandlerReady !== "true") {
+      const toast = document.createElement("div");
+      toast.className = "toast error";
+      toast.textContent = "The upload form could not initialize. No file was submitted. Please refresh the page; if this continues, contact your portal administrator.";
+      document.getElementById("toastContainer")?.appendChild(toast);
+      window.setTimeout(() => toast.remove(), 6000);
+      console.error("Resource upload prevented: upload handler was not initialized.");
+    }
+  }, true);
+})();
+</script>
+
 <!-- Keep the announcement editor's basic open/close UI independent from the large dashboard module. -->
 <script>
 (() => {
@@ -2899,6 +2918,7 @@
       setBusy(button, false);
     }
   });
+  $("uploadForm").dataset.uploadHandlerReady = "true";
 
   // -------------------------------------------------------
   // RESOURCE LIBRARY
