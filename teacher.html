@@ -1046,6 +1046,20 @@
           <option value="11">Grade 11 · IB Chemistry</option>
         </select>
         <input class="field" id="analyticsSearch" placeholder="Search students by name or username..." style="max-width:360px">
+        <select class="select" id="analyticsSort" aria-label="Sort students">
+          <option value="name_asc">Name · A to Z</option>
+          <option value="name_desc">Name · Z to A</option>
+          <option value="quiz_high">Quiz average · Highest first</option>
+          <option value="quiz_low">Quiz average · Lowest first</option>
+          <option value="exam_high">Exam average · Highest first</option>
+          <option value="exam_low">Exam average · Lowest first</option>
+          <option value="mastery_high">Lesson mastery · Highest first</option>
+          <option value="mastery_low">Lesson mastery · Lowest first</option>
+          <option value="quiz_count">Quiz completions · Most first</option>
+          <option value="exam_count">Exam completions · Most first</option>
+          <option value="activity_new">Last activity · Newest first</option>
+          <option value="activity_old">Last activity · Oldest first</option>
+        </select>
       </div>
 
       <div class="stats-grid" id="analyticsSummary">
@@ -2165,6 +2179,31 @@
       String(student.display_name || "").toLowerCase().includes(query) ||
       String(student.username || "").toLowerCase().includes(query)
     );
+    const sortMode = $("analyticsSort")?.value || "name_asc";
+    const numericValue = (student, field) => {
+      const value = student[field];
+      return value === null || value === undefined || value === "" ? null : Number(value);
+    };
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortMode === "name_asc" || sortMode === "name_desc") {
+        const result = String(a.display_name || a.username || "").localeCompare(String(b.display_name || b.username || ""), undefined, { sensitivity: "base" });
+        return sortMode === "name_asc" ? result : -result;
+      }
+      const sortConfig = {
+        quiz_high: ["average_quiz_score", -1], quiz_low: ["average_quiz_score", 1],
+        exam_high: ["average_exam_score", -1], exam_low: ["average_exam_score", 1],
+        mastery_high: ["average_topic_mastery", -1], mastery_low: ["average_topic_mastery", 1],
+        quiz_count: ["quiz_completions", -1], exam_count: ["exam_completions", -1],
+        activity_new: ["last_activity", -1], activity_old: ["last_activity", 1]
+      }[sortMode] || ["average_quiz_score", -1];
+      const [field, direction] = sortConfig;
+      const av = field === "last_activity" ? (a.last_activity ? new Date(a.last_activity).getTime() : null) : numericValue(a, field);
+      const bv = field === "last_activity" ? (b.last_activity ? new Date(b.last_activity).getTime() : null) : numericValue(b, field);
+      if (av === null && bv === null) return 0;
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return (av < bv ? -1 : av > bv ? 1 : 0) * direction;
+    });
     if (!filtered.length) {
       $("analyticsStudentList").innerHTML = '<div class="empty-state">No student performance records match this filter yet.</div>';
       return;
@@ -2180,7 +2219,7 @@
             <th style="padding:12px 8px">Last activity</th>
           </tr></thead>
           <tbody>
-            ${filtered.map(student => {
+            ${sorted.map(student => {
               const quiz = Number(student.average_quiz_score || 0);
               const exam = Number(student.average_exam_score || 0);
               const mastery = student.average_topic_mastery == null ? null : Number(student.average_topic_mastery);
@@ -2325,6 +2364,7 @@
   $("refreshAnalyticsBtn").addEventListener("click", loadTeacherAnalytics);
   $("analyticsGradeFilter").addEventListener("change", loadTeacherAnalytics);
   $("analyticsSearch").addEventListener("input", renderTeacherAnalytics);
+  $("analyticsSort").addEventListener("change", renderTeacherAnalytics);
 
   // -------------------------------------------------------
   // STUDENT MANAGEMENT
