@@ -2127,17 +2127,38 @@
     updateStats();
   }
 
+  let overviewCountsPromise = null;
+  let overviewCountsLoadedAt = 0;
+
+  async function loadOverviewContentCounts(force = false) {
+    if (overviewCountsPromise) return overviewCountsPromise;
+    if (!force && Date.now() - overviewCountsLoadedAt < 10000) return;
+
+    overviewCountsPromise = (async () => {
+      const { data, error } = await supabase.rpc("get_teacher_dashboard_counts");
+      if (error) {
+        console.error("Teacher dashboard count RPC failed:", error);
+        $("statQuizzes").textContent = "—";
+        $("statAnnouncements").textContent = "—";
+        return;
+      }
+
+      $("statQuizzes").textContent = Number(data?.published_quizzes ?? 0).toLocaleString();
+      $("statAnnouncements").textContent = Number(data?.published_announcements ?? 0).toLocaleString();
+      overviewCountsLoadedAt = Date.now();
+    })();
+
+    try {
+      await overviewCountsPromise;
+    } finally {
+      overviewCountsPromise = null;
+    }
+  }
+
   function updateStats() {
-    // Use the same successfully loaded records as the teacher's library panels.
-    // HEAD/count requests were failing in the browser and leaving every KPI as an em dash.
     $("statStudents").textContent = students.length.toLocaleString();
     $("statResources").textContent = resources.length.toLocaleString();
-    $("statQuizzes").textContent = quizzes.filter(quiz =>
-      quiz.status === "published" && ALLOWED_GRADES.includes(String(quiz.grade))
-    ).length.toLocaleString();
-    $("statAnnouncements").textContent = announcements.filter(item =>
-      item.published === true
-    ).length.toLocaleString();
+    loadOverviewContentCounts();
     renderRecentResources();
   }
 
