@@ -1898,10 +1898,6 @@
 
 <script type="module">
   import { supabase } from "./supabase.js";
-  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
-
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-
   // -------------------------------------------------------
   // CONFIGURATION
   // -------------------------------------------------------
@@ -3136,6 +3132,11 @@
   }
 
   async function extractPdfText(file) {
+    // Load PDF.js only when the teacher actually uses PDF question extraction.
+    // A CDN outage must not prevent the entire teacher dashboard (including
+    // announcements, students and resources) from initialising.
+    const pdfjsLib = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
     const document = await pdfjsLib.getDocument({
       data: new Uint8Array(await file.arrayBuffer())
     }).promise;
