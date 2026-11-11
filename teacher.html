@@ -487,15 +487,28 @@
       transition: .2s;
     }
 
-    /* Keep the real file control over the drop zone so the browser opens it
-       through a native user click instead of a scripted click on a hidden input. */
-    .drop-zone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
+    .resource-file-control {
+      display: block;
       width: 100%;
-      height: 100%;
-      opacity: 0;
+      max-width: 100%;
+      margin: 14px auto 0;
+      padding: 10px;
+      border: 1px solid #dfe4ee;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .resource-file-control::file-selector-button {
+      margin-right: 12px;
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #eef0ff;
+      color: var(--primary-dark);
+      font: inherit;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -1188,13 +1201,13 @@
 
               <div class="form-group full">
                 <label for="resourceFile">Select File *</label>
-                <label class="drop-zone" id="dropZone">
+                <div class="drop-zone" id="dropZone">
                   <i class="fa-solid fa-cloud-arrow-up"></i>
-                  <strong>Click to choose a file or drag it here</strong>
+                  <strong>Choose a file or drag it here</strong>
                   <small>Maximum 50 MB. MP4 videos, PPT/PPTX, HTML, PDF, DOCX, XLSX, TXT and images.</small>
+                  <input class="resource-file-control" type="file" id="resourceFile" accept=".mp4,video/mp4,.ppt,.pptx,.html,.htm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" aria-label="Choose resource file" required>
                   <div class="file-name" id="selectedFileName">No file selected</div>
-                  <input type="file" id="resourceFile" accept=".mp4,video/mp4,.ppt,.pptx,.html,.htm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp" aria-label="Choose resource file" required>
-                </label>
+                </div>
                 <p class="hint">Supported: MP4 video, PPT/PPTX, HTML/HTM, PDF, DOC/DOCX, XLS/XLSX, TXT, PNG, JPG, JPEG and WEBP.</p>
               </div>
             </div>
@@ -2659,8 +2672,8 @@
   // RESOURCE UPLOAD
   // -------------------------------------------------------
 
-  // The native file input overlays the drop zone; no scripted picker click is needed.
-
+  // Use the browser's visible native file picker. Keep the drop-zone click
+  // handler out of the path so the selected FileList is never proxy-clicked.
   $("dropZone").addEventListener("dragover", event => {
     event.preventDefault();
     $("dropZone").style.borderColor = "var(--primary)";
