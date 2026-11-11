@@ -1908,6 +1908,7 @@
   let currentUser = null;
   let currentProfile = null;
   let resources = [];
+  let overviewRecentResources = [];
   let students = [];
   let quizzes = [];
   let announcements = [];
@@ -2003,6 +2004,15 @@
   // AUTHENTICATION
   // -------------------------------------------------------
 
+  async function ensureTeacherSession() {
+    if (currentUser?.id) return currentUser;
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data?.session?.user?.id) throw new Error("Your teacher session has expired. Please sign in again.");
+    currentUser = data.session.user;
+    return currentUser;
+  }
+
   async function initialise() {
     try {
       const { data: { session }, error } = await supabase.auth.getSession();
@@ -2037,7 +2047,8 @@
       $("topTeacherName").textContent = teacherName;
       $("sidebarTeacherName").textContent = teacherName;
 
-      await refreshAll();
+      // Fetch only lightweight overview data at startup. Management lists load on demand.
+      await loadOverviewDashboard();
     } catch (error) {
       console.error("Initialisation error:", error);
       toast(error.message || "Could not load teacher dashboard.", "error");
@@ -2117,49 +2128,63 @@
   // LOAD ALL DASHBOARD DATA
   // -------------------------------------------------------
 
-  async function refreshAll() {
-    await Promise.allSettled([
-      loadStudents(),
-      loadResources(),
-      loadQuizzes(),
-      loadAnnouncements()
-    ]);
-    updateStats();
-  }
+  let overviewDashboardPromise = null;
+  let overviewDashboardLoadedAt = 0;
 
-  let overviewCountsPromise = null;
-  let overviewCountsLoadedAt = 0;
+  async function loadOverviewDashboard(force = false) {
+    if (overviewDashboardPromise) return overviewDashboardPromise;
+    if (!force && Date.now() - overviewDashboardLoadedAt < 15000) return;
 
-  async function loadOverviewContentCounts(force = false) {
-    if (overviewCountsPromise) return overviewCountsPromise;
-    if (!force && Date.now() - overviewCountsLoadedAt < 10000) return;
+    overviewDashboardPromise = (async () => {
+      const results = await Promise.allSettled([
+        supabase.from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("role", "student"),
+        supabase.rpc("get_teacher_dashboard_counts"),
+        supabase.from("resources")
+          .select("id,title,file_name,grade,subject,created_at,published")
+          .in("grade", [9, 11])
+          .order("created_at", { ascending: false })
+          .limit(5)
+      ]);
 
-    overviewCountsPromise = (async () => {
-      const { data, error } = await supabase.rpc("get_teacher_dashboard_counts");
-      if (error) {
-        console.error("Teacher dashboard count RPC failed:", error);
-        $("statQuizzes").textContent = "—";
-        $("statAnnouncements").textContent = "—";
-        return;
+      const [studentResult, countResult, recentResult] = results;
+
+      if (studentResult.status === "fulfilled" && !studentResult.value.error) {
+        $("statStudents").textContent = Number(studentResult.value.count ?? 0).toLocaleString();
+      } else {
+        console.error("Overview student count failed:", studentResult.reason || studentResult.value?.error);
+        $("statStudents").textContent = "—";
       }
 
-      $("statQuizzes").textContent = Number(data?.published_quizzes ?? 0).toLocaleString();
-      $("statAnnouncements").textContent = Number(data?.published_announcements ?? 0).toLocaleString();
-      overviewCountsLoadedAt = Date.now();
+      if (countResult.status === "fulfilled" && !countResult.value.error) {
+        const counts = countResult.value.data || {};
+        $("statResources").textContent = Number(counts.total_resources ?? 0).toLocaleString();
+        $("statQuizzes").textContent = Number(counts.published_quizzes ?? 0).toLocaleString();
+        $("statAnnouncements").textContent = Number(counts.published_announcements ?? 0).toLocaleString();
+      } else {
+        console.error("Overview content counts failed:", countResult.reason || countResult.value?.error);
+        $("statResources").textContent = "—";
+        $("statQuizzes").textContent = "—";
+        $("statAnnouncements").textContent = "—";
+      }
+
+      if (recentResult.status === "fulfilled" && !recentResult.value.error) {
+        overviewRecentResources = recentResult.value.data || [];
+        renderRecentResources();
+      } else {
+        console.error("Overview recent resources failed:", recentResult.reason || recentResult.value?.error);
+        $("recentResources").innerHTML = '<div class="empty-state">Unable to load recent resources.</div>';
+      }
+
+      overviewDashboardLoadedAt = Date.now();
     })();
 
     try {
-      await overviewCountsPromise;
+      await overviewDashboardPromise;
     } finally {
-      overviewCountsPromise = null;
+      overviewDashboardPromise = null;
     }
-  }
-
-  function updateStats() {
-    $("statStudents").textContent = students.length.toLocaleString();
-    $("statResources").textContent = resources.length.toLocaleString();
-    loadOverviewContentCounts();
-    renderRecentResources();
   }
 
   // -------------------------------------------------------
@@ -2420,7 +2445,7 @@
 
     students = data || [];
     renderStudents();
-    updateStats();
+
   }
 
   function renderStudents() {
@@ -2808,7 +2833,7 @@
     );
 
     renderResources();
-    updateStats();
+
   }
 
   function resourceTypeLabel(type) {
@@ -3027,7 +3052,7 @@
   }
 
   function renderRecentResources() {
-    const recent = resources.slice(0, 5);
+    const recent = overviewRecentResources.slice(0, 5);
 
     if (!recent.length) {
       $("recentResources").innerHTML = `<div class="empty-state">No resources uploaded yet.</div>`;
@@ -3314,7 +3339,7 @@
 
     quizzes = data || [];
     renderQuizzes();
-    updateStats();
+
   }
 
   function renderQuizzes() {
@@ -4026,7 +4051,8 @@
 
     let timeoutId;
     try {
-      if (!currentUser?.id) throw new Error("Your teacher session could not be verified. Please sign in again.");
+      // A tab can be opened while initial authentication is still resolving.
+      await ensureTeacherSession();
 
       const request = supabase
         .from("announcements")
@@ -4046,7 +4072,7 @@
 
       announcements = Array.isArray(data) ? data : [];
       renderAnnouncements();
-      updateStats();
+
     } catch (error) {
       console.error("Announcement loading error:", error);
       const message = error?.message || "An unexpected error occurred while loading announcements.";
