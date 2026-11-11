@@ -4167,7 +4167,15 @@
   $("announcementGradeFilter").addEventListener("change", renderAnnouncements);
   $("announcementStatusFilter").addEventListener("change", renderAnnouncements);
 
-  $("createAnnouncementBtn").addEventListener("click", () => openAnnouncementEditor());
+  $("createAnnouncementBtn").addEventListener("click", async () => {
+    try {
+      await ensureTeacherSession();
+      openAnnouncementEditor();
+    } catch (error) {
+      console.error("Open announcement editor error:", error);
+      toast(error.message || "Your teacher session could not be verified. Please sign in again.", "error");
+    }
+  });
 
   function openAnnouncementEditor(announcement = null) {
     $("announcementForm").reset();
@@ -4192,6 +4200,9 @@
   }
 
   async function saveAnnouncement(published) {
+    // Re-check the authenticated teacher before writing. The dashboard can be
+    // left open for a long time, and currentUser may not yet be restored.
+    const teacher = await ensureTeacherSession();
     const title = $("announcementTitle").value.trim();
     const message = $("announcementMessage").value.trim();
     const type = $("announcementType").value;
@@ -4214,7 +4225,7 @@
       priority,
       resource_url: resourceUrl,
       published,
-      created_by: currentUser.id
+      created_by: teacher.id
     };
 
     if (editingId) {
@@ -4222,7 +4233,7 @@
         .from("announcements")
         .update(payload)
         .eq("id", editingId)
-        .eq("created_by", currentUser.id);
+        .eq("created_by", teacher.id);
 
       if (error) throw error;
     } else {
