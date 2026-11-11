@@ -2510,15 +2510,15 @@
 
   function previewResourceCurriculum() {
     const title = $("resourceTitle")?.value.trim() || "";
-    const unitMatch = title.match(/unit\\s*([0-9]+(?:\\s*[&/]\\s*[0-9]+)?)/i);
-    const lessonMatch = title.match(/\\bL(?:esson)?\\s*([0-9]+)\\s*[:：-]?\\s*(.*)$/i);
-    const fallbackUnit = !unitMatch && lessonMatch ? title.match(/^(.+?)\\s+L(?:esson)?\\s*[0-9]+/i) : null;
-    const unitName = unitMatch ? title.slice(unitMatch.index + unitMatch[0].length, lessonMatch ? lessonMatch.index : title.length).replace(/^\\s*[:：-]+|\\s+$/g, "").trim() : fallbackUnit ? fallbackUnit[1].trim() : "";
+    const unitMatch = title.match(/unit\s*([0-9]+(?:\s*[&/]\s*[0-9]+)?)/i);
+    const lessonMatch = title.match(/\bL(?:esson)?\s*([0-9]+)\s*[:：-]?\s*(.*)$/i);
+    const fallbackUnit = !unitMatch && lessonMatch ? title.match(/^(.+?)\s+L(?:esson)?\s*[0-9]+/i) : null;
+    const unitName = unitMatch ? title.slice(unitMatch.index + unitMatch[0].length, lessonMatch ? lessonMatch.index : title.length).replace(/^\s*[:：-]+|\s+$/g, "").trim() : fallbackUnit ? fallbackUnit[1].trim() : "";
     const preview = $("resourceCurriculumPreview");
     if (!preview) return;
     if (lessonMatch) {
-      const unitLabel = unitMatch ? "Unit " + unitMatch[1].replace(/\\s+/g,"") + (unitName ? " — " + unitName : "") : unitName || "Unnumbered unit";
-      preview.textContent = "Detected: " + unitLabel + " · Lesson " + lessonMatch[1] + (lessonMatch[2] ? " — " + lessonMatch[2].replace(/\\s*\\[[^]]+\\]\\s*$/,"").trim() : "") + ". Matching uploads for this unit and lesson number will count once.";
+      const unitLabel = unitMatch ? "Unit " + unitMatch[1].replace(/\s+/g,"") + (unitName ? " — " + unitName : "") : unitName || "Unnumbered unit";
+      preview.textContent = "Detected: " + unitLabel + " · Lesson " + lessonMatch[1] + (lessonMatch[2] ? " — " + lessonMatch[2].replace(/\s*\[[^]]+\]\s*$/,"").trim() : "") + ". Matching uploads for this unit and lesson number will count once.";
       preview.style.color = "var(--success)";
     } else {
       preview.textContent = "No lesson number detected. This upload will remain a resource, but will not add to lesson mastery until its title includes L1, L2, etc.";
