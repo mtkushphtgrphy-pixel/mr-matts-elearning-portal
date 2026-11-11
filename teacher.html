@@ -2127,11 +2127,37 @@
     updateStats();
   }
 
+  async function loadOverviewContentCounts() {
+    // Fetch KPI counts directly from Postgres instead of relying on whichever
+    // library panels have already loaded (or their current search/filter state).
+    const [resourceResult, quizResult, announcementResult] = await Promise.all([
+      supabase.from("resources").select("id", { count: "exact", head: true }).in("grade", ALLOWED_GRADES),
+      supabase.from("quizzes").select("id", { count: "exact", head: true }).eq("status", "published"),
+      supabase.from("announcements").select("id", { count: "exact", head: true })
+        .eq("created_by", currentUser.id).eq("published", true)
+    ]);
+
+    const results = [
+      ["resources", resourceResult, "statResources"],
+      ["published quizzes", quizResult, "statQuizzes"],
+      ["published announcements", announcementResult, "statAnnouncements"]
+    ];
+
+    results.forEach(([label, result, elementId]) => {
+      if (result.error) {
+        console.error("Overview " + label + " count error:", result.error);
+        $(elementId).textContent = "—";
+      } else {
+        $(elementId).textContent = Number(result.count || 0).toLocaleString();
+      }
+    });
+  }
+
   function updateStats() {
     $("statStudents").textContent = students.length;
-    $("statResources").textContent = resources.length;
-    $("statQuizzes").textContent = quizzes.filter(q => q.status === "published").length;
-    $("statAnnouncements").textContent = announcements.filter(a => a.published === true).length;
+    // Content KPIs are loaded with exact database counts, independently of
+    // the resources/quizzes/announcements panels and their local filters.
+    loadOverviewContentCounts();
     renderRecentResources();
   }
 
