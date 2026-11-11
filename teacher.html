@@ -2193,8 +2193,15 @@
     const { data, error } = await supabase.rpc("get_teacher_student_detail", { p_student_id: studentId });
     if (error) {
       console.error("Student profile error:", error);
-      content.innerHTML = '<div class="empty-state">Unable to load this profile. Run the Phase 3B database migration and try again. ' + escapeHTML(error.message) + '</div>';
+      content.innerHTML = '<div class="empty-state">Unable to load this profile. ' + escapeHTML(error.message) + '</div>';
       return;
+    }
+    const { data: lessons, error: lessonError } = await supabase.rpc("get_teacher_student_lesson_mastery", { p_student_id: studentId });
+    if (lessonError) {
+      console.error("Curriculum lesson mastery error:", lessonError);
+      data.lessons = [];
+    } else {
+      data.lessons = lessons || [];
     }
     renderTeacherStudentProfile(data);
   }
@@ -2202,7 +2209,7 @@
   function renderTeacherStudentProfile(data) {
     const student = data?.student || {};
     const summary = data?.summary || {};
-    const topics = data?.topics || [];
+    const topics = data?.lessons || data?.topics || [];
     const quizzes = data?.quiz_history || [];
     const exams = data?.exam_history || [];
     const examFeedback = data?.exam_feedback || [];
@@ -2213,7 +2220,7 @@
     const initials = (student.display_name || student.username || "S").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
     const quizAverage = summary.quiz_average == null ? null : Number(summary.quiz_average);
     const examAverage = summary.exam_average == null ? null : Number(summary.exam_average);
-    const masteryAverage = topics.length ? topics.reduce((total,item)=>total+Number(item.mastery_percent||0),0)/topics.length : 0;
+    const assessedTopics = topics.filter(item => item.assessed === true || Number(item.questions_attempted || 0) > 0);\n    const masteryAverage = assessedTopics.length ? assessedTopics.reduce((total,item)=>total+Number(item.mastery_percent||0),0)/assessedTopics.length : null;
     $("detailStudentName").textContent = student.display_name || "Student profile";
     $("detailStudentSubtitle").textContent = gradeLabel(student.grade) + " · @" + (student.username || "no username") + " · Joined " + date(student.created_at);
 
@@ -2230,12 +2237,24 @@
       ? '<svg class="analytics-trend-svg" viewBox="0 0 700 210" role="img" aria-label="Recent quiz and exam score trend"><line x1="34" y1="32" x2="666" y2="32" class="analytics-chart-grid"/><line x1="34" y1="103" x2="666" y2="103" class="analytics-chart-grid"/><line x1="34" y1="174" x2="666" y2="174" class="analytics-chart-grid"/><text x="5" y="36" class="analytics-chart-label">100%</text><text x="12" y="107" class="analytics-chart-label">50%</text><text x="20" y="178" class="analytics-chart-label">0%</text><polyline class="analytics-trend-line" points="' + chartPoints.map(point=>point.x+","+point.y).join(" ") + '"/>' + chartPoints.map(point=>'<circle class="analytics-trend-point" cx="'+point.x+'" cy="'+point.y+'" r="5"><title>'+escapeHTML(point.item.type+" · "+point.item.label+" · "+fmt(point.item.score))+'</title></circle>').join("") + '</svg><div class="analytics-chart-foot"><span>'+escapeHTML(date(trendItems[0].date))+'</span><span>Most recent 10 scored activities</span><span>'+escapeHTML(date(trendItems[trendItems.length-1].date))+'</span></div>'
       : '<div class="analytics-chart-empty">Complete at least two scored quizzes or exam simulations to show a progress trend.</div>';
 
-    const topicMarkup = topics.length ? topics.map(topic => {
-      const mastery = Math.max(0,Math.min(100,Number(topic.mastery_percent||0)));
-      const status = mastery >= 80 ? "Mastered" : mastery >= 60 ? "Developing" : "Needs support";
-      const tone = mastery >= 80 ? "mastered" : mastery >= 60 ? "developing" : "support";
-      return '<article class="analytics-topic-card"><div class="analytics-topic-heading"><div><span class="analytics-topic-subject">'+escapeHTML(topic.subject||"")+'</span><strong>'+escapeHTML(topic.topic||"Untitled topic")+'</strong></div><div class="analytics-topic-score '+tone+'">'+fmt(mastery)+'<small>'+status+'</small></div></div><div class="analytics-topic-track"><span class="'+tone+'" style="width:'+mastery+'%"></span></div><div class="analytics-topic-meta"><span>'+number(topic.questions_correct)+' / '+number(topic.questions_attempted)+' correct</span><span>Last practised '+date(topic.last_practised_at)+'</span></div></article>';
-    }).join("") : '<div class="analytics-empty-inline">No topic mastery data recorded yet. Topic mastery appears after revision questions are answered.</div>';
+    const lessonCardMarkup = lesson => {
+      const assessed = lesson.assessed === true || Number(lesson.questions_attempted || 0) > 0;
+      const mastery = assessed ? Math.max(0,Math.min(100,Number(lesson.mastery_percent||0))) : null;
+      const status = !assessed ? "Not assessed" : mastery >= 80 ? "Mastered" : mastery >= 60 ? "Developing" : "Needs support";
+      const tone = !assessed ? "unassessed" : mastery >= 80 ? "mastered" : mastery >= 60 ? "developing" : "support";
+      const lessonLabel = "Lesson " + number(lesson.lesson_number) + ": " + (lesson.lesson_title || "Untitled lesson");
+      return '<article class="analytics-topic-card"><div class="analytics-topic-heading"><div><span class="analytics-topic-subject">'+escapeHTML(lesson.subject||"")+'</span><strong>'+escapeHTML(lessonLabel)+'</strong></div><div class="analytics-topic-score '+tone+'">'+(assessed?fmt(mastery):"—")+'<small>'+status+'</small></div></div><div class="analytics-topic-track"><span class="'+tone+'" style="width:'+(assessed?mastery:0)+'%"></span></div><div class="analytics-topic-meta"><span>'+number(lesson.questions_correct)+' / '+number(lesson.questions_attempted)+' correct</span><span>'+number(lesson.resource_count)+' linked resource'+(Number(lesson.resource_count)===1?"":"s")+'</span></div></article>';
+    };
+    const unitGroups = topics.reduce((groups, lesson) => {
+      const key = [lesson.subject, lesson.unit_number || "", lesson.unit_title || "Unassigned unit"].join("|");
+      (groups[key] ||= { subject: lesson.subject, unit_number: lesson.unit_number, unit_title: lesson.unit_title, lessons: [] }).lessons.push(lesson);
+      return groups;
+    }, {});
+    const topicMarkup = Object.values(unitGroups).length ? Object.values(unitGroups).map(unit => {
+      const label = unit.unit_number ? "Unit " + unit.unit_number + " — " + unit.unit_title : unit.unit_title;
+      const assessedCount = unit.lessons.filter(lesson => lesson.assessed === true || Number(lesson.questions_attempted || 0) > 0).length;
+      return '<section class="analytics-unit-group"><header><div><span class="analytics-topic-subject">'+escapeHTML(unit.subject||"")+'</span><strong>'+escapeHTML(label)+'</strong></div><span class="analytics-unit-count">'+unit.lessons.length+' published lesson'+(unit.lessons.length===1?"":"s")+' · '+assessedCount+' assessed</span></header><div class="analytics-topic-grid">'+unit.lessons.sort((a,b)=>Number(a.lesson_number||0)-Number(b.lesson_number||0)).map(lessonCardMarkup).join("")+'</div></section>';
+    }).join("") : '<div class="analytics-empty-inline">No published lessons with a recognizable lesson number have been uploaded for this grade and subject yet.</div>';
 
     const quizMarkup = quizzes.length ? '<div class="analytics-table-wrap"><table class="analytics-history-table"><thead><tr><th>Quiz</th><th>Created by</th><th>Subject / topic</th><th>Score</th><th>Completed</th></tr></thead><tbody>' +
       quizzes.slice(0,25).map(item=>'<tr><td><strong>'+escapeHTML(item.quiz_title||"Quiz")+'</strong></td><td><span class="analytics-source-tag '+(item.is_student_generated?"student":"teacher")+'">'+(item.is_student_generated?"Student-created":"Teacher-created")+'</span></td><td>'+escapeHTML([item.subject,item.topic].filter(Boolean).join(" · ")||"—")+'</td><td><strong>'+fmt(item.percentage)+'</strong><small>'+escapeHTML(item.score??"—")+' / '+escapeHTML(item.max_score??"—")+'</small></td><td>'+date(item.completed_at)+'</td></tr>').join("")+
@@ -2262,7 +2281,7 @@
         '<article class="analytics-kpi"><span class="analytics-kpi-icon coral"><i class="fa-solid fa-book-open"></i></span><small>OPEN REVIEW ITEMS</small><strong>'+number(summary.open_mistakes)+'</strong><span>Unresolved saved quiz mistakes</span></article>'+
       '</div>'+
       '<div class="analytics-insight-grid"><section class="analytics-infographic-panel analytics-trend-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">PERFORMANCE OVER TIME</span><h3>Learning progress</h3><p>Recent scored quizzes and graded exam simulations</p></div><span class="analytics-legend"><i></i> Score</span></div>'+trendSvg+'</section><section class="analytics-infographic-panel analytics-mastery-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">TOPIC OVERVIEW</span><h3>Mastery snapshot</h3><p>Based on recorded revision answers</p></div></div><div class="analytics-mastery-overview">'+donut+'<div class="analytics-mastery-legend"><span><i class="mastered"></i>Mastered <strong>'+number(summary.mastered_topics)+'</strong></span><span><i class="developing"></i>Developing <strong>'+number(topics.filter(t=>Number(t.mastery_percent)>=60&&Number(t.mastery_percent)<80).length)+'</strong></span><span><i class="support"></i>Needs support <strong>'+number(summary.topics_needing_support)+'</strong></span></div></div></section></div>'+
-      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">KNOWLEDGE MAP</span><h3>Topic mastery and learning gaps</h3><p>Mastered ≥80% · Developing 60–79% · Needs support below 60%</p></div></div><div class="analytics-topic-grid">'+topicMarkup+'</div></section>'+
+      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">CURRICULUM PROGRESS</span><h3>Lesson mastery by unit</h3><p>Each published lesson is counted once, even when it has a presentation, PDF notes and video. Lessons without assessment activity are marked Not assessed.</p></div></div><div class="analytics-topic-grid">'+topicMarkup+'</div></section>'+
       '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">TEACHER ACTION LIST</span><h3>Questions needing attention</h3><p>Unresolved quiz mistakes and exam questions where full marks were not achieved</p></div><span class="analytics-count-pill">'+priorityQuestions.length+' items</span></div><div class="analytics-question-grid">'+priorityMarkup+'</div></section>'+
       '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">PRACTICE RECORD</span><h3>Quiz history</h3><p>Latest 25 completed attempts · includes teacher-created and student-created quizzes</p></div></div>'+quizMarkup+'</section>'+
       '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">EXAM RECORD</span><h3>Exam simulation history</h3><p>Graded simulations contribute to the average score</p></div></div>'+examMarkup+'</section>';
@@ -4559,6 +4578,12 @@
 @media(max-width:1100px){#page-analytics #analyticsSummary,#page-analytics .analytics-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){#page-analytics .analytics-insight-grid{grid-template-columns:1fr}#page-analytics .analytics-profile-hero{align-items:flex-start;flex-direction:column}#page-analytics .analytics-profile-joined{text-align:left}}
 @media(max-width:600px){#page-analytics #analyticsSummary,#page-analytics .analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-analytics .analytics-topic-grid,#page-analytics .analytics-question-grid{grid-template-columns:1fr}#page-analytics .analytics-infographic-panel{padding:14px}#page-analytics .analytics-profile-hero{padding:18px}#page-analytics .analytics-profile-avatar{width:52px;height:52px;border-radius:16px}#page-analytics .analytics-profile-hero h2{font-size:18px}#page-analytics .analytics-mastery-overview{gap:12px}#page-analytics .analytics-mastery-donut{width:116px;height:116px}#page-analytics .analytics-mastery-donut>div{width:86px;height:86px}}
+    #page-analytics .analytics-unit-group{margin:0 0 18px;padding:15px;border:1px solid var(--border);border-radius:15px;background:#fbfcff}
+    #page-analytics .analytics-unit-group>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    #page-analytics .analytics-unit-group>header strong{display:block;font-size:13px}
+    #page-analytics .analytics-unit-count{font-size:10px;color:var(--muted);font-weight:700}
+    #page-analytics .analytics-topic-score.unassessed{color:#8991a3;background:#f0f2f6}
+    #page-analytics .analytics-topic-track .unassessed{background:#d9dee8}
 </style>
 
 </body>
