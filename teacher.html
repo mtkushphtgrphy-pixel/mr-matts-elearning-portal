@@ -4167,13 +4167,15 @@
   $("announcementGradeFilter").addEventListener("change", renderAnnouncements);
   $("announcementStatusFilter").addEventListener("change", renderAnnouncements);
 
-  $("createAnnouncementBtn").addEventListener("click", async () => {
+  // Opening the editor is a local UI action and must never wait for an
+  // authentication/network request. The teacher session is verified on save.
+  $("createAnnouncementBtn").addEventListener("click", event => {
+    event.preventDefault();
     try {
-      await ensureTeacherSession();
       openAnnouncementEditor();
     } catch (error) {
       console.error("Open announcement editor error:", error);
-      toast(error.message || "Your teacher session could not be verified. Please sign in again.", "error");
+      toast(error.message || "Could not open the announcement editor.", "error");
     }
   });
 
