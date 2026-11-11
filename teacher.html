@@ -2122,14 +2122,15 @@
     const studentsForGrade = teacherAnalytics?.students || [];
     const number = value => Number(value || 0).toLocaleString();
     $("analyticsSummary").innerHTML = [
-      ["Registered students", number(summary.student_count), "fa-users", "mint"],
-      ["Quiz completions", number(summary.quiz_completions), "fa-clipboard-check", "pink"],
-      ["Graded exam simulations", number(summary.exam_completions), "fa-file-circle-check", "yellow"],
-      ["Average topic mastery", number(summary.average_topic_mastery) + "%", "fa-brain", "lavender"]
-    ].map(([label,value,icon,tone]) => `
-      <div class="stat-card">
+      ["Registered students", number(summary.student_count), "fa-users", "mint", ""],
+      ["Total quiz completions", number(summary.quiz_completions), "fa-clipboard-check", "pink", number(summary.teacher_quiz_completions) + " teacher · " + number(summary.student_quiz_completions) + " student-created"],
+      ["Average quiz score", summary.average_quiz_score == null ? "—" : Number(summary.average_quiz_score).toFixed(1) + "%", "fa-chart-line", "lavender", "Across all completed scored attempts"],
+      ["Exam simulations", number(summary.exam_completions), "fa-file-circle-check", "yellow", summary.average_exam_score == null ? "No graded scores" : "Average " + Number(summary.average_exam_score).toFixed(1) + "%"],
+      ["Average topic mastery", number(summary.average_topic_mastery) + "%", "fa-brain", "mint", number(summary.mastered_topics) + " topics mastered"]
+    ].map(([label,value,icon,tone,note]) => `
+      <div class="stat-card analytics-summary-card">
         <div class="stat-top"><div class="stat-icon ${tone}"><i class="fa-solid ${icon}"></i></div></div>
-        <h3>${escapeHTML(value)}</h3><p>${escapeHTML(label)}</p>
+        <h3>${escapeHTML(value)}</h3><p>${escapeHTML(label)}</p><small class="muted">${escapeHTML(note)}</small>
       </div>`
     ).join("");
 
@@ -2208,45 +2209,63 @@
     const mistakes = data?.mistakes || [];
     const fmt = value => value === null || value === undefined ? "—" : Number(value).toFixed(1) + "%";
     const date = value => value ? formatDate(value) : "—";
+    const number = value => Number(value || 0).toLocaleString();
+    const initials = (student.display_name || student.username || "S").trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
+    const quizAverage = summary.quiz_average == null ? null : Number(summary.quiz_average);
+    const examAverage = summary.exam_average == null ? null : Number(summary.exam_average);
+    const masteryAverage = topics.length ? topics.reduce((total,item)=>total+Number(item.mastery_percent||0),0)/topics.length : 0;
     $("detailStudentName").textContent = student.display_name || "Student profile";
     $("detailStudentSubtitle").textContent = gradeLabel(student.grade) + " · @" + (student.username || "no username") + " · Joined " + date(student.created_at);
-    const cards = [
-      ["Practice quizzes", Number(summary.quiz_completions || 0), summary.quiz_average == null ? "No scored attempts" : "Average " + fmt(summary.quiz_average), "mint"],
-      ["Exam simulations", Number(summary.exam_completions || 0), summary.exam_average == null ? "No graded exams" : "Average " + fmt(summary.exam_average), "pink"],
-      ["Mastered topics", Number(summary.mastered_topics || 0) + " / " + Number(summary.topics_tracked || 0), Number(summary.topics_needing_support || 0) + " need support", "lavender"],
-      ["Open mistakes", Number(summary.open_mistakes || 0), "Unresolved revision items", "yellow"]
-    ];
+
+    const trendItems = [
+      ...quizzes.filter(item=>item.percentage!==null && item.percentage!==undefined).map(item=>({label:item.quiz_title||"Quiz",date:item.completed_at,score:Number(item.percentage),type:"Quiz"})),
+      ...exams.filter(item=>item.percentage!==null && item.percentage!==undefined).map(item=>({label:item.title||"Exam",date:item.graded_at||item.submitted_at||item.started_at,score:Number(item.percentage),type:"Exam"}))
+    ].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0)).slice(-10);
+    const chartPoints = trendItems.map((item,index)=>{
+      const x=34+(trendItems.length<=1?0:index*632/(trendItems.length-1));
+      const y=174-(Math.max(0,Math.min(100,item.score))*1.42);
+      return {x,y,item};
+    });
+    const trendSvg = chartPoints.length >= 2
+      ? '<svg class="analytics-trend-svg" viewBox="0 0 700 210" role="img" aria-label="Recent quiz and exam score trend"><line x1="34" y1="32" x2="666" y2="32" class="analytics-chart-grid"/><line x1="34" y1="103" x2="666" y2="103" class="analytics-chart-grid"/><line x1="34" y1="174" x2="666" y2="174" class="analytics-chart-grid"/><text x="5" y="36" class="analytics-chart-label">100%</text><text x="12" y="107" class="analytics-chart-label">50%</text><text x="20" y="178" class="analytics-chart-label">0%</text><polyline class="analytics-trend-line" points="' + chartPoints.map(point=>point.x+","+point.y).join(" ") + '"/>' + chartPoints.map(point=>'<circle class="analytics-trend-point" cx="'+point.x+'" cy="'+point.y+'" r="5"><title>'+escapeHTML(point.item.type+" · "+point.item.label+" · "+fmt(point.item.score))+'</title></circle>').join("") + '</svg><div class="analytics-chart-foot"><span>'+escapeHTML(date(trendItems[0].date))+'</span><span>Most recent 10 scored activities</span><span>'+escapeHTML(date(trendItems[trendItems.length-1].date))+'</span></div>'
+      : '<div class="analytics-chart-empty">Complete at least two scored quizzes or exam simulations to show a progress trend.</div>';
+
     const topicMarkup = topics.length ? topics.map(topic => {
-      const mastery = Number(topic.mastery_percent || 0);
+      const mastery = Math.max(0,Math.min(100,Number(topic.mastery_percent||0)));
       const status = mastery >= 80 ? "Mastered" : mastery >= 60 ? "Developing" : "Needs support";
-      return '<div style="padding:13px;border:1px solid var(--border);border-radius:13px;margin:9px 0">' +
-        '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><strong>' + escapeHTML(topic.topic) + '</strong><div class="muted" style="font-size:11px;margin-top:4px">' + escapeHTML(topic.subject || "") + ' · ' + Number(topic.questions_correct || 0) + '/' + Number(topic.questions_attempted || 0) + ' correct</div></div>' +
-        '<div style="text-align:right;white-space:nowrap"><strong>' + fmt(mastery) + '</strong><div class="muted" style="font-size:10px">' + status + '</div></div></div>' +
-        renderPercentBar(mastery) + '<div class="muted" style="font-size:10px;margin-top:6px">Last practised: ' + date(topic.last_practised_at) + '</div></div>';
-    }).join("") : '<div class="empty-state">No topic mastery data has been recorded yet. Students build this by completing revision practice.</div>';
-    const quizMarkup = quizzes.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:10px">Quiz</th><th style="text-align:left;padding:10px">Subject</th><th style="text-align:left;padding:10px">Score</th><th style="text-align:left;padding:10px">Questions</th><th style="text-align:left;padding:10px">Completed</th></tr></thead><tbody>' +
-      quizzes.slice(0, 25).map(item => '<tr style="border-top:1px solid var(--border)"><td style="padding:10px">' + escapeHTML(item.quiz_title || "Quiz") + '</td><td style="padding:10px">' + escapeHTML(item.subject || "—") + '</td><td style="padding:10px"><strong>' + fmt(item.percentage) + '</strong><div class="muted" style="font-size:10px">' + escapeHTML(item.score ?? "—") + ' / ' + escapeHTML(item.max_score ?? "—") + '</div></td><td style="padding:10px">' + escapeHTML(item.correct_count ?? "—") + ' / ' + escapeHTML(item.total_questions ?? "—") + '</td><td style="padding:10px">' + date(item.completed_at) + '</td></tr>').join("") +
-      '</tbody></table></div>' : '<div class="empty-state">No completed quizzes recorded yet.</div>';
-    const examMarkup = exams.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:10px">Paper</th><th style="text-align:left;padding:10px">Type</th><th style="text-align:left;padding:10px">Result</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:left;padding:10px">Date</th></tr></thead><tbody>' +
-      exams.slice(0, 25).map(item => '<tr style="border-top:1px solid var(--border)"><td style="padding:10px">' + escapeHTML(item.title || "Practice examination") + '</td><td style="padding:10px">' + escapeHTML(item.exam_style || "—") + ' ' + escapeHTML(item.subject || "") + '</td><td style="padding:10px"><strong>' + (item.percentage == null ? "Not graded" : fmt(item.percentage)) + '</strong><div class="muted" style="font-size:10px">' + escapeHTML(item.score ?? "—") + ' / ' + escapeHTML(item.max_score ?? "—") + '</div></td><td style="padding:10px">' + escapeHTML(item.status || "—") + '</td><td style="padding:10px">' + date(item.graded_at || item.submitted_at || item.started_at) + '</td></tr>').join("") +
-      '</tbody></table></div>' : '<div class="empty-state">No exam simulations recorded yet.</div>';
-    const feedbackMarkup = examFeedback.length ? examFeedback.slice(0, 40).map(item => {
-      const awarded = Number(item.marks_awarded || 0);
-      const max = Number(item.marks || 0);
-      return '<div style="padding:13px;border:1px solid var(--border);border-radius:12px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:12px"><strong>' + escapeHTML(item.exam_title || "Exam question") + ' · Q' + escapeHTML(item.position) + '</strong><strong>' + awarded.toFixed(1) + ' / ' + max.toFixed(1) + ' marks</strong></div>' +
-        '<p style="line-height:1.6;font-size:12px">' + escapeHTML(item.prompt || "") + '</p>' +
-        '<div class="muted" style="font-size:10px">Student response</div><p style="white-space:pre-wrap;font-size:12px">' + escapeHTML(item.student_answer || "No response") + '</p>' +
-        (item.feedback ? '<div style="background:var(--surface-2);padding:11px;border-radius:10px;font-size:12px;line-height:1.6">' + escapeHTML(item.feedback) + '</div>' : '') +
-        (item.correct_answer ? '<p class="muted" style="font-size:11px;margin-bottom:0">Model answer: ' + escapeHTML(item.correct_answer) + '</p>' : '') + '</div>';
-    }).join("") : '<div class="empty-state">Detailed examiner feedback will appear here after a paper has been graded.</div>';
-    const mistakeMarkup = mistakes.length ? mistakes.map(item => '<div style="padding:13px;border:1px solid var(--border);border-radius:12px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>' + escapeHTML(item.topic || "Revision question") + '</strong><span class="muted" style="font-size:10px">' + (item.understood_at ? "Understood" : "Needs review") + ' · ' + Number(item.occurrence_count || 1) + ' attempt(s)</span></div><p style="font-size:12px;line-height:1.6">' + escapeHTML(item.question_prompt || "") + '</p><div style="font-size:11px;color:var(--danger)">Student answer: ' + escapeHTML(item.student_answer || "—") + '</div><div style="font-size:11px;margin-top:6px">Correct answer: ' + escapeHTML(item.correct_answer || "—") + '</div>' + (item.explanation ? '<p class="muted" style="font-size:11px;line-height:1.6">' + escapeHTML(item.explanation) + '</p>' : '') + '<div class="muted" style="font-size:10px">Last missed: ' + date(item.last_missed_at) + '</div></div>').join("") : '<div class="empty-state">No saved mistakes. Great work!</div>';
+      const tone = mastery >= 80 ? "mastered" : mastery >= 60 ? "developing" : "support";
+      return '<article class="analytics-topic-card"><div class="analytics-topic-heading"><div><span class="analytics-topic-subject">'+escapeHTML(topic.subject||"")+'</span><strong>'+escapeHTML(topic.topic||"Untitled topic")+'</strong></div><div class="analytics-topic-score '+tone+'">'+fmt(mastery)+'<small>'+status+'</small></div></div><div class="analytics-topic-track"><span class="'+tone+'" style="width:'+mastery+'%"></span></div><div class="analytics-topic-meta"><span>'+number(topic.questions_correct)+' / '+number(topic.questions_attempted)+' correct</span><span>Last practised '+date(topic.last_practised_at)+'</span></div></article>';
+    }).join("") : '<div class="analytics-empty-inline">No topic mastery data recorded yet. Topic mastery appears after revision questions are answered.</div>';
+
+    const quizMarkup = quizzes.length ? '<div class="analytics-table-wrap"><table class="analytics-history-table"><thead><tr><th>Quiz</th><th>Created by</th><th>Subject / topic</th><th>Score</th><th>Completed</th></tr></thead><tbody>' +
+      quizzes.slice(0,25).map(item=>'<tr><td><strong>'+escapeHTML(item.quiz_title||"Quiz")+'</strong></td><td><span class="analytics-source-tag '+(item.is_student_generated?"student":"teacher")+'">'+(item.is_student_generated?"Student-created":"Teacher-created")+'</span></td><td>'+escapeHTML([item.subject,item.topic].filter(Boolean).join(" · ")||"—")+'</td><td><strong>'+fmt(item.percentage)+'</strong><small>'+escapeHTML(item.score??"—")+' / '+escapeHTML(item.max_score??"—")+'</small></td><td>'+date(item.completed_at)+'</td></tr>').join("")+
+      '</tbody></table></div>' : '<div class="analytics-empty-inline">No completed quizzes recorded yet.</div>';
+
+    const examMarkup = exams.length ? '<div class="analytics-table-wrap"><table class="analytics-history-table"><thead><tr><th>Simulation</th><th>Subject / type</th><th>Result</th><th>Status</th><th>Date</th></tr></thead><tbody>'+
+      exams.slice(0,25).map(item=>'<tr><td><strong>'+escapeHTML(item.title||"Practice examination")+'</strong></td><td>'+escapeHTML([item.subject,item.exam_style].filter(Boolean).join(" · ")||"—")+'</td><td><strong>'+(item.percentage==null?"Not graded":fmt(item.percentage))+'</strong><small>'+escapeHTML(item.score??"—")+' / '+escapeHTML(item.max_score??"—")+'</small></td><td><span class="analytics-source-tag '+(item.status==="graded"?"teacher":"student")+'">'+escapeHTML(item.status||"—")+'</span></td><td>'+date(item.graded_at||item.submitted_at||item.started_at)+'</td></tr>').join("")+
+      '</tbody></table></div>' : '<div class="analytics-empty-inline">No exam simulations recorded yet.</div>';
+
+    const priorityQuestions = [
+      ...mistakes.filter(item=>!item.understood_at).map(item=>({source:"Quiz",topic:item.topic,prompt:item.question_prompt,studentAnswer:item.student_answer,correctAnswer:item.correct_answer,explanation:item.explanation,count:item.occurrence_count,date:item.last_missed_at})),
+      ...examFeedback.filter(item=>item.is_incorrect || Number(item.marks_awarded||0)<Number(item.marks||0)).map(item=>({source:"Exam",topic:item.topic,prompt:item.prompt,studentAnswer:item.student_answer,correctAnswer:item.correct_answer,explanation:item.feedback,count:1,date:item.exam_date,position:item.position,marks:item.marks_awarded+"/"+item.marks}))
+    ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,12);
+    const priorityMarkup = priorityQuestions.length ? priorityQuestions.map(item=>'<article class="analytics-question-card"><div class="analytics-question-top"><span class="analytics-source-tag '+(item.source==="Exam"?"student":"teacher")+'">'+item.source+(item.position?" · Q"+escapeHTML(item.position):"")+'</span><span class="analytics-question-date">'+date(item.date)+'</span></div><strong class="analytics-question-topic">'+escapeHTML(item.topic||"Review question")+'</strong><p class="analytics-question-prompt">'+escapeHTML(item.prompt||"Question text unavailable")+'</p><div class="analytics-answer-grid"><div><small>Student response</small><p>'+escapeHTML(item.studentAnswer||"No response recorded")+'</p></div><div><small>Expected answer</small><p>'+escapeHTML(item.correctAnswer||"Not available")+'</p></div></div>'+(item.explanation?'<div class="analytics-question-feedback">'+escapeHTML(item.explanation)+'</div>':'')+'<div class="analytics-question-foot">'+(item.count>1?number(item.count)+" recorded misses":"Needs review")+(item.marks?" · "+escapeHTML(item.marks)+" marks":"")+'</div></article>').join("") : '<div class="analytics-empty-inline">No unresolved quiz mistakes or missed exam marks are currently recorded.</div>';
+
+    const donut = '<div class="analytics-mastery-donut" style="--mastery:'+masteryAverage+'%"><div><strong>'+fmt(masteryAverage)+'</strong><small>Average mastery</small></div></div>';
     $("studentDetailContent").innerHTML =
-      '<div class="stats-grid" style="margin-bottom:20px">' + cards.map(([label,value,note,tone]) => '<div class="stat-card"><div class="stat-top"><div class="stat-icon ' + tone + '"><i class="fa-solid fa-chart-simple"></i></div></div><h3>' + escapeHTML(value) + '</h3><p>' + escapeHTML(label) + '</p><small class="muted">' + escapeHTML(note) + '</small></div>').join("") + '</div>' +
-      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Topic mastery and areas for support</h3><p class="panel-subtitle">Mastery is based on recorded practice answers. 80% or above is considered mastered.</p>' + topicMarkup + '</div>' +
-      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Quiz history</h3><p class="panel-subtitle">Most recent 25 completed quizzes.</p>' + quizMarkup + '</div>' +
-      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Exam simulation history</h3><p class="panel-subtitle">Includes submitted and graded examination attempts.</p>' + examMarkup + '</div>' +
-      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Examiner feedback by question</h3><p class="panel-subtitle">Marks and feedback from the available marking records.</p>' + feedbackMarkup + '</div>' +
-      '<div class="panel" style="box-shadow:none;border:1px solid var(--border);margin:15px 0"><h3>Mistake notebook</h3><p class="panel-subtitle">The latest 30 recorded mistakes and explanations.</p>' + mistakeMarkup + '</div>';
+      '<div class="analytics-profile-hero"><div class="analytics-profile-identity"><div class="analytics-profile-avatar">'+escapeHTML(initials)+'</div><div><span class="analytics-profile-eyebrow">INDIVIDUAL LEARNING REPORT</span><h2>'+escapeHTML(student.display_name||"Student")+'</h2><p>@'+escapeHTML(student.username||"no username")+' · '+escapeHTML(gradeLabel(student.grade))+'</p></div></div><div class="analytics-profile-joined"><span>STUDENT SINCE</span><strong>'+date(student.created_at)+'</strong><small>Last recorded activity: '+date(summary.last_activity)+'</small></div></div>'+
+      '<div class="analytics-kpi-grid">'+
+        '<article class="analytics-kpi"><span class="analytics-kpi-icon mint"><i class="fa-solid fa-clipboard-check"></i></span><small>QUIZ COMPLETIONS</small><strong>'+number(summary.quiz_completions)+'</strong><span>'+number(summary.teacher_quiz_completions)+' teacher · '+number(summary.student_quiz_completions)+' student-created</span></article>'+
+        '<article class="analytics-kpi"><span class="analytics-kpi-icon pink"><i class="fa-solid fa-chart-line"></i></span><small>QUIZ AVERAGE</small><strong>'+fmt(quizAverage)+'</strong><span>All completed scored quizzes</span></article>'+
+        '<article class="analytics-kpi"><span class="analytics-kpi-icon yellow"><i class="fa-solid fa-file-circle-check"></i></span><small>EXAM SIMULATIONS</small><strong>'+number(summary.exam_completions)+'</strong><span>'+(examAverage===null?"No graded scores":"Average "+fmt(examAverage))+'</span></article>'+
+        '<article class="analytics-kpi"><span class="analytics-kpi-icon lavender"><i class="fa-solid fa-brain"></i></span><small>TOPICS MASTERED</small><strong>'+number(summary.mastered_topics)+'<em> / '+number(summary.topics_tracked)+'</em></strong><span>'+number(summary.topics_needing_support)+' topics need support</span></article>'+
+        '<article class="analytics-kpi"><span class="analytics-kpi-icon coral"><i class="fa-solid fa-book-open"></i></span><small>OPEN REVIEW ITEMS</small><strong>'+number(summary.open_mistakes)+'</strong><span>Unresolved saved quiz mistakes</span></article>'+
+      '</div>'+
+      '<div class="analytics-insight-grid"><section class="analytics-infographic-panel analytics-trend-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">PERFORMANCE OVER TIME</span><h3>Learning progress</h3><p>Recent scored quizzes and graded exam simulations</p></div><span class="analytics-legend"><i></i> Score</span></div>'+trendSvg+'</section><section class="analytics-infographic-panel analytics-mastery-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">TOPIC OVERVIEW</span><h3>Mastery snapshot</h3><p>Based on recorded revision answers</p></div></div><div class="analytics-mastery-overview">'+donut+'<div class="analytics-mastery-legend"><span><i class="mastered"></i>Mastered <strong>'+number(summary.mastered_topics)+'</strong></span><span><i class="developing"></i>Developing <strong>'+number(topics.filter(t=>Number(t.mastery_percent)>=60&&Number(t.mastery_percent)<80).length)+'</strong></span><span><i class="support"></i>Needs support <strong>'+number(summary.topics_needing_support)+'</strong></span></div></div></section></div>'+
+      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">KNOWLEDGE MAP</span><h3>Topic mastery and learning gaps</h3><p>Mastered ≥80% · Developing 60–79% · Needs support below 60%</p></div></div><div class="analytics-topic-grid">'+topicMarkup+'</div></section>'+
+      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">TEACHER ACTION LIST</span><h3>Questions needing attention</h3><p>Unresolved quiz mistakes and exam questions where full marks were not achieved</p></div><span class="analytics-count-pill">'+priorityQuestions.length+' items</span></div><div class="analytics-question-grid">'+priorityMarkup+'</div></section>'+
+      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">PRACTICE RECORD</span><h3>Quiz history</h3><p>Latest 25 completed attempts · includes teacher-created and student-created quizzes</p></div></div>'+quizMarkup+'</section>'+
+      '<section class="analytics-infographic-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">EXAM RECORD</span><h3>Exam simulation history</h3><p>Graded simulations contribute to the average score</p></div></div>'+examMarkup+'</section>';
   }
 
   $("analyticsStudentList").addEventListener("click", event => {
@@ -4445,5 +4464,102 @@
 
 </style>
 <style>.event-frame-upload{grid-column:1/-1;display:grid;gap:5px;padding:10px;border:1px dashed var(--border-color,#9aa6b2);border-radius:9px;font-size:11px}.event-frame-upload[hidden]{display:none}.event-frame-upload input{max-width:100%}.event-frame-upload small{font-size:10px;color:var(--muted)}@media(max-width:600px){.event-frame-upload{grid-column:1/-1}}</style><script type="module" src="./events-teacher.js?v=20261109-dynamicpass1"></script>
+
+<style>
+/* Performance Analytics student infographic — intentionally scoped to this tab. */
+#page-analytics .analytics-summary-card{min-width:0}
+#page-analytics .analytics-summary-card small{display:block;margin-top:7px;font-size:10px;line-height:1.4}
+#page-analytics #analyticsSummary{grid-template-columns:repeat(5,minmax(0,1fr))}
+#page-analytics .analytics-profile-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#202b50 0%,#394b82 58%,#6977c9 100%);color:#fff;margin-bottom:17px;box-shadow:0 14px 32px rgba(42,55,90,.14)}
+#page-analytics .analytics-profile-identity{display:flex;align-items:center;gap:17px;min-width:0}
+#page-analytics .analytics-profile-avatar{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:23px;font-weight:800;letter-spacing:.5px;flex:0 0 auto}
+#page-analytics .analytics-profile-eyebrow,#page-analytics .analytics-profile-joined>span{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#cbd5ff}
+#page-analytics .analytics-profile-hero h2{font-family:"Plus Jakarta Sans";font-size:22px;margin:5px 0 3px;color:#fff}
+#page-analytics .analytics-profile-hero p{font-size:11px;color:#e0e6ff;margin:0}
+#page-analytics .analytics-profile-joined{text-align:right;display:grid;gap:5px;flex:0 0 auto}
+#page-analytics .analytics-profile-joined strong{font-size:13px}
+#page-analytics .analytics-profile-joined small{font-size:10px;color:#dce3ff}
+#page-analytics .analytics-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:16px}
+#page-analytics .analytics-kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:15px;min-width:0;box-shadow:var(--shadow)}
+#page-analytics .analytics-kpi-icon{width:33px;height:33px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px}
+#page-analytics .analytics-kpi-icon.mint{background:#e1f5ed;color:#399b76}
+#page-analytics .analytics-kpi-icon.pink{background:#fde8ef;color:#ce6f91}
+#page-analytics .analytics-kpi-icon.yellow{background:#fff2cf;color:#b78b2d}
+#page-analytics .analytics-kpi-icon.lavender{background:#eceaff;color:#7770d6}
+#page-analytics .analytics-kpi-icon.coral{background:#ffebe5;color:#ce795f}
+#page-analytics .analytics-kpi>small{display:block;font-size:9px;font-weight:800;letter-spacing:.7px;color:var(--muted)}
+#page-analytics .analytics-kpi>strong{display:block;font-family:"Plus Jakarta Sans";font-size:25px;line-height:1.25;margin:5px 0}
+#page-analytics .analytics-kpi>strong em{font-size:13px;font-style:normal;color:var(--muted);font-weight:600}
+#page-analytics .analytics-kpi>span:last-child{font-size:10px;line-height:1.4;color:var(--muted)}
+#page-analytics .analytics-insight-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:14px;margin-bottom:14px}
+#page-analytics .analytics-infographic-panel{background:#fff;border:1px solid var(--border);border-radius:17px;padding:20px;margin:14px 0;box-shadow:var(--shadow);min-width:0}
+#page-analytics .analytics-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+#page-analytics .analytics-section-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--primary)}
+#page-analytics .analytics-panel-heading h3{font-family:"Plus Jakarta Sans";font-size:15px;margin:4px 0}
+#page-analytics .analytics-panel-heading p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}
+#page-analytics .analytics-legend{font-size:10px;color:var(--muted);white-space:nowrap}
+#page-analytics .analytics-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6878df;margin-right:5px}
+#page-analytics .analytics-trend-svg{width:100%;height:auto;display:block;overflow:visible}
+#page-analytics .analytics-chart-grid{stroke:#edf0f6;stroke-width:1;stroke-dasharray:4 5}
+#page-analytics .analytics-chart-label{fill:#9aa2b2;font-size:10px}
+#page-analytics .analytics-trend-line{fill:none;stroke:#6878df;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#page-analytics .analytics-trend-point{fill:#fff;stroke:#6878df;stroke-width:3}
+#page-analytics .analytics-chart-foot{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:var(--muted);margin-top:2px}
+#page-analytics .analytics-chart-empty,#page-analytics .analytics-empty-inline{padding:22px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6;background:#fafbfe;border:1px dashed var(--border);border-radius:12px}
+#page-analytics .analytics-mastery-overview{display:flex;align-items:center;justify-content:center;gap:18px;padding:9px 0 4px}
+#page-analytics .analytics-mastery-donut{width:136px;height:136px;border-radius:50%;background:conic-gradient(#42a982 0 var(--mastery),#edf0f6 var(--mastery) 100%);display:grid;place-items:center;flex:0 0 auto}
+#page-analytics .analytics-mastery-donut>div{width:101px;height:101px;border-radius:50%;background:#fff;display:grid;align-content:center;justify-items:center}
+#page-analytics .analytics-mastery-donut strong{font-family:"Plus Jakarta Sans";font-size:23px}
+#page-analytics .analytics-mastery-donut small{font-size:9px;color:var(--muted)}
+#page-analytics .analytics-mastery-legend{display:grid;gap:12px;min-width:105px}
+#page-analytics .analytics-mastery-legend span{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
+#page-analytics .analytics-mastery-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#page-analytics .analytics-mastery-legend i.mastered{background:#42a982}
+#page-analytics .analytics-mastery-legend i.developing{background:#7180dd}
+#page-analytics .analytics-mastery-legend i.support{background:#e47a83}
+#page-analytics .analytics-mastery-legend strong{margin-left:auto;color:var(--text)}
+#page-analytics .analytics-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-analytics .analytics-topic-card{border:1px solid var(--border);border-radius:13px;padding:13px;min-width:0}
+#page-analytics .analytics-topic-heading{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#page-analytics .analytics-topic-heading>div:first-child{display:grid;gap:4px;min-width:0}
+#page-analytics .analytics-topic-subject{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#page-analytics .analytics-topic-heading strong{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#page-analytics .analytics-topic-score{font-size:12px;font-weight:800;text-align:right;white-space:nowrap}
+#page-analytics .analytics-topic-score small{display:block;font-size:9px;font-weight:600;margin-top:2px}
+#page-analytics .analytics-topic-score.mastered{color:#32966d}
+#page-analytics .analytics-topic-score.developing{color:#6878cf}
+#page-analytics .analytics-topic-score.support{color:#d26370}
+#page-analytics .analytics-topic-track{height:7px;background:#f0f2f7;border-radius:20px;overflow:hidden;margin:12px 0 8px}
+#page-analytics .analytics-topic-track span{height:100%;display:block;border-radius:20px}
+#page-analytics .analytics-topic-track span.mastered{background:#42a982}
+#page-analytics .analytics-topic-track span.developing{background:#7180dd}
+#page-analytics .analytics-topic-track span.support{background:#e47a83}
+#page-analytics .analytics-topic-meta{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:var(--muted)}
+#page-analytics .analytics-count-pill{background:#fff0f1;color:#c45e6b;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+#page-analytics .analytics-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-analytics .analytics-question-card{border:1px solid var(--border);border-radius:13px;padding:13px;min-width:0}
+#page-analytics .analytics-question-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#page-analytics .analytics-source-tag{display:inline-flex;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800;white-space:nowrap}
+#page-analytics .analytics-source-tag.teacher{background:#e9f5ef;color:#318a68}
+#page-analytics .analytics-source-tag.student{background:#f0efff;color:#6967b8}
+#page-analytics .analytics-question-date{font-size:9px;color:var(--muted)}
+#page-analytics .analytics-question-topic{display:block;font-size:11px;margin-top:10px}
+#page-analytics .analytics-question-prompt{font-size:11px;line-height:1.55;margin:6px 0 10px;white-space:pre-wrap}
+#page-analytics .analytics-answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#page-analytics .analytics-answer-grid>div{background:#fafbfe;border-radius:9px;padding:9px;min-width:0}
+#page-analytics .analytics-answer-grid small{font-size:9px;font-weight:800;color:var(--muted)}
+#page-analytics .analytics-answer-grid p{font-size:10px;line-height:1.5;margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#page-analytics .analytics-question-feedback{margin-top:8px;padding:9px;border-radius:9px;background:#fff8e9;color:#846b38;font-size:10px;line-height:1.5}
+#page-analytics .analytics-question-foot{font-size:9px;color:#c45e6b;margin-top:9px;font-weight:700}
+#page-analytics .analytics-table-wrap{width:100%;overflow-x:auto}
+#page-analytics .analytics-history-table{width:100%;border-collapse:collapse;min-width:680px;font-size:10px}
+#page-analytics .analytics-history-table th{text-align:left;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:10px;border-bottom:1px solid var(--border)}
+#page-analytics .analytics-history-table td{padding:11px 10px;border-bottom:1px solid #f0f2f6;vertical-align:top}
+#page-analytics .analytics-history-table td small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+@media(max-width:1100px){#page-analytics #analyticsSummary,#page-analytics .analytics-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){#page-analytics .analytics-insight-grid{grid-template-columns:1fr}#page-analytics .analytics-profile-hero{align-items:flex-start;flex-direction:column}#page-analytics .analytics-profile-joined{text-align:left}}
+@media(max-width:600px){#page-analytics #analyticsSummary,#page-analytics .analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-analytics .analytics-topic-grid,#page-analytics .analytics-question-grid{grid-template-columns:1fr}#page-analytics .analytics-infographic-panel{padding:14px}#page-analytics .analytics-profile-hero{padding:18px}#page-analytics .analytics-profile-avatar{width:52px;height:52px;border-radius:16px}#page-analytics .analytics-profile-hero h2{font-size:18px}#page-analytics .analytics-mastery-overview{gap:12px}#page-analytics .analytics-mastery-donut{width:116px;height:116px}#page-analytics .analytics-mastery-donut>div{width:86px;height:86px}}
+</style>
+
 </body>
 </html>
