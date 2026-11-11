@@ -1864,6 +1864,38 @@
 
 <div class="toast-container" id="toastContainer"></div>
 
+<!-- Keep the announcement editor's basic open/close UI independent from the large dashboard module. -->
+<script>
+(() => {
+  const openButton = document.getElementById("createAnnouncementBtn");
+  const modal = document.getElementById("announcementModal");
+  const form = document.getElementById("announcementForm");
+  if (openButton && modal && form && !openButton.dataset.announcementFallbackBound) {
+    openButton.dataset.announcementFallbackBound = "true";
+    openButton.addEventListener("click", event => {
+      event.preventDefault();
+      form.reset();
+      const editingId = document.getElementById("editingAnnouncementId");
+      const modalTitle = document.getElementById("announcementModalTitle");
+      if (editingId) editingId.value = "";
+      if (modalTitle) modalTitle.textContent = "New Announcement";
+      modal.classList.add("show");
+    });
+  }
+  document.querySelectorAll('[data-close="announcementModal"]').forEach(button => {
+    if (button.dataset.announcementFallbackBound) return;
+    button.dataset.announcementFallbackBound = "true";
+    button.addEventListener("click", () => modal?.classList.remove("show"));
+  });
+  if (modal && !modal.dataset.announcementFallbackBound) {
+    modal.dataset.announcementFallbackBound = "true";
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.classList.remove("show");
+    });
+  }
+})();
+</script>
+
 <script type="module">
   import { supabase } from "./supabase.js";
   import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
@@ -4166,18 +4198,6 @@
   $("announcementSearch").addEventListener("input", renderAnnouncements);
   $("announcementGradeFilter").addEventListener("change", renderAnnouncements);
   $("announcementStatusFilter").addEventListener("change", renderAnnouncements);
-
-  // Opening the editor is a local UI action and must never wait for an
-  // authentication/network request. The teacher session is verified on save.
-  $("createAnnouncementBtn").addEventListener("click", event => {
-    event.preventDefault();
-    try {
-      openAnnouncementEditor();
-    } catch (error) {
-      console.error("Open announcement editor error:", error);
-      toast(error.message || "Could not open the announcement editor.", "error");
-    }
-  });
 
   function openAnnouncementEditor(announcement = null) {
     $("announcementForm").reset();
