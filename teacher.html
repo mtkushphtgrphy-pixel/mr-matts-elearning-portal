@@ -2126,7 +2126,7 @@
       ["Total quiz completions", number(summary.quiz_completions), "fa-clipboard-check", "pink", number(summary.teacher_quiz_completions) + " teacher · " + number(summary.student_quiz_completions) + " student-created"],
       ["Average quiz score", summary.average_quiz_score == null ? "—" : Number(summary.average_quiz_score).toFixed(1) + "%", "fa-chart-line", "lavender", "Across all completed scored attempts"],
       ["Exam simulations", number(summary.exam_completions), "fa-file-circle-check", "yellow", summary.average_exam_score == null ? "No graded scores" : "Average " + Number(summary.average_exam_score).toFixed(1) + "%"],
-      ["Average topic mastery", number(summary.average_topic_mastery) + "%", "fa-brain", "mint", number(summary.mastered_topics) + " topics mastered"]
+      ["Average lesson mastery", summary.average_topic_mastery == null ? "—" : Number(summary.average_topic_mastery).toFixed(1) + "%", "fa-brain", "mint", number(summary.mastered_topics) + " lessons mastered"]
     ].map(([label,value,icon,tone,note]) => `
       <div class="stat-card analytics-summary-card">
         <div class="stat-top"><div class="stat-icon ${tone}"><i class="fa-solid ${icon}"></i></div></div>
@@ -2150,14 +2150,14 @@
           <thead><tr style="text-align:left;border-bottom:1px solid var(--border)">
             <th style="padding:12px 8px">Student</th><th style="padding:12px 8px">Practice quizzes</th>
             <th style="padding:12px 8px">Quiz average</th><th style="padding:12px 8px">Exam papers</th>
-            <th style="padding:12px 8px">Exam average</th><th style="padding:12px 8px">Topic mastery</th>
+            <th style="padding:12px 8px">Exam average</th><th style="padding:12px 8px">Lesson mastery</th>
             <th style="padding:12px 8px">Last activity</th>
           </tr></thead>
           <tbody>
             ${filtered.map(student => {
               const quiz = Number(student.average_quiz_score || 0);
               const exam = Number(student.average_exam_score || 0);
-              const mastery = Number(student.average_topic_mastery || 0);
+              const mastery = student.average_topic_mastery == null ? null : Number(student.average_topic_mastery);
               const last = student.last_activity ? formatDate(student.last_activity) : "No activity";
               return `<tr style="border-bottom:1px solid var(--border)">
                 <td style="padding:14px 8px"><button type="button" class="student-profile-link" data-student-id="${escapeHTML(student.id)}">${escapeHTML(student.display_name || "Unnamed student")}</button><br><small class="muted">@${escapeHTML(student.username || "no username")} · ${gradeLabel(student.grade)}</small></td>
@@ -2165,7 +2165,7 @@
                 <td style="padding:14px 8px">${student.quiz_completions ? quiz.toFixed(1)+"%" : "—"}</td>
                 <td style="padding:14px 8px">${number(student.exam_completions)}</td>
                 <td style="padding:14px 8px">${student.exam_completions ? exam.toFixed(1)+"%" : "—"}</td>
-                <td style="padding:14px 8px"><strong>${student.topics_tracked ? mastery.toFixed(1)+"%" : "—"}</strong><br><small class="muted">${number(student.mastered_topics)} / ${number(student.topics_tracked)} topics mastered</small></td>
+                <td style="padding:14px 8px"><strong>${mastery == null ? "—" : mastery.toFixed(1)+"%"}</strong><br><small class="muted">${number(student.mastered_topics)} / ${number(student.topics_tracked)} published lessons mastered</small></td>
                 <td style="padding:14px 8px"><small>${escapeHTML(last)}</small></td>
               </tr>`;
             }).join("")}
