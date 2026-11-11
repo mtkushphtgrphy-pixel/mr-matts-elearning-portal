@@ -2559,7 +2559,7 @@
       lessonTitle: $("resourceCurriculumLessonTitle")
     };
     Object.entries(fields).forEach(([key, field]) => {
-      if (field && !field.dataset.manual && detected[key]) field.value = detected[key];
+      if (field && !field.dataset.manual) field.value = detected[key] || "";
     });
     const values = {
       unitNumber: fields.unitNumber?.value.trim() || detected.unitNumber,
@@ -2569,6 +2569,7 @@
     };
     const preview = $("resourceCurriculumPreview");
     if (!preview) return;
+    if (title && !values.lessonNumber && $("curriculumMetadataDetails")) $("curriculumMetadataDetails").open = true;
     if (values.lessonNumber) {
       const unitLabel = [values.unitNumber ? "Unit " + values.unitNumber : "", values.unitTitle].filter(Boolean).join(" — ") || "Unnumbered unit";
       preview.textContent = "Lesson tracking: " + unitLabel + " · Lesson " + values.lessonNumber + (values.lessonTitle ? " — " + values.lessonTitle : "") + ". Matching uploads count once.";
@@ -2691,6 +2692,7 @@
       uploadedPath = null;
       toast("Resource uploaded successfully and saved as a draft.");
       $("uploadForm").reset();
+      ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => { const field = $(id); if (field) field.dataset.manual = ""; });
       showSelectedFile(null);
       previewResourceCurriculum();
 
