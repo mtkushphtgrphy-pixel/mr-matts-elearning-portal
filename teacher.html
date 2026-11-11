@@ -3029,11 +3029,12 @@
 
     if (!confirm(`Are you sure you want to ${action} "${resource.title}"?`)) return;
 
+    const user = await ensureTeacherSession();
     const { error } = await supabase
       .from("resources")
       .update({ published: nextState })
       .eq("id", resource.id)
-      .eq("created_by", currentUser.id);
+      .eq("created_by", user.id);
 
     if (error) {
       toast(error.message || "Could not update resource.", "error");
@@ -3047,7 +3048,7 @@
         .from("resources")
         .update({ published: nextState })
         .eq("file_path", pdfPath)
-        .eq("created_by", currentUser.id);
+        .eq("created_by", user.id);
       if (pdfPublishError) {
         console.warn("Could not sync converted PDF publication status:", pdfPublishError);
         toast("The original was updated, but its PDF publication status could not be synced.", "error");
@@ -3062,20 +3063,28 @@
     if (!confirm(`Permanently delete "${resource.title}"? This cannot be undone.`)) return;
 
     try {
+      // Resolve the active teacher session at the point of action rather than
+      // relying on the dashboard's asynchronous startup assignment.
+      const user = await ensureTeacherSession();
+      if (!resource?.id || !resource?.file_path) {
+        throw new Error("The selected resource is missing its ID or storage path. Refresh the library and try again.");
+      }
+
       const { error: databaseError } = await supabase
         .from("resources")
         .delete()
         .eq("id", resource.id)
-        .eq("created_by", currentUser.id);
+        .eq("created_by", user.id);
 
       if (databaseError) throw databaseError;
 
       const filesToRemove = [resource.file_path];
       if (/\.(pptx|ppt)$/i.test(resource.file_name || "")) {
         const pdfPath = resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf");
-        await supabase.from("resources").delete()
+        const { error: pdfDatabaseError } = await supabase.from("resources").delete()
           .eq("file_path", pdfPath)
-          .eq("created_by", currentUser.id);
+          .eq("created_by", user.id);
+        if (pdfDatabaseError) throw pdfDatabaseError;
         filesToRemove.push(pdfPath);
       }
 
