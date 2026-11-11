@@ -2816,11 +2816,12 @@
     let uploadedPath = null;
 
     try {
+      const user = await ensureTeacherSession();
       const ext = validateResourceFile(file);
       const mimeType = MIME_TYPES[ext] || file.type || "application/octet-stream";
 
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+      const filePath = `${user.id}/${Date.now()}-${safeName}`;
       uploadedPath = filePath;
 
       const { error: storageError } = await supabase.storage
@@ -2849,8 +2850,10 @@
           curriculum_lesson_number: $("resourceCurriculumLessonNumber").value ? Number.parseInt($("resourceCurriculumLessonNumber").value, 10) : null,
           curriculum_lesson_title: $("resourceCurriculumLessonTitle").value.trim() || null,
           published: false,
-          created_by: currentUser.id
-        });
+          created_by: user.id
+        })
+        .select("*")
+        .single();
 
       if (databaseError) {
         await supabase.storage.from(BUCKET).remove([filePath]);
@@ -2860,14 +2863,22 @@
 
       // Uploads are stored as drafts. PowerPoint-to-PDF conversion is manual:
       // upload a separate PDF resource and publish it when it is ready.
+      if (!data?.id) throw new Error("The file was uploaded, but the resource record could not be confirmed. Refresh the Resource Library before retrying.");
       uploadedPath = null;
-      toast("Resource uploaded successfully and saved as a draft.");
+
+      // Clear stale filters so the newly-created draft is visible immediately.
+      $("resourceSearch").value = "";
+      $("resourceGradeFilter").value = "";
+      $("resourceSubjectFilter").value = "";
+      $("resourceStatusFilter").value = "";
+      await loadResources({ throwOnError: true });
+
       $("uploadForm").reset();
       ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => { const field = $(id); if (field) field.dataset.manual = ""; });
       showSelectedFile(null);
       previewResourceCurriculum();
 
-      await loadResources();
+      toast("Resource uploaded successfully and saved as a draft.");
       navigate("library");
 
     } catch (error) {
@@ -2887,7 +2898,7 @@
   // RESOURCE LIBRARY
   // -------------------------------------------------------
 
-  async function loadResources() {
+  async function loadResources(options = {}) {
     const container = $("resourceList");
 
     const { data, error } = await supabase
@@ -2898,7 +2909,8 @@
     if (error) {
       console.error("Resource loading error:", error);
       container.innerHTML = `<div class="empty-state">Unable to load resources. ${escapeHTML(error.message)}</div>`;
-      return;
+      if (options.throwOnError) throw error;
+      return false;
     }
 
     resources = (data || []).filter(resource =>
@@ -2906,7 +2918,7 @@
     );
 
     renderResources();
-
+    return true;
   }
 
   function resourceTypeLabel(type) {
