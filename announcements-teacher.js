@@ -201,6 +201,12 @@ document.addEventListener("DOMContentLoaded", () => {
   $("announcementGradeFilter")?.addEventListener("change", render);
   $("announcementStatusFilter")?.addEventListener("change", render);
   $("announcementList")?.addEventListener("click", async event => {
+    const retry = event.target.closest("#retryAnnouncementsBtn");
+    if (retry) {
+      event.preventDefault();
+      loadAnnouncements();
+      return;
+    }
     const button = event.target.closest("[data-ann-action]");
     if (!button) return;
     const row = rows.find(item => String(item.id) === button.dataset.id);
@@ -231,5 +237,4 @@ document.addEventListener("DOMContentLoaded", () => {
       notify(error.message || "Could not complete the announcement action.", "error");
     }
   });
-  $("retryAnnouncementsBtn")?.addEventListener("click", loadAnnouncements);
 });
