@@ -2085,6 +2085,7 @@
 
     $("sidebar").classList.remove("open");
 
+    if (page === "overview") loadOverviewDashboard();
     if (page === "students") loadStudents();
     if (page === "library") loadResources();
     if (page === "quizzes") loadQuizzes();
@@ -2131,54 +2132,70 @@
   let overviewDashboardPromise = null;
   let overviewDashboardLoadedAt = 0;
 
+  function withOverviewTimeout(request, label) {
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => reject(new Error(label + " timed out.")), 10000);
+    });
+    return Promise.race([request, timeout]).finally(() => window.clearTimeout(timeoutId));
+  }
+
   async function loadOverviewDashboard(force = false) {
     if (overviewDashboardPromise) return overviewDashboardPromise;
     if (!force && Date.now() - overviewDashboardLoadedAt < 15000) return;
 
-    overviewDashboardPromise = (async () => {
-      const results = await Promise.allSettled([
-        supabase.from("profiles")
-          .select("id", { count: "exact", head: true })
-          .eq("role", "student"),
-        supabase.rpc("get_teacher_dashboard_counts"),
-        supabase.from("resources")
-          .select("id,title,file_name,grade,subject,created_at,published")
-          .in("grade", [9, 11])
-          .order("created_at", { ascending: false })
-          .limit(5)
-      ]);
+    const jobs = [
+      (async () => {
+        try {
+          const result = await withOverviewTimeout(
+            supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
+            "Student count"
+          );
+          if (result.error) throw result.error;
+          $("statStudents").textContent = Number(result.count ?? 0).toLocaleString();
+        } catch (error) {
+          console.error("Overview student count failed:", error);
+          $("statStudents").textContent = "—";
+        }
+      })(),
+      (async () => {
+        try {
+          const result = await withOverviewTimeout(supabase.rpc("get_teacher_dashboard_counts"), "Dashboard counts");
+          if (result.error) throw result.error;
+          const counts = result.data || {};
+          $("statResources").textContent = Number(counts.total_resources ?? 0).toLocaleString();
+          $("statQuizzes").textContent = Number(counts.published_quizzes ?? 0).toLocaleString();
+          $("statAnnouncements").textContent = Number(counts.published_announcements ?? 0).toLocaleString();
+        } catch (error) {
+          console.error("Overview content counts failed:", error);
+          $("statResources").textContent = "—";
+          $("statQuizzes").textContent = "—";
+          $("statAnnouncements").textContent = "—";
+        }
+      })(),
+      (async () => {
+        try {
+          const result = await withOverviewTimeout(
+            supabase.from("resources")
+              .select("id,title,file_name,grade,subject,created_at,published")
+              .in("grade", [9, 11])
+              .order("created_at", { ascending: false })
+              .limit(5),
+            "Recent resources"
+          );
+          if (result.error) throw result.error;
+          overviewRecentResources = result.data || [];
+          renderRecentResources();
+        } catch (error) {
+          console.error("Overview recent resources failed:", error);
+          $("recentResources").innerHTML = '<div class="empty-state">Unable to load recent resources. Please try again.</div>';
+        }
+      })()
+    ];
 
-      const [studentResult, countResult, recentResult] = results;
-
-      if (studentResult.status === "fulfilled" && !studentResult.value.error) {
-        $("statStudents").textContent = Number(studentResult.value.count ?? 0).toLocaleString();
-      } else {
-        console.error("Overview student count failed:", studentResult.reason || studentResult.value?.error);
-        $("statStudents").textContent = "—";
-      }
-
-      if (countResult.status === "fulfilled" && !countResult.value.error) {
-        const counts = countResult.value.data || {};
-        $("statResources").textContent = Number(counts.total_resources ?? 0).toLocaleString();
-        $("statQuizzes").textContent = Number(counts.published_quizzes ?? 0).toLocaleString();
-        $("statAnnouncements").textContent = Number(counts.published_announcements ?? 0).toLocaleString();
-      } else {
-        console.error("Overview content counts failed:", countResult.reason || countResult.value?.error);
-        $("statResources").textContent = "—";
-        $("statQuizzes").textContent = "—";
-        $("statAnnouncements").textContent = "—";
-      }
-
-      if (recentResult.status === "fulfilled" && !recentResult.value.error) {
-        overviewRecentResources = recentResult.value.data || [];
-        renderRecentResources();
-      } else {
-        console.error("Overview recent resources failed:", recentResult.reason || recentResult.value?.error);
-        $("recentResources").innerHTML = '<div class="empty-state">Unable to load recent resources.</div>';
-      }
-
+    overviewDashboardPromise = Promise.allSettled(jobs).then(() => {
       overviewDashboardLoadedAt = Date.now();
-    })();
+    });
 
     try {
       await overviewDashboardPromise;
