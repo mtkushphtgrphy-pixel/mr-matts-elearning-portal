@@ -2863,23 +2863,29 @@
 
       // Uploads are stored as drafts. PowerPoint-to-PDF conversion is manual:
       // upload a separate PDF resource and publish it when it is ready.
-      if (!savedResource?.id) throw new Error("The file was uploaded, but the resource record could not be confirmed. Refresh the Resource Library before retrying.");
+      if (!savedResource?.id) throw new Error("The file upload did not return a saved resource record. Please refresh the Resource Library before retrying.");
       uploadedPath = null;
 
-      // Clear stale filters so the newly-created draft is visible immediately.
+      // Immediately add the confirmed database row to the library's in-memory
+      // collection. A secondary refresh must never make a successful upload
+      // look like a failure or send the teacher away from the upload screen.
+      resources = [savedResource, ...resources.filter(item => item.id !== savedResource.id)];
+      renderResources();
+
+      // Clear stale filters so the new draft is visible when the library opens.
       $("resourceSearch").value = "";
       $("resourceGradeFilter").value = "";
       $("resourceSubjectFilter").value = "";
       $("resourceStatusFilter").value = "";
-      await loadResources({ throwOnError: true });
 
       $("uploadForm").reset();
       ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => { const field = $(id); if (field) field.dataset.manual = ""; });
       showSelectedFile(null);
       previewResourceCurriculum();
 
-      toast("Resource uploaded successfully and saved as a draft.");
-      navigate("library");
+      // Refresh in the background, but remain on Upload Resources.
+      loadResources().catch(error => console.error("Post-upload library refresh failed:", error));
+      toast("Resource uploaded successfully and saved as a draft. It is now in the Resource Library.");
 
     } catch (error) {
       console.error("Upload error:", error);
