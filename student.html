@@ -5970,23 +5970,33 @@
     }
 
     function getResourceCategory(resource) {
-      const type = String(resource.resource_type || "").toLowerCase();
+      // Normalize legacy values as well as the current teacher upload values.
+      // In particular, an explicitly selected "Other resources" category must
+      // win over the file extension: a rubric/worksheet may itself be a PDF.
+      const type = String(resource.resource_type || "")
+        .trim().toLowerCase().replace(/[\\s-]+/g, "_");
       const extension = getFileExtension(resource);
+      const mime = String(resource.mime_type || "").trim().toLowerCase();
       const title = String(resource.title || "");
 
-      // File extensions keep video and PowerPoint files in their dedicated
-      // sections. For PDFs, the teacher's selected category decides whether
-      // the file belongs in PDFs or Other resources.
       if (["mp4","m4v","webm","mov","ogv"].includes(extension) ||
-        type === "video" || type.includes("video") ||
-        String(resource.mime_type || "").toLowerCase().startsWith("video/")) return "video";
+        type === "video" || type.includes("video") || mime.startsWith("video/")) return "video";
       if (["ppt", "pptx"].includes(extension) ||
-        type === "presentation" || type === "pptx") return "pptx";
+        ["presentation","presentations","pptx"].includes(type)) return "pptx";
       if (type === "quiz" || type.includes("quiz") ||
         (isHtmlResource(resource) && /quiz|test|assessment/i.test(title))) return "quiz";
-      if (type === "other" || type === "other_resources") return "other";
-      if (type === "notes" || type === "pdf" || extension === "pdf" ||
-        String(resource.mime_type || "").toLowerCase() === "application/pdf") return "pdf";
+
+      // Explicit miscellaneous categories take priority over PDF detection.
+      // This keeps PDF rubrics, worksheets, handouts and other teacher-selected
+      // resources in the Other resources section rather than hiding them from
+      // the library's dedicated PDFs view.
+      if ([
+        "other","others","other_resource","other_resources","resource",
+        "resources","worksheet","worksheets","rubric","rubrics",
+        "handout","handouts","document","documents","assignment","assignments"
+      ].includes(type)) return "other";
+
+      if (["notes","pdf"].includes(type) || extension === "pdf" || mime === "application/pdf") return "pdf";
 
       // Older worksheets and miscellaneous file formats now live under
       // Other resources; the student library uses the five main categories.
