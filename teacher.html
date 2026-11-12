@@ -2716,9 +2716,11 @@
   function suggestResourceCategory(file) {
     if (!file) return;
     const ext = extensionOf(file.name);
+    // PDFs are ambiguous: they may be study notes OR rubrics, briefs,
+    // worksheets and handouts. Never overwrite the teacher's selected
+    // category when a PDF is chosen; require an explicit dropdown choice.
     const suggested = ["ppt", "pptx"].includes(ext) ? "presentation"
       : ["mp4", "m4v", "webm", "mov", "ogv"].includes(ext) ? "video"
-      : ext === "pdf" ? "notes"
       : "";
     if (suggested) $("resourceType").value = suggested;
   }
