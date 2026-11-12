@@ -5974,7 +5974,7 @@
       // In particular, an explicitly selected "Other resources" category must
       // win over the file extension: a rubric/worksheet may itself be a PDF.
       const type = String(resource.resource_type || "")
-        .trim().toLowerCase().replace(/[\\s-]+/g, "_");
+        .trim().toLowerCase().replace(/[\s-]+/g, "_");
       const extension = getFileExtension(resource);
       const mime = String(resource.mime_type || "").trim().toLowerCase();
       const title = String(resource.title || "");
