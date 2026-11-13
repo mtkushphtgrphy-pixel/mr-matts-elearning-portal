@@ -4624,6 +4624,15 @@
 #page-analytics .analytics-kpi>span:last-child{font-size:10px;line-height:1.4;color:var(--muted)}
 #page-analytics .analytics-insight-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:14px;margin-bottom:14px}
 #page-analytics .analytics-infographic-panel{background:#fff;border:1px solid var(--border);border-radius:17px;padding:20px;margin:14px 0;box-shadow:var(--shadow);min-width:0}
+#page-analytics .analytics-activity-days-list{display:grid;gap:9px}
+#page-analytics .analytics-activity-day{display:grid;grid-template-columns:minmax(130px,180px) 1fr auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface,#fff)}
+#page-analytics .analytics-activity-day-date{display:grid;gap:3px}
+#page-analytics .analytics-activity-day-date strong{font-size:12px}
+#page-analytics .analytics-activity-day-date small,#page-analytics .analytics-activity-day-last{font-size:10px;color:var(--muted)}
+#page-analytics .analytics-activity-day-types{display:flex;flex-wrap:wrap;gap:5px}
+#page-analytics .analytics-activity-day-types .analytics-source-tag{font-size:9px}
+@media(max-width:650px){#page-analytics .analytics-activity-day{grid-template-columns:1fr;gap:7px}}
+
 #page-analytics .analytics-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
 #page-analytics .analytics-section-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--primary)}
 #page-analytics .analytics-panel-heading h3{font-family:"Plus Jakarta Sans";font-size:15px;margin:4px 0}
