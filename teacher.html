@@ -2412,6 +2412,13 @@
     } else {
       data.lessons = lessons || [];
     }
+    const { data: activityDays, error: activityError } = await supabase.rpc("get_teacher_student_activity_days", { p_student_id: studentId });
+    if (activityError) {
+      console.error("Student activity-day history error:", activityError);
+      data.activity_days = [];
+    } else {
+      data.activity_days = activityDays || [];
+    }
     renderTeacherStudentProfile(data);
   }
 
@@ -2423,6 +2430,7 @@
     const exams = data?.exam_history || [];
     const examFeedback = data?.exam_feedback || [];
     const mistakes = data?.mistakes || [];
+    const activityDays = data?.activity_days || [];
     const fmt = value => value === null || value === undefined ? "—" : Number(value).toFixed(1) + "%";
     const date = value => value ? formatDate(value) : "—";
     const number = value => Number(value || 0).toLocaleString();
@@ -2489,6 +2497,9 @@
     const donut = '<div class="analytics-mastery-donut" style="--mastery:'+masteryAverage+'%"><div><strong>'+fmt(masteryAverage)+'</strong><small>Average mastery</small></div></div>';
     $("studentDetailContent").innerHTML =
       '<div class="analytics-profile-hero"><div class="analytics-profile-identity"><div class="analytics-profile-avatar">'+escapeHTML(initials)+'</div><div><span class="analytics-profile-eyebrow">INDIVIDUAL LEARNING REPORT</span><h2>'+escapeHTML(student.display_name||"Student")+'</h2><p>@'+escapeHTML(student.username||"no username")+' · '+escapeHTML(gradeLabel(student.grade))+'</p></div></div><div class="analytics-profile-joined"><span>STUDENT SINCE</span><strong>'+date(student.created_at)+'</strong><small>Last recorded activity: '+date(summary.last_activity)+'</small></div></div>'+
+      '<section class="analytics-infographic-panel analytics-activity-days-panel"><div class="analytics-panel-heading"><div><span class="analytics-section-eyebrow">LEARNING ENGAGEMENT</span><h3>Learning activity by day</h3><p>Dates with recorded learning actions, shown in Cambodia local time (UTC+7)</p></div><span class="analytics-count-pill">'+activityDays.length+' active days</span></div>'+
+      (activityDays.length ? '<div class="analytics-activity-days-list">'+activityDays.map(item=>'<article class="analytics-activity-day"><div class="analytics-activity-day-date"><strong>'+escapeHTML(new Date(item.activity_day+'T12:00:00').toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+'</strong><small>'+number(item.activity_count)+' recorded action'+(Number(item.activity_count)===1?'':'s')+'</small></div><div class="analytics-activity-day-types">'+(item.activity_types||[]).map(type=>'<span class="analytics-source-tag student">'+escapeHTML(type)+'</span>').join('')+'</div><small class="analytics-activity-day-last">Last: '+date(item.last_activity_at)+'</small></article>').join('')+'</div>' : '<div class="analytics-empty-inline">No learning activity has been recorded for this student yet.</div>')+
+      '</section>'+
       '<div class="analytics-kpi-grid">'+
         '<article class="analytics-kpi"><span class="analytics-kpi-icon mint"><i class="fa-solid fa-clipboard-check"></i></span><small>QUIZ COMPLETIONS</small><strong>'+number(summary.quiz_completions)+'</strong><span>'+number(summary.teacher_quiz_completions)+' teacher · '+number(summary.student_quiz_completions)+' student-created</span></article>'+
         '<article class="analytics-kpi"><span class="analytics-kpi-icon pink"><i class="fa-solid fa-chart-line"></i></span><small>QUIZ AVERAGE</small><strong>'+fmt(quizAverage)+'</strong><span>All completed scored quizzes</span></article>'+
