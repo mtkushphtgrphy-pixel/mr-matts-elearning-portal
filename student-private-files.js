@@ -56,8 +56,11 @@ async function initPrivateFiles() {
       if (signedError) throw signedError;
       await supabase.from("private_file_recipients").update({ viewed_at: new Date().toISOString() }).eq("id", row.id).eq("student_id", activeStudent.id);
       row.viewed_at = row.viewed_at || new Date().toISOString();
-      const opened = window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
-      if (!opened) window.location.href = signed.signedUrl;
+      const link = document.createElement("a");
+      link.href = signed.signedUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.click();
       button.textContent = "Viewed · Open again";
     } catch (error) {
       console.error(error);
