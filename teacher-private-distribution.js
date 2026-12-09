@@ -158,7 +158,7 @@ async function publishDistribution(event) {
     path = currentTeacher.id + "/" + crypto.randomUUID() + "-" + safeName;
     const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, {
       cacheControl: "300",
-      contentType: file.type || (/.(html?|xhtml)$/i.test(file.name) ? "text/html" : "application/octet-stream"),
+      contentType: /\.(html?|xhtml)$/i.test(file.name) ? "text/html" : (file.type || "application/octet-stream"),
       upsert: false
     });
     if (uploadError) throw uploadError;

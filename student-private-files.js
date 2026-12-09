@@ -54,7 +54,7 @@ async function initPrivateFiles() {
     if (!row) return;
     button.disabled = true;
     try {
-      const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(row.distribution.file_path, 300, { download: false });
+      const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(row.distribution.file_path, 300);
       if (signedError) throw signedError;
       await supabase.from("private_file_recipients").update({ viewed_at: new Date().toISOString() }).eq("id", row.id).eq("student_id", activeStudent.id);
       row.viewed_at = row.viewed_at || new Date().toISOString();
