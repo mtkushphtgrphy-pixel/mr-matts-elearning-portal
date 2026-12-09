@@ -53,22 +53,50 @@ async function initPrivateFiles() {
     const row = rows.find(entry => entry.id === button.dataset.privateOpen);
     if (!row) return;
     button.disabled = true;
+    // Open a tab immediately inside the user's click gesture. Some browsers
+    // block tabs created only after an awaited network request.
+    const previewWindow = window.open("about:blank", "_blank");
     try {
-      const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(row.distribution.file_path, 300);
+      const item = row.distribution;
+      const isHtml = /\\.(html?|xhtml)$/i.test(item.file_name || "");
+      const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(item.file_path, 300);
       if (signedError) throw signedError;
+
+      let destination = signed.signedUrl;
+      if (isHtml) {
+        // Some existing Storage objects are served as text/plain even though
+        // their contents are HTML. Re-wrap the bytes with an explicit HTML
+        // MIME type so the browser parses and runs the assessment instead of
+        // displaying its source code.
+        const response = await fetch(signed.signedUrl);
+        if (!response.ok) throw new Error("The HTML assessment could not be downloaded (" + response.status + ").");
+        const source = await response.arrayBuffer();
+        const htmlBlob = new Blob([source], { type: "text/html;charset=utf-8" });
+        destination = URL.createObjectURL(htmlBlob);
+        // Keep the object URL alive long enough for the new tab to load it.
+        window.setTimeout(() => URL.revokeObjectURL(destination), 5 * 60 * 1000);
+      }
+
+      if (previewWindow && !previewWindow.closed) {
+        previewWindow.opener = null;
+        previewWindow.location.replace(destination);
+      } else {
+        const link = document.createElement("a");
+        link.href = destination;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
       await supabase.from("private_file_recipients").update({ viewed_at: new Date().toISOString() }).eq("id", row.id).eq("student_id", activeStudent.id);
       row.viewed_at = row.viewed_at || new Date().toISOString();
       const rowCard = document.getElementById("private-file-" + row.id);
       rowCard?.querySelectorAll(".tag")?.[1]?.replaceChildren(document.createTextNode("Viewed"));
-      const link = document.createElement("a");
-      link.href = signed.signedUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
       button.textContent = "Viewed · Open again";
     } catch (error) {
+      if (previewWindow && !previewWindow.closed) previewWindow.close();
       console.error(error);
       alert(error.message || "Unable to open this file.");
     } finally { button.disabled = false; }
