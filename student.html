@@ -7873,6 +7873,7 @@
     let notificationBusy = false;
     let lastNotificationRefresh = 0;
     let studentMissionNotifications = [];
+    let studentPrivateFileNotifications = [];
     let studentMissionRealtimeChannel = null;
     let studentMissionRefreshTimer = null;
     const studentBaseDocumentTitle = document.title;
@@ -7899,7 +7900,7 @@
     }
 
     function notificationIcon(kind) {
-      return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':kind==='video'?'🎬':kind==='resource'?'📎':'📘';
+      return kind==='announcement'?'📣':kind==='event'?'⏳':kind==='quiz'?'✍️':kind==='video'?'🎬':kind==='private-file'?'🔒':kind==='resource'?'📎':'📘';
     }
 
     async function loadStudentMissionNotifications() {
@@ -7948,6 +7949,7 @@
       (publishedQuizzes||[]).forEach(item=>{
         items.push({key:'quiz:'+item.id,type:'quiz',title:'New quiz: '+(item.title||'Practice quiz'),body:item.description||[item.subject,item.topic].filter(Boolean).join(' · ')||'A new quiz is ready for you.',created_at:item.published_at||item.created_at,action:'quiz',actionId:item.id});
       });
+      (studentPrivateFileNotifications||[]).forEach(item=>items.push(item));
       (studentMissionNotifications||[]).forEach(item=>items.push(item));
       const recentCutoff=Date.now()-30*86400000;
       return items.filter(item=>item.created_at&&!Number.isNaN(new Date(item.created_at).getTime())&&new Date(item.created_at).getTime()>=recentCutoff)
@@ -7960,6 +7962,17 @@
       if(error)throw error;
       notificationReads=new Set((data||[]).map(row=>row.notification_key));
       try{await loadStudentMissionNotifications();}catch(error){console.warn("Mission notifications could not be loaded:",error);}
+      try{
+        const {data:privateRows,error:privateError}=await supabase.from("private_file_recipients")
+          .select("id,created_at,viewed_at,distribution:private_file_distributions(id,title,description,category,file_name,published,expires_at)")
+          .eq("student_id",currentUser.id);
+        if(privateError)throw privateError;
+        studentPrivateFileNotifications=(privateRows||[]).filter(row=>row.distribution?.published)
+          .map(row=>({key:"private-file:"+row.id,type:"private-file",title:(row.distribution.category==="assessment"?"Make-up assessment assigned: ":"Private file shared: ")+(row.distribution.title||row.distribution.file_name||"New file"),
+            body:row.distribution.description||"Your teacher has shared a file privately with you. Open it in your Resource Library.",
+            created_at:row.created_at||new Date().toISOString(),action:"private-file",actionId:row.id}))
+          .filter(item=>!Number.isFinite(Date.parse(item.created_at))||Date.parse(item.created_at)>=Date.now()-30*86400000);
+      }catch(error){console.warn("Private file notifications could not be loaded:",error);studentPrivateFileNotifications=[];}
       notificationItems=buildNotificationItems();
       renderNotifications();
     }
@@ -8017,6 +8030,7 @@
       if(item.action==='resource'){setPage('library');openResource(item.actionId);}
       else if(item.action==='announcement')setPage('announcements');
       else if(item.action==='quiz')setPage('quizzes');
+      else if(item.action==='private-file'){setPage('library');setTimeout(()=>{const target=document.getElementById('private-file-'+item.actionId);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.({preventScroll:true});},180);}
       else if(item.action==='mission'){if(isStudentEventAccessAllowed())setPage('events');else{setPage('dashboard');showToast(item.title);}}
     }
 
@@ -12490,6 +12504,6 @@ body.dark-mode #portal .home-quick-actions button{
     @media(max-width:600px){.student-shop-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.student-shop-tab{padding:10px 8px}.app-store-heading{align-items:center}.app-store-grid{grid-template-columns:1fr}}
 
 </style>
-<script type="module" src="./student-private-files.js?v=20261209-privatefiles"></script>
+<script type="module" src="./student-private-files.js?v=20261209-library-notifications"></script>
 </body>
 </html>
