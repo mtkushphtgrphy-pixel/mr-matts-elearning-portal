@@ -58,7 +58,7 @@ async function initPrivateFiles() {
     const previewWindow = window.open("about:blank", "_blank");
     try {
       const item = row.distribution;
-      const isHtml = /\\.(html?|xhtml)$/i.test(item.file_name || "");
+      const isHtml = /\.(html?|xhtml)$/i.test(item.file_name || "");
       const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(item.file_path, 300);
       if (signedError) throw signedError;
 
