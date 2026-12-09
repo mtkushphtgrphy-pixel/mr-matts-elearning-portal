@@ -145,8 +145,9 @@ async function publishDistribution(event) {
   const expiryValue = $("privateFileExpiry").value;
   const dueAt = dueValue ? new Date(dueValue).toISOString() : null;
   const expiresAt = expiryValue ? new Date(expiryValue).toISOString() : null;
-  if (dueAt && Number.isNaN(Date.parse(dueAt))) return toast("The due date is invalid.", "error");
+  if (dueAt && (Number.isNaN(Date.parse(dueAt)) || Date.parse(dueAt) <= Date.now())) return toast("The due date must be in the future.", "error");
   if (expiresAt && Date.parse(expiresAt) <= Date.now()) return toast("The expiry must be in the future.", "error");
+  if (dueAt && expiresAt && Date.parse(expiresAt) < Date.parse(dueAt)) return toast("Access expiry cannot be earlier than the due date.", "error");
   const button = $("privateDistributionSubmit");
   button.disabled = true;
   button.textContent = "Uploading and assigning…";
