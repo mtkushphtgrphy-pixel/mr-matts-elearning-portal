@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const BUCKET = "private-student-files";
+const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeStudent = null;
 
