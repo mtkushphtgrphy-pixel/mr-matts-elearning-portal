@@ -60,7 +60,9 @@ async function initPrivateFiles() {
       link.href = signed.signedUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
       link.click();
+      link.remove();
       button.textContent = "Viewed · Open again";
     } catch (error) {
       console.error(error);
