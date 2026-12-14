@@ -6531,7 +6531,7 @@
       container.innerHTML = items.map(resource => {
         const category = getResourceCategory(resource);
         const icon = ({quiz:"✓",pptx:"▤",video:"▶",pdf:"▧",document:"▤",other:"▧"})[category] || "▧";
-        const label = ({quiz:"QUIZ",pptx:"PRESENTATION",video:"VIDEO",pdf:"PDF",document:"DOCUMENT",other:"RESOURCE"})[category] || "RESOURCE";
+        const label = resource.external_url ? "EXTERNAL LINK" : (({quiz:"QUIZ",pptx:"PRESENTATION",video:"VIDEO",pdf:"PDF",document:"DOCUMENT",other:"RESOURCE"})[category] || "RESOURCE");
         const isDatabaseQuiz = resource.__databaseQuiz === true;
         const opened = category === "pptx" && activityData.openedPresentations.includes(String(resource.id));
         const attempts = isDatabaseQuiz ? quizAttempts.filter(a => a.quiz_id === resource.id && a.completed).length : 0;
@@ -6554,7 +6554,7 @@
             <div class="resource-actions">
               ${isDatabaseQuiz
                 ? `<button class="btn btn-primary" data-db-quiz-id="${escapeHTML(resource.id)}">Start practising ↗</button>${resource.__studentGenerated ? `<button class="btn btn-danger" data-delete-student-quiz="${escapeHTML(resource.id)}">Delete quiz</button>` : ''}`
-                : `<button class="btn btn-primary" data-preview-id="${escapeHTML(resource.id)}">Open material ↗</button><button class="btn btn-secondary" data-download-id="${escapeHTML(resource.id)}">Download ↓</button>`}
+                : `<button class="btn btn-primary" data-preview-id="${escapeHTML(resource.id)}">${resource.external_url ? "Open link ↗" : "Open material ↗"}</button>${resource.external_url ? "" : `<button class="btn btn-secondary" data-download-id="${escapeHTML(resource.id)}">Download ↓</button>`}`}
             </div>
           </article>
         `;
@@ -7257,6 +7257,18 @@
     async function openResource(id) {
       const resource = findResource(id);
       if (!resource) return;
+      if (resource.external_url) {
+        let link;
+        try {
+          link = new URL(String(resource.external_url));
+          if (!["https:", "http:"].includes(link.protocol)) throw new Error("Unsupported link protocol.");
+        } catch (_) {
+          showToast("This resource link is invalid. Please contact your teacher.");
+          return;
+        }
+        window.open(link.href, "_blank", "noopener,noreferrer");
+        return;
+      }
 
       currentResource = resource;
       currentSignedUrl = null;
