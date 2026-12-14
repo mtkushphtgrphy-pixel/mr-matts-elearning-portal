@@ -3174,8 +3174,8 @@
       // Resolve the active teacher session at the point of action rather than
       // relying on the dashboard's asynchronous startup assignment.
       const user = await ensureTeacherSession();
-      if (!resource?.id || !resource?.file_path) {
-        throw new Error("The selected resource is missing its ID or storage path. Refresh the library and try again.");
+      if (!resource?.id) {
+        throw new Error("The selected resource is missing its ID. Refresh the library and try again.");
       }
 
       const { error: databaseError } = await supabase
@@ -3186,8 +3186,8 @@
 
       if (databaseError) throw databaseError;
 
-      const filesToRemove = [resource.file_path];
-      if (/\.(pptx|ppt)$/i.test(resource.file_name || "")) {
+      const filesToRemove = resource.file_path ? [resource.file_path] : [];
+      if (resource.file_path && /\.(pptx|ppt)$/i.test(resource.file_name || "")) {
         const pdfPath = resource.file_path.replace(/\.(pptx|ppt)$/i, ".pdf");
         const { error: pdfDatabaseError } = await supabase.from("resources").delete()
           .eq("file_path", pdfPath)
@@ -3196,15 +3196,16 @@
         filesToRemove.push(pdfPath);
       }
 
-      const { error: storageError } = await supabase.storage
-        .from(BUCKET)
-        .remove(filesToRemove);
-
-      if (storageError) {
-        console.warn("Storage file deletion issue:", storageError);
-        toast("Resource record deleted, but one or more stored files could not be removed.", "error");
+      if (filesToRemove.length) {
+        const { error: storageError } = await supabase.storage.from(BUCKET).remove(filesToRemove);
+        if (storageError) {
+          console.warn("Storage file deletion issue:", storageError);
+          toast("Resource record deleted, but one or more stored files could not be removed.", "error");
+        } else {
+          toast("Resource deleted successfully.");
+        }
       } else {
-        toast("Resource deleted successfully.");
+        toast("Resource link deleted successfully.");
       }
 
       await loadResources();
