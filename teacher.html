@@ -1200,6 +1200,14 @@
               </div>
 
               <div class="form-group full">
+                <label for="resourceSourceType">Resource Source *</label>
+                <select class="select" id="resourceSourceType">
+                  <option value="file">Upload a file</option>
+                  <option value="link">Share an external link</option>
+                </select>
+                <p class="hint">Choose a file stored in the portal, or share a website/video link that opens directly for students.</p>
+              </div>
+              <div class="form-group full" id="resourceFileGroup">
                 <label for="resourceFile">Select File *</label>
                 <div class="drop-zone" id="dropZone">
                   <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -1209,6 +1217,11 @@
                   <div class="file-name" id="selectedFileName">No file selected</div>
                 </div>
                 <p class="hint">Supported: MP4 video, PPT/PPTX, HTML/HTM, PDF, DOC/DOCX, XLS/XLSX, TXT, PNG, JPG, JPEG and WEBP.</p>
+              </div>
+              <div class="form-group full" id="resourceUrlGroup" hidden>
+                <label for="resourceExternalUrl">External URL *</label>
+                <input class="field" id="resourceExternalUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url">
+                <p class="hint">Paste a YouTube, video, website or other HTTPS link. Students will open it in a new tab.</p>
               </div>
             </div>
 
@@ -2826,107 +2839,115 @@
     return ext;
   }
 
+  function isValidExternalResourceUrl(value) {
+    try {
+      const parsed = new URL(String(value || "").trim());
+      return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : null;
+    } catch (_) { return null; }
+  }
+
+  function updateResourceSourceFields() {
+    const isLink = $("resourceSourceType").value === "link";
+    $("resourceFileGroup").hidden = isLink;
+    $("resourceUrlGroup").hidden = !isLink;
+    $("resourceFile").required = !isLink;
+    $("resourceExternalUrl").required = isLink;
+    $("uploadSubmitBtn").innerHTML = isLink
+      ? '<i class="fa-solid fa-link"></i> Share Resource Link'
+      : '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Resource';
+  }
+  $("resourceSourceType").addEventListener("change", updateResourceSourceFields);
+  updateResourceSourceFields();
+
   $("uploadForm").addEventListener("submit", async event => {
     event.preventDefault();
-
     const button = $("uploadSubmitBtn");
-
     const title = $("resourceTitle").value.trim();
     const description = $("resourceDescription").value.trim();
     const grade = $("resourceGrade").value;
     const subject = $("resourceSubject").value;
     const resourceType = $("resourceType").value;
+    const isLink = $("resourceSourceType").value === "link";
     const file = $("resourceFile").files[0];
+    const externalUrl = isLink ? isValidExternalResourceUrl($("resourceExternalUrl").value) : null;
 
     if (!title || !subject || !resourceType || !ALLOWED_GRADES.includes(grade)) {
       toast("Please complete the title, resource type, subject and grade fields.", "error");
       return;
     }
+    if (isLink && !externalUrl) {
+      toast("Please enter a valid HTTP or HTTPS link.", "error");
+      return;
+    }
+    if (!isLink && !file) {
+      toast("Please select a file.", "error");
+      return;
+    }
 
-    setBusy(button, true, "Uploading...");
-
+    setBusy(button, true, isLink ? "Saving link..." : "Uploading...");
     let uploadedPath = null;
-
     try {
       const user = await ensureTeacherSession();
-      const ext = validateResourceFile(file);
-      const mimeType = MIME_TYPES[ext] || file.type || "application/octet-stream";
-
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const filePath = `${user.id}/${Date.now()}-${safeName}`;
-      uploadedPath = filePath;
-
-      const { error: storageError } = await supabase.storage
-        .from(BUCKET)
-        .upload(filePath, file, {
-          cacheControl: "3600",
-          contentType: mimeType,
-          upsert: false
+      let filePath = null, mimeType = null, fileName = null;
+      if (!isLink) {
+        const ext = validateResourceFile(file);
+        mimeType = MIME_TYPES[ext] || file.type || "application/octet-stream";
+        fileName = file.name;
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        filePath = `${user.id}/${Date.now()}-${safeName}`;
+        uploadedPath = filePath;
+        const { error: storageError } = await supabase.storage.from(BUCKET).upload(filePath, file, {
+          cacheControl: "3600", contentType: mimeType, upsert: false
         });
+        if (storageError) throw storageError;
+      }
 
-      if (storageError) throw storageError;
-
-      const { data: savedResource, error: databaseError } = await supabase
-        .from("resources")
-        .insert({
-          title,
-          description,
-          grade: Number(grade),
-          subject,
-          resource_type: resourceType,
-          file_name: file.name,
-          file_path: filePath,
-          mime_type: mimeType,
-          curriculum_unit_number: $("resourceCurriculumUnitNumber").value.trim() || null,
-          curriculum_unit_title: $("resourceCurriculumUnitTitle").value.trim() || null,
-          curriculum_lesson_number: $("resourceCurriculumLessonNumber").value ? Number.parseInt($("resourceCurriculumLessonNumber").value, 10) : null,
-          curriculum_lesson_title: $("resourceCurriculumLessonTitle").value.trim() || null,
-          published: false,
-          created_by: user.id
-        })
-        .select("*")
-        .single();
+      const { data: savedResource, error: databaseError } = await supabase.from("resources").insert({
+        title,
+        description,
+        grade: Number(grade),
+        subject,
+        resource_type: resourceType,
+        file_name: fileName,
+        file_path: filePath,
+        mime_type: mimeType,
+        external_url: externalUrl,
+        curriculum_unit_number: $("resourceCurriculumUnitNumber").value.trim() || null,
+        curriculum_unit_title: $("resourceCurriculumUnitTitle").value.trim() || null,
+        curriculum_lesson_number: $("resourceCurriculumLessonNumber").value ? Number.parseInt($("resourceCurriculumLessonNumber").value, 10) : null,
+        curriculum_lesson_title: $("resourceCurriculumLessonTitle").value.trim() || null,
+        published: false,
+        created_by: user.id
+      }).select("*").single();
 
       if (databaseError) {
-        await supabase.storage.from(BUCKET).remove([filePath]);
+        if (uploadedPath) await supabase.storage.from(BUCKET).remove([uploadedPath]);
         uploadedPath = null;
         throw databaseError;
       }
-
-      // Uploads are stored as drafts. PowerPoint-to-PDF conversion is manual:
-      // upload a separate PDF resource and publish it when it is ready.
-      if (!savedResource?.id) throw new Error("The file upload did not return a saved resource record. Please refresh the Resource Library before retrying.");
+      if (!savedResource?.id) throw new Error("The resource was not saved. Please refresh the Resource Library before retrying.");
       uploadedPath = null;
-
-      // Immediately add the confirmed database row to the library's in-memory
-      // collection. A secondary refresh must never make a successful upload
-      // look like a failure or send the teacher away from the upload screen.
       resources = [savedResource, ...resources.filter(item => item.id !== savedResource.id)];
-
-      // Clear stale filters before rendering so the new draft is immediately visible.
       $("resourceSearch").value = "";
       $("resourceGradeFilter").value = "";
       $("resourceSubjectFilter").value = "";
       $("resourceStatusFilter").value = "";
       renderResources();
-
       $("uploadForm").reset();
-      ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => { const field = $(id); if (field) field.dataset.manual = ""; });
+      ["resourceCurriculumUnitNumber","resourceCurriculumUnitTitle","resourceCurriculumLessonNumber","resourceCurriculumLessonTitle"].forEach(id => {
+        const field = $(id); if (field) field.dataset.manual = "";
+      });
       showSelectedFile(null);
+      updateResourceSourceFields();
       previewResourceCurriculum();
-
-      // Refresh in the background, but remain on Upload Resources.
       loadResources().catch(error => console.error("Post-upload library refresh failed:", error));
-      toast("Resource uploaded successfully and saved as a draft. It is now in the Resource Library.");
-
+      toast(isLink
+        ? "Resource link saved as a draft. Publish it in the Resource Library when ready."
+        : "Resource uploaded successfully and saved as a draft. It is now in the Resource Library.");
     } catch (error) {
-      console.error("Upload error:", error);
-
-      if (uploadedPath) {
-        await supabase.storage.from(BUCKET).remove([uploadedPath]).catch(() => {});
-      }
-
-      toast(error.message || "Resource upload failed.", "error");
+      console.error("Resource save error:", error);
+      if (uploadedPath) await supabase.storage.from(BUCKET).remove([uploadedPath]).catch(() => {});
+      toast(error.message || "Resource could not be saved.", "error");
     } finally {
       setBusy(button, false);
     }
@@ -3004,12 +3025,12 @@
           <span class="tag">${gradeLabel(resource.grade)}</span>
           <span class="tag">${escapeHTML(resource.subject || "General")}</span>
           <span class="tag">${escapeHTML(resourceTypeLabel(resource.resource_type))}</span>
-          <span class="tag">${escapeHTML(extensionOf(resource.file_name).toUpperCase() || "FILE")}</span>
+          <span class="tag">${resource.external_url ? "EXTERNAL LINK" : escapeHTML(extensionOf(resource.file_name).toUpperCase() || "FILE")}</span>
         </div>
         <p><i class="fa-regular fa-calendar"></i> ${formatDate(resource.created_at)}</p>
         <div class="card-actions">
-          <button class="btn btn-light btn-small" data-resource-action="preview" data-id="${resource.id}"><i class="fa-solid fa-eye"></i> Preview</button>
-          <button class="btn btn-light btn-small" data-resource-action="download" data-id="${resource.id}"><i class="fa-solid fa-download"></i></button>
+          <button class="btn btn-light btn-small" data-resource-action="preview" data-id="${resource.id}"><i class="fa-solid ${resource.external_url ? "fa-arrow-up-right-from-square" : "fa-eye"}"></i> ${resource.external_url ? "Open Link" : "Preview"}</button>
+          ${resource.external_url ? "" : '<button class="btn btn-light btn-small" data-resource-action="download" data-id="' + resource.id + '"><i class="fa-solid fa-download"></i></button>'}
           <button class="btn ${resource.published ? "btn-light" : "btn-success"} btn-small" data-resource-action="toggle" data-id="${resource.id}">
             ${resource.published ? "Unpublish" : "Publish"}
           </button>
@@ -3059,6 +3080,12 @@
   }
 
   async function previewResource(resource) {
+    if (resource.external_url) {
+      const safeUrl = isValidExternalResourceUrl(resource.external_url);
+      if (!safeUrl) { toast("This resource contains an invalid external link.", "error"); return; }
+      window.open(safeUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     try {
       const url = await getResourceSignedUrl(resource, false);
       activePreviewUrl = await getResourceSignedUrl(resource, true);
@@ -3093,6 +3120,7 @@
   }
 
   async function downloadResource(resource) {
+    if (resource.external_url) { previewResource(resource); return; }
     try {
       const url = await getResourceSignedUrl(resource, true);
       window.open(url, "_blank", "noopener");
