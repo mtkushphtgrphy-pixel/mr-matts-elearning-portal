@@ -2849,7 +2849,9 @@
   function updateResourceSourceFields() {
     const isLink = $("resourceSourceType").value === "link";
     $("resourceFileGroup").hidden = isLink;
+    $("resourceFileGroup").style.display = isLink ? "none" : "";
     $("resourceUrlGroup").hidden = !isLink;
+    $("resourceUrlGroup").style.display = isLink ? "" : "none";
     $("resourceFile").required = !isLink;
     $("resourceExternalUrl").required = isLink;
     $("uploadSubmitBtn").innerHTML = isLink
