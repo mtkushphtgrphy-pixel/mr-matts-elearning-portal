@@ -7704,7 +7704,7 @@
     async function loadResources() {
       const { data, error } = await supabase
         .from("resources")
-        .select("id,title,description,grade,subject,resource_type,file_name,file_path,mime_type,created_at,published")
+        .select("id,title,description,grade,subject,resource_type,file_name,file_path,mime_type,external_url,created_at,published")
         .eq("published", true)
         .eq("grade", profile.grade)
         .order("created_at", { ascending: false });
