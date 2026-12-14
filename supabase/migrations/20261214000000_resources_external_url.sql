@@ -3,6 +3,10 @@
 alter table public.resources
   add column if not exists external_url text;
 
+-- Link-only resources have no Storage object, so file_path must allow NULL.
+alter table public.resources
+  alter column file_path drop not null;
+
 do $$
 begin
   if not exists (
