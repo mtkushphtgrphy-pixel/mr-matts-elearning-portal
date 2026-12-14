@@ -5,7 +5,8 @@ alter table public.resources
 
 -- Link-only resources have no Storage object, so file_path must allow NULL.
 alter table public.resources
-  alter column file_path drop not null;
+  alter column file_path drop not null,
+  alter column file_name drop not null;
 
 do $$
 begin
