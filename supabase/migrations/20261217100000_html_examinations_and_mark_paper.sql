@@ -91,7 +91,7 @@ on public.html_practice_exams for select to authenticated
 using (
   published = true and exists (
     select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'student' and p.grade = grade
+    where p.id = (select auth.uid()) and p.role = 'student' and p.grade = html_practice_exams.grade
   )
 );
 
@@ -117,7 +117,7 @@ on public.mark_paper_assignments for select to authenticated
 using (
   published = true and exists (
     select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'student' and p.grade = grade
+    where p.id = (select auth.uid()) and p.role = 'student' and p.grade = mark_paper_assignments.grade
   )
 );
 
@@ -137,9 +137,13 @@ create policy "Teachers read mark-paper submissions"
 on public.mark_paper_submissions for select to authenticated
 using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'teacher'));
 
-grant select, insert, update, delete on public.html_practice_exams to authenticated;
+revoke all on public.html_practice_exams from authenticated;
+grant select (id,title,grade,subject,duration_seconds,max_score,html_content,published,created_by,created_at,updated_at) on public.html_practice_exams to authenticated;
+grant insert, update, delete on public.html_practice_exams to authenticated;
 grant select on public.html_exam_submissions to authenticated;
-grant select, insert, update, delete on public.mark_paper_assignments to authenticated;
+revoke all on public.mark_paper_assignments from authenticated;
+grant select (id,title,grade,subject,max_score,published,created_by,created_at,updated_at) on public.mark_paper_assignments to authenticated;
+grant insert, update, delete on public.mark_paper_assignments to authenticated;
 grant select on public.mark_paper_submissions to authenticated;
 grant all on public.html_practice_exams, public.html_exam_submissions,
   public.mark_paper_assignments, public.mark_paper_submissions to service_role;
