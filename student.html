@@ -9424,6 +9424,9 @@
       renderExamTopicPicker();
     }
 
+    // Expose a narrow refresh hook so separate student modules can refresh My Revision after saving.
+    window.refreshStudentRevision = loadRevisionData;
+
     function renderTopicMastery() {
       const target = $('#topic-mastery-list');
       if (!target) return;
