@@ -3,14 +3,21 @@
   "name": "mr-matts-elearning-portal",
   "main": "worker.js",
   "compatibility_date": "2026-12-15",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/*"]
+    "run_worker_first": [
+      "/*"
+    ]
   },
   "ai": {
     "binding": "AI"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://zlsqqzipbiklhrilatyh.supabase.co"
   }
 }
