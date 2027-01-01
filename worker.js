@@ -50,7 +50,7 @@ function json(data, status = 200) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const pathname = url.pathname.replace(/\\/+$/, "") || "/";
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
 
     // Cloudflare Pages Functions are dispatched explicitly when running on Workers.
     const handler = API_ROUTES[pathname];
