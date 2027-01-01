@@ -76,6 +76,11 @@ export default {
       return handler.onRequestPost({ request, env, ctx, params: {} });
     }
 
+    // Never publish server-side handlers, SQL migrations, or deployment configuration.
+    if (pathname.startsWith("/functions/") || pathname.startsWith("/supabase/") || pathname.startsWith("/docs/") || pathname === "/worker.js" || pathname === "/wrangler.jsonc" || pathname === "/README.md") {
+      return new Response("Not found", { status: 404 });
+    }
+
     // Serve the existing HTML, CSS, JavaScript, and other static files.
     return env.ASSETS.fetch(request);
   }
